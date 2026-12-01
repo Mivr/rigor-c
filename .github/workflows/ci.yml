@@ -1,0 +1,32 @@
+# rigor-c on a GitHub-hosted runner. The RE farm (forge.internal) is not reachable from GitHub, so CI builds with the
+# runner's own gcc and clang through tools/cc_build.sh (the flags of rules/c.bzl), not with Buck2 and the pinned LLVM.
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build-and-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { cc: gcc, mode: release }
+          - { cc: clang, mode: san }
+    steps:
+      - name: Check out the commit (plain git, no third-party action)
+        run: |
+          git init -q .
+          git fetch -q --depth 1 "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" "${GITHUB_SHA}"
+          git checkout -q FETCH_HEAD
+      - name: Build (${{ matrix.cc }}, ${{ matrix.mode }})
+        run: CC=${{ matrix.cc }} tools/cc_build.sh ${{ matrix.mode }} out/${{ matrix.mode }}
+      - name: Test
+        run: tools/test.sh out/${{ matrix.mode }}

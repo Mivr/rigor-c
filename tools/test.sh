@@ -1,0 +1,13 @@
+#!/bin/sh
+# Run every test of a build directory made by tools/cc_build.sh:  tools/test.sh OUT_DIR
+set -eu
+out="$1"
+here="$(cd "$(dirname "$0")/.." && pwd)"
+for test_binary in "$out"/*_test; do
+  [ -e "$test_binary" ] || continue
+  echo "== $(basename "$test_binary")"
+  "$test_binary"
+done
+if [ -e "$here/oracle/run.py" ]; then
+  python3 -I "$here/oracle/run.py" --rigor "$out/rigor" --report "$out/oracle-report.txt"
+fi

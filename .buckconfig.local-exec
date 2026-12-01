@@ -1,0 +1,5 @@
+# Local execution, for a host that cannot reach the RE farm:
+#   buck2 build --config-file .buckconfig.local-exec //src:rigor
+# Every action runs on this host (the pinned LLVM and sysroot are downloaded once, by sha256).
+[rbe]
+  execution = local

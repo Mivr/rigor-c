@@ -1,0 +1,3 @@
+/buck-out
+/out
+.buckconfig.local

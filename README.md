@@ -1,0 +1,10 @@
+# rigor-c
+
+A C rewrite of the judges of [c-rigor-gate](https://github.com/Mivr/c-rigor-gate) (`rigor judge GATE --inputs
+MANIFEST --out RESULT`), one gate at a time, byte for byte against the Python gate's golden cases (`oracle/`).
+A gate that is not implemented yet exits 3 and leaves no result file: judge it with the Python gate.
+
+- Build on the RE farm with the pinned LLVM 19 and sysroot: `buck2 build //src:rigor` (`--target-platforms
+  toolchains//:linux_san` for ASan/UBSan). Without the farm: `buck2 build --config-file .buckconfig.local-exec ...`,
+  or `tools/cc_build.sh [release|san] OUT_DIR` with any C17 compiler (what CI does).
+- Test: `tools/test.sh OUT_DIR`.

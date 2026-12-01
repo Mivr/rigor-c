@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: policy: //core:core deny_exempt names symbols that are not denied: ['abc', 'open']",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"semantic-suppressions\",\"metadata\":{\"error\":\"InternalError: policy: //core:core deny_exempt names symbols that are not denied: ['abc', 'open']\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

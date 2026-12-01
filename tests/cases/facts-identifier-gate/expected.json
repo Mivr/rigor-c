@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: @CASE@/facts/000.json: identifier gate must be a boolean",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"semantic-suppressions\",\"metadata\":{\"error\":\"InternalError: @CASE@/facts/000.json: identifier gate must be a boolean\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

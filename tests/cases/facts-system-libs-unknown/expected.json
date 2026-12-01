@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: @CASE@/facts/000.json: system_libs may only name ['pthread', 'X11', 'android', 'log']",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"semantic-suppressions\",\"metadata\":{\"error\":\"InternalError: @CASE@/facts/000.json: system_libs may only name ['pthread', 'X11', 'android', 'log']\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

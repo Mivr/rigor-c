@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: @CASE@/facts/000.json: stored declaration names must be `member|object|typedef <identifier>`",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"semantic-suppressions\",\"metadata\":{\"error\":\"InternalError: @CASE@/facts/000.json: stored declaration names must be `member|object|typedef <identifier>`\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

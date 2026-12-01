@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: policy: module //core:core perf lookup: class must be one of O(1), O(log n), O(n), O(n log n)",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"semantic-suppressions\",\"metadata\":{\"error\":\"InternalError: policy: module //core:core perf lookup: class must be one of O(1), O(log n), O(n), O(n log n)\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

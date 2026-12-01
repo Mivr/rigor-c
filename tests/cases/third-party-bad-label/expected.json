@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: @CASE@/third_party/ALLOWED_LABELS: not a valid label: 'gate//third_party/LV:lv'",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"semantic-suppressions\",\"metadata\":{\"error\":\"InternalError: @CASE@/third_party/ALLOWED_LABELS: not a valid label: 'gate//third_party/LV:lv'\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

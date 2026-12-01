@@ -22,12 +22,12 @@ rigor_c_library(
             data = [kind + "_vectors.txt"],
         ),
     )
-    for kind, name in [("json", "json_test"), ("toml", "toml_test")]
+    for kind, name in [("json", "json_test"), ("toml", "toml_test"), ("regex", "regex_test")]
 ]
 
 python_check(
     name = "differential",
     script = "differential.py",
     args = ["run", "--rigor", "$(location //src:rigor)", "tests/cases"],
-    data = ["cases"],
+    data = ["cases", "differential_facts.py"],
 )

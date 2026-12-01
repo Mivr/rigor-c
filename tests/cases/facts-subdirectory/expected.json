@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: @CASE@/facts/sub.json: not a facts file (only regular *.json files belong here)",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"semantic-suppressions\",\"metadata\":{\"error\":\"InternalError: @CASE@/facts/sub.json: not a facts file (only regular *.json files belong here)\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

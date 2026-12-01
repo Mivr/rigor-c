@@ -1,0 +1,6 @@
+[global]
+deny = ["setjmp"]
+[module."//core:core"]
+allow = ["memcpy"]
+allow_builtins = ["__builtin_trap"]
+deny_exempt = ["setjmp"]

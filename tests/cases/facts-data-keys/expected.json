@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: @CASE@/facts/000.json: data object must be an object with exactly the keys ['local', 'name', 'section', 'size']",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"semantic-suppressions\",\"metadata\":{\"error\":\"InternalError: @CASE@/facts/000.json: data object must be an object with exactly the keys ['local', 'name', 'section', 'size']\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

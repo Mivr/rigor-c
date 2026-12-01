@@ -1,0 +1,151 @@
+#include "pycheck.h"
+
+#include "pyrepr.h"
+
+#include <stdlib.h>
+#include <string.h>
+
+void pycheck_texts(struct buffer *out, const struct text *items, size_t count)
+{
+    buffer_add_byte(out, '[');
+    for (size_t i = 0; i < count; i++) {
+        buffer_add_string(out, i > 0 ? ", " : "");
+        pyrepr_text(out, items[i]);
+    }
+    buffer_add_byte(out, ']');
+}
+
+static int compare_names(const void *left, const void *right)
+{
+    return strcmp(*(const char *const *)left, *(const char *const *)right);
+}
+
+void pycheck_sorted_names(struct buffer *out, struct name_list names)
+{
+    const char **sorted = arena_allocate(out->arena, (names.count + 1) * sizeof *sorted);
+    struct text *items = arena_allocate(out->arena, (names.count + 1) * sizeof *items);
+    for (size_t i = 0; i < names.count; i++) {
+        sorted[i] = names.names[i];
+    }
+    qsort(sorted, names.count, sizeof *sorted, compare_names);
+    for (size_t i = 0; i < names.count; i++) {
+        items[i] = text_of(sorted[i]);
+    }
+    pycheck_texts(out, items, names.count);
+}
+
+static bool has_substring(struct text haystack, const char *needle)
+{
+    size_t length = strlen(needle);
+    for (size_t i = 0; i + length <= haystack.length; i++) {
+        if (memcmp(haystack.bytes + i, needle, length) == 0) {
+            return true;
+        }
+    }
+    return false;
+}
+
+static bool list_has_string(const struct json_value *list, const char *key)
+{
+    for (size_t i = 0; i < list->count; i++) {
+        if (json_is_string(list->items[i], key)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool pycheck_contains(struct pyaccess access, const struct json_value *container, const char *key, bool *found)
+{
+    if (container->kind == JSON_OBJECT) {
+        *found = json_get_literal(container, key) != NULL;
+    } else if (container->kind == JSON_ARRAY) {
+        *found = list_has_string(container, key);
+    } else if (container->kind == JSON_STRING) {
+        *found = has_substring(container->string, key);
+    } else {
+        struct buffer message;
+        buffer_start(&message, access.arena);
+        buffer_add_string(&message, "argument of type '");
+        buffer_add_string(&message, json_type_name(container));
+        buffer_add_string(&message, "' is not iterable");
+        return pyaccess_raise(access, "TypeError", buffer_text(&message));
+    }
+    return true;
+}
+
+bool pycheck_name_in(struct text name, struct name_list names)
+{
+    for (size_t i = 0; i < names.count; i++) {
+        if (text_is(name, names.names[i])) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool pycheck_only_keys(const struct json_value *object, struct name_list names)
+{
+    if (object == NULL || object->kind != JSON_OBJECT) {
+        return false;
+    }
+    for (size_t i = 0; i < object->count; i++) {
+        if (!pycheck_name_in(object->members[i].key, names)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+bool pycheck_exact_keys(const struct json_value *object, struct name_list names)
+{
+    if (!pycheck_only_keys(object, names)) {
+        return false;
+    }
+    for (size_t i = 0; i < names.count; i++) {
+        if (json_get_literal(object, names.names[i]) == NULL) {
+            return false;
+        }
+    }
+    return true;
+}
+
+static bool is_negative(const struct json_value *value)
+{
+    return value->digits.length > 0 ? value->digits.bytes[0] == '-' : value->integer < 0;
+}
+
+bool json_is_natural(const struct json_value *value)
+{
+    return value->kind == JSON_INTEGER && !is_negative(value);
+}
+
+static int compare_digits(struct text left, struct text right)
+{
+    if (left.length != right.length) {
+        return left.length < right.length ? -1 : 1;
+    }
+    return text_compare(left, right);
+}
+
+static int compare_big(const struct json_value *left, const struct json_value *right)
+{
+    bool left_negative = is_negative(left);
+    if (left_negative != is_negative(right)) {
+        return left_negative ? -1 : 1;
+    }
+    if (left->digits.length == 0 || right->digits.length == 0) {
+        int order = left->digits.length == 0 ? -1 : 1;
+        return left_negative ? -order : order;
+    }
+    int order = compare_digits(left->digits, right->digits);
+    return left_negative ? -order : order;
+}
+
+int json_integer_compare(const struct json_value *left, const struct json_value *right)
+{
+    if (left->digits.length == 0 && right->digits.length == 0) {
+        return (left->integer > right->integer) - (left->integer < right->integer);
+    }
+    return compare_big(left, right);
+}

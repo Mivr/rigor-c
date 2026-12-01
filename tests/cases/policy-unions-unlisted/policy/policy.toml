@@ -1,0 +1,5 @@
+[global]
+deny = []
+allow_unions = ["//x:y"]
+[module."//core:core"]
+allow = ["memcpy"]

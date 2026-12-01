@@ -1,0 +1,5 @@
+[global]
+deny = []
+extra = 1
+[module."//core:core"]
+allow = ["memcpy"]

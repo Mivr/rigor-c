@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"file\":\"core/core.c\",\"line\":3,\"name\":\"asm\",\"rule\":\"inline-asm\",\"severity\":\"error\",\"target\":\"//rt:require\",\"unit\":\"r.o\"},{\"rule\":\"third-party-not-allowed\",\"severity\":\"error\",\"target\":\"//vendor:x\"},{\"rule\":\"third-party-not-allowed\",\"severity\":\"error\",\"target\":\"gate//third_party/other:other\"}],\"gate\":\"semantic-suppressions\",\"metadata\":{\"targets\":4,\"units\":4},\"status\":\"FAIL\"}\n",
+ "stdout": "semantic-suppressions FAIL (3 findings)\n"
+}

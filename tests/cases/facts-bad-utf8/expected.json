@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: @CASE@/facts/bad.json: not valid JSON: 'utf-8' codec can't decode byte 0xff in position 11: invalid start byte",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"semantic-suppressions\",\"metadata\":{\"error\":\"InternalError: @CASE@/facts/bad.json: not valid JSON: 'utf-8' codec can't decode byte 0xff in position 11: invalid start byte\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

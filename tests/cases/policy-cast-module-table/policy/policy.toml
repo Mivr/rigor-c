@@ -1,0 +1,5 @@
+[global]
+deny = []
+cast_module = {}
+[module."//core:core"]
+allow = ["memcpy"]

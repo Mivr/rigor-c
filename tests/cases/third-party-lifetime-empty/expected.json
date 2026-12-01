@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: @CASE@/third_party/lvgl: a lifetime list may not be empty",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"semantic-suppressions\",\"metadata\":{\"error\":\"InternalError: @CASE@/third_party/lvgl: a lifetime list may not be empty\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

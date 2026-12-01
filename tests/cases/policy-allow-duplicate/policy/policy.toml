@@ -1,0 +1,4 @@
+[global]
+deny = []
+[module."//core:core"]
+allow = ["a", "a"]

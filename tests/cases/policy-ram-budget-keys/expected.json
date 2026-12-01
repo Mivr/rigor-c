@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: @CASE@/policy/ram-budget.toml: [binary.//a:b] must have exactly `max_bytes`",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"semantic-suppressions\",\"metadata\":{\"error\":\"InternalError: @CASE@/policy/ram-budget.toml: [binary.//a:b] must have exactly `max_bytes`\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

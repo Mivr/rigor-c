@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: scanner reported unknown identifier '#definefoo'",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"semantic-suppressions\",\"metadata\":{\"error\":\"InternalError: scanner reported unknown identifier '#definefoo'\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

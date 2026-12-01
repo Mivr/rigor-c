@@ -1,0 +1,4 @@
+[global]
+deny = ["setjmp"]
+[module."//core:core"]
+allow = ["longjmp", "setjmp"]

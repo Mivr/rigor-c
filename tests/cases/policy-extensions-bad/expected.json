@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: policy: //core:core allow_extensions may only name ['register', 'restrict', 'noreturn', 'static_array', 'packed', 'aligned', 'cleanup', 'typeof', 'auto_type']",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"semantic-suppressions\",\"metadata\":{\"error\":\"InternalError: policy: //core:core allow_extensions may only name ['register', 'restrict', 'noreturn', 'static_array', 'packed', 'aligned', 'cleanup', 'typeof', 'auto_type']\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

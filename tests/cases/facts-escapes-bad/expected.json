@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: @CASE@/facts/000.json: escape names must be `return`, `store` or `call <identifier>`",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"semantic-suppressions\",\"metadata\":{\"error\":\"InternalError: @CASE@/facts/000.json: escape names must be `return`, `store` or `call <identifier>`\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

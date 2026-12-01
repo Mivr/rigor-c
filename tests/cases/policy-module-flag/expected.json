@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: policy: //core:core allow_mutable_data must be true or false",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"semantic-suppressions\",\"metadata\":{\"error\":\"InternalError: policy: //core:core allow_mutable_data must be true or false\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

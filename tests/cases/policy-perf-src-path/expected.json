@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: policy: module //core:core perf lookup: src 'a/../b.c' must be a plain relative path ending in .c (dot segment)",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"semantic-suppressions\",\"metadata\":{\"error\":\"InternalError: policy: module //core:core perf lookup: src 'a/../b.c' must be a plain relative path ending in .c (dot segment)\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

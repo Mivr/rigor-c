@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: policy: top level may only contain ['global', 'module', 'sim', 'soak']",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"semantic-suppressions\",\"metadata\":{\"error\":\"InternalError: policy: top level may only contain ['global', 'module', 'sim', 'soak']\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

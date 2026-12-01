@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"file\":\"core/core.c\",\"line\":0,\"name\":\"asm\",\"rule\":\"inline-asm\",\"severity\":\"error\",\"target\":\"//z:z\",\"unit\":\"core.c.o\"}],\"gate\":\"semantic-suppressions\",\"metadata\":{\"targets\":4,\"units\":4},\"status\":\"FAIL\"}\n",
+ "stdout": "semantic-suppressions FAIL (1 findings)\n"
+}

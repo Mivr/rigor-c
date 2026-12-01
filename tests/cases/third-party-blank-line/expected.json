@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: @CASE@/third_party/ALLOWED_LABELS: not a valid label: ''",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"semantic-suppressions\",\"metadata\":{\"error\":\"InternalError: @CASE@/third_party/ALLOWED_LABELS: not a valid label: ''\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

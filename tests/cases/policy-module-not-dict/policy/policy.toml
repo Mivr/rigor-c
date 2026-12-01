@@ -1,0 +1,7 @@
+[global]
+deny = ["kill", "setjmp"]
+trusted = ["gate//ctest:ctest"]
+[module."//core:core"]
+allow = ["memcpy"]
+[module]
+"//x:y" = 1

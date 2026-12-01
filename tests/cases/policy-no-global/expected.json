@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: policy: [global] may only contain ['allow_unions', 'cast_module', 'deny', 'trusted']",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"semantic-suppressions\",\"metadata\":{\"error\":\"InternalError: policy: [global] may only contain ['allow_unions', 'cast_module', 'deny', 'trusted']\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

@@ -2,20 +2,32 @@
 
 A C rewrite of the judges of [c-rigor-gate](https://github.com/Mivr/c-rigor-gate) (`rigor judge GATE --inputs
 MANIFEST --out RESULT`), one gate at a time, byte for byte against the Python gate's golden cases (`oracle/`).
-Implemented: `build`, `contract`. A gate that is not implemented yet exits 3 and leaves no result file (a stale one
-is removed): judge it with the Python gate.
+Implemented: `build`, `contract`, `semantic-suppressions`. A gate that is not implemented yet exits 3 and leaves no
+result file (a stale one is removed): judge it with the Python gate.
 
 - Build on the RE farm with the pinned LLVM 19 and sysroot: `buck2 build //src:rigor` (`--target-platforms
   toolchains//:linux_san` for ASan/UBSan). Without the farm: `buck2 build --config-file .buckconfig.local-exec ...`,
   or `tools/cc_build.sh [release|san] OUT_DIR` with any C17 compiler (what CI does).
-- Test: `tools/test.sh OUT_DIR`, or `buck2 build //tests:json_test_check //tests:toml_test_check` on the farm. The
-  JSON and TOML readers and the canonical JSON writer are checked against vectors recorded from the Python gate's
-  `jsonio` and `tomllib` (`tests/json_vectors.py`, `tests/toml_vectors.py`), error messages included.
+- Test: `tools/test.sh OUT_DIR`, or `buck2 build //tests:json_test_check //tests:toml_test_check //tests:regex_test_check`
+  on the farm. The JSON and TOML readers and the canonical JSON writer are checked against vectors recorded from the
+  Python gate's `jsonio` and `tomllib` (`tests/json_vectors.py`, `tests/toml_vectors.py`), error messages included. The
+  small regular-expression engine (`src/regex.c`: the subset of Python's `re` the judges' patterns use, no third-party
+  library) is checked against Python's `re` on generated inputs (`tests/regex_vectors.py`); it refuses to compile
+  anything outside that subset (`^`, `\A`, `\Z`, `\b`, a repeated `$`, a repeated group, class escapes, flags, ...).
 - Edge cases: `tests/differential.py` records malformed manifests, refused roles and outputs, odd statuses, contracts
-  and git facts, and internal errors from the Python gate (`tests/cases/`), and replays them against rigor-c: exit
-  code, stdout, the internal-error line and the result file must match (`buck2 build //tests:differential`).
+  and git facts, malformed facts, policies and third-party lists (`tests/differential_facts.py`), and internal errors
+  from the Python gate (`tests/cases/`), and replays them against rigor-c: exit code, stdout, the internal-error line
+  and the result file must match (`buck2 build //tests:differential`).
 - Style: `python3 -I tools/style_check.py` (no comments, no macros, functions of at most 20 lines, ...).
 - Oracle: `oracle/judges` are the golden judge cases of c-rigor-gate at `oracle/GATE_COMMIT` (refresh with
   `oracle/refresh.sh GATE_CHECKOUT [COMMIT]`). `python3 -I oracle/run.py --rigor BIN --report FILE` (or `buck2 build
   //oracle:report`) runs every case: implemented gates must match byte for byte and by exit code, the rest must
   refuse, and every gate listed in `oracle/IMPLEMENTED` must be judged. The report lists implemented and pending gates.
+- Known divergences from the Python gate (3.12.14):
+  - TOML dates and times, and hex, octal or binary integers beyond 64 bits, are refused with `NotImplementedError`.
+  - TOML nesting: the reader counts tomllib's Python frames from the depth each file is parsed at (`TASK.toml` and the
+    policy at the `contract` judge's, `ram-budget.toml` two frames deeper). A syntax error
+    within a frame or two of that limit is reported as the `TOMLDecodeError`, where Python runs out of frames while
+    raising it and reports `RecursionError`.
+  - File names that are not UTF-8 (a facts or results directory entry, `--root`) and lone surrogates or NUL in manifest
+    paths: Python's `surrogateescape` names, their sort order and the `backslashreplace` of stderr are not reproduced.

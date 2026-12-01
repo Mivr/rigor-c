@@ -1,0 +1,10 @@
+[global]
+deny = ["kill", "setjmp"]
+trusted = ["gate//ctest:ctest"]
+[module."//core:core"]
+allow = ["memcpy"]
+[module."//core:core".perf.lookup]
+class = "O(1)"
+sizes = [1, 99999999999999999999, 999999999999999999999]
+seed = 18446744073709551615
+srcs = {"a.c" = "x"}

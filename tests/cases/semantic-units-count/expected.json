@@ -1,0 +1,6 @@
+{
+ "exit": 0,
+ "internal_error": null,
+ "result": "{\"findings\":[],\"gate\":\"semantic-suppressions\",\"metadata\":{\"targets\":3,\"units\":5},\"status\":\"PASS\"}\n",
+ "stdout": "semantic-suppressions PASS (0 findings)\n"
+}

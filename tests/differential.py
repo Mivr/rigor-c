@@ -5,7 +5,8 @@
     python3 -I tests/differential.py run --rigor BIN [CASES_DIR]  # replay against rigor-c (default tests/cases)
 
 The golden cases hold two judgements per gate. These add what a grade rarely records: malformed manifests, refused
-roles and outputs, odd build statuses, odd contracts and git facts, internal errors. Each case directory holds its
+roles and outputs, odd build statuses, odd contracts and git facts, malformed facts, policies and third-party lists,
+every semantic rule (`differential_facts.py`), internal errors. Each case directory holds its
 input files and `expected.json`: the exit code, stdout, the stderr line of an internal error and the result file
 (or null), with the case directory written as @CASE@ and the scratch directory (a new one under $TMPDIR per run) as
 @WORK@.
@@ -20,6 +21,9 @@ import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.dont_write_bytecode = True
+sys.path.insert(0, HERE)
+import differential_facts  # noqa: E402  (a sibling module: python3 -I leaves the script's directory off sys.path)
 STATUS_OK = {"query": "ok", "targets": ["//a:t"], "modes": {"release": {"exit_code": 0, "outcomes": [["//a:t", "built"]]},
                                                           "san": {"exit_code": 0, "outcomes": [["//a:t", "built"]]}}}
 TREE = [{"blob": "b" * 40, "kind": "blob", "mode": "100644", "path": "core/a.c"}]
@@ -209,6 +213,7 @@ CASES = {
     "out-trailing-slash": manifest_case(None, out="@WORK@/sub/"),
     "out-relative-missing-directory": manifest_case(None, out="no/such/dir/out.json"),
 }
+CASES.update(differential_facts.CASES)
 
 
 def render(value, case_dir, work):
@@ -222,6 +227,11 @@ def manifest_bytes(case):
 
 
 def write_case(directory, case):
+    for name in case.get("dirs", []):
+        os.makedirs(os.path.join(directory, name), exist_ok=True)
+    for name, target in case.get("links", {}).items():
+        os.makedirs(os.path.dirname(os.path.join(directory, name)), exist_ok=True)
+        os.symlink(target, os.path.join(directory, name))
     for name, data in case["files"].items():
         path = os.path.join(directory, name)
         os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -230,13 +240,15 @@ def write_case(directory, case):
     with open(os.path.join(directory, "manifest.json"), "wb") as handle:
         handle.write(manifest_bytes(case))
     with open(os.path.join(directory, "case.json"), "w", encoding="utf-8") as handle:
-        json.dump({key: case.get(key) for key in ("gate", "inputs_path", "out", "extra")} | {"root": case.get("root", "@CASE@")},
-                  handle, sort_keys=True)
+        spec = {key: case.get(key) for key in ("gate", "inputs_path", "out", "extra")} | {"root": case.get("root", "@CASE@")}
+        json.dump(spec | ({"dirs": case["dirs"]} if case.get("dirs") else {}), handle, sort_keys=True)
 
 
 def command(directory, work):
     with open(os.path.join(directory, "case.json"), encoding="utf-8") as handle:
         spec = json.load(handle)
+    for name in spec.get("dirs", []):
+        os.makedirs(os.path.join(directory, name), exist_ok=True)
     inputs = os.path.join(directory, spec.get("inputs_path") or "manifest.json")
     if os.path.exists(inputs) and b"@CASE@" in open(inputs, "rb").read():
         rendered = os.path.join(work, "manifest.json")

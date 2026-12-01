@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: policy: a module cannot be both trusted and listed: ['//core:core']",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"semantic-suppressions\",\"metadata\":{\"error\":\"InternalError: policy: a module cannot be both trusted and listed: ['//core:core']\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

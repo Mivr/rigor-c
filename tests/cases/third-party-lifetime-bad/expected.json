@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: @CASE@/third_party/lvgl/LIFETIME_EXPORTS: not a valid function name: 'lv-x'",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"semantic-suppressions\",\"metadata\":{\"error\":\"InternalError: @CASE@/third_party/lvgl/LIFETIME_EXPORTS: not a valid function name: 'lv-x'\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

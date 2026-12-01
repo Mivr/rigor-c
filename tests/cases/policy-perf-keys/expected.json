@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: policy: module //core:core perf lookup: needs exactly the keys class, seed, sizes, srcs",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"semantic-suppressions\",\"metadata\":{\"error\":\"InternalError: policy: module //core:core perf lookup: needs exactly the keys class, seed, sizes, srcs\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

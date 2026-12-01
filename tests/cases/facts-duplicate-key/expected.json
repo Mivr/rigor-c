@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: @CASE@/facts/bad.json: not valid JSON: duplicate JSON key: 'a'",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"semantic-suppressions\",\"metadata\":{\"error\":\"InternalError: @CASE@/facts/bad.json: not valid JSON: duplicate JSON key: 'a'\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

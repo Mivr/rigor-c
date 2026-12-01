@@ -2,6 +2,7 @@
 
 #include "build_judge.h"
 #include "contract_judge.h"
+#include "semantic_judge.h"
 
 #include <string.h>
 
@@ -18,7 +19,7 @@ static const struct gate_spec all_gates[] = {
     {"mutants-witness", NULL, {{NULL, ROLE_REQUIRED}}},
     {"oracle", NULL, {{NULL, ROLE_REQUIRED}}},
     {"perf", NULL, {{NULL, ROLE_REQUIRED}}},
-    {"semantic-suppressions", NULL, {{NULL, ROLE_REQUIRED}}},
+    {"semantic-suppressions", semantic_judge, {{"facts", ROLE_REQUIRED}, {"policy", ROLE_REQUIRED}, {"third_party", ROLE_REQUIRED}}},
     {"sim", NULL, {{NULL, ROLE_REQUIRED}}},
     {"structure", NULL, {{NULL, ROLE_REQUIRED}}},
     {"suppressions", NULL, {{NULL, ROLE_REQUIRED}}},

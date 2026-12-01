@@ -1,0 +1,5 @@
+[global]
+deny = []
+trusted = ["//core:core", "//a:b"]
+[module."//core:core"]
+allow = ["memcpy"]

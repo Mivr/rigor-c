@@ -11,5 +11,6 @@ struct failure {
 
 void failure_clear(struct failure *failure);
 bool failure_raise(struct failure *failure, const char *kind, struct text message);
+bool failure_is_value_error(const struct failure *failure);
 
 #endif

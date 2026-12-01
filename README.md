@@ -11,3 +11,8 @@ A gate that is not implemented yet exits 3 and leaves no result file: judge it w
   JSON and TOML readers and the canonical JSON writer are checked against vectors recorded from the Python gate's
   `jsonio` and `tomllib` (`tests/json_vectors.py`, `tests/toml_vectors.py`), error messages included.
 - Style: `python3 -I tools/style_check.py` (no comments, no macros, functions of at most 20 lines, ...).
+- Test: `tools/test.sh OUT_DIR`.
+- Oracle: `oracle/judges` are the golden judge cases of c-rigor-gate at `oracle/GATE_COMMIT` (refresh with
+  `oracle/refresh.sh GATE_CHECKOUT [COMMIT]`). `python3 -I oracle/run.py --rigor BIN --report FILE` (or `buck2 build
+  //oracle:report`) runs every case: implemented gates must match byte for byte and by exit code, the rest must
+  refuse. The report lists implemented and pending gates.

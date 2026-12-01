@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: mode-divergence: the manifest leaves 'release' null",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"mode-divergence\",\"metadata\":{\"error\":\"InternalError: mode-divergence: the manifest leaves 'release' null\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: //core:core: units in one mode only: ['b.o', 'extra.o']",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"mode-divergence\",\"metadata\":{\"error\":\"InternalError: //core:core: units in one mode only: ['b.o', 'extra.o']\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

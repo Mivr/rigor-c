@@ -158,8 +158,8 @@ static bool msan_scope(struct judge_context *context, struct sanitizer_plan *pla
     if (!attribute(context, plan, index, &module)) {
         return false;
     }
-    if (module->kind == JSON_ARRAY || module->kind == JSON_OBJECT) {
-        return pyaccess_raise_typed(judge_access(context), "unhashable type: '", module, "'");
+    if (!pyvalue_hashable(judge_access(context), module)) {
+        return false;
     }
     struct json_value *library = module->kind == JSON_STRING ? json_get(blockers, module->string) : NULL;
     plan->chosen[index] = library == NULL || library->kind == JSON_NULL;

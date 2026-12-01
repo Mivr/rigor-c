@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: KeyError: slice(None, -4, None)",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"mode-divergence\",\"metadata\":{\"error\":\"KeyError: slice(None, -4, None)\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

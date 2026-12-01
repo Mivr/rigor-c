@@ -3,8 +3,8 @@
 A C rewrite of the judges of [c-rigor-gate](https://github.com/Mivr/c-rigor-gate) (`rigor judge GATE --inputs
 MANIFEST --out RESULT`), one gate at a time, byte for byte against the Python gate's golden cases (`oracle/`).
 Implemented: `build`, `contract`, `semantic-suppressions`, `symbols`, `layering`, `tests-stub`, `tests-release`,
-`tests-san`, `tests-msan`, `tests-tsan`. A gate that is not implemented yet exits 3 and leaves no result file (a stale
-one is removed): judge it with the Python gate.
+`tests-san`, `tests-msan`, `tests-tsan`, `mode-divergence`. A gate that is not implemented yet exits 3 and leaves no
+result file (a stale one is removed): judge it with the Python gate.
 
 - Build on the RE farm with the pinned LLVM 19 and sysroot: `buck2 build //src:rigor` (`--target-platforms
   toolchains//:linux_san` for ASan/UBSan). Without the farm: `buck2 build --config-file .buckconfig.local-exec ...`,
@@ -17,7 +17,8 @@ one is removed): judge it with the Python gate.
   anything outside that subset (`^`, `\A`, `\Z`, `\b`, a repeated `$`, a repeated group, class escapes, flags, ...).
 - Edge cases: `tests/differential.py` records malformed manifests, refused roles and outputs, odd statuses, contracts
   and git facts, malformed facts, policies and third-party lists (`tests/differential_facts.py`), test results, id
-  lists, resolved approvals and sanitizer plans (`tests/differential_tests.py`), and internal errors
+  lists, resolved approvals and sanitizer plans (`tests/differential_tests.py`), mode plans, facts and calls
+  directories (`tests/differential_modes.py`), and internal errors
   from the Python gate (`tests/cases/`), and replays them against rigor-c: exit code, stdout, the internal-error line
   and the result file must match (`buck2 build //tests:differential`).
 - Style: `python3 -I tools/style_check.py` (no comments, no macros, functions of at most 20 lines, ...).
@@ -39,3 +40,5 @@ one is removed): judge it with the Python gate.
   - A `tests-msan`/`tests-tsan` plan whose `attributes` is a list of 64 or more non-strings: rigor-c follows CPython's
     `list.sort` comparisons (one run, then binary insertion) exactly below 64 items; above, a `TypeError` may name a
     different pair of types than Python's merges would.
+  - An integer beyond 64 bits against a float (a stem, a label in a plan list) is compared in `long double`; Python
+    compares the two exactly, so values within that precision of each other may compare differently.

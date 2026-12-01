@@ -8,3 +8,4 @@ tests-release
 tests-san
 tests-msan
 tests-tsan
+mode-divergence

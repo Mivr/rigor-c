@@ -3,6 +3,7 @@
 #include "buffer.h"
 #include "pycheck.h"
 #include "pyrepr.h"
+#include "pyvalue.h"
 
 #include <stdlib.h>
 
@@ -148,8 +149,8 @@ void approvals_stems_start(struct arena *arena, struct approval_stems *used, siz
 bool approvals_use(struct judge_context *context, struct approval_stems *used, const struct approval *approval)
 {
     struct json_value *stem = approval->fields[APPROVAL_STEM];
-    if (stem->kind == JSON_ARRAY || stem->kind == JSON_OBJECT) {
-        return pyaccess_raise_typed(judge_access(context), "unhashable type: '", stem, "'");
+    if (!pyvalue_hashable(judge_access(context), stem)) {
+        return false;
     }
     used->items[used->count++] = stem;
     return true;

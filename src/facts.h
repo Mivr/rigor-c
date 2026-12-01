@@ -81,6 +81,8 @@ bool facts_fail_text(const struct facts_reader *reader, struct text why);
 bool facts_strings(const struct facts_reader *reader, const struct json_value *value, const char *what, struct text_set *set);
 bool facts_label_strings(const struct facts_reader *reader, const struct json_value *value, const char *what, struct text_set *set);
 bool facts_parse_unit(const struct facts_reader *reader, const struct json_value *unit, struct facts_unit *parsed);
+bool facts_parse_json(const struct facts_reader *reader, struct text bytes, struct json_value **document);
+bool facts_parse_bytes(const struct facts_reader *reader, struct text bytes, struct facts *facts);
 bool facts_load_directory(struct arena *arena, const char *directory, struct facts_set *set, struct failure *failure);
 const struct facts *facts_find(const struct facts_set *set, struct text label);
 struct text_set facts_exports(struct arena *arena, const struct facts *facts);

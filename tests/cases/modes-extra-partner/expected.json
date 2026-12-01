@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: @CASE@/modes/msan: every facts file needs exactly one .calls.json partner",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"mode-divergence\",\"metadata\":{\"error\":\"InternalError: @CASE@/modes/msan: every facts file needs exactly one .calls.json partner\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

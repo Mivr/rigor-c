@@ -1,0 +1,1 @@
+{"label": "//core:core", "schema": 1, "units": [{"name": "b.o", "calls": []}, {"name": "core.c.o", "calls": []}, {"name": "b.o", "calls": []}, {"name": "c.o", "calls": [{"name": "a", "file": "core/core.c", "line": -1}]}]}

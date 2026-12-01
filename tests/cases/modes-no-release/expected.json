@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"rule\":\"missing-release-twin\",\"severity\":\"error\",\"target\":\"root//core:core_facts_san\"},{\"rule\":\"missing-release-twin\",\"severity\":\"error\",\"target\":\"x_san\"},{\"rule\":\"no-mode-targets\",\"severity\":\"error\"}],\"gate\":\"mode-divergence\",\"metadata\":{},\"status\":\"FAIL\"}\n",
+ "stdout": "mode-divergence FAIL (3 findings)\n"
+}

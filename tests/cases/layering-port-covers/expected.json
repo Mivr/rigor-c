@@ -1,0 +1,6 @@
+{
+ "exit": 0,
+ "internal_error": null,
+ "result": "{\"findings\":[],\"gate\":\"layering\",\"metadata\":{\"edges\":1,\"modules\":2},\"status\":\"PASS\"}\n",
+ "stdout": "layering PASS (0 findings)\n"
+}

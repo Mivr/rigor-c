@@ -2,6 +2,7 @@
 
 #include "build_judge.h"
 #include "contract_judge.h"
+#include "layering_judge.h"
 #include "semantic_judge.h"
 #include "symbols_judge.h"
 
@@ -14,7 +15,9 @@ static const struct gate_spec all_gates[] = {
     {"contract", contract_judge, {{"gitfacts", ROLE_REQUIRED}, {"task", ROLE_REQUIRED}}},
     {"decoupling", NULL, {{NULL, ROLE_REQUIRED}}},
     {"fuzz", NULL, {{NULL, ROLE_REQUIRED}}},
-    {"layering", NULL, {{NULL, ROLE_REQUIRED}}},
+    {"layering",
+     layering_judge,
+     {{"architecture", ROLE_OPTIONAL}, {"facts", ROLE_OPTIONAL}, {"policy", ROLE_OPTIONAL}, {"third_party", ROLE_OPTIONAL}}},
     {"mode-divergence", NULL, {{NULL, ROLE_REQUIRED}}},
     {"mutants", NULL, {{NULL, ROLE_REQUIRED}}},
     {"mutants-witness", NULL, {{NULL, ROLE_REQUIRED}}},

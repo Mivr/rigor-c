@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"file\":\"a.c\",\"header\":\"unistd.h\",\"layer\":\"low\",\"line\":1,\"rule\":\"os-header-outside-adapter\",\"severity\":\"error\",\"target\":\"//core:core\",\"unit\":\"core.c.o\"},{\"file\":\"core/core.c\",\"header\":\"X11/Xlib.h\",\"layer\":\"low\",\"line\":3,\"rule\":\"os-header-outside-adapter\",\"severity\":\"error\",\"target\":\"//core:core\",\"unit\":\"core.c.o\"},{\"file\":\"core/core.c\",\"header\":\"pthread.h\",\"layer\":\"low\",\"line\":1,\"rule\":\"os-header-outside-adapter\",\"severity\":\"error\",\"target\":\"//core:core\",\"unit\":\"core.c.o\"},{\"file\":\"core/core.c\",\"header\":\"pthread.h\",\"layer\":\"low\",\"line\":1,\"rule\":\"os-header-outside-adapter\",\"severity\":\"error\",\"target\":\"//core:core\",\"unit\":\"core.c.o\"},{\"file\":\"core/core.c\",\"header\":\"sys/mman.h\",\"layer\":\"low\",\"line\":4,\"rule\":\"os-header-outside-adapter\",\"severity\":\"error\",\"target\":\"//core:core\",\"unit\":\"core.c.o\"}],\"gate\":\"layering\",\"metadata\":{\"edges\":1,\"modules\":2},\"status\":\"FAIL\"}\n",
+ "stdout": "layering FAIL (5 findings)\n"
+}

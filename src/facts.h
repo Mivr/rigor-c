@@ -83,6 +83,7 @@ bool facts_label_strings(const struct facts_reader *reader, const struct json_va
 bool facts_parse_unit(const struct facts_reader *reader, const struct json_value *unit, struct facts_unit *parsed);
 bool facts_load_directory(struct arena *arena, const char *directory, struct facts_set *set, struct failure *failure);
 const struct facts *facts_find(const struct facts_set *set, struct text label);
+struct text_set facts_exports(struct arena *arena, const struct facts *facts);
 bool facts_load_symbol_list(struct arena *arena, const char *path, struct text_set *symbols, struct failure *failure);
 bool fact_site_equal(const struct fact_site *left, const struct fact_site *right);
 int fact_site_compare(const struct fact_site *left, const struct fact_site *right);

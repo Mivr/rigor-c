@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"dep\":\"//core:core\",\"kind\":\"composition\",\"reason\":\"composition-not-permitted\",\"rule\":\"edge-kind-violation\",\"severity\":\"error\",\"target\":\"//app:app\"}],\"gate\":\"layering\",\"metadata\":{\"edges\":1,\"modules\":2},\"status\":\"FAIL\"}\n",
+ "stdout": "layering FAIL (1 findings)\n"
+}

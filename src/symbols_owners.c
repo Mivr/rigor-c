@@ -3,26 +3,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-struct text_set facts_exports(struct arena *arena, const struct facts *facts)
-{
-    size_t count = 0;
-    for (size_t i = 0; i < facts->unit_count; i++) {
-        count += facts->units[i].defined.count;
-    }
-    struct text *all = arena_allocate(arena, (count + 1) * sizeof *all);
-    count = 0;
-    for (size_t i = 0; i < facts->unit_count; i++) {
-        const struct text_set *defined = &facts->units[i].defined;
-        if (defined->count > 0) {
-            memcpy(all + count, defined->items, defined->count * sizeof *all);
-        }
-        count += defined->count;
-    }
-    struct text_set exports;
-    text_set_build(arena, all, count, &exports);
-    return exports;
-}
-
 static int compare_owners(const void *left, const void *right)
 {
     const struct symbol_owner *first = left;

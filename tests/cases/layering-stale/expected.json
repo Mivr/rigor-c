@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"entry\":\"//gone:x\",\"rule\":\"contract-stale\",\"severity\":\"error\",\"where\":\"edge\"},{\"entry\":\"//kit:*\",\"rule\":\"contract-stale\",\"severity\":\"error\",\"where\":\"testkit\"},{\"entry\":\"//old/**\",\"rule\":\"contract-stale\",\"severity\":\"error\",\"where\":\"layer low\"},{\"entry\":\"//old:*\",\"rule\":\"contract-stale\",\"severity\":\"error\",\"where\":\"composition\"},{\"entry\":\"//old:*\",\"rule\":\"contract-stale\",\"severity\":\"error\",\"where\":\"layer high\"},{\"entry\":\"//old:*\",\"rule\":\"contract-stale\",\"severity\":\"error\",\"where\":\"layer low\"}],\"gate\":\"layering\",\"metadata\":{\"edges\":1,\"modules\":2},\"status\":\"FAIL\"}\n",
+ "stdout": "layering FAIL (6 findings)\n"
+}

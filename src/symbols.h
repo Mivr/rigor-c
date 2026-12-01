@@ -27,7 +27,6 @@ struct symbols_target {
     const struct text_set *reserved;
 };
 
-struct text_set facts_exports(struct arena *arena, const struct facts *facts);
 const struct symbol_owner *symbol_owner_find(const struct symbol_owners *owners, struct text symbol);
 void symbol_owners_finish(struct symbol_owners *owners);
 void symbols_target_findings(const struct symbols_target *target);

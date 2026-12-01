@@ -484,3 +484,114 @@ SYMBOLS_CASES = {
 }
 
 CASES.update(SYMBOLS_CASES)
+
+ARCH = ('[layers]\norder = ["low", "high"]\n[layer.low]\nmodules = ["//core:core"]\n[layer.high]\nmodules = ["//app/**"]\n'
+        '[[edge]]\nfrom = "high"\nto = "low"\nkind = "pure"\n')
+LAYERING_INPUTS = {"architecture": "architecture.toml"}
+APP = fact("//app:app", "c_binary", ["//core:core"], [unit("a.o", undefined=["core_add", "core_sub", "own"], defined=["own"])])
+CORE_LIB = fact(units=[unit(defined=["core_add", "core_sub"])])
+
+
+def layering(architecture=ARCH, documents=None, inputs=None, **extra):
+    files = {"architecture.toml": architecture.encode() if isinstance(architecture, str) else architecture}
+    documents = [CORE_LIB, APP, TEST, CTEST] if documents is None else documents
+    return facts_case("layering", documents, files=files, inputs=dict(LAYERING_INPUTS, **(inputs or {})), **extra)
+
+
+def arch(edges="", layers='[layers]\norder = ["low", "high"]\n[layer.low]\nmodules = ["//core:core"]\n'
+                          '[layer.high]\nmodules = ["//app/**"]\n', extra=""):
+    return layers + extra + edges
+
+
+def edge(source="high", target="low", kind="pure", symbols=None):
+    text = '[[edge]]\nfrom = "%s"\nto = "%s"\nkind = "%s"\n' % (source, target, kind)
+    return text + ("symbols = %s\n" % json.dumps(symbols) if symbols is not None else "")
+
+
+LAYERING_CASES = {
+    "layering-no-architecture": layering(inputs={"architecture": None, "facts": None, "policy": None, "third_party": None}),
+    "layering-no-architecture-with-facts": layering(inputs={"architecture": None}),
+    "layering-facts-null": layering(inputs={"facts": None}),
+    "layering-ok": layering(),
+    "layering-architecture-missing": layering(inputs={"architecture": "nowhere.toml"}),
+    "layering-not-utf8": layering(b"[layers]\norder = [\"\xff\"]\n"),
+    "layering-bad-toml": layering("[layers\n"),
+    "layering-top-extra": layering("zeta = 1\n" + ARCH),
+    "layering-no-layers": layering('[layer.low]\nmodules = []\n'),
+    "layering-layers-extra": layering('[layers]\norder = ["low"]\nx = 1\n'),
+    "layering-order-missing": layering('[layers]\n'),
+    "layering-order-bad": layering('[layers]\norder = ["a b"]\n'),
+    "layering-order-duplicate": layering('[layers]\norder = ["a", "a"]\n'),
+    "layering-order-empty": layering('[layers]\norder = []\n'),
+    "layering-tables-mismatch": layering('[layers]\norder = ["a"]\n[layer.b]\nmodules = []\n'),
+    "layering-tables-not-table": layering('layer = 1\n[layers]\norder = ["a"]\n'),
+    "layering-layer-extra": layering('[layers]\norder = ["a"]\n[layer.a]\nmodules = []\nx = 1\n'),
+    "layering-layer-not-table": layering('[layers]\norder = ["a"]\n[layer]\na = 1\n'),
+    "layering-modules-missing": layering('[layers]\norder = ["a"]\n[layer.a]\n'),
+    "layering-modules-bad": layering('[layers]\norder = ["a"]\n[layer.a]\nmodules = ["//x:y", "x:y", "//x:**"]\n'),
+    "layering-modules-patterns": layering('[layers]\norder = ["a"]\n[layer.a]\nmodules = ["//x:y", "//x:*", "//x/**", "//:*", "///**", "//a.b/c+d:e-f"]\n'),
+    "layering-modules-duplicate": layering('[layers]\norder = ["a"]\n[layer.a]\nmodules = ["//x:*", "//x:*"]\n'),
+    "layering-edge-not-list": layering("edge = 1\n" + arch()),
+    "layering-edge-not-table": layering("edge = [1]\n" + arch()),
+    "layering-edge-extra": layering(arch('[[edge]]\nfrom = "high"\nto = "low"\nkind = "pure"\nwhy = 1\n')),
+    "layering-edge-from-missing": layering(arch('[[edge]]\nto = "low"\nkind = "pure"\n')),
+    "layering-edge-from-number": layering(arch('[[edge]]\nfrom = 1.5\nto = "low"\nkind = "pure"\n')),
+    "layering-edge-from-list": layering(arch('[[edge]]\nfrom = ["high"]\nto = "low"\nkind = "pure"\n')),
+    "layering-edge-to-unknown": layering(arch(edge("high", "middle"))),
+    "layering-edge-kind": layering(arch(edge(kind="fast"))),
+    "layering-edge-kind-missing": layering(arch('[[edge]]\nfrom = "high"\nto = "low"\n')),
+    "layering-edge-symbols-bad": layering(arch(edge(kind="port", symbols=["a b"]))),
+    "layering-edge-symbols-duplicate": layering(arch(edge(kind="port", symbols=["a", "a"]))),
+    "layering-edge-port-empty": layering(arch(edge(kind="port", symbols=[]))),
+    "layering-edge-pure-symbols": layering(arch(edge(kind="pure", symbols=["a"]))),
+    "layering-edge-upward": layering(arch(edge("low", "high"))),
+    "layering-edge-duplicate": layering(arch(edge() + edge("high", "low", "data") + edge())),
+    "layering-edge-second-bad": layering(arch(edge() + edge("x", "low"))),
+    "layering-testkit-bad": layering(ARCH + '[testkit]\nmodules = ["core"]\n'),
+    "layering-testkit-extra": layering(ARCH + '[testkit]\nx = 1\n'),
+    "layering-composition-not-table": layering(ARCH.replace("[layers]", 'composition = []\n[layers]')),
+    "layering-stale": layering(arch(edge() + edge("//app:app", "//gone:x", "data") + edge("//app:app", "low", "data"),
+                                    layers='[layers]\norder = ["low", "high"]\n[layer.low]\nmodules = ["//core:core", "//old:*", '
+                                           '"//old/**"]\n[layer.high]\nmodules = ["//app/**", "//old:*"]\n',
+                                    extra='[testkit]\nmodules = ["//kit:*"]\n[composition]\nmodules = ["//old:*", "//app:*"]\n')),
+    "layering-two-layers": layering(arch(layers='[layers]\norder = ["low", "high"]\n[layer.low]\nmodules = ["//core:core"]\n'
+                                                '[layer.high]\nmodules = ["//core:*"]\n')),
+    "layering-ungoverned": layering(documents=[CORE_LIB, APP, fact("//misc:misc", units=[]), TEST, CTEST,
+                                              fact("//kit:kit", deps=["//core:core"], units=[]),
+                                              fact("gate//third_party/lvgl:lvgl", "c_third_party", units=[]),
+                                              fact("gate//rt:conv", units=[])],
+                                    architecture=ARCH + '[testkit]\nmodules = ["//kit:*"]\n'),
+    "layering-undeclared": layering(arch()),
+    "layering-testkit-dep": layering(arch(edge()) + '[testkit]\nmodules = ["//kit:*"]\n',
+                                     [CORE_LIB, fact("//app:app", "c_binary", ["//core:core", "//kit:kit", "//core:core_test",
+                                                                               "//misc:misc", "gate//ctest:ctest"], [unit("a.o")]),
+                                      fact("//kit:kit", units=[]), fact("//misc:misc", units=[]), TEST, CTEST]),
+    "layering-upward-allowed-by-label": layering(arch(edge("//core:core", "high", "pure")),
+                                                 [fact(deps=["//app:lib"], units=[]), fact("//app:lib", units=[]), TEST, CTEST]),
+    "layering-data-edge": layering(arch(edge(kind="data", symbols=None))),
+    "layering-port-edge": layering(arch(edge(kind="port", symbols=["core_add"]))),
+    "layering-port-and-data": layering(arch(edge(kind="port", symbols=["core_add"]) + edge("//app:app", "//core:core", "data"))),
+    "layering-port-covers": layering(arch(edge(kind="port", symbols=["core_add", "core_sub"]) + edge(kind="data"))),
+    "layering-composition-denied": layering(arch(edge(kind="composition"))),
+    "layering-composition-denied-and-data": layering(arch(edge(kind="composition") + edge(kind="data"))),
+    "layering-composition-allowed": layering(arch(edge(kind="composition"), extra='[composition]\nmodules = ["//app/**"]\n')),
+    "layering-os-headers": layering(arch(edge()), [fact(units=[unit(system_includes=[
+        site("sys/mman.h", line=4), site("stdio.h"), site("pthread.h", line=1), site("unistd.h", "a.c", 1),
+        site("X11/Xlib.h"), site("sysx.h"), site("pthread.h", line=1)])]), APP, TEST, CTEST]),
+    "layering-os-headers-adapter-layer": layering(arch(edge(kind="port", symbols=["core_add"])),
+                                                  [fact(units=[unit(system_includes=[site("unistd.h")])]), APP, TEST, CTEST]),
+    "layering-os-headers-adapter-label": layering(arch(edge("high", "//core:core", "port", ["core_add"])),
+                                                  [fact(units=[unit(system_includes=[site("unistd.h")])]),
+                                                   fact("//app:app", "c_binary", ["//core:core"], [unit("a.o", system_includes=[
+                                                       site("fcntl.h")])]), TEST, CTEST]),
+    "layering-trusted-skipped": layering(arch(edge()), [CORE_LIB, APP, TEST, fact("gate//ctest:ctest", units=[unit(
+        "c.o", system_includes=[site("unistd.h")])])], policy=POLICY),
+    "layering-policy-error": layering(policy="[global\n"),
+    "layering-nested-493": layering("x = " + "[" * 493 + "1" + "]" * 493 + "\n"),
+    "layering-nested-494": layering("x = " + "[" * 494 + "1" + "]" * 494 + "\n"),
+    "layering-tables-328": layering("x = " + "{a = " * 328 + "1" + "}" * 328 + "\n"),
+    "layering-tables-329": layering("x = " + "{a = " * 329 + "1" + "}" * 329 + "\n"),
+    "layering-third-party-error": layering(inputs={"third_party": "nowhere"}),
+}
+
+CASES.update(LAYERING_CASES)

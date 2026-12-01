@@ -1,0 +1,4 @@
+[layers]
+order = ["a"]
+[layer.a]
+modules = ["//x:y", "//x:*", "//x/**", "//:*", "///**", "//a.b/c+d:e-f"]

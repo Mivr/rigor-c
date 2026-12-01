@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"dep\":\"//core:core\",\"kind\":\"data\",\"rule\":\"edge-kind-violation\",\"severity\":\"error\",\"symbol\":\"core_add\",\"target\":\"//app:app\",\"unit\":\"a.o\"},{\"dep\":\"//core:core\",\"kind\":\"data\",\"rule\":\"edge-kind-violation\",\"severity\":\"error\",\"symbol\":\"core_sub\",\"target\":\"//app:app\",\"unit\":\"a.o\"}],\"gate\":\"layering\",\"metadata\":{\"edges\":1,\"modules\":2},\"status\":\"FAIL\"}\n",
+ "stdout": "layering FAIL (2 findings)\n"
+}

@@ -1,0 +1,1 @@
+{"gate": "layering", "inputs": {"architecture": null, "facts": "facts", "policy": "policy/policy.toml", "third_party": "third_party"}, "schema": 1}

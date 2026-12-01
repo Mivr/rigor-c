@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: architecture: [testkit] modules must be a list of valid names",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"layering\",\"metadata\":{\"error\":\"InternalError: architecture: [testkit] modules must be a list of valid names\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

@@ -12,6 +12,8 @@ def _oracle_report_impl(ctx: AnalysisContext) -> list[Provider]:
             ctx.attrs.rigor[RunInfo],
             "--cases",
             ctx.attrs.cases,
+            "--implemented",
+            ctx.attrs.implemented,
             "--work",
             work.as_output(),
             "--report",
@@ -27,6 +29,7 @@ oracle_report = rule(
     attrs = {
         "cases": attrs.source(allow_directory = True),
         "commit": attrs.source(),
+        "implemented": attrs.source(),
         "rigor": attrs.dep(providers = [RunInfo]),
         "runner": attrs.source(),
     },

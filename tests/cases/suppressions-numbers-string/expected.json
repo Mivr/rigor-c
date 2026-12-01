@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: TypeError: unsupported operand type(s) for -: 'str' and 'int'",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"suppressions\",\"metadata\":{\"error\":\"TypeError: unsupported operand type(s) for -: 'str' and 'int'\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

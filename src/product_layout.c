@@ -191,3 +191,10 @@ bool layout_is_gate_excluded(struct arena *arena, const struct layout_globs *alw
     return layout_globs_match(always, glob_split_path(arena, path)) ||
            layout_globs_match(always, glob_split_path(arena, layout_lower(arena, path)));
 }
+
+bool layout_copies(struct arena *arena, const struct product_config *config, const struct layout_globs *always, struct text path)
+{
+    struct path_parts parts = glob_split_path(arena, path);
+    return layout_globs_match(&config->include, parts) && !layout_globs_match(always, parts) &&
+           !layout_globs_match(&config->exclude, parts);
+}

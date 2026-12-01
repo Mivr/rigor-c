@@ -23,23 +23,53 @@ static const struct error_kind error_kinds[] = {
     {EISDIR, "IsADirectoryError"}, {ENOTDIR, "NotADirectoryError"}, {EEXIST, "FileExistsError"},
 };
 
-bool file_os_error(struct arena *arena, int error_number, const char *path, struct failure *failure)
+static const char *error_kind(int error_number)
 {
-    const char *kind = "OSError";
     for (size_t i = 0; i < sizeof error_kinds / sizeof error_kinds[0]; i++) {
         if (error_kinds[i].error_number == error_number) {
-            kind = error_kinds[i].kind;
+            return error_kinds[i].kind;
         }
     }
+    return "OSError";
+}
+
+static void start_os_message(struct buffer *message, int error_number)
+{
+    buffer_add_string(message, "[Errno ");
+    buffer_add_signed(message, error_number);
+    buffer_add_string(message, "] ");
+    buffer_add_string(message, strerror(error_number));
+}
+
+bool file_os_error(struct arena *arena, int error_number, const char *path, struct failure *failure)
+{
     struct buffer message;
     buffer_start(&message, arena);
-    buffer_add_string(&message, "[Errno ");
-    buffer_add_signed(&message, error_number);
-    buffer_add_string(&message, "] ");
-    buffer_add_string(&message, strerror(error_number));
+    start_os_message(&message, error_number);
+    if (path != NULL) {
+        buffer_add_string(&message, ": ");
+        pyrepr_text(&message, text_of(path));
+    }
+    return failure_raise(failure, error_kind(error_number), buffer_text(&message));
+}
+
+struct atomic_write {
+    struct arena *arena;
+    const char *path;
+    char *temporary;
+    struct failure *failure;
+};
+
+static bool rename_error(const struct atomic_write *write, int error_number)
+{
+    struct buffer message;
+    buffer_start(&message, write->arena);
+    start_os_message(&message, error_number);
     buffer_add_string(&message, ": ");
-    pyrepr_text(&message, text_of(path));
-    return failure_raise(failure, kind, buffer_text(&message));
+    pyrepr_text(&message, text_of(write->temporary));
+    buffer_add_string(&message, " -> ");
+    pyrepr_text(&message, text_of(write->path));
+    return failure_raise(write->failure, error_kind(error_number), buffer_text(&message));
 }
 
 enum { READ_CHUNK = 1 << 16 };
@@ -80,15 +110,66 @@ bool file_read(struct arena *arena, const char *path, struct text *contents, str
     return true;
 }
 
-static char *temporary_template(struct arena *arena, const char *path)
+struct path_parts {
+    struct text *parts;
+    size_t count;
+};
+
+static void add_path_part(struct path_parts *kept, struct text part)
 {
-    const char *slash = strrchr(path, '/');
+    if (part.length == 0 || text_is(part, ".")) {
+        return;
+    }
+    if (text_is(part, "..")) {
+        kept->count -= kept->count > 0 ? 1 : 0;
+        return;
+    }
+    kept->parts[kept->count++] = part;
+}
+
+static void split_path(struct text path, struct path_parts *kept)
+{
+    size_t start = 0;
+    for (size_t i = 0; i <= path.length; i++) {
+        if (i == path.length || path.bytes[i] == '/') {
+            struct text part = {path.bytes + start, i - start};
+            add_path_part(kept, part);
+            start = i + 1;
+        }
+    }
+}
+
+static struct text absolute_path(struct arena *arena, const char *path, struct failure *failure)
+{
+    struct text directory = {"", 0};
+    if (path[0] != '/' && !file_current_directory(arena, &directory, failure)) {
+        return (struct text){NULL, 0};
+    }
+    struct buffer joined;
+    buffer_start(&joined, arena);
+    buffer_add_text(&joined, directory);
+    buffer_add_byte(&joined, '/');
+    buffer_add_string(&joined, path);
+    return buffer_text(&joined);
+}
+
+static char *temporary_template(struct arena *arena, const char *path, struct failure *failure)
+{
+    struct text absolute = absolute_path(arena, path, failure);
+    if (absolute.bytes == NULL) {
+        return NULL;
+    }
+    struct path_parts kept = {arena_allocate(arena, (absolute.length + 1) * sizeof *kept.parts), 0};
+    split_path(absolute, &kept);
+    bool two_slashes = path[0] == '/' && path[1] == '/' && path[2] != '/';
     struct buffer name;
     buffer_start(&name, arena);
-    if (slash != NULL) {
-        buffer_add(&name, path, (size_t)(slash - path) + 1);
+    buffer_add_string(&name, two_slashes ? "/" : "");
+    for (size_t i = 0; i + 1 < kept.count; i++) {
+        buffer_add_byte(&name, '/');
+        buffer_add_text(&name, kept.parts[i]);
     }
-    buffer_add_string(&name, ".rigor-XXXXXX");
+    buffer_add_string(&name, "/.rigor-XXXXXX");
     return name.bytes;
 }
 
@@ -105,24 +186,42 @@ static bool write_all(int descriptor, struct text contents)
     return true;
 }
 
+static bool fill_temporary(const struct atomic_write *write, int descriptor, struct text contents)
+{
+    if (!write_all(descriptor, contents)) {
+        int problem = errno;
+        close(descriptor);
+        return file_os_error(write->arena, problem, NULL, write->failure);
+    }
+    if (fchmod(descriptor, 0644) != 0) {
+        int problem = errno;
+        close(descriptor);
+        return file_os_error(write->arena, problem, write->temporary, write->failure);
+    }
+    if (close(descriptor) != 0) {
+        return file_os_error(write->arena, errno, NULL, write->failure);
+    }
+    return true;
+}
+
 bool file_write_atomic(struct arena *arena, const char *path, struct text contents, struct failure *failure)
 {
-    char *temporary = temporary_template(arena, path);
-    int descriptor = mkstemp(temporary);
+    struct atomic_write write = {arena, path, temporary_template(arena, path, failure), failure};
+    if (write.temporary == NULL) {
+        return false;
+    }
+    int descriptor = mkstemp(write.temporary);
     if (descriptor < 0) {
-        return file_os_error(arena, errno, temporary, failure);
+        return file_os_error(arena, errno, write.temporary, failure);
     }
-    bool written = write_all(descriptor, contents) && fchmod(descriptor, 0644) == 0;
-    int problem = written ? 0 : errno;
-    if (close(descriptor) != 0 && problem == 0) {
-        problem = errno;
+    if (!fill_temporary(&write, descriptor, contents)) {
+        unlink(write.temporary);
+        return false;
     }
-    if (problem == 0 && rename(temporary, path) != 0) {
-        problem = errno;
-    }
-    if (problem != 0) {
-        unlink(temporary);
-        return file_os_error(arena, problem, path, failure);
+    if (rename(write.temporary, path) != 0) {
+        int problem = errno;
+        unlink(write.temporary);
+        return rename_error(&write, problem);
     }
     return true;
 }

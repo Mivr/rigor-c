@@ -4,6 +4,7 @@ oracle_report(
     name = "report",
     cases = "judges",
     commit = "GATE_COMMIT",
+    implemented = "IMPLEMENTED",
     rigor = "//src:rigor",
     runner = "run.py",
 )

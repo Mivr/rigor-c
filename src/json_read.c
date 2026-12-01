@@ -10,7 +10,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum { MAX_DEPTH = 980 };
+enum { MAX_DEPTH = 9997, PAIRS_HOOK_DEPTH = 2 };
 
 struct keyed_index {
     struct text key;
@@ -106,6 +106,14 @@ static bool next_separator(struct json_reader *reader, char closing, bool *close
     return true;
 }
 
+static bool call_pairs_hook(struct json_reader *reader, struct json_value *object)
+{
+    if (reader->depth + PAIRS_HOOK_DEPTH > MAX_DEPTH) {
+        return failure_raise(reader->failure, "RecursionError", text_of("maximum recursion depth exceeded"));
+    }
+    return check_duplicates(reader, object);
+}
+
 static bool read_object_members(struct json_reader *reader, struct json_value *object)
 {
     bool closed = json_reader_looking_at(reader, '}');
@@ -117,7 +125,7 @@ static bool read_object_members(struct json_reader *reader, struct json_value *o
             return false;
         }
     }
-    return check_duplicates(reader, object);
+    return call_pairs_hook(reader, object);
 }
 
 static bool read_array_items(struct json_reader *reader, struct json_value *array)

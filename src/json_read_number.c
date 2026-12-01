@@ -57,6 +57,22 @@ static bool read_exponent(struct json_reader *reader)
     return true;
 }
 
+enum { PYTHON_INT_MAX_STR_DIGITS = 4300 };
+
+bool json_integer_digits_fit(struct arena *arena, struct text digits, struct failure *failure)
+{
+    size_t count = digits.length > 0 && digits.bytes[0] == '-' ? digits.length - 1 : digits.length;
+    if (count <= PYTHON_INT_MAX_STR_DIGITS) {
+        return true;
+    }
+    struct buffer message;
+    buffer_start(&message, arena);
+    buffer_add_string(&message, "Exceeds the limit (4300 digits) for integer string conversion: value has ");
+    buffer_add_unsigned(&message, count);
+    buffer_add_string(&message, " digits; use sys.set_int_max_str_digits() to increase the limit");
+    return failure_raise(failure, "ValueError", buffer_text(&message));
+}
+
 struct json_value *json_integer_from_digits(struct arena *arena, struct text digits)
 {
     bool negative = digits.length > 0 && digits.bytes[0] == '-';
@@ -103,6 +119,9 @@ static enum read_outcome read_number(struct json_reader *reader, struct json_val
     bool has_exponent = read_exponent(reader);
     struct text spelling = {reader->input.bytes + start, reader->offset - start};
     if (!has_fraction && !has_exponent) {
+        if (!json_integer_digits_fit(reader->arena, spelling, reader->failure)) {
+            return READ_FAILED;
+        }
         *value = json_integer_from_digits(reader->arena, spelling);
         return READ_DONE;
     }

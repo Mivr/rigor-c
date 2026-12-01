@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: RecursionError: TOML key has more than the allowed 1000 parts",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"contract\",\"metadata\":{\"error\":\"RecursionError: TOML key has more than the allowed 1000 parts\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

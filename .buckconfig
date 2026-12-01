@@ -18,6 +18,10 @@
 [project]
   ignore = .git, buck-out
 
+# The golden cases under oracle/judges hold product BUCK files as plain data, so a package here is a TARGETS file.
+[buildfile]
+  name = TARGETS
+
 [build]
   execution_platforms = toolchains//:platforms
 

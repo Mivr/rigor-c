@@ -1,0 +1,9 @@
+load("//rules:oracle.bzl", "oracle_report")
+
+oracle_report(
+    name = "report",
+    cases = "judges",
+    commit = "GATE_COMMIT",
+    rigor = "//src:rigor",
+    runner = "run.py",
+)

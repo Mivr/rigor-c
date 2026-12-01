@@ -94,3 +94,33 @@ struct text_set text_set_of_literals(struct arena *arena, const char *const *lit
     text_set_build(arena, items, count, &result);
     return result;
 }
+
+struct indexed_text {
+    struct text value;
+    size_t index;
+};
+
+static int compare_indexed(const void *left, const void *right)
+{
+    const struct indexed_text *first = left;
+    const struct indexed_text *second = right;
+    int order = text_compare(first->value, second->value);
+    return order != 0 ? order : (first->index > second->index) - (first->index < second->index);
+}
+
+size_t text_first_repeat(struct arena *arena, const struct text *items, size_t count)
+{
+    struct indexed_text *sorted = arena_allocate(arena, (count + 1) * sizeof *sorted);
+    for (size_t i = 0; i < count; i++) {
+        sorted[i].value = items[i];
+        sorted[i].index = i;
+    }
+    qsort(sorted, count, sizeof *sorted, compare_indexed);
+    size_t first = count;
+    for (size_t i = 1; i < count; i++) {
+        if (text_equal(sorted[i].value, sorted[i - 1].value) && sorted[i].index < first) {
+            first = sorted[i].index;
+        }
+    }
+    return first;
+}

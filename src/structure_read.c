@@ -186,34 +186,13 @@ static bool load_entries(struct facts_reader *reader, const char *directory, con
     return true;
 }
 
-struct labelled_index {
-    struct text label;
-    size_t index;
-};
-
-static int compare_indexed(const void *left, const void *right)
-{
-    const struct labelled_index *first = left;
-    const struct labelled_index *second = right;
-    int order = text_compare(first->label, second->label);
-    return order != 0 ? order : (first->index > second->index) - (first->index < second->index);
-}
-
 static size_t first_duplicate(struct arena *arena, const struct structure_set *set)
 {
-    struct labelled_index *sorted = arena_allocate(arena, (set->count + 1) * sizeof *sorted);
+    struct text *labels = arena_allocate(arena, (set->count + 1) * sizeof *labels);
     for (size_t i = 0; i < set->count; i++) {
-        sorted[i].label = set->items[i].label;
-        sorted[i].index = i;
+        labels[i] = set->items[i].label;
     }
-    qsort(sorted, set->count, sizeof *sorted, compare_indexed);
-    size_t first = set->count;
-    for (size_t i = 1; i < set->count; i++) {
-        if (text_equal(sorted[i].label, sorted[i - 1].label) && sorted[i].index < first) {
-            first = sorted[i].index;
-        }
-    }
-    return first;
+    return text_first_repeat(arena, labels, set->count);
 }
 
 static bool second_file(struct facts_reader *reader, const struct loaded *loaded, size_t index)

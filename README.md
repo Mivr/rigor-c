@@ -3,7 +3,7 @@
 A C rewrite of the judges of [c-rigor-gate](https://github.com/Mivr/c-rigor-gate) (`rigor judge GATE --inputs
 MANIFEST --out RESULT`), one gate at a time, byte for byte against the Python gate's golden cases (`oracle/`).
 Implemented: `build`, `contract`, `semantic-suppressions`, `symbols`, `layering`, `tests-stub`, `tests-release`,
-`tests-san`, `tests-msan`, `tests-tsan`, `mode-divergence`. A gate that is not implemented yet exits 3 and leaves no
+`tests-san`, `tests-msan`, `tests-tsan`, `mode-divergence`, `buckfiles`. A gate that is not implemented yet exits 3 and leaves no
 result file (a stale one is removed): judge it with the Python gate.
 
 - Build on the RE farm with the pinned LLVM 19 and sysroot: `buck2 build //src:rigor` (`--target-platforms

@@ -13,6 +13,7 @@ struct utf8_problem {
 
 bool utf8_find_problem(struct text input, struct utf8_problem *problem);
 size_t utf8_valid_length(struct text input, size_t offset);
+size_t utf8_invalid_length(struct text input, size_t offset);
 unsigned long utf8_decode(struct text input, size_t offset, size_t *length);
 size_t utf8_encode(unsigned long code_point, char *out);
 size_t utf8_count_code_points(struct text input, size_t end);

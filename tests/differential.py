@@ -23,7 +23,8 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.dont_write_bytecode = True
 sys.path.insert(0, HERE)
-import differential_facts  # noqa: E402  (a sibling module: python3 -I leaves the script's directory off sys.path)
+import differential_buckfiles  # noqa: E402  (a sibling module: python3 -I leaves the script's directory off sys.path)
+import differential_facts  # noqa: E402
 import differential_modes  # noqa: E402
 import differential_tests  # noqa: E402
 STATUS_OK = {"query": "ok", "targets": ["//a:t"], "modes": {"release": {"exit_code": 0, "outcomes": [["//a:t", "built"]]},
@@ -218,6 +219,7 @@ CASES = {
 CASES.update(differential_facts.CASES)
 CASES.update(differential_tests.CASES)
 CASES.update(differential_modes.CASES)
+CASES.update(differential_buckfiles.CASES)
 
 
 def render(value, case_dir, work):

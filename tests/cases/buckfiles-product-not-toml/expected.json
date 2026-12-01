@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: TOMLDecodeError: Invalid value (at line 1, column 8)",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"buckfiles\",\"metadata\":{\"error\":\"TOMLDecodeError: Invalid value (at line 1, column 8)\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

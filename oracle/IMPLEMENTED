@@ -9,3 +9,4 @@ tests-san
 tests-msan
 tests-tsan
 mode-divergence
+buckfiles

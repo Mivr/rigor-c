@@ -85,6 +85,13 @@ size_t utf8_valid_length(struct text input, size_t offset)
     return check_sequence(input, offset, &ignored);
 }
 
+size_t utf8_invalid_length(struct text input, size_t offset)
+{
+    struct utf8_problem problem;
+    check_sequence(input, offset, &problem);
+    return problem.end - offset;
+}
+
 unsigned long utf8_decode(struct text input, size_t offset, size_t *length)
 {
     unsigned char lead = byte_at(input, offset);

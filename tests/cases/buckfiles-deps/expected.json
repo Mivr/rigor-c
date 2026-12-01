@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"line\":10,\"path\":\"core/BUCK\",\"rule\":\"bad-argument\",\"severity\":\"error\",\"why\":\"dep\"},{\"line\":11,\"path\":\"core/BUCK\",\"rule\":\"bad-argument\",\"severity\":\"error\",\"why\":\"dep\"},{\"line\":12,\"path\":\"core/BUCK\",\"rule\":\"bad-argument\",\"severity\":\"error\",\"why\":\"test-only-dep\"},{\"line\":13,\"path\":\"core/BUCK\",\"rule\":\"bad-argument\",\"severity\":\"error\",\"why\":\"dep\"},{\"line\":2,\"path\":\"core/BUCK\",\"rule\":\"bad-argument\",\"severity\":\"error\",\"why\":\"dep\"},{\"line\":4,\"path\":\"core/BUCK\",\"rule\":\"bad-argument\",\"severity\":\"error\",\"why\":\"test-only-dep\"},{\"line\":7,\"path\":\"core/BUCK\",\"rule\":\"bad-argument\",\"severity\":\"error\",\"why\":\"dep\"},{\"line\":8,\"path\":\"core/BUCK\",\"rule\":\"bad-argument\",\"severity\":\"error\",\"why\":\"dep\"},{\"line\":9,\"path\":\"core/BUCK\",\"rule\":\"bad-argument\",\"severity\":\"error\",\"why\":\"dep\"},{\"path\":\"app/**\",\"reason\":\"no file at the product head matches this include\",\"rule\":\"stale-include\",\"severity\":\"error\"}],\"gate\":\"buckfiles\",\"metadata\":{\"files\":3},\"status\":\"FAIL\"}\n",
+ "stdout": "buckfiles FAIL (10 findings)\n"
+}

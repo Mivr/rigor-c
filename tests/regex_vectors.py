@@ -33,6 +33,11 @@ FULL = [
     r"a(b|bc)*?c",
     r"(ab|a)(bc|c)?d",
     r"[^/]*x.y",
+    r"(:[A-Za-z0-9_.+-]+|//[A-Za-z0-9_./+-]*:[A-Za-z0-9_.+-]+)",
+    r":[A-Za-z0-9.+-][A-Za-z0-9_.+-]*",
+    r"(__bin|__shard[0-9]+|__soak|__facts_unit|_facts|_facts_san|_facts_msan|_facts_tsan)?",
+    r"src/([A-Za-z0-9_+-]+|[A-Za-z0-9_+-]*\*[A-Za-z0-9_+-]*)\.[ch]",
+    r"[a-z0-9][a-z0-9-]*",
 ]
 MATCH = [
     r"[0-9]+ of [0-9]+ checks failed(;|$)",

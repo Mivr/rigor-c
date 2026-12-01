@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: TypeError: expected string or bytes-like object, got 'NoneType'",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"tests-msan\",\"metadata\":{\"error\":\"TypeError: expected string or bytes-like object, got 'NoneType'\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

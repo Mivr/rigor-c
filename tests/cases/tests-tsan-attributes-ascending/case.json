@@ -1,0 +1,1 @@
+{"dirs": ["release", "results"], "extra": null, "gate": "tests-tsan", "inputs_path": null, "out": null, "root": "@CASE@"}

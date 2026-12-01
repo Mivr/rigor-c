@@ -1,0 +1,1 @@
+{"gate": "tests-msan", "inputs": {"approvals": "approvals.resolved.json", "expected": "expected-tests.json", "plan": "plan.json", "release": "release", "results": "results", "task": "TASK.toml"}, "schema": 1}

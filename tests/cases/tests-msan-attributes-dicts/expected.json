@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: TypeError: '<' not supported between instances of 'dict' and 'dict'",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"tests-msan\",\"metadata\":{\"error\":\"TypeError: '<' not supported between instances of 'dict' and 'dict'\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

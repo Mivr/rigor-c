@@ -4,6 +4,7 @@
 #include "buffer.h"
 #include "directory.h"
 #include "file_io.h"
+#include "pyvalue.h"
 #include "test_ids.h"
 #include "tests_gate.h"
 #include "utf8.h"
@@ -11,6 +12,11 @@
 #include <string.h>
 
 static const char prerequisite[] = "the RE worker must allow personality(ADDR_NO_RANDOMIZE) (docs/toolchain.md, The farm prerequisite)";
+
+enum attribute_position {
+    ATTRIBUTE_MODULE,
+    ATTRIBUTE_THREADS
+};
 
 struct sanitizer_plan {
     const char *mode;
@@ -23,14 +29,14 @@ struct sanitizer_plan {
     bool *chosen;
 };
 
-static bool refuse_label(struct judge_context *context, const struct json_value *label)
+static bool refuse_labels(struct judge_context *context, const struct json_value *items)
 {
-    struct buffer message;
-    buffer_start(&message, context->arena);
-    buffer_add_string(&message, "expected string or bytes-like object, got '");
-    buffer_add_string(&message, json_type_name(label));
-    buffer_add_byte(&message, '\'');
-    return failure_raise(context->failure, "TypeError", buffer_text(&message));
+    struct json_value **sorted = arena_allocate(context->arena, (items->count + 1) * sizeof *sorted);
+    memcpy(sorted, items->items, items->count * sizeof *sorted);
+    if (!pyvalue_sort(judge_access(context), sorted, items->count)) {
+        return false;
+    }
+    return pyaccess_raise_typed(judge_access(context), "expected string or bytes-like object, got '", sorted[0], "'");
 }
 
 static bool sorted_labels(struct judge_context *context, struct sanitizer_plan *plan)
@@ -44,12 +50,19 @@ static bool sorted_labels(struct judge_context *context, struct sanitizer_plan *
     plan->count = items->count;
     for (size_t i = 0; i < items->count; i++) {
         if (items->items[i]->kind != JSON_STRING) {
-            return refuse_label(context, items->items[i]);
+            return refuse_labels(context, items);
         }
         plan->labels[i] = items->items[i]->string;
     }
     text_sort(plan->labels, plan->count);
     return true;
+}
+
+static bool kept_in_name(unsigned long code_point)
+{
+    bool letter = (code_point | 32) >= 'a' && (code_point | 32) <= 'z';
+    bool digit = code_point >= '0' && code_point <= '9';
+    return letter || digit || code_point == '_' || code_point == '.' || code_point == '-';
 }
 
 static struct text result_file_name(struct arena *arena, size_t index, struct text label)
@@ -63,9 +76,7 @@ static struct text result_file_name(struct arena *arena, size_t index, struct te
     while (offset < label.length) {
         size_t length = 1;
         unsigned long code_point = utf8_decode(label, offset, &length);
-        bool kept = code_point < 128 && (strchr("_.-", (int)code_point) != NULL || (code_point >= '0' && code_point <= '9') ||
-                                         ((code_point | 32) >= 'a' && (code_point | 32) <= 'z'));
-        buffer_add_byte(&name, kept ? (char)code_point : '_');
+        buffer_add_byte(&name, kept_in_name(code_point) ? (char)code_point : '_');
         offset += length;
     }
     buffer_add_string(&name, ".jsonl");
@@ -124,32 +135,31 @@ static bool attribute(struct judge_context *context, const struct sanitizer_plan
 {
     struct pyaccess access = judge_access(context);
     struct json_value *pair = NULL;
-    const char *label = arena_copy(context->arena, plan->labels[index].bytes, plan->labels[index].length);
-    return pyaccess_key(access, plan->attributes, label, &pair) && pyaccess_index(access, pair, plan->threads ? 1 : 0, value);
+    return pyaccess_key_text(access, plan->attributes, plan->labels[index], &pair) &&
+           pyaccess_index(access, pair, plan->threads ? ATTRIBUTE_THREADS : ATTRIBUTE_MODULE, value);
 }
 
-static bool refuse_blockers(struct judge_context *context, const struct json_value *blockers, const struct json_value *key)
+static bool refuse_blockers(struct judge_context *context, const struct json_value *blockers)
 {
     struct buffer message;
     buffer_start(&message, context->arena);
-    bool hashable = key == NULL || (key->kind != JSON_ARRAY && key->kind != JSON_OBJECT);
-    buffer_add_string(&message, hashable ? "'" : "unhashable type: '");
-    buffer_add_string(&message, json_type_name(hashable ? blockers : key));
-    buffer_add_string(&message, hashable ? "' object has no attribute 'get'" : "'");
-    return failure_raise(context->failure, hashable ? "AttributeError" : "TypeError", buffer_text(&message));
+    buffer_add_byte(&message, '\'');
+    buffer_add_string(&message, json_type_name(blockers));
+    buffer_add_string(&message, "' object has no attribute 'get'");
+    return failure_raise(context->failure, "AttributeError", buffer_text(&message));
 }
 
 static bool msan_scope(struct judge_context *context, struct sanitizer_plan *plan, const struct json_value *blockers, size_t index)
 {
     struct json_value *module = NULL;
     if (blockers->kind != JSON_OBJECT) {
-        return refuse_blockers(context, blockers, NULL);
+        return refuse_blockers(context, blockers);
     }
     if (!attribute(context, plan, index, &module)) {
         return false;
     }
     if (module->kind == JSON_ARRAY || module->kind == JSON_OBJECT) {
-        return refuse_blockers(context, blockers, module);
+        return pyaccess_raise_typed(judge_access(context), "unhashable type: '", module, "'");
     }
     struct json_value *library = module->kind == JSON_STRING ? json_get(blockers, module->string) : NULL;
     plan->chosen[index] = library == NULL || library->kind == JSON_NULL;
@@ -185,12 +195,19 @@ static bool scope(struct judge_context *context, struct sanitizer_plan *plan, si
 
 static struct text_set wanted_ids(struct arena *arena, const struct sanitizer_plan *plan, const struct text_set *expected)
 {
-    struct text_set covered = {NULL, 0};
+    size_t total = 0;
     for (size_t i = 0; i < plan->count; i++) {
-        if (plan->chosen[i] == plan->threads) {
-            covered = text_set_join(arena, &covered, &plan->ids[i]);
+        total += plan->chosen[i] == plan->threads ? plan->ids[i].count : 0;
+    }
+    struct text *names = arena_allocate(arena, (total + 1) * sizeof *names);
+    struct text_set covered = {names, 0};
+    for (size_t i = 0; i < plan->count; i++) {
+        if (plan->chosen[i] == plan->threads && plan->ids[i].count > 0) {
+            memcpy(names + covered.count, plan->ids[i].items, plan->ids[i].count * sizeof *names);
+            covered.count += plan->ids[i].count;
         }
     }
+    text_set_build(arena, names, covered.count, &covered);
     return plan->threads ? text_set_meet(arena, expected, &covered) : text_set_minus(arena, expected, &covered);
 }
 

@@ -1,6 +1,6 @@
 {
- "exit": 2,
- "internal_error": "rigor: internal error: KeyError: 'startup'",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"tests-msan\",\"metadata\":{\"error\":\"KeyError: 'startup'\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"mode\":\"msan\",\"rule\":\"build-failed\",\"severity\":\"error\",\"target\":\"x\"}],\"gate\":\"tests-msan\",\"metadata\":{\"exit_code\":1,\"mode\":\"msan\",\"targets\":[\"root//a:a_results\",\"root//b:b_results\"]},\"status\":\"FAIL\"}\n",
+ "stdout": "tests-msan FAIL (1 findings)\n"
 }

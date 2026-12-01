@@ -12,7 +12,8 @@ exits 3 and leaves no result file (a stale one is removed): judge it with the Py
   on the farm. The JSON and TOML readers and the canonical JSON writer are checked against vectors recorded from the
   Python gate's `jsonio` and `tomllib` (`tests/json_vectors.py`, `tests/toml_vectors.py`), error messages included. The
   small regular-expression engine (`src/regex.c`: the subset of Python's `re` the judges' patterns use, no third-party
-  library) is checked against Python's `re` on generated inputs (`tests/regex_vectors.py`).
+  library) is checked against Python's `re` on generated inputs (`tests/regex_vectors.py`); it refuses to compile
+  anything outside that subset (`^`, `\A`, `\Z`, `\b`, a repeated `$`, a repeated group, class escapes, flags, ...).
 - Edge cases: `tests/differential.py` records malformed manifests, refused roles and outputs, odd statuses, contracts
   and git facts, malformed facts, policies and third-party lists (`tests/differential_facts.py`), and internal errors
   from the Python gate (`tests/cases/`), and replays them against rigor-c: exit code, stdout, the internal-error line
@@ -22,3 +23,11 @@ exits 3 and leaves no result file (a stale one is removed): judge it with the Py
   `oracle/refresh.sh GATE_CHECKOUT [COMMIT]`). `python3 -I oracle/run.py --rigor BIN --report FILE` (or `buck2 build
   //oracle:report`) runs every case: implemented gates must match byte for byte and by exit code, the rest must
   refuse, and every gate listed in `oracle/IMPLEMENTED` must be judged. The report lists implemented and pending gates.
+- Known divergences from the Python gate (3.12.14):
+  - TOML dates and times, and hex, octal or binary integers beyond 64 bits, are refused with `NotImplementedError`.
+  - TOML nesting: the reader counts tomllib's Python frames from the depth each file is parsed at (`TASK.toml` and the
+    policy at the `contract` judge's, `ram-budget.toml` two frames deeper). A syntax error
+    within a frame or two of that limit is reported as the `TOMLDecodeError`, where Python runs out of frames while
+    raising it and reports `RecursionError`.
+  - File names that are not UTF-8 (a facts or results directory entry, `--root`) and lone surrogates or NUL in manifest
+    paths: Python's `surrogateescape` names, their sort order and the `backslashreplace` of stderr are not reproduced.

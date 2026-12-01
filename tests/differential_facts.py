@@ -600,6 +600,7 @@ LAYERING_CASES = {
     "layering-policy-error": layering(policy="[global\n"),
     "layering-nested-493": layering("x = " + "[" * 493 + "1" + "]" * 493 + "\n"),
     "layering-nested-494": layering("x = " + "[" * 494 + "1" + "]" * 494 + "\n"),
+    "layering-big-integer-limit": layering("x = " + "1" * 4301 + "\n"),
     "layering-tables-328": layering("x = " + "{a = " * 328 + "1" + "}" * 328 + "\n"),
     "layering-tables-329": layering("x = " + "{a = " * 329 + "1" + "}" * 329 + "\n"),
     "layering-third-party-error": layering(inputs={"third_party": "nowhere"}),

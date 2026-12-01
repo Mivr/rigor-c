@@ -26,7 +26,7 @@ exits 3 and leaves no result file (a stale one is removed): judge it with the Py
 - Known divergences from the Python gate (3.12.14):
   - TOML dates and times, and hex, octal or binary integers beyond 64 bits, are refused with `NotImplementedError`.
   - TOML nesting: the reader counts tomllib's Python frames from the depth each file is parsed at (`TASK.toml` and the
-    policy at the `contract` judge's, `ram-budget.toml` two frames deeper). A syntax error
+    policy at the `contract` judge's, `architecture.toml` one frame deeper, `ram-budget.toml` two). A syntax error
     within a frame or two of that limit is reported as the `TOMLDecodeError`, where Python runs out of frames while
     raising it and reports `RecursionError`.
   - File names that are not UTF-8 (a facts or results directory entry, `--root`) and lone surrogates or NUL in manifest

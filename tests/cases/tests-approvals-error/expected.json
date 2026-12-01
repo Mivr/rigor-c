@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: resolving failed: ssh-keygen",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"tests-release\",\"metadata\":{\"error\":\"InternalError: resolving failed: ssh-keygen\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

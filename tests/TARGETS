@@ -29,5 +29,5 @@ python_check(
     name = "differential",
     script = "differential.py",
     args = ["run", "--rigor", "$(location //src:rigor)", "tests/cases"],
-    data = ["cases", "differential_facts.py"],
+    data = ["cases", "differential_facts.py", "differential_tests.py"],
 )

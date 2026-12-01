@@ -1,0 +1,1 @@
+{"attributes": {"root//a:a_results": ["m", 1], "root//b:b_results": ["n", ""]}, "blockers": {}, "build": {"exit_code": 0, "outcomes": [["root//a:a_results", "built"]], "startup": false}}

@@ -1,0 +1,6 @@
+{
+ "exit": 0,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"id\":\"b/y\",\"rule\":\"unexpected-test\",\"severity\":\"info\"}],\"gate\":\"tests-tsan\",\"metadata\":{\"approvals_used\":[],\"exit_code\":0,\"expected_count\":1,\"mode\":\"tsan\",\"result_files\":[\"t.jsonl\"],\"targets\":[\"root//a:a_results\"]},\"status\":\"PASS\"}\n",
+ "stdout": "tests-tsan PASS (1 findings)\n"
+}

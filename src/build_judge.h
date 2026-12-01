@@ -4,5 +4,6 @@
 #include "judge.h"
 
 bool build_judge(struct judge_context *context);
+bool build_mode_findings(struct judge_context *context, const char *mode, const struct json_value *entry, size_t *found);
 
 #endif

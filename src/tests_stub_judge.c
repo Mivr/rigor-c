@@ -6,6 +6,7 @@
 #include "json_read.h"
 #include "pyrepr.h"
 #include "results.h"
+#include "test_ids.h"
 #include "text_set.h"
 
 #include <stdlib.h>
@@ -31,7 +32,6 @@ struct stub_inputs {
     struct text_set expected;
     struct text_set previous;
     struct regex patterns[KIND_PATTERN_COUNT];
-    struct regex test_id;
 };
 
 static bool fail_path(struct judge_context *context, const char *before, const char *path, const char *after)
@@ -42,61 +42,6 @@ static bool fail_path(struct judge_context *context, const char *before, const c
     buffer_add_string(&message, path);
     buffer_add_string(&message, after);
     return judge_internal_error(context, buffer_text(&message));
-}
-
-static bool read_ids(struct judge_context *context, const char *path, struct json_value **document)
-{
-    struct text bytes;
-    struct failure inner;
-    failure_clear(&inner);
-    if (!file_read(context->arena, path, &bytes, context->failure)) {
-        return false;
-    }
-    if (json_parse(context->arena, bytes, document, &inner)) {
-        return true;
-    }
-    if (strcmp(inner.kind, "RecursionError") == 0) {
-        return failure_raise(context->failure, inner.kind, inner.message);
-    }
-    struct buffer message;
-    buffer_start(&message, context->arena);
-    buffer_add_string(&message, path);
-    buffer_add_string(&message, " is not valid JSON: ");
-    buffer_add_text(&message, inner.message);
-    return judge_internal_error(context, buffer_text(&message));
-}
-
-static bool bad_id(struct judge_context *context, const char *path, const struct json_value *value)
-{
-    struct buffer message;
-    buffer_start(&message, context->arena);
-    buffer_add_string(&message, path);
-    buffer_add_string(&message, ": bad test id ");
-    pyrepr_value(&message, value);
-    return judge_internal_error(context, buffer_text(&message));
-}
-
-static bool id_list(struct judge_context *context, const struct stub_inputs *inputs, const char *path, struct text_set *ids)
-{
-    struct json_value *document = NULL;
-    if (!read_ids(context, path, &document)) {
-        return false;
-    }
-    const struct json_value *list = json_get_literal(document, "ids");
-    if (document->kind != JSON_OBJECT || document->count != 1 || list == NULL) {
-        return fail_path(context, "", path, " must be an object with exactly the key 'ids'");
-    }
-    if (list->kind != JSON_ARRAY) {
-        return fail_path(context, "", path, ": 'ids' must be a list");
-    }
-    struct text *items = arena_allocate(context->arena, (list->count + 1) * sizeof *items);
-    for (size_t i = 0; i < list->count; i++) {
-        if (!results_test_id(&inputs->test_id, list->items[i])) {
-            return bad_id(context, path, list->items[i]);
-        }
-        items[i] = list->items[i]->string;
-    }
-    return text_set_build(context->arena, items, list->count, ids) || fail_path(context, "", path, ": duplicate test ids");
 }
 
 static enum fail_kind fail_kind(const struct stub_inputs *inputs, const struct json_value *reason)
@@ -259,7 +204,18 @@ static bool compile_patterns(struct arena *arena, struct stub_inputs *inputs)
             return false;
         }
     }
-    return results_compile_test_id(arena, &inputs->test_id);
+    return true;
+}
+
+static bool load_mode(struct judge_context *context, struct stub_inputs *inputs, size_t mode)
+{
+    struct results_files files;
+    if (!judge_path(context, modes[mode], &inputs->paths[RELEASE_PATH + mode]) ||
+        !results_parse_directory(context->arena, inputs->paths[RELEASE_PATH + mode], &files, context->failure)) {
+        return false;
+    }
+    inputs->results[mode] = results_flatten(context->arena, &files);
+    return true;
 }
 
 static bool load_results(struct judge_context *context, struct stub_inputs *inputs)
@@ -271,8 +227,7 @@ static bool load_results(struct judge_context *context, struct stub_inputs *inpu
         return judge_internal_error(context, text_of("role test-author needs expected-tests.previous.json next to product.toml"));
     }
     for (size_t mode = 0; mode < STUB_MODE_COUNT; mode++) {
-        if (!judge_path(context, modes[mode], &inputs->paths[RELEASE_PATH + mode]) ||
-            !results_parse_directory(context->arena, inputs->paths[RELEASE_PATH + mode], &inputs->results[mode], context->failure)) {
+        if (!load_mode(context, inputs, mode)) {
             return false;
         }
     }
@@ -282,8 +237,8 @@ static bool load_results(struct judge_context *context, struct stub_inputs *inpu
     if (!file_is_regular(inputs->paths[EXPECTED_PATH])) {
         return fail_path(context, "missing ", inputs->paths[EXPECTED_PATH], "");
     }
-    return id_list(context, inputs, inputs->paths[EXPECTED_PATH], &inputs->expected) &&
-           id_list(context, inputs, inputs->paths[PREVIOUS_PATH], &inputs->previous);
+    return test_ids_load(context, inputs->paths[EXPECTED_PATH], &inputs->expected) &&
+           test_ids_load(context, inputs->paths[PREVIOUS_PATH], &inputs->previous);
 }
 
 static bool both_modes(const struct judge_context *context)

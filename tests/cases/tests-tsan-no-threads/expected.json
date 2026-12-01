@@ -1,0 +1,6 @@
+{
+ "exit": 0,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"rule\":\"no-threaded-tests\",\"severity\":\"info\"}],\"gate\":\"tests-tsan\",\"metadata\":{\"mode\":\"tsan\",\"targets\":[]},\"status\":\"PASS\"}\n",
+ "stdout": "tests-tsan PASS (1 findings)\n"
+}

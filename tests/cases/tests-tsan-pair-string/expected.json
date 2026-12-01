@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"id\":\"a/x\",\"rule\":\"unexpected-test\",\"severity\":\"info\"},{\"id\":\"b/y\",\"rule\":\"unexpected-test\",\"severity\":\"info\"},{\"rule\":\"expected-empty\",\"severity\":\"error\"}],\"gate\":\"tests-tsan\",\"metadata\":{\"approvals_used\":[],\"exit_code\":0,\"expected_count\":0,\"mode\":\"tsan\",\"result_files\":[\"t.jsonl\"],\"targets\":[\"root//a:a_results\"]},\"status\":\"FAIL\"}\n",
+ "stdout": "tests-tsan FAIL (3 findings)\n"
+}

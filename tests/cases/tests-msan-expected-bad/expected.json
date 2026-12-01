@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: @CASE@/expected-tests.json: bad test id 'bad'",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"tests-msan\",\"metadata\":{\"error\":\"InternalError: @CASE@/expected-tests.json: bad test id 'bad'\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

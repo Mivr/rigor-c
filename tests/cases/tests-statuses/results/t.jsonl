@@ -1,0 +1,11 @@
+{"id": "a/x", "status": "fail", "asserts": 2, "reason": "1 of 2 checks failed"}
+{"id": "a/y", "status": "pass", "asserts": 0}
+{"id": "a/z", "status": "skip", "asserts": 2, "reason": "1 of 2 checks failed"}
+{"id": "a/v", "status": "pass", "asserts": 2}
+{"id": "a/v", "status": "pass", "asserts": 2}
+{"id": "b/pass", "status": "pass", "asserts": 2}
+{"id": "b/fail", "status": "fail", "asserts": 2, "reason": "1 of 2 checks failed"}
+{"id": "b/skip", "status": "skip", "asserts": 2, "reason": "1 of 2 checks failed"}
+{"id": "b/dup", "status": "fail", "asserts": 2, "reason": "1 of 2 checks failed"}
+{"id": "b/dup", "status": "pass", "asserts": 2}
+{"summary": {"total": 10, "passed": 5}}

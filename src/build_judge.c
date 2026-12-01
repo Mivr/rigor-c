@@ -50,38 +50,41 @@ static bool judge_outcome(struct judge_context *context, const char *mode, const
     return refuse_outcome(context, label, outcome);
 }
 
-static bool record_exit_code(struct judge_context *context, const struct json_value *entry, const char *mode, size_t found)
+bool build_mode_findings(struct judge_context *context, const char *mode, const struct json_value *entry, size_t *found)
 {
+    struct pyaccess access = judge_access(context);
+    struct json_value *outcomes = NULL;
     struct json_value *exit_code = NULL;
-    if (!pyaccess_key(judge_access(context), entry, "exit_code", &exit_code)) {
+    const struct json_value *items = NULL;
+    if (!pyaccess_key(access, entry, "outcomes", &outcomes) || !pyaccess_items(access, outcomes, &items)) {
         return false;
     }
-    if (found == 0 && !json_number_equals(exit_code, 0)) {
-        add_target_finding(context, "build-failed", mode, json_literal(context->arena, "*"));
+    for (size_t i = 0; i < items->count; i++) {
+        if (!judge_outcome(context, mode, items->items[i], found)) {
+            return false;
+        }
     }
-    struct json_value *mode_metadata = json_new(context->arena, JSON_OBJECT);
-    json_put_literal(context->arena, mode_metadata, "exit_code", exit_code);
-    json_put_literal(context->arena, context->result->metadata, mode, mode_metadata);
+    if (!pyaccess_key(access, entry, "exit_code", &exit_code)) {
+        return false;
+    }
+    if (*found == 0 && !json_number_equals(exit_code, 0)) {
+        add_target_finding(context, "build-failed", mode, json_literal(context->arena, "*"));
+        *found += 1;
+    }
     return true;
 }
 
 static bool judge_mode(struct judge_context *context, const struct json_value *modes_table, const char *mode)
 {
-    struct pyaccess access = judge_access(context);
     struct json_value *entry = NULL;
-    struct json_value *outcomes = NULL;
-    const struct json_value *items = NULL;
     size_t found = 0;
-    if (!pyaccess_key(access, modes_table, mode, &entry) || !pyaccess_key(access, entry, "outcomes", &outcomes) ||
-        !pyaccess_items(access, outcomes, &items)) {
+    if (!pyaccess_key(judge_access(context), modes_table, mode, &entry) || !build_mode_findings(context, mode, entry, &found)) {
         return false;
     }
-    for (size_t i = 0; i < items->count; i++) {
-        if (!judge_outcome(context, mode, items->items[i], &found)) {
-            return false;
-        }
-    }
-    return record_exit_code(context, entry, mode, found);
+    struct json_value *mode_metadata = json_new(context->arena, JSON_OBJECT);
+    json_put_literal(context->arena, mode_metadata, "exit_code", json_get_literal(entry, "exit_code"));
+    json_put_literal(context->arena, context->result->metadata, mode, mode_metadata);
+    return true;
 }
 
 static bool judge_modes(struct judge_context *context, const struct json_value *status)

@@ -1,0 +1,6 @@
+{
+ "exit": 0,
+ "internal_error": null,
+ "result": "{\"findings\":[],\"gate\":\"tests-release\",\"metadata\":{\"approvals_used\":[1000000000000000000000000000000,1000000000000000000000000000001],\"expected_count\":2,\"result_files\":[\"t.jsonl\"]},\"status\":\"PASS\"}\n",
+ "stdout": "tests-release PASS (0 findings)\n"
+}

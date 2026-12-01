@@ -9,7 +9,7 @@ bool pyaccess_raise(struct pyaccess access, const char *kind, struct text messag
     return failure_raise(access.failure, kind, message);
 }
 
-static bool raise_with_type(struct pyaccess access, const char *before, const struct json_value *value, const char *after)
+bool pyaccess_raise_typed(struct pyaccess access, const char *before, const struct json_value *value, const char *after)
 {
     struct buffer message;
     buffer_start(&message, access.arena);
@@ -19,7 +19,7 @@ static bool raise_with_type(struct pyaccess access, const char *before, const st
     return pyaccess_raise(access, "TypeError", buffer_text(&message));
 }
 
-bool pyaccess_key(struct pyaccess access, const struct json_value *container, const char *key, struct json_value **value)
+bool pyaccess_key_text(struct pyaccess access, const struct json_value *container, struct text key, struct json_value **value)
 {
     if (container->kind == JSON_ARRAY) {
         return pyaccess_raise(access, "TypeError", text_of("list indices must be integers or slices, not str"));
@@ -28,16 +28,21 @@ bool pyaccess_key(struct pyaccess access, const struct json_value *container, co
         return pyaccess_raise(access, "TypeError", text_of("string indices must be integers, not 'str'"));
     }
     if (container->kind != JSON_OBJECT) {
-        return raise_with_type(access, "'", container, "' object is not subscriptable");
+        return pyaccess_raise_typed(access, "'", container, "' object is not subscriptable");
     }
-    *value = json_get_literal(container, key);
+    *value = json_get(container, key);
     if (*value != NULL) {
         return true;
     }
     struct buffer message;
     buffer_start(&message, access.arena);
-    pyrepr_text(&message, text_of(key));
+    pyrepr_text(&message, key);
     return pyaccess_raise(access, "KeyError", buffer_text(&message));
+}
+
+bool pyaccess_key(struct pyaccess access, const struct json_value *container, const char *key, struct json_value **value)
+{
+    return pyaccess_key_text(access, container, text_of(key), value);
 }
 
 static struct json_value *characters(struct arena *arena, struct text string)
@@ -73,7 +78,7 @@ bool pyaccess_items(struct pyaccess access, const struct json_value *iterable, c
         *items = iterable->kind == JSON_STRING ? characters(access.arena, iterable->string) : keys(access.arena, iterable);
         return true;
     }
-    return raise_with_type(access, "'", iterable, "' object is not iterable");
+    return pyaccess_raise_typed(access, "'", iterable, "' object is not iterable");
 }
 
 static bool refuse_count(struct pyaccess access, size_t count)
@@ -96,7 +101,7 @@ bool pyaccess_pair(struct pyaccess access, const struct json_value *item, struct
     const struct json_value *items = NULL;
     bool iterable = item->kind == JSON_ARRAY || item->kind == JSON_STRING || item->kind == JSON_OBJECT;
     if (!iterable) {
-        return raise_with_type(access, "cannot unpack non-iterable ", item, " object");
+        return pyaccess_raise_typed(access, "cannot unpack non-iterable ", item, " object");
     }
     pyaccess_items(access, item, &items);
     if (items->count != 2) {
@@ -105,4 +110,33 @@ bool pyaccess_pair(struct pyaccess access, const struct json_value *item, struct
     *first = items->items[0];
     *second = items->items[1];
     return true;
+}
+
+static bool out_of_range(struct pyaccess access, const char *what)
+{
+    struct buffer message;
+    buffer_start(&message, access.arena);
+    buffer_add_string(&message, what);
+    buffer_add_string(&message, " index out of range");
+    return pyaccess_raise(access, "IndexError", buffer_text(&message));
+}
+
+bool pyaccess_index(struct pyaccess access, const struct json_value *container, size_t index, struct json_value **value)
+{
+    if (container->kind == JSON_OBJECT) {
+        struct buffer message;
+        buffer_start(&message, access.arena);
+        buffer_add_unsigned(&message, index);
+        return pyaccess_raise(access, "KeyError", buffer_text(&message));
+    }
+    const struct json_value *items = NULL;
+    if (container->kind == JSON_ARRAY || container->kind == JSON_STRING) {
+        pyaccess_items(access, container, &items);
+        if (index >= items->count) {
+            return out_of_range(access, container->kind == JSON_ARRAY ? "list" : "string");
+        }
+        *value = items->items[index];
+        return true;
+    }
+    return pyaccess_raise_typed(access, "'", container, "' object is not subscriptable");
 }

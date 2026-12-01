@@ -170,3 +170,34 @@ enum pycheck_names pycheck_names(struct arena *arena, const struct json_value *v
     }
     return text_set_build(arena, items, count, set) ? PYCHECK_NAMES_VALID : PYCHECK_NAMES_DUPLICATED;
 }
+
+static long double digits_value(struct text digits)
+{
+    bool negative = digits.length > 0 && digits.bytes[0] == '-';
+    long double value = 0.0L;
+    for (size_t i = negative ? 1 : 0; i < digits.length; i++) {
+        value = value * 10.0L + (long double)(digits.bytes[i] - '0');
+    }
+    return negative ? -value : value;
+}
+
+static long double number_value(const struct json_value *value)
+{
+    if (value->kind == JSON_FLOAT) {
+        return (long double)value->real;
+    }
+    if (value->kind == JSON_INTEGER) {
+        return value->digits.length > 0 ? digits_value(value->digits) : (long double)value->integer;
+    }
+    return value->kind == JSON_TRUE ? 1.0L : 0.0L;
+}
+
+int pycheck_number_compare(const struct json_value *left, const struct json_value *right)
+{
+    if (left->kind == JSON_INTEGER && right->kind == JSON_INTEGER) {
+        return json_integer_compare(left, right);
+    }
+    long double first = number_value(left);
+    long double second = number_value(right);
+    return (first > second) - (first < second);
+}

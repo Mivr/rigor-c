@@ -127,6 +127,7 @@ static bool judge_removals(struct judge_context *context, const struct tests_inp
         return true;
     }
     struct text_set removed = text_set_minus(context->arena, inputs->previous, inputs->expected);
+    approvals_stems_start(context->arena, used, removed.count);
     for (size_t i = 0; i < removed.count; i++) {
         const struct approval *approval = approvals_covering(inputs->approvals, "test-removal", removed.items[i]);
         if (approval == NULL) {

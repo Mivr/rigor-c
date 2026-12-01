@@ -27,6 +27,7 @@ import differential_applicability  # noqa: E402  (a sibling module: python3 -I l
 import differential_buckfiles  # noqa: E402
 import differential_facts  # noqa: E402
 import differential_modes  # noqa: E402
+import differential_perf  # noqa: E402
 import differential_structure  # noqa: E402
 import differential_suppressions  # noqa: E402
 import differential_tests  # noqa: E402
@@ -226,6 +227,7 @@ CASES.update(differential_applicability.CASES)
 CASES.update(differential_buckfiles.CASES)
 CASES.update(differential_suppressions.CASES)
 CASES.update(differential_structure.CASES)
+CASES.update(differential_perf.CASES)
 
 
 def render(value, case_dir, work):

@@ -1,0 +1,6 @@
+{
+ "exit": 0,
+ "internal_error": null,
+ "result": "{\"findings\":[],\"gate\":\"perf\",\"metadata\":{\"targets\":{\"//gate-perf:walk_perf\":{\"class\":\"O(n)\",\"cpu\":\"Model X\",\"exceeded\":[],\"records\":[{\"instructions\":1000,\"libc_bytes\":0,\"n\":200,\"status\":\"ok\"},{\"instructions\":-0.0,\"libc_bytes\":null,\"n\":1e+16,\"status\":0.1},{\"instructions\":4000,\"libc_bytes\":0,\"n\":800,\"status\":\"ok\"}]}}},\"status\":\"PASS\"}\n",
+ "stdout": "perf PASS (0 findings)\n"
+}

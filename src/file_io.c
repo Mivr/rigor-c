@@ -88,6 +88,16 @@ static bool read_all(struct buffer *out, int descriptor)
     }
 }
 
+bool file_read_descriptor(struct arena *arena, int descriptor, struct text *contents)
+{
+    struct buffer out;
+    buffer_start(&out, arena);
+    buffer_add(&out, "", 0);
+    bool read = read_all(&out, descriptor);
+    *contents = buffer_text(&out);
+    return read;
+}
+
 bool file_read(struct arena *arena, const char *path, struct text *contents, struct failure *failure)
 {
     int descriptor = open(path, O_RDONLY | O_CLOEXEC);

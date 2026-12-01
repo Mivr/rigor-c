@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: perf.toml: target 2 id 'many_keys' must match [a-z0-9-]+",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"perf\",\"metadata\":{\"error\":\"InternalError: perf.toml: target 2 id 'many_keys' must match [a-z0-9-]+\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

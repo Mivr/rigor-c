@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: perf.toml: target many-keys sizes must be [n, k*n] with n >= 1 and k >= 2, got [1000000000000000000000000000001, 3000000000000000000000000000000]",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"perf\",\"metadata\":{\"error\":\"InternalError: perf.toml: target many-keys sizes must be [n, k*n] with n >= 1 and k >= 2, got [1000000000000000000000000000001, 3000000000000000000000000000000]\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

@@ -161,6 +161,7 @@ CASES = {
     "modes-calls-unit-keys": modes_case(others={"san": directory((CORE, dict(CORE_CALLS, units=[{"name": "core.c.o"}])), (APP, APP_CALLS))}),
     "modes-calls-unit-duplicate": modes_case(others={"san": directory((CORE, calls("//core:core", [("core.c.o", []), ("core.c.o", [])])),
                                                                       (APP, APP_CALLS))}),
+    "modes-release-number-blocked-unhashable": modes_case(plan(release=3, existing={m: [] for m in MODES}, blocked=[[1]])),
     "modes-calls-duplicate-after-bad-call": modes_case(others={"san": directory((CORE, calls("//core:core", [
         ("core.c.o", []), ("b.o", [call("a", line=-1)]), ("core.c.o", [])])), (APP, APP_CALLS))}),
     "modes-calls-duplicate-before-bad-call": modes_case(others={"san": directory((CORE, calls("//core:core", [

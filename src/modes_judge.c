@@ -205,7 +205,7 @@ static bool twin_of_label(struct judge_context *context, struct modes_plan *plan
 static bool twins_of(struct judge_context *context, struct modes_plan *plan, size_t mode)
 {
     struct twin_sets sets;
-    if (!twin_sets(context, plan, mode, &sets)) {
+    if (!twin_sets(context, plan, mode, &sets) || !pyaccess_items(judge_access(context), plan->release, &plan->labels)) {
         return false;
     }
     plan->twins[mode] = json_new(context->arena, JSON_ARRAY);
@@ -422,9 +422,6 @@ static size_t python_length(const struct json_value *value)
 
 static bool twins_and_builds(struct judge_context *context, struct modes_plan *plan)
 {
-    if (!pyaccess_items(judge_access(context), plan->release, &plan->labels)) {
-        return false;
-    }
     for (size_t mode = 0; mode < MODE_COUNT; mode++) {
         if (!twins_of(context, plan, mode)) {
             return false;

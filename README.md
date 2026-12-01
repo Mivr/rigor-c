@@ -40,3 +40,5 @@ result file (a stale one is removed): judge it with the Python gate.
   - A `tests-msan`/`tests-tsan` plan whose `attributes` is a list of 64 or more non-strings: rigor-c follows CPython's
     `list.sort` comparisons (one run, then binary insertion) exactly below 64 items; above, a `TypeError` may name a
     different pair of types than Python's merges would.
+  - An integer beyond 64 bits against a float (a stem, a label in a plan list) is compared in `long double`; Python
+    compares the two exactly, so values within that precision of each other may compare differently.

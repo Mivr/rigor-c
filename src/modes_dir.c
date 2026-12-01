@@ -44,7 +44,7 @@ static int compare_items(const void *left, const void *right)
     return mode_item_compare(left, right);
 }
 
-void mode_items_settle(struct mode_items *items)
+static void mode_items_settle(struct mode_items *items)
 {
     size_t kept = 0;
     if (items->count > 1) {

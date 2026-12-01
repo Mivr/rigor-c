@@ -5,10 +5,12 @@
 
 #include <string.h>
 
-bool pyvalue_is_number(const struct json_value *value)
+static bool pyvalue_is_number(const struct json_value *value)
 {
     return value->kind == JSON_INTEGER || value->kind == JSON_FLOAT || value->kind == JSON_TRUE || value->kind == JSON_FALSE;
 }
+
+static bool pyvalue_equal(const struct json_value *left, const struct json_value *right);
 
 static bool members_equal(const struct json_value *left, const struct json_value *right)
 {
@@ -25,7 +27,7 @@ static bool members_equal(const struct json_value *left, const struct json_value
     return true;
 }
 
-bool pyvalue_equal(const struct json_value *left, const struct json_value *right)
+static bool pyvalue_equal(const struct json_value *left, const struct json_value *right)
 {
     if (pyvalue_is_number(left) && pyvalue_is_number(right)) {
         return pycheck_number_compare(left, right) == 0;
@@ -51,6 +53,8 @@ static bool refuse_order(struct pyaccess access, const struct json_value *left, 
     return pyaccess_raise(access, "TypeError", buffer_text(&message));
 }
 
+static bool pyvalue_less(struct pyaccess access, const struct json_value *left, const struct json_value *right, bool *less);
+
 static bool lists_less(struct pyaccess access, const struct json_value *left, const struct json_value *right, bool *less)
 {
     size_t shared = left->count < right->count ? left->count : right->count;
@@ -63,7 +67,7 @@ static bool lists_less(struct pyaccess access, const struct json_value *left, co
     return true;
 }
 
-bool pyvalue_less(struct pyaccess access, const struct json_value *left, const struct json_value *right, bool *less)
+static bool pyvalue_less(struct pyaccess access, const struct json_value *left, const struct json_value *right, bool *less)
 {
     if (left->kind == JSON_STRING && right->kind == JSON_STRING) {
         *less = text_compare(left->string, right->string) < 0;

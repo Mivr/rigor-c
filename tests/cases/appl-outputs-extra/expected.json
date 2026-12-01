@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: applicability: --output ['table', 'zz'], the judge makes ['table']",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"applicability\",\"metadata\":{\"error\":\"InternalError: applicability: --output ['table', 'zz'], the judge makes ['table']\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

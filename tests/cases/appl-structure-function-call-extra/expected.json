@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: @CASE@/structure/000.json: call must be an object with the keys ['fp_args', 'line', 'to'] and maybe ['lib', 'opaque', 'passes']",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"applicability\",\"metadata\":{\"error\":\"InternalError: @CASE@/structure/000.json: call must be an object with the keys ['fp_args', 'line', 'to'] and maybe ['lib', 'opaque', 'passes']\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

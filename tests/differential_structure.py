@@ -372,6 +372,7 @@ PLANS = {
     "struct-label-quotes": case(plan=plan_with(modules=['//a:"b\\\n'], built=['//a:"b\\\n'])),
     "struct-label-unicode": case(plan=plan_with(modules=["//\u00e9:x"], built=["//\u00e9:x"])),
     "struct-label-astral": case(plan=plan_with(modules=["//a:\U0001f600"], built=["//a:\U0001f600"])),
+    "struct-label-surrogate": case(plan=b'{"every": [], "header_only": [], "modules": ["//a:\\ud800"], "built": ["//a:\\ud800"]}'),
     "struct-label-control": case(plan=plan_with(modules=["//a:\u0001"], built=["//a:\u0001"])),
     "struct-label-delete": case(plan=plan_with(modules=["//a:\u007f"], built=["//a:\u007f"])),
     "struct-label-ok-and-bad": case(plan=plan_with(modules=["//core:core", "x", "//b:b"], built=["//b:b", "x", "//core:core"])),

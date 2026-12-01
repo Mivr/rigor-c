@@ -146,7 +146,10 @@ static void sort_vendor(struct vendor_records *records)
 
 static void passes_of(struct structure_model *model, const struct structure_vendor *vendor, size_t module, struct vendor_records *passed)
 {
-    struct vendor_record record = {vendor->lib, 0, NULL, {"", 0}};
+    struct vendor_record record = {vendor->lib, (size_t)-1, NULL, {"", 0}};
+    if (vendor->pass_count > 0) {
+        add_vendor(model->arena, passed, record);
+    }
     for (size_t i = 0; i < vendor->pass_count; i++) {
         struct structure_resolved resolved = structure_resolve(model, vendor->passes[i], module);
         for (size_t j = 0; j < resolved.count; j++) {
@@ -245,7 +248,7 @@ void structure_library_findings(struct structure_model *model)
     for (size_t i = 0; i < passed.count; i++) {
         const struct vendor_record *record = &passed.items[i];
         bool repeated = i > 0 && text_equal(record->lib, passed.items[i - 1].lib) && record->node == passed.items[i - 1].node;
-        if (!repeated) {
+        if (!repeated && record->node != (size_t)-1) {
             struct vendor_records mine = lib_calls(&calls, record->lib);
             passed_findings(model, &bfs, record->node, &mine);
         }
@@ -262,7 +265,7 @@ static struct json_value *callback_names(struct structure_model *model, const st
     struct text *names = arena_allocate(model->arena, (count + 1) * sizeof *names);
     size_t unique = 0;
     for (size_t i = 0; i < count; i++) {
-        if (i == 0 || items[i].node != items[i - 1].node) {
+        if ((i == 0 || items[i].node != items[i - 1].node) && items[i].node != (size_t)-1) {
             names[unique++] = model->nodes[items[i].node].func->name;
         }
     }

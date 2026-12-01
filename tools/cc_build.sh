@@ -18,13 +18,19 @@ case "$mode" in
 esac
 mkdir -p "$out/obj"
 objects=""
+jobs=""
 for source in "$here"/src/*.c; do
   object="$out/obj/$(basename "$source" .c).o"
   # shellcheck disable=SC2086
   "$cc" $flags $sealed -I"$here/src" -c "$source" -o "$object" &
+  jobs="$jobs $!"
   objects="$objects $object"
 done
-wait
+failed=0
+for job in $jobs; do
+  wait "$job" || failed=1
+done
+[ "$failed" -eq 0 ] || { echo "cc_build.sh: compilation failed" >&2; exit 1; }
 # shellcheck disable=SC2086
 "$cc" $link -o "$out/rigor" $objects
 library_objects="$(echo "$objects" | tr ' ' '\n' | grep -v '/main\.o$' | tr '\n' ' ')"

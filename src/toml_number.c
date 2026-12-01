@@ -128,8 +128,14 @@ static bool make_number(struct toml_reader *reader, const struct number_match *m
         return make_prefixed(reader, digits, match->radix, value);
     }
     struct text plain = without_underscores(reader->arena, spelling, true);
-    *value = match->is_float ? json_float(reader->arena, strtod(plain.bytes, NULL))
-                             : json_integer_from_digits(reader->arena, plain);
+    if (match->is_float) {
+        *value = json_float(reader->arena, strtod(plain.bytes, NULL));
+        return true;
+    }
+    if (!json_integer_digits_fit(reader->arena, plain, reader->failure)) {
+        return false;
+    }
+    *value = json_integer_from_digits(reader->arena, plain);
     return true;
 }
 

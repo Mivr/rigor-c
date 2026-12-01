@@ -1,6 +1,7 @@
 #include "pyrepr.h"
 
 #include "float_format.h"
+#include "unicode_printable.h"
 #include "utf8.h"
 
 static bool contains_byte(struct text value, char wanted)
@@ -11,27 +12,6 @@ static bool contains_byte(struct text value, char wanted)
         }
     }
     return false;
-}
-
-struct code_point_range {
-    unsigned long first;
-    unsigned long last;
-};
-
-static const struct code_point_range unprintable_ranges[] = {
-    {0x80, 0xA0},     {0xAD, 0xAD},     {0x2000, 0x200F}, {0x2028, 0x202F}, {0x205F, 0x206F},
-    {0x3000, 0x3000}, {0xD800, 0xF8FF}, {0xFEFF, 0xFEFF}, {0xFFFE, 0xFFFF}, {0xF0000, 0x10FFFF},
-};
-
-static bool is_printable_beyond_ascii(unsigned long code_point)
-{
-    size_t range_count = sizeof unprintable_ranges / sizeof unprintable_ranges[0];
-    for (size_t i = 0; i < range_count; i++) {
-        if (code_point >= unprintable_ranges[i].first && code_point <= unprintable_ranges[i].last) {
-            return false;
-        }
-    }
-    return true;
 }
 
 static void add_escaped(struct buffer *out, unsigned long code_point)
@@ -76,7 +56,7 @@ void pyrepr_text(struct buffer *out, struct text value)
         unsigned long code_point = utf8_decode(value, offset, &length);
         if (code_point < 0x80) {
             add_ascii(out, (char)code_point, quote);
-        } else if (is_printable_beyond_ascii(code_point)) {
+        } else if (unicode_is_printable(code_point)) {
             buffer_add(out, value.bytes + offset, length);
         } else {
             add_escaped(out, code_point);

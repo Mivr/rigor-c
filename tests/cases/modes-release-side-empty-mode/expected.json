@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"rule\":\"missing-san-twin\",\"severity\":\"error\",\"target\":\"root//app:app_facts\"},{\"rule\":\"missing-san-twin\",\"severity\":\"error\",\"target\":\"root//core:core_facts\"}],\"gate\":\"mode-divergence\",\"metadata\":{\"targets\":2},\"status\":\"FAIL\"}\n",
+ "stdout": "mode-divergence FAIL (2 findings)\n"
+}

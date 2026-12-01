@@ -88,7 +88,7 @@ static bool fail_repr(const struct facts_reader *reader, const char *why, const 
     return facts_fail_text(reader, buffer_text(&message));
 }
 
-static bool parse_json(const struct facts_reader *reader, struct text bytes, struct json_value **document)
+bool facts_parse_json(const struct facts_reader *reader, struct text bytes, struct json_value **document)
 {
     struct failure inner;
     failure_clear(&inner);
@@ -190,11 +190,11 @@ static bool units_of(const struct facts_reader *reader, const struct json_value 
     return text_set_build(reader->arena, names, units->count, &unique) || facts_fail(reader, "duplicate unit names");
 }
 
-static bool parse_facts(const struct facts_reader *reader, struct text bytes, struct facts *facts)
+bool facts_parse_bytes(const struct facts_reader *reader, struct text bytes, struct facts *facts)
 {
     struct json_value *document = NULL;
     bool has_libs = false;
-    if (!parse_json(reader, bytes, &document) || !document_shape(reader, document, &has_libs) ||
+    if (!facts_parse_json(reader, bytes, &document) || !document_shape(reader, document, &has_libs) ||
         !identity(reader, document, facts)) {
         return false;
     }
@@ -232,7 +232,7 @@ static bool load_file(struct facts_reader *reader, struct facts_set *set)
 {
     struct text bytes;
     struct facts *facts = &set->items[set->count];
-    if (!file_read(reader->arena, reader->path, &bytes, reader->failure) || !parse_facts(reader, bytes, facts)) {
+    if (!file_read(reader->arena, reader->path, &bytes, reader->failure) || !facts_parse_bytes(reader, bytes, facts)) {
         return false;
     }
     for (size_t i = 0; i < set->count; i++) {

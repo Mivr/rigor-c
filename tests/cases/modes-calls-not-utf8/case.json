@@ -1,0 +1,1 @@
+{"dirs": ["modes/release", "modes/san", "modes/msan", "modes/tsan"], "extra": null, "gate": "mode-divergence", "inputs_path": null, "out": null, "root": "@CASE@"}

@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: //core:core: no calls entry for unit core.c.o",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"mode-divergence\",\"metadata\":{\"error\":\"InternalError: //core:core: no calls entry for unit core.c.o\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

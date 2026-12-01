@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: //core:core: calls for units the facts do not have: ['a.o', 'z.o']",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"mode-divergence\",\"metadata\":{\"error\":\"InternalError: //core:core: calls for units the facts do not have: ['a.o', 'z.o']\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

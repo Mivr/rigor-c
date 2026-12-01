@@ -3,6 +3,7 @@
 #include "build_judge.h"
 #include "contract_judge.h"
 #include "layering_judge.h"
+#include "modes_judge.h"
 #include "semantic_judge.h"
 #include "symbols_judge.h"
 #include "tests_judge.h"
@@ -20,7 +21,16 @@ static const struct gate_spec all_gates[] = {
     {"layering",
      layering_judge,
      {{"architecture", ROLE_OPTIONAL}, {"facts", ROLE_OPTIONAL}, {"policy", ROLE_OPTIONAL}, {"third_party", ROLE_OPTIONAL}}},
-    {"mode-divergence", NULL, {{NULL, ROLE_REQUIRED}}},
+    {"mode-divergence",
+     modes_judge,
+     {{"plan", ROLE_REQUIRED},
+      {"release", ROLE_OPTIONAL},
+      {"san", ROLE_OPTIONAL},
+      {"msan", ROLE_OPTIONAL},
+      {"tsan", ROLE_OPTIONAL},
+      {"release_san", ROLE_OPTIONAL},
+      {"release_msan", ROLE_OPTIONAL},
+      {"release_tsan", ROLE_OPTIONAL}}},
     {"mutants", NULL, {{NULL, ROLE_REQUIRED}}},
     {"mutants-witness", NULL, {{NULL, ROLE_REQUIRED}}},
     {"oracle", NULL, {{NULL, ROLE_REQUIRED}}},

@@ -34,3 +34,9 @@ result file (a stale one is removed): judge it with the Python gate.
     raising it and reports `RecursionError`.
   - File names that are not UTF-8 (a facts or results directory entry, `--root`) and lone surrogates or NUL in manifest
     paths: Python's `surrogateescape` names, their sort order and the `backslashreplace` of stderr are not reproduced.
+  - `approvals.resolved.json` whose used stems mix types (a string and a number, `null` and a number): Python sorts a
+    set, so its `TypeError` names the two types in hash order (random for strings); rigor-c names them in the order
+    the stems were first used.
+  - A `tests-msan`/`tests-tsan` plan whose `attributes` is a list of 64 or more non-strings: rigor-c follows CPython's
+    `list.sort` comparisons (one run, then binary insertion) exactly below 64 items; above, a `TypeError` may name a
+    different pair of types than Python's merges would.

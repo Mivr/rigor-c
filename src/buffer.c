@@ -1,0 +1,102 @@
+#include "buffer.h"
+
+#include <string.h>
+
+enum { BUFFER_FIRST_CAPACITY = 64, DECIMAL_DIGITS_CAPACITY = 24 };
+
+void buffer_start(struct buffer *buffer, struct arena *arena)
+{
+    buffer->arena = arena;
+    buffer->bytes = NULL;
+    buffer->length = 0;
+    buffer->capacity = 0;
+}
+
+static void reserve(struct buffer *buffer, size_t extra)
+{
+    if (buffer->capacity - buffer->length > extra) {
+        return;
+    }
+    size_t capacity = buffer->capacity == 0 ? BUFFER_FIRST_CAPACITY : buffer->capacity * 2;
+    while (capacity - buffer->length <= extra) {
+        capacity *= 2;
+    }
+    char *bytes = arena_allocate(buffer->arena, capacity);
+    if (buffer->length > 0) {
+        memcpy(bytes, buffer->bytes, buffer->length);
+    }
+    buffer->bytes = bytes;
+    buffer->capacity = capacity;
+}
+
+void buffer_add(struct buffer *buffer, const char *bytes, size_t length)
+{
+    reserve(buffer, length);
+    if (length > 0) {
+        memcpy(buffer->bytes + buffer->length, bytes, length);
+    }
+    buffer->length += length;
+    buffer->bytes[buffer->length] = '\0';
+}
+
+void buffer_add_text(struct buffer *buffer, struct text value)
+{
+    buffer_add(buffer, value.bytes, value.length);
+}
+
+void buffer_add_string(struct buffer *buffer, const char *zero_terminated)
+{
+    buffer_add(buffer, zero_terminated, strlen(zero_terminated));
+}
+
+void buffer_add_byte(struct buffer *buffer, char byte)
+{
+    buffer_add(buffer, &byte, 1);
+}
+
+void buffer_add_unsigned(struct buffer *buffer, unsigned long long number)
+{
+    char digits[DECIMAL_DIGITS_CAPACITY];
+    size_t start = sizeof digits;
+    do {
+        digits[--start] = (char)('0' + number % 10);
+        number /= 10;
+    } while (number > 0);
+    buffer_add(buffer, digits + start, sizeof digits - start);
+}
+
+void buffer_add_signed(struct buffer *buffer, long long number)
+{
+    if (number < 0) {
+        buffer_add_byte(buffer, '-');
+        buffer_add_unsigned(buffer, 0ULL - (unsigned long long)number);
+        return;
+    }
+    buffer_add_unsigned(buffer, (unsigned long long)number);
+}
+
+void buffer_add_hex(struct buffer *buffer, unsigned long number, int digits)
+{
+    static const char hex_digits[] = "0123456789abcdef";
+    for (int shift = (digits - 1) * 4; shift >= 0; shift -= 4) {
+        buffer_add_byte(buffer, hex_digits[(number >> shift) & 0xFu]);
+    }
+}
+
+char *buffer_reserve(struct buffer *buffer, size_t extra)
+{
+    reserve(buffer, extra);
+    return buffer->bytes + buffer->length;
+}
+
+void buffer_commit(struct buffer *buffer, size_t count)
+{
+    buffer->length += count;
+    buffer->bytes[buffer->length] = '\0';
+}
+
+struct text buffer_text(const struct buffer *buffer)
+{
+    struct text value = {buffer->bytes == NULL ? "" : buffer->bytes, buffer->length};
+    return value;
+}

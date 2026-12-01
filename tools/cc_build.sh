@@ -18,20 +18,34 @@ case "$mode" in
 esac
 mkdir -p "$out/obj"
 objects=""
+jobs=""
 for source in "$here"/src/*.c; do
   object="$out/obj/$(basename "$source" .c).o"
   # shellcheck disable=SC2086
   "$cc" $flags $sealed -I"$here/src" -c "$source" -o "$object" &
+  jobs="$jobs $!"
   objects="$objects $object"
 done
-wait
+failed=0
+for job in $jobs; do
+  wait "$job" || failed=1
+done
+[ "$failed" -eq 0 ] || { echo "cc_build.sh: compilation failed" >&2; exit 1; }
 # shellcheck disable=SC2086
 "$cc" $link -o "$out/rigor" $objects
+library_objects="$(echo "$objects" | tr ' ' '\n' | grep -v '/main\.o$' | tr '\n' ' ')"
+helpers=""
+for helper in "$here"/tests/*.c; do
+  case "$helper" in *_test.c) continue ;; esac
+  [ -e "$helper" ] || continue
+  # shellcheck disable=SC2086
+  "$cc" $flags $sealed -I"$here/src" -I"$here/tests" -c "$helper" -o "$out/obj/test-$(basename "$helper" .c).o"
+  helpers="$helpers $out/obj/test-$(basename "$helper" .c).o"
+done
 for test_source in "$here"/tests/*_test.c; do
   [ -e "$test_source" ] || continue
   name="$(basename "$test_source" .c)"
-  library_objects="$(echo "$objects" | tr ' ' '\n' | grep -v '/main\.o$' | tr '\n' ' ')"
   # shellcheck disable=SC2086
-  "$cc" $flags $sealed $link -I"$here/src" -o "$out/$name" "$test_source" $library_objects
+  "$cc" $flags $sealed $link -I"$here/src" -I"$here/tests" -o "$out/$name" "$test_source" $helpers $library_objects
 done
 echo "$out/rigor"

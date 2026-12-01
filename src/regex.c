@@ -170,9 +170,9 @@ static struct regex_node *parse_group(struct regex_parser *parser)
     return node;
 }
 
-static bool is_quantifier(unsigned long code_point)
+static bool is_refused_atom(unsigned long code_point)
 {
-    return code_point == '*' || code_point == '+' || code_point == '?' || code_point == OPEN_BRACE;
+    return code_point == '*' || code_point == '+' || code_point == '?' || code_point == OPEN_BRACE || code_point == '^';
 }
 
 static struct regex_node *parse_atom(struct regex_parser *parser)
@@ -190,7 +190,7 @@ static struct regex_node *parse_atom(struct regex_parser *parser)
     if (code_point == '.' || code_point == '\\') {
         return code_point == '.' ? single(parser, '\n', true) : single(parser, escaped_code_point(parser), false);
     }
-    parser->broken = parser->broken || is_quantifier(code_point);
+    parser->broken = parser->broken || is_refused_atom(code_point);
     return single(parser, code_point, false);
 }
 
@@ -213,6 +213,11 @@ static void parse_bounds(struct regex_parser *parser, struct regex_node *node)
     parser->broken = parser->broken || node->minimum == SIZE_MAX || node->minimum > node->maximum || !accept(parser, CLOSE_BRACE);
 }
 
+static bool repeatable(const struct regex_node *atom, const struct regex_node *repeat)
+{
+    return atom->kind == REGEX_CLASS || (atom->kind != REGEX_END && repeat->maximum <= 1);
+}
+
 static struct regex_node *parse_repeat(struct regex_parser *parser)
 {
     struct regex_node *atom = parse_atom(parser);
@@ -229,6 +234,7 @@ static struct regex_node *parse_repeat(struct regex_parser *parser)
         parse_bounds(parser, node);
     }
     node->lazy = accept(parser, '?');
+    parser->broken = parser->broken || !repeatable(atom, node);
     return node;
 }
 

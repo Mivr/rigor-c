@@ -12,6 +12,7 @@ struct toml_reader {
     struct text source;
     size_t offset;
     struct failure *failure;
+    size_t python_frames;
 };
 
 struct toml_key {

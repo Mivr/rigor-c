@@ -42,16 +42,19 @@ CASES = [
     'date = 1979-05-27\n', 'dt = 1979-05-27T07:32:00Z\n', 't = 07:32:00\n', 'x = 1979-13-01\n', 'x = 25:00:00\n',
     'x = 1234-5\n', 'a = "\xff"\n', 'a.b = 1\n[a.b.c]\n', '[x]\n[x.y]\n[x.y.z]\nk=1\n[x.y]\n',
     '[a.b]\nc = 1\n[a]\nd = 2\n', 'name = "annas-c"\n[layout]\ninclude = ["core/**", "json/**"]\nexclude = []\n',
+    'a = ' + '1' * 4300 + '\n', 'a = -' + '1' * 4301 + '\n', 'a = +1_' + '1' * 4300 + '\n', 'a = 0x' + 'f' * 15 + '\n',
+    'a' + '.b' * 999 + ' = 1\n', 'a' + '.b' * 1000 + ' = 1\n', '[' + '.'.join(['k'] * 1000) + ']\n', '[' + '.'.join(['k'] * 1001) + ']\n',
+    '[[' + '.'.join(['k'] * 1001) + ']]\n', 't = {' + '.'.join(['k'] * 1001) + ' = 1}\n', 't = { "\\u0378\\u0600" = 1, "\\u0378\\u0600" = 2 }\n',
 ]
 
 
 def contains_time(value):
-    if isinstance(value, (datetime.date, datetime.time)):
-        return True
-    if isinstance(value, dict):
-        return any(contains_time(item) for item in value.values())
-    if isinstance(value, list):
-        return any(contains_time(item) for item in value)
+    pending = [value]
+    while pending:
+        item = pending.pop()
+        if isinstance(item, (datetime.date, datetime.time)):
+            return True
+        pending += item.values() if isinstance(item, dict) else item if isinstance(item, list) else []
     return False
 
 

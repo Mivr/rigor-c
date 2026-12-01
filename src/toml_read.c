@@ -173,7 +173,7 @@ bool toml_parse(struct arena *arena, struct text input, struct json_value **resu
     if (!utf8_require_valid(arena, input, failure)) {
         return false;
     }
-    struct toml_reader reader = {arena, without_carriage_returns(arena, input), 0, failure};
+    struct toml_reader reader = {arena, without_carriage_returns(arena, input), 0, failure, 0};
     struct document document = {&reader, json_new(arena, JSON_OBJECT), {arena, NULL, NULL}, {NULL, 0}};
     toml_flags_start(&document.flags, arena);
     if (!statements(&document)) {

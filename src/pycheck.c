@@ -154,3 +154,19 @@ int json_integer_compare(const struct json_value *left, const struct json_value 
     }
     return compare_big(left, right);
 }
+
+enum pycheck_names pycheck_names(struct arena *arena, const struct json_value *value, const struct regex *pattern,
+                                 struct text_set *set)
+{
+    bool valid = value != NULL && value->kind == JSON_ARRAY;
+    size_t count = valid ? value->count : 0;
+    struct text *items = arena_allocate(arena, (count + 1) * sizeof *items);
+    for (size_t i = 0; valid && i < count; i++) {
+        valid = value->items[i]->kind == JSON_STRING && regex_fullmatch(pattern, value->items[i]->string);
+        items[i] = valid ? value->items[i]->string : text_of("");
+    }
+    if (!valid) {
+        return PYCHECK_NAMES_INVALID;
+    }
+    return text_set_build(arena, items, count, set) ? PYCHECK_NAMES_VALID : PYCHECK_NAMES_DUPLICATED;
+}

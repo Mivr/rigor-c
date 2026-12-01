@@ -64,6 +64,5 @@ bool policy_module_parse(const struct policy_reader *reader, struct text label, 
                          struct policy_module *module);
 bool policy_perf_parse(const struct policy_reader *reader, struct text label, const struct json_value *table);
 bool policy_ram_budget(struct arena *arena, const char *policy_path, struct policy *policy, struct failure *failure);
-bool policy_read_toml(struct arena *arena, const char *path, struct json_value **document, struct failure *failure);
 
 #endif

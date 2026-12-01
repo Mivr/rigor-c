@@ -1,0 +1,8 @@
+[global]
+deny = ["kill", "setjmp"]
+trusted = ["gate//ctest:ctest"]
+[module."//core:core"]
+exports = ["core_add"]
+system_libs = ["log", "X11"]
+[module."//core:core_test"]
+allow = []

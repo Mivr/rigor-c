@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"rule\":\"denied-symbol\",\"severity\":\"error\",\"symbol\":\"kill\",\"target\":\"//core:core\",\"unit\":\"core.c.o\"},{\"rule\":\"undeclared-symbol\",\"severity\":\"error\",\"symbol\":\"fopen\",\"target\":\"//core:core\",\"unit\":\"core.c.o\"},{\"rule\":\"undeclared-symbol\",\"severity\":\"error\",\"symbol\":\"printf\",\"target\":\"//core:core\",\"unit\":\"core.c.o\"}],\"gate\":\"symbols\",\"metadata\":{\"libraries\":0,\"ram\":{},\"targets\":3,\"units\":2},\"status\":\"FAIL\"}\n",
+ "stdout": "symbols FAIL (3 findings)\n"
+}

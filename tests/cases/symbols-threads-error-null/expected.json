@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: None",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"symbols\",\"metadata\":{\"error\":\"InternalError: None\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

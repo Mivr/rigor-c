@@ -325,3 +325,173 @@ SEMANTIC_CASES = {
 }
 
 CASES = dict(LOADER_CASES, **SEMANTIC_CASES)
+
+LIBC = b"memcpy\nfree\nmalloc\nkill\nsetjmp\npthread_create\nopen\n"
+SYMBOLS_INPUTS = {"libc": "libc.symbols", "libc_android": None, "threads": "threads.json"}
+DECLARED = {"declared": {"//core:core_test": False}}
+
+
+def symbols(documents=None, libc=LIBC, threads=DECLARED, inputs=None, files=None, **extra):
+    found = {"libc.symbols": libc, "threads.json": threads if isinstance(threads, bytes) else json.dumps(threads).encode()}
+    found.update(files or {})
+    return facts_case("symbols", documents, files=found, inputs=dict(SYMBOLS_INPUTS, **(inputs or {})), **extra)
+
+
+def module_policy(*tables, glob='deny = ["kill", "setjmp"]\ntrusted = ["gate//ctest:ctest"]\n'):
+    return "[global]\n" + glob + "".join('[module."%s"]\n%s' % table for table in tables)
+
+
+CORE = ("//core:core", 'allow = ["memcpy"]\nexports = ["core_add"]\n')
+CORE_TEST = ("//core:core_test", "allow = []\n")
+LVGL = fact("gate//third_party/lvgl:lvgl", "c_third_party", units=[unit("lv.o", defined=["lv_obj_create", "lv_obj_delete"],
+                                                                            data=[{"name": "g", "size": 4, "section": "bss",
+                                                                                   "local": True}])])
+PEER = fact("gate//third_party/peer:peer", "c_third_party", units=[unit("peer.o", defined=["peer_x"], data=[])])
+
+
+def core(**extra):
+    return [fact(units=[unit(**dict({"defined": ["core_add"]}, **extra))]), TEST, CTEST]
+
+
+SYMBOLS_CASES = {
+    "symbols-ok": symbols(core(undefined=["memcpy"]), policy=module_policy(CORE, CORE_TEST)),
+    "symbols-collisions": symbols(core(defined=["core_add", "memcpy", "lv_x", "LV_y", "main", "lv_obj_create", "lvx"]),
+                                  policy=module_policy(CORE, CORE_TEST)),
+    "symbols-collisions-with-libs": symbols(core(defined=["core_add", "lv_obj_create", "peer_x", "main"]) + [LVGL, PEER],
+                                            policy=module_policy(CORE, CORE_TEST)),
+    "symbols-weak": symbols(core(defined=["core_add", "w"], weak=["w"]), policy=module_policy(CORE, CORE_TEST)),
+    "symbols-references": symbols(core(undefined=["kill", "setjmp", "open", "printf", "core_add", "memcpy"],
+                                       libc_calls=[site("fopen"), site("memcpy"), site("kill", line=9)]),
+                                  policy=module_policy(("//core:core", 'allow = ["memcpy", "open"]\ndeny_exempt = ["setjmp"]\n'
+                                                        'exports = ["core_add"]\n'), CORE_TEST)),
+    "symbols-dep-exports": symbols([fact(deps=["//util:util"], units=[unit(defined=["core_add"], undefined=["util_a", "util_b"])]),
+                                    fact("//util:util", units=[unit("u.o", defined=["util_a"]), unit("v.o", defined=["util_b"])]),
+                                    TEST, CTEST],
+                                   policy=module_policy(("//core:core", 'allow = ["util_a", "memcpy"]\nexports = ["core_add"]\n'),
+                                                        CORE_TEST, ("//util:util", 'exports = ["util_a", "util_b"]\n'))),
+    "symbols-unused-allow": symbols([fact(units=[], deps=["//util:util"]), fact("//util:util", units=[unit("u.o", defined=["a"])]),
+                                     TEST, CTEST],
+                                    policy=module_policy(("//core:core", 'allow = ["a", "b"]\ndeny_exempt = ["kill"]\nexports = []\n'),
+                                                         CORE_TEST, ("//util:util", 'exports = ["a"]\n'))),
+    "symbols-exports": symbols([fact(units=[unit(defined=["core_add", "x", "y"], mutable=["y"])]),
+                                fact("//core:bin", "c_binary", units=[unit("b.o", defined=["main"])]),
+                                fact("//core:fuzz", "c_fuzz", units=[unit("f.o", defined=["LLVMFuzzerTestOneInput"])]),
+                                TEST, CTEST],
+                               policy=module_policy(CORE, CORE_TEST, ("//core:bin", "allow = []\n"), ("//core:fuzz", "allow = []\n"))),
+    "symbols-exports-test-listed": symbols([fact(units=[unit(defined=["core_add"])]),
+                                            fact("//core:core_test", "c_test", ["//core:core"], [unit("t.o", defined=["main", "x"])]),
+                                            CTEST],
+                                           policy=module_policy(CORE, ("//core:core_test", 'exports = ["main"]\n'))),
+    "symbols-system-libs": symbols([fact(system_libs=["pthread", "log"], units=[unit(defined=["core_add"])]), TEST, CTEST],
+                                   policy=module_policy(("//core:core", 'exports = ["core_add"]\nsystem_libs = ["log", "X11"]\n'),
+                                                        CORE_TEST)),
+    "symbols-mutable-data": symbols(core(data=[{"name": "b", "size": 4, "section": "data", "local": False},
+                                               {"name": "a", "size": 10 ** 22, "section": "bss", "local": True},
+                                               {"name": "a", "size": 3, "section": "tls", "local": False},
+                                               {"name": "a", "size": 3, "section": "bss", "local": True},
+                                               {"name": "a", "size": 3, "section": "bss", "local": False},
+                                               {"name": "a", "size": 3, "section": "bss", "local": False},
+                                               {"name": "r", "size": 1, "section": "ro", "local": True}]),
+                                    policy=module_policy(CORE, CORE_TEST)),
+    "symbols-mutable-data-allowed": symbols([fact(units=[unit(defined=["core_add"], data=[{"name": "b", "size": 4, "section": "data",
+                                                                                          "local": False}])]),
+                                             fact("//core:core_test", "c_test", ["//core:core"], [unit("t.o", data=[
+                                                 {"name": "t", "size": 4, "section": "data", "local": False}])]), CTEST],
+                                            policy=module_policy(("//core:core", 'exports = ["core_add"]\nallow_mutable_data = true\n'),
+                                                                 CORE_TEST)),
+    "symbols-lifetime": symbols(core(undefined=["lv_obj_delete"], libc_calls=[site("lv_obj_delete")],
+                                     stored=[site("member lv_obj_t"), site("object x"), site("typedef lv_obj_t", line=1)])
+                                + [LVGL],
+                                policy=module_policy(("//core:core", 'exports = ["core_add"]\nthird_party = ["gate//third_party/lvgl:lvgl"]\n'),
+                                                     CORE_TEST)),
+    "symbols-lifetime-owner": symbols(core(undefined=["lv_obj_delete"], stored=[site("member lv_obj_t")]) + [LVGL],
+                                      policy=module_policy(("//core:core", 'exports = ["core_add"]\nowns_ui_objects = true\n'
+                                                            'third_party = ["gate//third_party/lvgl:lvgl"]\n'), CORE_TEST)),
+    "symbols-escapes": symbols([fact(units=[unit(defined=["core_add"], escapes=[
+        site("call lv_obj_add_event_cb", line=7), site("return"), site("store", line=2), site("call memcpy"),
+        site("return", line=1)])]), fact("//core:core_test", "c_test", ["//core:core"], [unit("t.o", escapes=[site("return")])]),
+        fact("gate//ctest:ctest", units=[unit("c.o", escapes=[site("return")])])],
+        policy=module_policy(CORE, CORE_TEST)),
+    "symbols-deps": symbols([fact(deps=["gate//third_party/lvgl:lvgl", "gate//third_party/peer:peer", "//missing:x",
+                                        "gate//rt:require", "gate//rt:conv", "gate//third_party/other:other", "//rt:require"],
+                                  units=[unit(defined=["core_add"], undefined=["lv_obj_create", "peer_x"])]),
+                             LVGL, PEER, TEST, CTEST],
+                            policy=module_policy(("//core:core", 'exports = ["core_add"]\nthird_party = ["gate//third_party/lvgl:lvgl"]\n'),
+                                                 CORE_TEST)),
+    "symbols-test-only": symbols([fact(deps=["//core:mid"], units=[unit(defined=["core_add"])]),
+                                  fact("//core:mid", "c_library", ["//core:core_test", "gate//third_party/peer:peer"], [unit("m.o")]),
+                                  fact("//core:core_test", "c_test", ["gate//third_party/peer:peer", "//core:core"], [unit("t.o")]),
+                                  PEER, CTEST],
+                                 policy=module_policy(CORE, CORE_TEST, ("//core:mid", "exports = []\n"))),
+    "symbols-policy-third-party": symbols(policy=module_policy(("//core:core", 'third_party = ["gate//third_party/zz:zz", '
+                                                                '"gate//third_party/aa:aa"]\n'))),
+    "symbols-policy-trusted-library": symbols(policy=module_policy(CORE, ("gate//third_party/peer:peer", "allow = []\n"))),
+    "symbols-coverage": symbols([fact(), fact("//new:new", units=[]), TEST],
+                                policy=module_policy(CORE, ("//gone:gone", "allow = []\n"),
+                                                     glob='deny = []\ntrusted = ["gate//ctest:ctest", "gate//x:y"]\n')),
+    "symbols-level-key": symbols(policy=module_policy(("//core:core", 'level = "L2"\nexports = ["core_add"]\n'),
+                                                      ("//core:core_test", "level = [1, 2.5, true, {a = 'x'}]\n"),
+                                                      ("//z:z", "level = -0.0\n"), ("//a:a", "level = 1e300\n"))),
+    "symbols-ram": symbols([fact(units=[unit(defined=["core_add"], data=[{"name": "d", "size": 10, "section": "data", "local": True},
+                                                                         {"name": "r", "size": 99, "section": "ro", "local": True}])],
+                                 deps=["gate//third_party/lvgl:lvgl"]),
+                            fact("//app:app", "c_binary", ["//core:core", "//lib:lib", "gate//third_party/peer:peer"], [unit("a.o", data=[
+                                {"name": "x", "size": 10 ** 20, "section": "bss", "local": True}])]),
+                            fact("//app:small", "c_binary", ["//core:core"], [unit("s.o")]),
+                            fact("//app:free", "c_binary", [], [unit("f.o")]),
+                            fact("//lib:lib", "c_library", ["//core:core", "//app:small"], [unit("l.o", data=[
+                                {"name": "t", "size": 5, "section": "tls", "local": False}])]),
+                            LVGL, PEER, TEST, CTEST],
+                           policy=module_policy(CORE, CORE_TEST),
+                           files={"policy/ram-budget.toml": b'[binary."//app:small"]\nmax_bytes = 9\n'
+                                                            b'[binary."//app:free"]\nmax_bytes = 0\n'
+                                                            b'[binary."//app:app"]\nmax_bytes = 100000000000000000005\n'}),
+    "symbols-ram-no-budget": symbols([fact(), fact("//app:app", "c_binary", ["//core:core"], [unit("a.o")]), TEST, CTEST, PEER]),
+    "symbols-android": symbols([fact("//core:core", "c_android_so", units=[unit(defined=["core_add", "memcpy", "ANativeActivity_onCreate"])]),
+                                fact("//core:lib", units=[unit("l.o", defined=["memcpy", "ANativeActivity_onCreate"])]), TEST, CTEST],
+                               inputs={"libc_android": "android.symbols"}, files={"android.symbols": b"ANativeActivity_onCreate\n"}),
+    "symbols-android-without-list": symbols([fact("//core:core", "c_android_so", units=[unit(defined=["memcpy"])]), TEST, CTEST]),
+    "symbols-android-missing": symbols(inputs={"libc_android": "nowhere.symbols"}),
+    "symbols-libc-empty": symbols(libc=b""),
+    "symbols-libc-blank": symbols(libc=b"memcpy\n\n"),
+    "symbols-libc-no-newline": symbols(libc=b"memcpy\nfree"),
+    "symbols-libc-bad": symbols(libc=b"memcpy\nfoo bar\n"),
+    "symbols-libc-not-utf8": symbols(libc=b"memcpy\n\xff\n"),
+    "symbols-libc-missing": symbols(inputs={"libc": "nowhere"}),
+    "symbols-threads-unread-without-tests": symbols([fact(), CTEST], threads=b"not json"),
+    "symbols-threads-invalid": symbols(threads=b"{"),
+    "symbols-threads-error": symbols(threads={"error": "buck2 failed"}),
+    "symbols-threads-error-list": symbols(threads={"error": [1, "a"]}),
+    "symbols-threads-error-null": symbols(threads={"error": None, "declared": {}}),
+    "symbols-threads-error-nul": symbols(threads={"error": "a\u0000b"}),
+    "symbols-threads-error-surrogate": symbols(threads=b'{"error": "a\\ud800b\\udfff"}'),
+    "symbols-policy-big-integer-limit": symbols(policy="x = " + "1" * 4301 + "\n"),
+    "symbols-ram-budget-strings-493": symbols(files={"policy/ram-budget.toml": ("x = " + "[" * 493 + '"s"' + "]" * 493 + "\n").encode()}),
+    "symbols-threads-list": symbols(threads=["error"]),
+    "symbols-threads-list-plain": symbols(threads=["x"]),
+    "symbols-threads-string": symbols(threads="an error"),
+    "symbols-threads-string-plain": symbols(threads="none"),
+    "symbols-threads-number": symbols(threads=3),
+    "symbols-threads-no-declared": symbols(threads={"x": 1}),
+    "symbols-threads-declared-list": symbols(threads={"declared": ["//core:core_test"]}),
+    "symbols-threads-declared-string": symbols(threads={"declared": "//core:core_test"}),
+    "symbols-threads-declared-string-other": symbols(threads={"declared": "x"}),
+    "symbols-threads-declared-number": symbols(threads={"declared": 0}),
+    "symbols-threads-missing": symbols(threads={"declared": {}}),
+    "symbols-threads-truthy": symbols([fact(), TEST, CTEST, fact("//core:t2", "c_test", ["//core:core"], [unit("t2.o")]),
+                                       fact("//core:t3", "c_test", [], [unit("t3.o")]), fact("//core:t4", "c_test", [], [unit("t4.o")])],
+                                      threads={"declared": {"//core:core_test": 1, "//core:t2": "", "//core:t3": [0],
+                                                            "//core:t4": {}}}),
+    "symbols-threads-reached": symbols([fact(deps=["//os:os"], units=[unit(defined=["core_add"])]),
+                                        fact("//os:os", units=[unit("os.o", undefined=["pthread_create@GLIBC_2.34", "thrd_create"])]),
+                                        fact("//core:core_test", "c_test", ["//core:core", "//nofacts:x"], [unit("t.o", undefined=[
+                                            "thrd_create@@V"])]),
+                                        fact("//core:t2", "c_test", ["//os:os"], [unit("t2.o")]),
+                                        fact("//core:t3", "c_test", [], [unit("t3.o", undefined=["pthread_createx"])]),
+                                        fact("gate//third_party/lvgl:lvgl", "c_third_party", [], [unit("lv.o", undefined=["pthread_create"])]),
+                                        fact("//core:t4", "c_test", ["gate//third_party/lvgl:lvgl"], [unit("t4.o")]), CTEST],
+                                       threads={"declared": {"//core:core_test": False, "//core:t2": True, "//core:t3": True,
+                                                             "//core:t4": False}}),
+}
+
+CASES.update(SYMBOLS_CASES)

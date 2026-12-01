@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: @CASE@/libc.symbols: expected one symbol per line, at least one",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"symbols\",\"metadata\":{\"error\":\"InternalError: @CASE@/libc.symbols: expected one symbol per line, at least one\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: FileNotFoundError: [Errno 2] No such file or directory: '@CASE@/nowhere'",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"symbols\",\"metadata\":{\"error\":\"FileNotFoundError: [Errno 2] No such file or directory: '@CASE@/nowhere'\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

@@ -1,0 +1,6 @@
+{
+ "exit": 0,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"list\":\"allow\",\"reason\":\"covered by //util:util\",\"rule\":\"unused-allow\",\"severity\":\"info\",\"symbol\":\"util_a\",\"target\":\"//core:core\"},{\"list\":\"allow\",\"reason\":\"not referenced\",\"rule\":\"unused-allow\",\"severity\":\"info\",\"symbol\":\"memcpy\",\"target\":\"//core:core\"}],\"gate\":\"symbols\",\"metadata\":{\"libraries\":0,\"ram\":{},\"targets\":4,\"units\":4},\"status\":\"PASS\"}\n",
+ "stdout": "symbols PASS (2 findings)\n"
+}

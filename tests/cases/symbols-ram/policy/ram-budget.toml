@@ -1,0 +1,6 @@
+[binary."//app:small"]
+max_bytes = 9
+[binary."//app:free"]
+max_bytes = 0
+[binary."//app:app"]
+max_bytes = 100000000000000000005

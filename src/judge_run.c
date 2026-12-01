@@ -5,6 +5,7 @@
 #include "file_io.h"
 #include "judge.h"
 #include "pyrepr.h"
+#include "utf8.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -207,10 +208,27 @@ static bool judge_and_write(struct run *run, int *exit_code)
     return true;
 }
 
+enum { FIRST_SURROGATE = 0xD800, LAST_SURROGATE = 0xDFFF };
+
+static void put_backslash_replaced(struct text message, FILE *stream)
+{
+    for (size_t i = 0; i < message.length;) {
+        size_t length = 1;
+        unsigned long code_point = utf8_decode(message, i, &length);
+        if (code_point >= FIRST_SURROGATE && code_point <= LAST_SURROGATE) {
+            fprintf(stream, "\\u%04lx", code_point);
+        } else {
+            fwrite(message.bytes + i, 1, length, stream);
+        }
+        i += length;
+    }
+}
+
 static int report_internal_error(struct run *run)
 {
-    fprintf(stderr, "rigor: internal error: %s: %.*s\n", run->failure->kind, (int)run->failure->message.length,
-            run->failure->message.bytes);
+    fprintf(stderr, "rigor: internal error: %s: ", run->failure->kind);
+    put_backslash_replaced(run->failure->message, stderr);
+    fputc('\n', stderr);
     struct failure write_failure;
     failure_clear(&write_failure);
     struct text bytes;

@@ -2,6 +2,7 @@
 
 #include "layout_text.h"
 
+#include <stdlib.h>
 #include <string.h>
 
 struct target_label {
@@ -11,7 +12,12 @@ struct target_label {
     struct text here;
 };
 
-typedef bool derived_check(const struct buck_walk *walk, struct text name, struct text owner);
+struct owner_index {
+    struct buck_owner *items;
+    size_t count;
+};
+
+typedef bool owner_check(const struct owner_index *index, struct text directory, struct text name);
 
 static const char *const test_suffixes[] = {"", "_facts", "_facts_san", "_facts_msan", "_facts_tsan", "_results", "_coverage",
                                             "__lib", "__map", "_check"};
@@ -33,8 +39,6 @@ void buck_walk_start(struct buck_walk *walk, struct judge_context *context)
     walk->context = context;
     regex_compile(arena, "(:[A-Za-z0-9_.+-]+|//[A-Za-z0-9_./+-]*:[A-Za-z0-9_.+-]+)", &walk->patterns.dep_label);
     regex_compile(arena, ":[A-Za-z0-9.+-][A-Za-z0-9_.+-]*", &walk->patterns.so_label);
-    regex_compile(arena, "(__bin|__shard[0-9]+|__soak|__facts_unit|_facts|_facts_san|_facts_msan|_facts_tsan)?",
-                  &walk->patterns.sim_derived);
     regex_compile(arena, "src/([A-Za-z0-9_+-]+|[A-Za-z0-9_+-]*\\*[A-Za-z0-9_+-]*)\\.[ch]", &walk->patterns.glob);
     struct buffer *lists[] = {&walk->tests, &walk->sims, &walk->sos, &walk->so_references, &walk->calls};
     for (size_t i = 0; i < 5; i++) {
@@ -45,6 +49,12 @@ void buck_walk_start(struct buck_walk *walk, struct judge_context *context)
 static bool starts_with(struct text value, struct text prefix)
 {
     return value.length >= prefix.length && memcmp(value.bytes, prefix.bytes, prefix.length) == 0;
+}
+
+static bool ends_with(struct text value, const char *suffix)
+{
+    size_t length = strlen(suffix);
+    return value.length >= length && memcmp(value.bytes + value.length - length, suffix, length) == 0;
 }
 
 static struct target_label split_label(struct text path, struct text label)
@@ -63,88 +73,107 @@ static struct target_label split_label(struct text path, struct text label)
     return split;
 }
 
-static bool located(const struct target_label *label, struct text directory)
+static int compare_owners(const void *left, const void *right)
 {
-    if (!label->packaged) {
-        return text_equal(label->here, directory);
+    const struct buck_owner *first = left;
+    const struct buck_owner *second = right;
+    int order = text_compare(first->directory, second->directory);
+    return order != 0 ? order : text_compare(first->name, second->name);
+}
+
+static struct owner_index sorted_owners(const struct buffer *owners)
+{
+    struct owner_index index = {(struct buck_owner *)(void *)owners->bytes, owners->length / sizeof(struct buck_owner)};
+    if (index.count > 0) {
+        qsort(index.items, index.count, sizeof *index.items, compare_owners);
     }
-    if (text_equal(label->package, directory)) {
+    return index;
+}
+
+static bool has_owner(const struct owner_index *index, struct text directory, struct text name)
+{
+    struct buck_owner key = {directory, name};
+    return index->count > 0 && bsearch(&key, index->items, index->count, sizeof key, compare_owners) != NULL;
+}
+
+static struct text without_suffix(struct text name, size_t length)
+{
+    return (struct text){name.bytes, name.length - length};
+}
+
+static bool test_owner(const struct owner_index *index, struct text directory, struct text name)
+{
+    for (size_t i = 0; i < sizeof test_suffixes / sizeof test_suffixes[0]; i++) {
+        if (ends_with(name, test_suffixes[i]) && has_owner(index, directory, without_suffix(name, strlen(test_suffixes[i])))) {
+            return true;
+        }
+    }
+    return false;
+}
+
+static size_t shard_suffix(struct text name)
+{
+    size_t digits = 0;
+    while (digits < name.length && name.bytes[name.length - 1 - digits] >= '0' && name.bytes[name.length - 1 - digits] <= '9') {
+        digits++;
+    }
+    return digits > 0 && ends_with(without_suffix(name, digits), "__shard") ? digits + 7 : 0;
+}
+
+static bool sim_owner(const struct owner_index *index, struct text directory, struct text name)
+{
+    static const char *const suffixes[] = {"", "__bin", "__soak", "__facts_unit", "_facts", "_facts_san", "_facts_msan",
+                                           "_facts_tsan"};
+    for (size_t i = 0; i < sizeof suffixes / sizeof suffixes[0]; i++) {
+        if (ends_with(name, suffixes[i]) && has_owner(index, directory, without_suffix(name, strlen(suffixes[i])))) {
+            return true;
+        }
+    }
+    size_t shard = shard_suffix(name);
+    return shard > 0 && has_owner(index, directory, without_suffix(name, shard));
+}
+
+static bool names_owner(const struct owner_index *index, const struct buck_reference *reference, owner_check *check)
+{
+    struct target_label label = split_label(reference->path, reference->label);
+    if (!label.packaged) {
+        return check(index, label.here, label.name);
+    }
+    struct text package = label.package;
+    if (check(index, package, label.name)) {
         return true;
     }
-    struct text package = label->package;
-    return directory.length > 0 && package.length > directory.length &&
-           package.bytes[package.length - directory.length - 1] == '/' &&
-           memcmp(package.bytes + package.length - directory.length, directory.bytes, directory.length) == 0;
-}
-
-static bool test_derived(const struct buck_walk *walk, struct text name, struct text owner)
-{
-    (void)walk;
-    if (!starts_with(name, owner)) {
-        return false;
-    }
-    struct text suffix = {name.bytes + owner.length, name.length - owner.length};
-    for (size_t i = 0; i < sizeof test_suffixes / sizeof test_suffixes[0]; i++) {
-        if (text_is(suffix, test_suffixes[i])) {
+    for (size_t i = 0; i + 1 < package.length; i++) {
+        struct text tail = {package.bytes + i + 1, package.length - i - 1};
+        if (package.bytes[i] == '/' && check(index, tail, label.name)) {
             return true;
         }
     }
     return false;
 }
 
-static bool sim_derived(const struct buck_walk *walk, struct text name, struct text owner)
+static void owner_findings(struct buck_walk *walk, const struct buffer *owners, owner_check *check, const char *why)
 {
-    if (!starts_with(name, owner)) {
-        return false;
-    }
-    struct text suffix = {name.bytes + owner.length, name.length - owner.length};
-    return regex_fullmatch(&walk->patterns.sim_derived, suffix);
-}
-
-static bool names_owner(const struct buck_walk *walk, const struct buffer *owners, const struct buck_reference *reference,
-                        derived_check *derived)
-{
-    const struct buck_owner *items = (const struct buck_owner *)(const void *)owners->bytes;
-    struct target_label label = split_label(reference->path, reference->label);
-    for (size_t i = 0; i < owners->length / sizeof *items; i++) {
-        if (derived(walk, label.name, items[i].name) && located(&label, items[i].directory)) {
-            return true;
-        }
-    }
-    return false;
-}
-
-static void owner_findings(struct buck_walk *walk, const struct buffer *owners, derived_check *derived, const char *why)
-{
+    struct owner_index index = sorted_owners(owners);
     const struct buck_reference *calls = (const struct buck_reference *)(const void *)walk->calls.bytes;
     for (size_t i = 0; i < walk->calls.length / sizeof *calls; i++) {
-        if (names_owner(walk, owners, &calls[i], derived)) {
+        if (names_owner(&index, &calls[i], check)) {
             struct buck_site site = {walk, calls[i].path, calls[i].line};
             buck_finding(&site, "bad-argument", "why", why);
         }
     }
 }
 
-static bool declared_so(const struct buck_walk *walk, const struct buck_reference *reference)
-{
-    const struct buck_owner *sos = (const struct buck_owner *)(const void *)walk->sos.bytes;
-    struct text label = reference->label;
-    struct text name = {label.bytes + (label.length > 0), label.length - (label.length > 0)};
-    for (size_t i = 0; i < walk->sos.length / sizeof *sos; i++) {
-        if (text_equal(sos[i].directory, reference->path) && text_equal(sos[i].name, name)) {
-            return true;
-        }
-    }
-    return false;
-}
-
 void buck_target_findings(struct buck_walk *walk)
 {
-    owner_findings(walk, &walk->tests, test_derived, "test-target");
-    owner_findings(walk, &walk->sims, sim_derived, "sim-target");
+    owner_findings(walk, &walk->tests, test_owner, "test-target");
+    owner_findings(walk, &walk->sims, sim_owner, "sim-target");
+    struct owner_index sos = sorted_owners(&walk->sos);
     const struct buck_reference *references = (const struct buck_reference *)(const void *)walk->so_references.bytes;
     for (size_t i = 0; i < walk->so_references.length / sizeof *references; i++) {
-        if (!declared_so(walk, &references[i])) {
+        struct text label = references[i].label;
+        struct text name = {label.bytes + (label.length > 0), label.length - (label.length > 0)};
+        if (!has_owner(&sos, references[i].path, name)) {
             struct buck_site site = {walk, references[i].path, references[i].line};
             buck_finding(&site, "bad-argument", "why", "so");
         }

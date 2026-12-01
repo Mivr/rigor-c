@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: KeyError: 'query'",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"build\",\"metadata\":{\"error\":\"KeyError: 'query'\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

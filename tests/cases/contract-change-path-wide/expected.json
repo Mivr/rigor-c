@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: gitfacts.json: malformed entry: 'latin-1' codec can't encode characters in position 5-6: ordinal not in range(256)",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"contract\",\"metadata\":{\"error\":\"InternalError: gitfacts.json: malformed entry: 'latin-1' codec can't encode characters in position 5-6: ordinal not in range(256)\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

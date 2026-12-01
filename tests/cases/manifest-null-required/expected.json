@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: build: role 'status' is required",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"build\",\"metadata\":{\"error\":\"InternalError: build: role 'status' is required\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

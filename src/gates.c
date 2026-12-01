@@ -1,31 +1,34 @@
 #include "gates.h"
 
+#include "build_judge.h"
+#include "contract_judge.h"
+
 #include <string.h>
 
 static const struct gate_spec all_gates[] = {
-    {"applicability", NULL, 0, NULL},
-    {"buckfiles", NULL, 0, NULL},
-    {"build", NULL, 0, NULL},
-    {"contract", NULL, 0, NULL},
-    {"decoupling", NULL, 0, NULL},
-    {"fuzz", NULL, 0, NULL},
-    {"layering", NULL, 0, NULL},
-    {"mode-divergence", NULL, 0, NULL},
-    {"mutants", NULL, 0, NULL},
-    {"mutants-witness", NULL, 0, NULL},
-    {"oracle", NULL, 0, NULL},
-    {"perf", NULL, 0, NULL},
-    {"semantic-suppressions", NULL, 0, NULL},
-    {"sim", NULL, 0, NULL},
-    {"structure", NULL, 0, NULL},
-    {"suppressions", NULL, 0, NULL},
-    {"symbols", NULL, 0, NULL},
-    {"tests-msan", NULL, 0, NULL},
-    {"tests-release", NULL, 0, NULL},
-    {"tests-san", NULL, 0, NULL},
-    {"tests-stub", NULL, 0, NULL},
-    {"tests-tsan", NULL, 0, NULL},
-    {"witness-tests", NULL, 0, NULL},
+    {"applicability", NULL, {{NULL, ROLE_REQUIRED}}},
+    {"buckfiles", NULL, {{NULL, ROLE_REQUIRED}}},
+    {"build", build_judge, {{"status", ROLE_REQUIRED}}},
+    {"contract", contract_judge, {{"gitfacts", ROLE_REQUIRED}, {"task", ROLE_REQUIRED}}},
+    {"decoupling", NULL, {{NULL, ROLE_REQUIRED}}},
+    {"fuzz", NULL, {{NULL, ROLE_REQUIRED}}},
+    {"layering", NULL, {{NULL, ROLE_REQUIRED}}},
+    {"mode-divergence", NULL, {{NULL, ROLE_REQUIRED}}},
+    {"mutants", NULL, {{NULL, ROLE_REQUIRED}}},
+    {"mutants-witness", NULL, {{NULL, ROLE_REQUIRED}}},
+    {"oracle", NULL, {{NULL, ROLE_REQUIRED}}},
+    {"perf", NULL, {{NULL, ROLE_REQUIRED}}},
+    {"semantic-suppressions", NULL, {{NULL, ROLE_REQUIRED}}},
+    {"sim", NULL, {{NULL, ROLE_REQUIRED}}},
+    {"structure", NULL, {{NULL, ROLE_REQUIRED}}},
+    {"suppressions", NULL, {{NULL, ROLE_REQUIRED}}},
+    {"symbols", NULL, {{NULL, ROLE_REQUIRED}}},
+    {"tests-msan", NULL, {{NULL, ROLE_REQUIRED}}},
+    {"tests-release", NULL, {{NULL, ROLE_REQUIRED}}},
+    {"tests-san", NULL, {{NULL, ROLE_REQUIRED}}},
+    {"tests-stub", NULL, {{NULL, ROLE_REQUIRED}}},
+    {"tests-tsan", NULL, {{NULL, ROLE_REQUIRED}}},
+    {"witness-tests", NULL, {{NULL, ROLE_REQUIRED}}},
 };
 
 size_t gate_count(void)
@@ -51,4 +54,23 @@ const struct gate_spec *gate_find(const char *name)
 bool gate_is_implemented(const struct gate_spec *gate)
 {
     return gate->judge != NULL;
+}
+
+size_t gate_role_count(const struct gate_spec *gate)
+{
+    size_t count = 0;
+    while (count < MAX_ROLES && gate->roles[count].name != NULL) {
+        count++;
+    }
+    return count;
+}
+
+bool gate_role_is_required(const struct gate_spec *gate, struct text role)
+{
+    for (size_t i = 0; i < gate_role_count(gate); i++) {
+        if (text_is(role, gate->roles[i].name)) {
+            return gate->roles[i].kind == ROLE_REQUIRED;
+        }
+    }
+    return false;
 }

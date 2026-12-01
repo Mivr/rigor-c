@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: unsupported judge manifest schema: \"1'x\"",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"build\",\"metadata\":{\"error\":\"InternalError: unsupported judge manifest schema: \\\"1'x\\\"\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

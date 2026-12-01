@@ -140,3 +140,14 @@ bool file_is_regular(const char *path)
     struct stat status;
     return stat(path, &status) == 0 && S_ISREG(status.st_mode);
 }
+
+bool file_current_directory(struct arena *arena, struct text *directory, struct failure *failure)
+{
+    enum { PATH_CAPACITY = 4096 };
+    char *bytes = arena_allocate(arena, PATH_CAPACITY);
+    if (getcwd(bytes, PATH_CAPACITY) == NULL) {
+        return file_os_error(arena, errno, ".", failure);
+    }
+    *directory = text_of(bytes);
+    return true;
+}

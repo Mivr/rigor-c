@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: bad glob '/x': absolute path",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"contract\",\"metadata\":{\"error\":\"InternalError: bad glob '/x': absolute path\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

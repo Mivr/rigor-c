@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"mode\":\"100664\",\"path\":\"core/u\",\"rule\":\"unsupported-mode\",\"severity\":\"error\"},{\"mode\":100644,\"path\":\"core/i\",\"rule\":\"unsupported-mode\",\"severity\":\"error\"},{\"path\":\"core/l\",\"rule\":\"symlink\",\"severity\":\"error\"},{\"path\":\"core/s\",\"rule\":\"submodule\",\"severity\":\"error\"}],\"gate\":\"contract\",\"metadata\":{\"changed_paths\":5,\"contract_id\":\"canary\",\"head\":\"2222222222222222222222222222222222222222\",\"merge_base\":\"3333333333333333333333333333333333333333\"},\"status\":\"FAIL\"}\n",
+ "stdout": "contract FAIL (4 findings)\n"
+}

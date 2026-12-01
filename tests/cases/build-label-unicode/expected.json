@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"mode\":\"release\",\"rule\":\"build-failed\",\"severity\":\"error\",\"target\":\"//\\u00fc:\\ud83d\\ude00\\u007f\"}],\"gate\":\"build\",\"metadata\":{\"release\":{\"exit_code\":1},\"san\":{\"exit_code\":0},\"targets\":[\"//a:t\"]},\"status\":\"FAIL\"}\n",
+ "stdout": "build FAIL (1 findings)\n"
+}

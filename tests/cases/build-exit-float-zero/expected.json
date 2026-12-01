@@ -1,0 +1,6 @@
+{
+ "exit": 0,
+ "internal_error": null,
+ "result": "{\"findings\":[],\"gate\":\"build\",\"metadata\":{\"release\":{\"exit_code\":0.0},\"san\":{\"exit_code\":false},\"targets\":[\"//a:t\"]},\"status\":\"PASS\"}\n",
+ "stdout": "build PASS (0 findings)\n"
+}

@@ -9,7 +9,14 @@
 
 #include <string.h>
 
-static const char *const modes[] = {"san", "msan", "tsan"};
+enum mode {
+    MODE_SAN,
+    MODE_MSAN,
+    MODE_TSAN,
+    MODE_COUNT
+};
+
+static const char *const modes[MODE_COUNT] = {"san", "msan", "tsan"};
 
 struct modes_plan {
     struct json_value *document;
@@ -17,7 +24,7 @@ struct modes_plan {
     struct json_value *existing;
     struct json_value *built;
     const struct json_value *labels;
-    struct json_value *twins[3];
+    struct json_value *twins[MODE_COUNT];
 };
 
 static bool plan_keys(struct judge_context *context, struct modes_plan *plan)
@@ -79,7 +86,7 @@ static void missing_release_twin(struct judge_context *context, struct json_valu
 {
     struct json_value *finding = judge_finding(context, "missing-release-twin", SEVERITY_ERROR);
     json_put_literal(context->arena, finding, "target", label);
-    if (mode > 0) {
+    if (mode != MODE_SAN) {
         json_put_literal(context->arena, finding, "mode", json_literal(context->arena, modes[mode]));
     }
 }
@@ -107,27 +114,50 @@ static bool orphan_twins(struct judge_context *context, const struct modes_plan 
 }
 
 struct twin_sets {
-    const struct json_value *existing;
+    struct text_set existing;
     const struct json_value *blocked;
+    struct text_set blocked_names;
     size_t mode;
 };
+
+static struct text_set string_items(struct arena *arena, const struct json_value *items)
+{
+    struct text *names = arena_allocate(arena, (items->count + 1) * sizeof *names);
+    struct text_set set;
+    size_t count = 0;
+    for (size_t i = 0; i < items->count; i++) {
+        if (items->items[i]->kind == JSON_STRING) {
+            names[count++] = items->items[i]->string;
+        }
+    }
+    text_set_build(arena, names, count, &set);
+    return set;
+}
 
 static bool twin_sets(struct judge_context *context, const struct modes_plan *plan, size_t mode, struct twin_sets *sets)
 {
     struct pyaccess access = judge_access(context);
     struct json_value *existing = NULL;
     struct json_value *blocked = NULL;
+    const struct json_value *existing_items = NULL;
     sets->mode = mode;
-    return pyaccess_key(access, plan->existing, modes[mode], &existing) &&
-           pyvalue_hashable_items(access, existing, &sets->existing) &&
-           pyaccess_key(access, plan->document, "msan_blocked", &blocked) &&
-           pyvalue_hashable_items(access, blocked, &sets->blocked);
+    if (!pyaccess_key(access, plan->existing, modes[mode], &existing) || !pyvalue_hashable_items(access, existing, &existing_items) ||
+        !pyaccess_key(access, plan->document, "msan_blocked", &blocked) || !pyvalue_hashable_items(access, blocked, &sets->blocked)) {
+        return false;
+    }
+    sets->existing = string_items(context->arena, existing_items);
+    sets->blocked_names = string_items(context->arena, sets->blocked);
+    return true;
 }
 
 static bool skipped(struct judge_context *context, const struct twin_sets *sets, const struct json_value *label, bool *skip)
 {
     *skip = false;
-    if (sets->mode != 1) {
+    if (sets->mode != MODE_MSAN) {
+        return true;
+    }
+    if (label->kind == JSON_STRING) {
+        *skip = text_set_has(&sets->blocked_names, label->string);
         return true;
     }
     return pyvalue_hashable(judge_access(context), label) && pyvalue_contains(judge_access(context), sets->blocked, label, skip);
@@ -150,7 +180,6 @@ static void missing_twin(struct judge_context *context, size_t mode, struct json
     buffer_add_string(&rule, "missing-");
     buffer_add_string(&rule, modes[mode]);
     buffer_add_string(&rule, "-twin");
-    buffer_add_byte(&rule, '\0');
     json_put_literal(context->arena, judge_finding(context, rule.bytes, SEVERITY_ERROR), "target", label);
 }
 
@@ -158,7 +187,6 @@ static bool twin_of_label(struct judge_context *context, struct modes_plan *plan
                           struct json_value *label)
 {
     bool skip = false;
-    bool present = false;
     if (!skipped(context, sets, label, &skip)) {
         return false;
     }
@@ -166,8 +194,7 @@ static bool twin_of_label(struct judge_context *context, struct modes_plan *plan
         return true;
     }
     struct json_value *twin = twin_of(context->arena, label, sets->mode);
-    pyvalue_contains(judge_access(context), sets->existing, twin, &present);
-    if (present) {
+    if (text_set_has(&sets->existing, twin->string)) {
         json_append(context->arena, plan->twins[sets->mode], twin);
     } else {
         missing_twin(context, sets->mode, label);
@@ -178,7 +205,7 @@ static bool twin_of_label(struct judge_context *context, struct modes_plan *plan
 static bool twins_of(struct judge_context *context, struct modes_plan *plan, size_t mode)
 {
     struct twin_sets sets;
-    if (!twin_sets(context, plan, mode, &sets)) {
+    if (!twin_sets(context, plan, mode, &sets) || !pyaccess_items(judge_access(context), plan->release, &plan->labels)) {
         return false;
     }
     plan->twins[mode] = json_new(context->arena, JSON_ARRAY);
@@ -219,7 +246,7 @@ static bool built_checks(struct judge_context *context, const struct modes_plan 
         !unbuilt(context, plan->labels, release_built, "release")) {
         return false;
     }
-    for (size_t mode = 0; mode < 3; mode++) {
+    for (size_t mode = 0; mode < MODE_COUNT; mode++) {
         struct json_value *built = json_get_literal(plan->built, modes[mode]);
         if (!unbuilt(context, plan->twins[mode], built == NULL ? empty : built, modes[mode])) {
             return false;
@@ -357,7 +384,6 @@ static bool release_side(struct judge_context *context, size_t mode, const char 
     buffer_start(&role, context->arena);
     buffer_add_string(&role, "release_");
     buffer_add_string(&role, modes[mode]);
-    buffer_add_byte(&role, '\0');
     const struct json_value *value = json_get_literal(context->manifest->inputs, role.bytes);
     if (value != NULL && value->kind == JSON_STRING && value->string.length > 0) {
         return judge_path(context, role.bytes, path);
@@ -369,7 +395,7 @@ static bool compare_modes(struct judge_context *context, const struct modes_plan
 {
     struct arena *arena = context->arena;
     size_t san_units = 0;
-    for (size_t mode = 0; mode < 3; mode++) {
+    for (size_t mode = 0; mode < MODE_COUNT; mode++) {
         const char *path = NULL;
         size_t units = 0;
         if (plan->twins[mode]->count == 0) {
@@ -381,9 +407,9 @@ static bool compare_modes(struct judge_context *context, const struct modes_plan
         struct buffer key;
         buffer_start(&key, arena);
         buffer_add_string(&key, modes[mode]);
-        buffer_add_string(&key, "_units\0");
-        json_put_literal(arena, context->result->metadata, key.bytes, json_integer(arena, (long long)units));
-        san_units = mode == 0 ? units : san_units;
+        buffer_add_string(&key, "_units");
+        json_put(arena, context->result->metadata, buffer_text(&key), json_integer(arena, (long long)units));
+        san_units = mode == MODE_SAN ? units : san_units;
     }
     json_put_literal(arena, context->result->metadata, "units", json_integer(arena, (long long)san_units));
     return true;
@@ -396,10 +422,7 @@ static size_t python_length(const struct json_value *value)
 
 static bool twins_and_builds(struct judge_context *context, struct modes_plan *plan)
 {
-    if (!pyaccess_items(judge_access(context), plan->release, &plan->labels)) {
-        return false;
-    }
-    for (size_t mode = 0; mode < 3; mode++) {
+    for (size_t mode = 0; mode < MODE_COUNT; mode++) {
         if (!twins_of(context, plan, mode)) {
             return false;
         }
@@ -419,7 +442,7 @@ bool modes_judge(struct judge_context *context)
     if (!plan_keys(context, &plan)) {
         return false;
     }
-    for (size_t mode = 0; mode < 3; mode++) {
+    for (size_t mode = 0; mode < MODE_COUNT; mode++) {
         if (!orphan_twins(context, &plan, mode)) {
             return false;
         }

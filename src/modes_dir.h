@@ -34,6 +34,5 @@ struct mode_dir {
 
 bool modes_load_dir(struct arena *arena, const char *directory, struct mode_dir *dir, struct failure *failure);
 int mode_item_compare(const struct mode_item *left, const struct mode_item *right);
-void mode_items_settle(struct mode_items *items);
 
 #endif

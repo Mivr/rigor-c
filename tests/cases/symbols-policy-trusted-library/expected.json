@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: policy: gate//third_party/peer:peer is a trusted third-party library, not a module",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"symbols\",\"metadata\":{\"error\":\"InternalError: policy: gate//third_party/peer:peer is a trusted third-party library, not a module\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

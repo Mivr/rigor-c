@@ -1,0 +1,7 @@
+memcpy
+free
+malloc
+kill
+setjmp
+pthread_create
+open

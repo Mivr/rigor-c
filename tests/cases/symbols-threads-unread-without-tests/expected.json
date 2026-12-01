@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"list\":\"allow\",\"reason\":\"not referenced\",\"rule\":\"unused-allow\",\"severity\":\"info\",\"symbol\":\"memcpy\",\"target\":\"//core:core\"},{\"rule\":\"policy-module-without-facts\",\"severity\":\"error\",\"target\":\"//core:core_test\"}],\"gate\":\"symbols\",\"metadata\":{\"libraries\":0,\"ram\":{},\"targets\":2,\"units\":1},\"status\":\"FAIL\"}\n",
+ "stdout": "symbols FAIL (2 findings)\n"
+}

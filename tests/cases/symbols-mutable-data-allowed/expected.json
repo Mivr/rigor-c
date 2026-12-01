@@ -1,0 +1,6 @@
+{
+ "exit": 0,
+ "internal_error": null,
+ "result": "{\"findings\":[],\"gate\":\"symbols\",\"metadata\":{\"libraries\":0,\"ram\":{},\"targets\":3,\"units\":2},\"status\":\"PASS\"}\n",
+ "stdout": "symbols PASS (0 findings)\n"
+}

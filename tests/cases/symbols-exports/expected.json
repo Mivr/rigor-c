@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"list\":\"allow\",\"reason\":\"not referenced\",\"rule\":\"unused-allow\",\"severity\":\"info\",\"symbol\":\"memcpy\",\"target\":\"//core:core\"},{\"rule\":\"exports-missing\",\"severity\":\"error\",\"target\":\"//core:bin\"},{\"rule\":\"mutable-global-export\",\"severity\":\"error\",\"symbol\":\"y\",\"target\":\"//core:core\",\"unit\":\"core.c.o\"},{\"rule\":\"symbol-collision\",\"severity\":\"error\",\"symbol\":\"main\",\"target\":\"//core:bin\",\"unit\":\"b.o\"},{\"rule\":\"unexpected-export\",\"severity\":\"error\",\"symbol\":\"x\",\"target\":\"//core:core\",\"unit\":\"core.c.o\"},{\"rule\":\"unexpected-export\",\"severity\":\"error\",\"symbol\":\"y\",\"target\":\"//core:core\",\"unit\":\"core.c.o\"}],\"gate\":\"symbols\",\"metadata\":{\"libraries\":0,\"ram\":{\"//core:bin\":{\"product\":0,\"third_party\":0,\"total\":0,\"unmeasured\":[]}},\"targets\":5,\"units\":4},\"status\":\"FAIL\"}\n",
+ "stdout": "symbols FAIL (6 findings)\n"
+}

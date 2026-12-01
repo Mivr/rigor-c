@@ -12,6 +12,7 @@ struct name_list {
 void pycheck_sorted_names(struct buffer *out, struct name_list names);
 void pycheck_texts(struct buffer *out, const struct text *items, size_t count);
 bool pycheck_contains(struct pyaccess access, const struct json_value *container, const char *key, bool *found);
+bool pycheck_contains_text(struct pyaccess access, const struct json_value *container, struct text key, bool *found);
 bool pycheck_exact_keys(const struct json_value *object, struct name_list names);
 bool pycheck_only_keys(const struct json_value *object, struct name_list names);
 bool pycheck_name_in(struct text name, struct name_list names);

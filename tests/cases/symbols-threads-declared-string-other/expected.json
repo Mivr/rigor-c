@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: no threads declaration for the test //core:core_test",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"symbols\",\"metadata\":{\"error\":\"InternalError: no threads declaration for the test //core:core_test\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

@@ -1,0 +1,1 @@
+{"gate": "symbols", "inputs": {"facts": "facts", "libc": "libc.symbols", "libc_android": "android.symbols", "policy": "policy/policy.toml", "third_party": "third_party", "threads": "threads.json"}, "schema": 1}

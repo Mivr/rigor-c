@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"rule\":\"undeclared-symbol\",\"severity\":\"error\",\"symbol\":\"lv_obj_delete\",\"target\":\"//core:core\",\"unit\":\"core.c.o\"}],\"gate\":\"symbols\",\"metadata\":{\"libraries\":1,\"ram\":{},\"targets\":3,\"units\":2},\"status\":\"FAIL\"}\n",
+ "stdout": "symbols FAIL (1 findings)\n"
+}

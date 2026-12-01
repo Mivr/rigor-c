@@ -1,0 +1,1 @@
+{"deps": [], "kind": "c_library", "label": "//os:os", "schema": 1, "system_libs": [], "units": [{"attributes": [], "data": [], "defined": [], "guards": [], "identifiers": [], "line_directives": [], "mutable": [], "name": "os.o", "pragmas": [], "system_includes": [], "undefined": ["pthread_create@GLIBC_2.34", "thrd_create"], "weak": []}]}

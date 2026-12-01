@@ -3,6 +3,7 @@
 #include "build_judge.h"
 #include "contract_judge.h"
 #include "semantic_judge.h"
+#include "symbols_judge.h"
 
 #include <string.h>
 
@@ -23,7 +24,14 @@ static const struct gate_spec all_gates[] = {
     {"sim", NULL, {{NULL, ROLE_REQUIRED}}},
     {"structure", NULL, {{NULL, ROLE_REQUIRED}}},
     {"suppressions", NULL, {{NULL, ROLE_REQUIRED}}},
-    {"symbols", NULL, {{NULL, ROLE_REQUIRED}}},
+    {"symbols",
+     symbols_judge,
+     {{"facts", ROLE_REQUIRED},
+      {"policy", ROLE_REQUIRED},
+      {"libc", ROLE_REQUIRED},
+      {"libc_android", ROLE_OPTIONAL},
+      {"threads", ROLE_REQUIRED},
+      {"third_party", ROLE_REQUIRED}}},
     {"tests-msan", NULL, {{NULL, ROLE_REQUIRED}}},
     {"tests-release", NULL, {{NULL, ROLE_REQUIRED}}},
     {"tests-san", NULL, {{NULL, ROLE_REQUIRED}}},

@@ -1,0 +1,1 @@
+{"deps": [], "kind": "c_library", "label": "//core:core", "schema": 1, "system_libs": [], "units": [{"attributes": [], "data": [], "defined": ["core_add", "x", "y"], "guards": [], "identifiers": [], "line_directives": [], "mutable": ["y"], "name": "core.c.o", "pragmas": [], "system_includes": [], "undefined": [], "weak": []}]}

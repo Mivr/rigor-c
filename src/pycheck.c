@@ -34,21 +34,21 @@ void pycheck_sorted_names(struct buffer *out, struct name_list names)
     pycheck_texts(out, items, names.count);
 }
 
-static bool has_substring(struct text haystack, const char *needle)
+static bool has_substring(struct text haystack, struct text needle)
 {
-    size_t length = strlen(needle);
+    size_t length = needle.length;
     for (size_t i = 0; i + length <= haystack.length; i++) {
-        if (memcmp(haystack.bytes + i, needle, length) == 0) {
+        if (length == 0 || memcmp(haystack.bytes + i, needle.bytes, length) == 0) {
             return true;
         }
     }
     return false;
 }
 
-static bool list_has_string(const struct json_value *list, const char *key)
+static bool list_has_string(const struct json_value *list, struct text key)
 {
     for (size_t i = 0; i < list->count; i++) {
-        if (json_is_string(list->items[i], key)) {
+        if (list->items[i]->kind == JSON_STRING && text_equal(list->items[i]->string, key)) {
             return true;
         }
     }
@@ -57,8 +57,13 @@ static bool list_has_string(const struct json_value *list, const char *key)
 
 bool pycheck_contains(struct pyaccess access, const struct json_value *container, const char *key, bool *found)
 {
+    return pycheck_contains_text(access, container, text_of(key), found);
+}
+
+bool pycheck_contains_text(struct pyaccess access, const struct json_value *container, struct text key, bool *found)
+{
     if (container->kind == JSON_OBJECT) {
-        *found = json_get_literal(container, key) != NULL;
+        *found = json_get(container, key) != NULL;
     } else if (container->kind == JSON_ARRAY) {
         *found = list_has_string(container, key);
     } else if (container->kind == JSON_STRING) {

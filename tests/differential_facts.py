@@ -643,6 +643,13 @@ def stub(release=None, san=None, expected=("a/old", "a/new"), previous=("a/old",
 
 STUB_CASES = {
     "stub-ok": stub(),
+    "stub-records-interleaved": stub(
+        release={"b.jsonl": lines(record("a/z"), record(status="skip"), record("a/x", reason="timeout after 3 s"),
+                                  record(status="pass")),
+                 "a.jsonl": lines(record("a/x", status="pass"), record(reason="timeout after 1 s"), record("a/y"))},
+        san={"a.jsonl": lines(record("a/y"), record(reason="no checks executed"), record("a/x"), record("a/y")),
+             "b.jsonl": lines(record("a/x", reason="killed by signal 9"), record(reason=None), record("a/z", status="skip"))},
+        expected=("a/old", "a/new", "a/x", "a/y", "a/z")),
     "stub-implementer": stub(task='id = "t"\nallowed = []\n'),
     "stub-audit": stub(task='id = "t"\nallowed = []\nrole = "audit"\n', inputs={"release": None}),
     "stub-bad-task": stub(task='id = "t"\nrole = "x"\n'),

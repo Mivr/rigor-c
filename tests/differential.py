@@ -192,6 +192,22 @@ CASES = {
     "contract-tree-path-number": contract_case(document=facts(tree=[{"blob": "", "kind": "", "mode": "", "path": None}])),
     "contract-gitfacts-list": contract_case(raw=b"[]"),
     "contract-head-values": contract_case(document=facts(head=None, merge_base={"x": [1.0]})),
+    "build-big-integer-limit": build_case(None, raw=b'{"query":"ok","x":' + b"1" * 4301 + b"}"),
+    "build-duplicate-unprintable-key": build_case(None, raw=b'{"query":"ok","\\u0378\\u1680":1,"\\u0378\\u1680":2}'),
+    "build-outcome-unprintable-label": build_case(status_with(release={"outcomes": [["//a:\u0378\u0600\U000e0001", "failed"]], "exit_code": 1})),
+    "contract-big-integer-limit": contract_case('id = "c"\nallowed = ["**"]\nmax_files = ' + "1" * 4301 + "\n"),
+    "contract-toml-arrays-494": contract_case('id = "c"\nallowed = ["**"]\nx = ' + "[" * 494 + "1" + "]" * 494 + "\n"),
+    "contract-toml-arrays-495": contract_case('id = "c"\nallowed = ["**"]\nx = ' + "[" * 495 + "1" + "]" * 495 + "\n"),
+    "contract-toml-strings-494": contract_case('id = "c"\nallowed = ["**"]\nx = ' + "[" * 494 + '"s"' + "]" * 494 + "\n"),
+    "contract-toml-tables-329": contract_case('id = "c"\nallowed = ["**"]\nx = ' + "{a = " * 329 + "1" + "}" * 329 + "\n"),
+    "contract-toml-tables-330": contract_case('id = "c"\nallowed = ["**"]\nx = ' + "{a = " * 330 + "1" + "}" * 330 + "\n"),
+    "contract-toml-empty-table-330": contract_case('id = "c"\nallowed = ["**"]\nx = ' + "{a = " * 329 + "{}" + "}" * 329 + "\n"),
+    "contract-toml-mixed-198": contract_case('id = "c"\nallowed = ["**"]\nx = ' + "[{a = " * 198 + "1" + "}]" * 198 + "\n"),
+    "contract-toml-deep-5000": contract_case('id = "c"\nallowed = ["**"]\nx = ' + "[" * 5000 + "]" * 5000 + "\n"),
+    "contract-toml-key-1001-parts": contract_case('id = "c"\nallowed = ["**"]\nx' + ".b" * 1000 + " = 1\n"),
+    "out-is-directory": manifest_case(None, out="@CASE@/dir", files={"status.json": json.dumps(STATUS_OK).encode(), "dir/x": b""}),
+    "out-trailing-slash": manifest_case(None, out="@WORK@/sub/"),
+    "out-relative-missing-directory": manifest_case(None, out="no/such/dir/out.json"),
 }
 
 

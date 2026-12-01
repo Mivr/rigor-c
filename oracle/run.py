@@ -154,7 +154,7 @@ def main(argv):
     command = shlex.split(args.rigor)
     command[0] = os.path.abspath(command[0]) if os.path.exists(command[0]) else command[0]
     base = os.path.dirname(os.path.abspath(args.report)) if args.report else os.getcwd()
-    work = args.work or tempfile.mkdtemp(prefix="oracle-", dir=base)
+    work = os.path.abspath(args.work) if args.work else tempfile.mkdtemp(prefix="oracle-", dir=base)
     try:
         runs = environments(work)[:1 if args.plain_only else 2]
         found = cases(os.path.abspath(args.cases))

@@ -5,6 +5,8 @@
 #include "pycheck.h"
 #include "pyrepr.h"
 
+#include <stdlib.h>
+
 static const char *const calls_keys[] = {"schema", "label", "units"};
 static const char *const unit_keys[] = {"name", "calls"};
 static const char *const call_keys[] = {"name", "file", "line"};
@@ -50,20 +52,51 @@ static bool is_call(const struct json_value *call)
            json_is_natural(json_get_literal(call, "line"));
 }
 
-static bool is_unit(const struct json_value *unit, const struct modes_calls *calls)
+static bool unit_shape(const struct json_value *unit)
 {
     struct name_list keys = {unit_keys, 2};
     if (!pycheck_exact_keys(unit, keys)) {
         return false;
     }
-    const struct json_value *name = json_get_literal(unit, "name");
-    return name->kind == JSON_STRING && json_get_literal(unit, "calls")->kind == JSON_ARRAY &&
-           modes_calls_find(calls, name->string) == NULL;
+    return json_get_literal(unit, "name")->kind == JSON_STRING && json_get_literal(unit, "calls")->kind == JSON_ARRAY;
 }
 
-static bool read_unit(const struct facts_reader *reader, const struct json_value *unit, struct modes_calls *calls)
+struct named_unit {
+    struct text name;
+    size_t index;
+};
+
+static int compare_named(const void *left, const void *right)
 {
-    if (!is_unit(unit, calls)) {
+    const struct named_unit *first = left;
+    const struct named_unit *second = right;
+    int order = text_compare(first->name, second->name);
+    return order != 0 ? order : (first->index > second->index) - (first->index < second->index);
+}
+
+static size_t first_duplicate(struct arena *arena, const struct json_value *units)
+{
+    struct named_unit *named = arena_allocate(arena, (units->count + 1) * sizeof *named);
+    size_t count = 0;
+    size_t first = units->count;
+    for (size_t i = 0; i < units->count; i++) {
+        if (unit_shape(units->items[i])) {
+            named[count].name = json_get_literal(units->items[i], "name")->string;
+            named[count++].index = i;
+        }
+    }
+    qsort(named, count, sizeof *named, compare_named);
+    for (size_t i = 1; i < count; i++) {
+        if (text_equal(named[i].name, named[i - 1].name) && named[i].index < first) {
+            first = named[i].index;
+        }
+    }
+    return first;
+}
+
+static bool read_unit(const struct facts_reader *reader, const struct json_value *unit, struct modes_calls *calls, bool duplicate)
+{
+    if (duplicate || !unit_shape(unit)) {
         return facts_fail(reader, "malformed unit");
     }
     const struct json_value *list = json_get_literal(unit, "calls");
@@ -83,6 +116,20 @@ static bool read_unit(const struct facts_reader *reader, const struct json_value
     return true;
 }
 
+static int compare_unit_names(const void *left, const void *right)
+{
+    return text_compare((*(const struct mode_unit *const *)left)->name, (*(const struct mode_unit *const *)right)->name);
+}
+
+static void index_by_name(struct arena *arena, struct modes_calls *calls)
+{
+    calls->by_name = arena_allocate(arena, (calls->count + 1) * sizeof *calls->by_name);
+    for (size_t i = 0; i < calls->count; i++) {
+        calls->by_name[i] = &calls->units[i];
+    }
+    qsort(calls->by_name, calls->count, sizeof *calls->by_name, compare_unit_names);
+}
+
 bool modes_calls_load(const struct facts_reader *reader, struct text label, struct modes_calls *calls)
 {
     struct text bytes;
@@ -92,24 +139,24 @@ bool modes_calls_load(const struct facts_reader *reader, struct text label, stru
         return false;
     }
     const struct json_value *units = json_get_literal(document, "units");
+    size_t duplicate = first_duplicate(reader->arena, units);
     calls->units = arena_allocate(reader->arena, (units->count + 1) * sizeof *calls->units);
     calls->used = arena_allocate(reader->arena, (units->count + 1) * sizeof *calls->used);
     calls->count = 0;
     for (size_t i = 0; i < units->count; i++) {
         calls->used[i] = false;
-        if (!read_unit(reader, units->items[i], calls)) {
+        if (!read_unit(reader, units->items[i], calls, i == duplicate)) {
             return false;
         }
     }
+    index_by_name(reader->arena, calls);
     return true;
 }
 
 struct mode_unit *modes_calls_find(const struct modes_calls *calls, struct text name)
 {
-    for (size_t i = 0; i < calls->count; i++) {
-        if (text_equal(calls->units[i].name, name)) {
-            return &calls->units[i];
-        }
-    }
-    return NULL;
+    struct mode_unit wanted = {name, {NULL, 0}};
+    const struct mode_unit *key = &wanted;
+    struct mode_unit **found = bsearch(&key, calls->by_name, calls->count, sizeof *calls->by_name, compare_unit_names);
+    return found == NULL ? NULL : *found;
 }

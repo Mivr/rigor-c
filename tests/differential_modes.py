@@ -161,6 +161,12 @@ CASES = {
     "modes-calls-unit-keys": modes_case(others={"san": directory((CORE, dict(CORE_CALLS, units=[{"name": "core.c.o"}])), (APP, APP_CALLS))}),
     "modes-calls-unit-duplicate": modes_case(others={"san": directory((CORE, calls("//core:core", [("core.c.o", []), ("core.c.o", [])])),
                                                                       (APP, APP_CALLS))}),
+    "modes-calls-duplicate-after-bad-call": modes_case(others={"san": directory((CORE, calls("//core:core", [
+        ("core.c.o", []), ("b.o", [call("a", line=-1)]), ("core.c.o", [])])), (APP, APP_CALLS))}),
+    "modes-calls-duplicate-before-bad-call": modes_case(others={"san": directory((CORE, calls("//core:core", [
+        ("b.o", []), ("core.c.o", []), ("b.o", []), ("c.o", [call("a", line=-1)])])), (APP, APP_CALLS))}),
+    "modes-calls-duplicate-after-bad-unit": modes_case(others={"san": directory((CORE, dict(CORE_CALLS, units=[
+        {"name": "core.c.o", "calls": []}, {"name": 1, "calls": []}, {"name": "core.c.o", "calls": []}])), (APP, APP_CALLS))}),
     "modes-calls-unit-name": modes_case(others={"san": directory((CORE, dict(CORE_CALLS, units=[{"name": 1, "calls": []}])), (APP, APP_CALLS))}),
     "modes-calls-call-line": modes_case(others={"san": directory((CORE, calls("//core:core", [("core.c.o", [call("a", line=-1)])])),
                                                                  (APP, APP_CALLS))}),

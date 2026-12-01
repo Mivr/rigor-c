@@ -21,6 +21,7 @@ struct dir_loader {
     struct facts_reader reader;
     const char *directory;
     struct facts_entry *entries;
+    struct text *sorted_labels;
     size_t entry_count;
     struct text *calls;
     size_t calls_count;
@@ -82,6 +83,24 @@ static bool second_facts(struct dir_loader *loader, struct text label)
     return facts_fail_text(&loader->reader, buffer_text(&why));
 }
 
+static bool label_seen(struct dir_loader *loader, struct text label)
+{
+    struct text *sorted = loader->sorted_labels;
+    size_t low = 0;
+    size_t high = loader->entry_count;
+    while (low < high) {
+        size_t middle = low + (high - low) / 2;
+        low = text_compare(sorted[middle], label) < 0 ? middle + 1 : low;
+        high = low > middle ? high : middle;
+    }
+    if (low < loader->entry_count && text_equal(sorted[low], label)) {
+        return true;
+    }
+    memmove(sorted + low + 1, sorted + low, (loader->entry_count - low) * sizeof *sorted);
+    sorted[low] = label;
+    return false;
+}
+
 static bool add_facts(struct dir_loader *loader, struct text name)
 {
     struct text bytes;
@@ -90,10 +109,8 @@ static bool add_facts(struct dir_loader *loader, struct text name)
         !facts_parse_bytes(&loader->reader, bytes, &entry->facts)) {
         return false;
     }
-    for (size_t i = 0; i < loader->entry_count; i++) {
-        if (text_equal(loader->entries[i].facts.label, entry->facts.label)) {
-            return second_facts(loader, entry->facts.label);
-        }
+    if (label_seen(loader, entry->facts.label)) {
+        return second_facts(loader, entry->facts.label);
     }
     entry->stem.bytes = name.bytes;
     entry->stem.length = name.length - 5;
@@ -144,6 +161,7 @@ static bool list_directory(struct dir_loader *loader)
         return false;
     }
     loader->entries = arena_allocate(arena, (listing.count + 1) * sizeof *loader->entries);
+    loader->sorted_labels = arena_allocate(arena, (listing.count + 1) * sizeof *loader->sorted_labels);
     loader->calls = arena_allocate(arena, (listing.count + 1) * sizeof *loader->calls);
     for (size_t i = 0; i < listing.count; i++) {
         if (!classify(loader, listing.names[i])) {

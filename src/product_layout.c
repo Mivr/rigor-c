@@ -2,6 +2,7 @@
 
 #include "buffer.h"
 #include "layout_text.h"
+#include "pycheck.h"
 #include "pyrepr.h"
 #include "regex.h"
 
@@ -26,17 +27,6 @@ static bool refuse_value(struct judge_context *context, const char *before, cons
     buffer_add_string(&message, before);
     pyrepr_value(&message, value);
     return judge_internal_error(context, buffer_text(&message));
-}
-
-static bool keys_within(const struct json_value *object, const char *first, const char *second)
-{
-    for (size_t i = 0; i < object->count; i++) {
-        struct text key = object->members[i].key;
-        if (!text_is(key, first) && !text_is(key, second)) {
-            return false;
-        }
-    }
-    return true;
 }
 
 static bool strings_only(const struct json_value *value)
@@ -82,9 +72,9 @@ static bool glob_list(struct judge_context *context, const struct json_value *la
 
 static bool top_keys(struct judge_context *context, const struct json_value *table)
 {
-    bool exact = table->kind == JSON_OBJECT && table->count == 2 && json_get_literal(table, "name") != NULL &&
-                 json_get_literal(table, "layout") != NULL;
-    return exact || refuse(context, "product.toml: keys must be exactly ['layout', 'name']");
+    static const char *const names[] = {"name", "layout"};
+    return pycheck_exact_keys(table, (struct name_list){names, 2}) ||
+           refuse(context, "product.toml: keys must be exactly ['layout', 'name']");
 }
 
 static bool name_ok(struct judge_context *context, const struct json_value *name)
@@ -103,7 +93,8 @@ bool product_load(struct judge_context *context, const char *path, struct produc
         return false;
     }
     const struct json_value *layout = json_get_literal(table, "layout");
-    if (layout->kind != JSON_OBJECT || !keys_within(layout, "include", "exclude")) {
+    static const char *const layout_names[] = {"include", "exclude"};
+    if (!pycheck_only_keys(layout, (struct name_list){layout_names, 2})) {
         return refuse(context, "product.toml: [layout] holds only ['exclude', 'include']");
     }
     if (!glob_list(context, layout, "include", &config->include)) {

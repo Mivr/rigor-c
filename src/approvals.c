@@ -42,6 +42,35 @@ static bool read_approval(struct judge_context *context, const struct json_value
     return true;
 }
 
+static int compare_keys(const struct approval *approval, struct text kind, struct text scope)
+{
+    int order = text_compare(approval->fields[0]->string, kind);
+    return order != 0 ? order : text_compare(approval->fields[1]->string, scope);
+}
+
+static int compare_approvals(const void *left, const void *right)
+{
+    const struct approval *first = *(const struct approval *const *)left;
+    const struct approval *second = *(const struct approval *const *)right;
+    int order = compare_keys(first, second->fields[0]->string, second->fields[1]->string);
+    return order != 0 ? order : first < second ? -1 : first > second;
+}
+
+static void index_approvals(struct arena *arena, struct approval_set *set)
+{
+    set->sorted = arena_allocate(arena, (set->count + 1) * sizeof *set->sorted);
+    set->sorted_count = 0;
+    for (size_t i = 0; i < set->count; i++) {
+        const struct approval *approval = &set->valid[i];
+        if (approval->fields[0]->kind == JSON_STRING && approval->fields[1]->kind == JSON_STRING) {
+            set->sorted[set->sorted_count++] = approval;
+        }
+    }
+    if (set->sorted_count > 0) {
+        qsort(set->sorted, set->sorted_count, sizeof *set->sorted, compare_approvals);
+    }
+}
+
 static bool read_valid(struct judge_context *context, const struct json_value *document, struct approval_set *set)
 {
     const struct json_value *items = NULL;
@@ -55,6 +84,7 @@ static bool read_valid(struct judge_context *context, const struct json_value *d
             return false;
         }
     }
+    index_approvals(context->arena, set);
     return true;
 }
 
@@ -78,14 +108,18 @@ bool approvals_load_resolved(struct judge_context *context, const char *path, st
 
 const struct approval *approvals_covering(const struct approval_set *set, const char *kind, struct text scope)
 {
-    for (size_t i = 0; i < set->count; i++) {
-        const struct approval *approval = &set->valid[i];
-        if (json_is_string(approval->fields[0], kind) && approval->fields[1]->kind == JSON_STRING &&
-            text_equal(approval->fields[1]->string, scope)) {
-            return approval;
+    size_t low = 0;
+    size_t high = set->sorted_count;
+    while (low < high) {
+        size_t middle = low + (high - low) / 2;
+        if (compare_keys(set->sorted[middle], text_of(kind), scope) < 0) {
+            low = middle + 1;
+        } else {
+            high = middle;
         }
     }
-    return NULL;
+    bool found = low < set->sorted_count && compare_keys(set->sorted[low], text_of(kind), scope) == 0;
+    return found ? set->sorted[low] : NULL;
 }
 
 static bool is_number(const struct json_value *value)
@@ -115,14 +149,63 @@ static bool same_stem(const struct json_value *left, const struct json_value *ri
     return left->kind == JSON_NULL && right->kind == JSON_NULL;
 }
 
-static bool has_stem(const struct approval_stems *used, const struct json_value *stem)
+struct stem_slot {
+    struct json_value *stem;
+    size_t index;
+};
+
+static int stem_rank(const struct json_value *stem)
 {
+    return stem->kind == JSON_STRING ? 0 : is_number(stem) ? 1 : 2;
+}
+
+static int compare_slot_values(const struct stem_slot *first, const struct stem_slot *second)
+{
+    int rank = stem_rank(first->stem);
+    if (rank != stem_rank(second->stem)) {
+        return rank < stem_rank(second->stem) ? -1 : 1;
+    }
+    if (rank == 0) {
+        return text_compare(first->stem->string, second->stem->string);
+    }
+    double difference = rank == 1 ? number_of(first->stem) - number_of(second->stem) : 0.0;
+    return difference < 0 ? -1 : difference > 0 ? 1 : 0;
+}
+
+static int compare_slots(const void *left, const void *right)
+{
+    const struct stem_slot *first = left;
+    const struct stem_slot *second = right;
+    int order = compare_slot_values(first, second);
+    return order != 0 ? order : first->index < second->index ? -1 : first->index > second->index;
+}
+
+static int compare_slot_order(const void *left, const void *right)
+{
+    const struct stem_slot *first = left;
+    const struct stem_slot *second = right;
+    return first->index < second->index ? -1 : first->index > second->index;
+}
+
+static struct approval_stems unique_stems(struct arena *arena, const struct approval_stems *used)
+{
+    struct stem_slot *slots = arena_allocate(arena, (used->count + 1) * sizeof *slots);
     for (size_t i = 0; i < used->count; i++) {
-        if (same_stem(used->items[i], stem)) {
-            return true;
+        slots[i] = (struct stem_slot){used->items[i], i};
+    }
+    qsort(slots, used->count, sizeof *slots, compare_slots);
+    size_t kept = 0;
+    for (size_t i = 0; i < used->count; i++) {
+        if (kept == 0 || !same_stem(slots[kept - 1].stem, slots[i].stem)) {
+            slots[kept++] = slots[i];
         }
     }
-    return false;
+    qsort(slots, kept, sizeof *slots, compare_slot_order);
+    struct approval_stems unique = {arena_allocate(arena, (kept + 1) * sizeof *unique.items), kept, kept};
+    for (size_t i = 0; i < kept; i++) {
+        unique.items[i] = slots[i].stem;
+    }
+    return unique;
 }
 
 bool approvals_use(struct judge_context *context, struct approval_stems *used, const struct approval *approval)
@@ -136,15 +219,16 @@ bool approvals_use(struct judge_context *context, struct approval_stems *used, c
         buffer_add_byte(&message, '\'');
         return failure_raise(context->failure, "TypeError", buffer_text(&message));
     }
-    if (has_stem(used, stem)) {
-        return true;
+    if (used->count == used->capacity) {
+        size_t capacity = used->capacity == 0 ? 16 : used->capacity * 2;
+        struct json_value **grown = arena_allocate(context->arena, capacity * sizeof *grown);
+        if (used->count > 0) {
+            memcpy(grown, used->items, used->count * sizeof *grown);
+        }
+        used->items = grown;
+        used->capacity = capacity;
     }
-    struct json_value **grown = arena_allocate(context->arena, (used->count + 1) * sizeof *grown);
-    if (used->count > 0) {
-        memcpy(grown, used->items, used->count * sizeof *grown);
-    }
-    grown[used->count++] = stem;
-    used->items = grown;
+    used->items[used->count++] = stem;
     return true;
 }
 
@@ -182,8 +266,10 @@ static bool refuse_order(struct judge_context *context, const struct approval_st
     return failure_raise(context->failure, "TypeError", buffer_text(&message));
 }
 
-bool approvals_sorted_stems(struct judge_context *context, const struct approval_stems *used, struct json_value **list)
+bool approvals_sorted_stems(struct judge_context *context, const struct approval_stems *all, struct json_value **list)
 {
+    struct approval_stems unique = unique_stems(context->arena, all);
+    const struct approval_stems *used = &unique;
     if (!comparable(used)) {
         return refuse_order(context, used);
     }

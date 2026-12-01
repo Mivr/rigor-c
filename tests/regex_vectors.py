@@ -5,9 +5,12 @@
 
 Each line is `<hex of MODE NUL PATTERN NUL INPUT> OK <hex of the answer>` (the format of tests/vectors.c):
 `re.fullmatch` (MODE full) or `re.match` (MODE match, a prefix) of the pattern on the input, true or false, or with MODE
-search every match of `re.finditer`, as [start, end, [span of each named group, or null]] in code points. The inputs are hand-written
-near misses and random strings over the pattern's own characters, the range ends and their neighbours, and a few non-ASCII
-ones.
+search every match of `re.finditer`, as [start, end, [span of each named group, or null]] in code points. Patterns of
+REFUSED are outside the engine's subset (anchors other than `^`, `$` and `\b`, a repeated assertion, a repeated
+capturing group or one inside a repeated group, lookarounds other than a one-character `(?<!...)`, escapes of other
+letters and digits, flags, `{,n}`) and must fail to compile. The inputs are hand-written near misses and random strings
+over the pattern's own characters, the range ends and their neighbours, and a few non-ASCII ones; LONG adds inputs of
+100k characters and more, which a repeated group must walk without one stack frame per repetition.
 """
 
 import json
@@ -27,12 +30,10 @@ FULL = [
     r"(//[A-Za-z0-9_./+-]*:[A-Za-z0-9_.+-]+|//[A-Za-z0-9_./+-]*:\*|//[A-Za-z0-9_./+-]*/\*\*)",
     r"[A-Za-z0-9_.-]+",
     r"[A-Za-z0-9_.+:-]+/[A-Za-z0-9_.+:-]+",
-    r"(?:[0-9a-f]{2})*",
     r"[0-9a-f]{4}",
     r"pass|fail rc=[0-9]+",
     r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,5}",
     r"([0-9]{2})\.jsonl",
-    r"a(b|bc)*?c",
     r"(ab|a)(bc|c)?d",
     r"[^/]*x.y",
     r"(:[A-Za-z0-9_.+-]+|//[A-Za-z0-9_./+-]*:[A-Za-z0-9_.+-]+)",
@@ -40,7 +41,24 @@ FULL = [
     r"(__bin|__shard[0-9]+|__soak|__facts_unit|_facts|_facts_san|_facts_msan|_facts_tsan)?",
     r"src/([A-Za-z0-9_+-]+|[A-Za-z0-9_+-]*\*[A-Za-z0-9_+-]*)\.[ch]",
     r"[a-z0-9][a-z0-9-]*",
+    r"(?:[0-9a-f]{2})*",
+    r"(?:ab|a)*c",
+    r"(?:a|ab)+?b",
+    r"(?:(?:ab)*c)*d",
+    r"(?:a*)*b",
+    r"(?:a?){2,4}",
+    r"(?:ab|a){1,2}b",
+    r"^a\d+",
+    r"[\w-]+\b",
+    r"\ba(?:b|c)?\B",
+    r"(?P<k>[a-z]+)=(?P<v>\d*)",
 ]
+REFUSED = [r"a$*", r"$+", r"${2}", r"$?", r"^*", r"\b+", r"(?<!a)*", r"a(b|bc)*?c", r"(a)+", r"(ab){2,3}", r"(a|b){0,}",
+           r"(?:(a))*", r"(?:x(?P<n>a))+", r"(?<!ab)", r"(?=a)", r"(?!a)", r"(?<=a)", r"\Aa", r"a\Z", r"(?i)a", r"a{,2}",
+           r"a{2,1}", r"a**", r"*a", r"a{", r"[a", r"(a", r"a)", r"[b-a]", r"\1", r"\e", r"[\W]"]
+LONG = [("full", r"(?:ab)*", "ab" * 100000), ("full", r"(?:ab)*", "ab" * 100000 + "a"), ("full", r"(?:a|b)*c", "ab" * 60000 + "c"),
+        ("match", r"(?:[A-Z0-9]+ )*PRIVATE", "A " * 70000 + "PRIVATE"), ("match", r"(?:[A-Z0-9]+ )*PRIVATE", "AB " * 50000 + "X"),
+        ("full", r"(?:x[0-9]*)+?y", "x1" * 80000 + "y"), ("full", r"[a-z]*", "q" * 200000)]
 MATCH = [
     r"[0-9]+ of [0-9]+ checks failed(;|$)",
     r"timeout after [0-9]+ s(;|$)",
@@ -153,6 +171,13 @@ def main():
         for text in search_inputs(pattern, generator):
             case = ("search\x00%s\x00%s" % (pattern, text)).encode()
             lines.append("%s OK %s" % (case.hex(), search_answer(compiled, text).hex()))
+    for pattern in REFUSED:
+        case = ("full\x00%s\x00a" % pattern).encode()
+        lines.append("%s ERROR error: the pattern does not compile" % case.hex())
+    for mode, pattern, text in LONG:
+        test = re.compile(pattern).fullmatch if mode == "full" else re.compile(pattern).match
+        case = ("%s\x00%s\x00%s" % (mode, pattern, text)).encode()
+        lines.append("%s OK %s" % (case.hex(), (b"true\n" if test(text) else b"false\n").hex()))
     sys.stdout.write("\n".join(lines) + "\n")
     return 0
 

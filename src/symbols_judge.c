@@ -5,6 +5,8 @@
 #include "pyrepr.h"
 #include "symbols.h"
 
+#include <string.h>
+
 struct symbols_inputs {
     struct facts_set facts;
     struct policy policy;
@@ -105,74 +107,61 @@ static void obsolete_findings(struct judge_context *context, const struct policy
 struct label_walk {
     struct text *stack;
     size_t depth;
-    struct text *seen;
-    size_t seen_count;
+    bool *expanded;
+    struct text *hits;
+    size_t hit_count;
 };
 
-static bool walk_seen(struct label_walk *walk, struct text label)
+static void push_deps(struct label_walk *walk, const struct text_set *deps)
 {
-    for (size_t i = 0; i < walk->seen_count; i++) {
-        if (text_equal(walk->seen[i], label)) {
-            return true;
-        }
-    }
-    walk->seen[walk->seen_count++] = label;
-    return false;
-}
-
-static void push_deps(struct arena *arena, struct label_walk *walk, const struct text_set *deps)
-{
-    struct text *grown = arena_allocate(arena, (walk->depth + deps->count + 1) * sizeof *grown);
-    for (size_t i = 0; i < walk->depth; i++) {
-        grown[i] = walk->stack[i];
-    }
     for (size_t i = 0; i < deps->count; i++) {
-        grown[walk->depth + i] = deps->items[i];
+        walk->stack[walk->depth++] = deps->items[i];
     }
-    walk->stack = grown;
-    walk->depth += deps->count;
 }
 
-static size_t walk_capacity(const struct symbols_inputs *inputs)
+static struct label_walk start_walk(struct arena *arena, const struct symbols_inputs *inputs)
 {
     size_t total = 1;
     for (size_t i = 0; i < inputs->split.products.count; i++) {
         total += inputs->split.products.items[i]->deps.count;
     }
-    return total;
+    struct label_walk walk = {arena_allocate(arena, total * sizeof *walk.stack), 0,
+                              arena_allocate(arena, (inputs->facts.count + 1) * sizeof *walk.expanded),
+                              arena_allocate(arena, total * sizeof *walk.hits), 0};
+    return walk;
 }
 
-static struct text_set test_only_hits(struct judge_context *context, const struct symbols_inputs *inputs, const struct facts *item)
+static struct text_set test_only_hits(struct arena *arena, const struct symbols_inputs *inputs, const struct facts *item,
+                                      struct label_walk *walk)
 {
-    struct label_walk walk = {NULL, 0, NULL, 0};
-    size_t total = walk_capacity(inputs);
-    walk.seen = arena_allocate(context->arena, total * sizeof *walk.seen);
-    struct text *hits = arena_allocate(context->arena, total * sizeof *hits);
-    size_t hit_count = 0;
-    push_deps(context->arena, &walk, &item->deps);
-    while (walk.depth > 0) {
-        struct text dep = walk.stack[--walk.depth];
+    memset(walk->expanded, 0, (inputs->facts.count + 1) * sizeof *walk->expanded);
+    walk->hit_count = 0;
+    walk->expanded[item - inputs->facts.items] = true;
+    push_deps(walk, &item->deps);
+    while (walk->depth > 0) {
+        struct text dep = walk->stack[--walk->depth];
         const struct facts *next = facts_list_find(&inputs->split.products, dep);
-        bool fresh = !walk_seen(&walk, dep);
-        if (fresh && text_set_has(&inputs->third.test_allowed, dep)) {
-            hits[hit_count++] = dep;
-        } else if (fresh && next != NULL) {
-            push_deps(context->arena, &walk, &next->deps);
+        if (text_set_has(&inputs->third.test_allowed, dep)) {
+            walk->hits[walk->hit_count++] = dep;
+        } else if (next != NULL && !walk->expanded[next - inputs->facts.items]) {
+            walk->expanded[next - inputs->facts.items] = true;
+            push_deps(walk, &next->deps);
         }
     }
     struct text_set found;
-    text_set_build(context->arena, hits, hit_count, &found);
+    text_set_build(arena, walk->hits, walk->hit_count, &found);
     return found;
 }
 
 static void test_only_findings(struct judge_context *context, const struct symbols_inputs *inputs)
 {
+    struct label_walk walk = start_walk(context->arena, inputs);
     for (size_t i = 0; i < inputs->split.products.count; i++) {
         const struct facts *item = inputs->split.products.items[i];
         if (text_is(item->kind, "c_test")) {
             continue;
         }
-        struct text_set hits = test_only_hits(context, inputs, item);
+        struct text_set hits = test_only_hits(context->arena, inputs, item, &walk);
         for (size_t j = 0; j < hits.count; j++) {
             struct json_value *finding = symbols_finding(context, "test-only-dep", item->label);
             json_put_literal(context->arena, finding, "dep", json_string(context->arena, hits.items[j]));

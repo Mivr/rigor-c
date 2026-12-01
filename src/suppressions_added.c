@@ -4,11 +4,18 @@
 #include "pyrepr.h"
 #include "repo_path.h"
 
+#include <stdlib.h>
 #include <string.h>
 
 struct added_line {
     const struct json_value *number;
     struct text line;
+    size_t index;
+};
+
+struct keyed_line {
+    const struct json_value *number;
+    size_t index;
 };
 
 struct added_scan {
@@ -18,6 +25,8 @@ struct added_scan {
     struct text path;
     struct added_line *lines;
     size_t count;
+    struct added_line *by_number;
+    size_t numbered;
     bool head_loaded;
     struct text *head;
     size_t head_count;
@@ -55,31 +64,97 @@ static bool small_integer(const struct json_value *number)
     return number->kind == JSON_INTEGER && number->digits.length == 0;
 }
 
-static bool same_key(const struct json_value *left, const struct json_value *right)
+static int key_rank(const struct json_value *number)
 {
-    if (small_integer(left) && small_integer(right)) {
-        return left->integer == right->integer;
+    if (small_integer(number)) {
+        return 0;
     }
-    if (left->kind == JSON_STRING && right->kind == JSON_STRING) {
-        return text_equal(left->string, right->string);
+    return number->kind == JSON_STRING ? 1 : number->kind == JSON_NULL ? 2 : 3;
+}
+
+static int compare_values(const struct keyed_line *first, const struct keyed_line *second)
+{
+    int rank = key_rank(first->number);
+    if (rank != key_rank(second->number)) {
+        return rank < key_rank(second->number) ? -1 : 1;
     }
-    return left->kind == JSON_NULL && right->kind == JSON_NULL;
+    if (rank == 0) {
+        long long left = first->number->integer;
+        long long right = second->number->integer;
+        return left < right ? -1 : left > right;
+    }
+    if (rank == 1) {
+        return text_compare(first->number->string, second->number->string);
+    }
+    return rank == 2 ? 0 : first->index < second->index ? -1 : first->index > second->index;
+}
+
+static int compare_keyed(const void *left, const void *right)
+{
+    const struct keyed_line *first = left;
+    const struct keyed_line *second = right;
+    int order = compare_values(first, second);
+    return order != 0 ? order : first->index < second->index ? -1 : first->index > second->index;
+}
+
+static int compare_positions(const void *left, const void *right)
+{
+    const struct added_line *first = left;
+    const struct added_line *second = right;
+    return first->index < second->index ? -1 : first->index > second->index;
+}
+
+static struct keyed_line *sorted_keys(struct arena *arena, const struct git_change *change)
+{
+    struct keyed_line *keyed = arena_allocate(arena, (change->added_count + 1) * sizeof *keyed);
+    for (size_t i = 0; i < change->added_count; i++) {
+        keyed[i] = (struct keyed_line){change->added[i].number, i};
+    }
+    if (change->added_count > 0) {
+        qsort(keyed, change->added_count, sizeof *keyed, compare_keyed);
+    }
+    return keyed;
+}
+
+static void index_numbers(struct added_scan *scan)
+{
+    struct arena *arena = scan->state->context->arena;
+    scan->by_number = arena_allocate(arena, (scan->count + 1) * sizeof *scan->by_number);
+    scan->numbered = 0;
+    for (size_t i = 0; i < scan->count; i++) {
+        if (small_integer(scan->lines[i].number)) {
+            scan->by_number[scan->numbered++] = scan->lines[i];
+        }
+    }
+    if (scan->count > 0) {
+        qsort(scan->lines, scan->count, sizeof *scan->lines, compare_positions);
+    }
 }
 
 static void collect_lines(struct added_scan *scan)
 {
     struct arena *arena = scan->state->context->arena;
-    scan->lines = arena_allocate(arena, (scan->change->added_count + 1) * sizeof *scan->lines);
+    size_t total = scan->change->added_count;
+    struct keyed_line *keyed = sorted_keys(arena, scan->change);
+    scan->lines = arena_allocate(arena, (total + 1) * sizeof *scan->lines);
     scan->count = 0;
-    for (size_t i = 0; i < scan->change->added_count; i++) {
-        const struct git_added *added = &scan->change->added[i];
-        size_t j = 0;
-        while (j < scan->count && !same_key(scan->lines[j].number, added->number)) {
-            j++;
+    for (size_t i = 0; i < total; i++) {
+        size_t last = i;
+        while (last + 1 < total && compare_values(&keyed[i], &keyed[last + 1]) == 0) {
+            last++;
         }
-        scan->lines[j] = (struct added_line){added->number, patterns_latin1(arena, added->line)};
-        scan->count += j == scan->count ? 1 : 0;
+        struct text line = patterns_latin1(arena, scan->change->added[keyed[last].index].line);
+        scan->lines[scan->count++] = (struct added_line){keyed[i].number, line, keyed[i].index};
+        i = last;
     }
+    index_numbers(scan);
+}
+
+static int compare_number(const void *key, const void *item)
+{
+    long long wanted = *(const long long *)key;
+    long long number = ((const struct added_line *)item)->number->integer;
+    return wanted < number ? -1 : wanted > number;
 }
 
 static bool load_head(struct added_scan *scan)
@@ -105,11 +180,11 @@ static bool load_head(struct added_scan *scan)
 
 static bool line_above(struct added_scan *scan, long long number, struct text *above)
 {
-    for (size_t i = 0; i < scan->count; i++) {
-        if (small_integer(scan->lines[i].number) && scan->lines[i].number->integer == number) {
-            *above = scan->lines[i].line;
-            return true;
-        }
+    const struct added_line *found =
+        scan->numbered == 0 ? NULL : bsearch(&number, scan->by_number, scan->numbered, sizeof *scan->by_number, compare_number);
+    if (found != NULL) {
+        *above = found->line;
+        return true;
     }
     if (!scan->head_loaded && !load_head(scan)) {
         return false;
@@ -152,7 +227,8 @@ static bool scan_line(struct added_scan *scan, const struct added_line *added)
 
 static bool scan_added(struct suppressions *state, const struct git_change *change, struct text shown)
 {
-    struct added_scan scan = {state, change, shown, layout_escaped(state->context->arena, change->path), NULL, 0, false, NULL, 0};
+    struct added_scan scan = {state, change, shown, layout_escaped(state->context->arena, change->path), NULL, 0, NULL, 0, false,
+                              NULL, 0};
     if (!hashable_numbers(state, change)) {
         return false;
     }

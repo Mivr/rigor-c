@@ -257,6 +257,24 @@ static void parse_bounds(struct regex_parser *parser, struct regex_node *node)
     parser->broken = parser->broken || node->minimum == SIZE_MAX || node->minimum > node->maximum || !accept(parser, CLOSE_BRACE);
 }
 
+static bool has_capture(const struct regex_node *node)
+{
+    bool found = node->kind == REGEX_GROUP;
+    for (size_t i = 0; i < node->child_count && !found; i++) {
+        found = has_capture(node->children[i]);
+    }
+    return found;
+}
+
+static bool repeatable(const struct regex_node *atom, const struct regex_node *repeat)
+{
+    if (atom->kind == REGEX_CLASS) {
+        return true;
+    }
+    bool assertion = atom->kind == REGEX_END || atom->kind == REGEX_START || atom->kind == REGEX_BOUNDARY || atom->kind == REGEX_BEHIND;
+    return !assertion && (repeat->maximum <= 1 || !has_capture(atom));
+}
+
 static struct regex_node *parse_repeat(struct regex_parser *parser)
 {
     struct regex_node *atom = parse_atom(parser);
@@ -273,6 +291,7 @@ static struct regex_node *parse_repeat(struct regex_parser *parser)
         parse_bounds(parser, node);
     }
     node->lazy = accept(parser, '?');
+    parser->broken = parser->broken || !repeatable(atom, node);
     return node;
 }
 
@@ -295,11 +314,72 @@ static struct regex_node *parse_choice(struct regex_parser *parser)
     return node->child_count == 1 ? node->children[0] : node;
 }
 
+static void first_of(const struct regex_node *node, struct regex_first *set);
+
+static void merge_first(struct regex_first *into, const struct regex_first *part)
+{
+    for (size_t i = 0; i < sizeof into->bits; i++) {
+        into->bits[i] |= part->bits[i];
+    }
+    into->other = into->other || part->other;
+}
+
+static void class_first(const struct regex_node *node, struct regex_first *set)
+{
+    bool wide = node->negated || node->categories != 0;
+    for (unsigned long code_point = 0; code_point < 256; code_point++) {
+        unsigned char bit = (unsigned char)(regex_class_has(node, code_point) ? 1u << (code_point % 8) : 0);
+        set->bits[code_point / 8] |= bit;
+    }
+    for (size_t i = 0; i < node->range_count; i++) {
+        wide = wide || node->ranges[i].high >= 256;
+    }
+    set->other = set->other || wide;
+    set->nullable = false;
+}
+
+static void children_first(const struct regex_node *node, struct regex_first *set, bool sequence)
+{
+    bool nullable = sequence;
+    for (size_t i = 0; i < node->child_count; i++) {
+        struct regex_first part;
+        memset(&part, 0, sizeof part);
+        first_of(node->children[i], &part);
+        merge_first(set, &part);
+        nullable = sequence ? part.nullable : nullable || part.nullable;
+        if (sequence && !part.nullable) {
+            break;
+        }
+    }
+    set->nullable = nullable;
+}
+
+static void first_of(const struct regex_node *node, struct regex_first *set)
+{
+    if (node->kind == REGEX_CLASS) {
+        class_first(node, set);
+    } else if (node->kind == REGEX_SEQUENCE || node->kind == REGEX_CHOICE) {
+        children_first(node, set, node->kind == REGEX_SEQUENCE);
+    } else if (node->kind == REGEX_REPEAT || node->kind == REGEX_GROUP) {
+        children_first(node, set, true);
+        set->nullable = set->nullable || (node->kind == REGEX_REPEAT && node->minimum == 0);
+    } else {
+        set->nullable = true;
+    }
+}
+
 bool regex_compile(struct arena *arena, const char *pattern, struct regex *regex)
 {
     struct regex_parser parser = {arena, text_of(pattern), 0, false, {NULL, NULL, 0, 0}, 0};
     buffer_start(&parser.names, arena);
-    regex->root = parse_choice(&parser);
+    struct regex_node *root = parse_choice(&parser);
+    struct regex_first *first = arena_allocate(arena, sizeof *first);
+    memset(first, 0, sizeof *first);
+    if (!parser.broken) {
+        first_of(root, first);
+    }
+    root->first = first->nullable || parser.broken ? NULL : first;
+    regex->root = root;
     regex->group_count = parser.groups;
     regex->group_names = (const char *const *)(const void *)parser.names.bytes;
     return !parser.broken && parser.offset == parser.pattern.length;

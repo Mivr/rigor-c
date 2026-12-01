@@ -176,7 +176,7 @@ static void put_metadata(struct judge_context *context, const struct tests_input
 
 bool tests_gate_judge(struct judge_context *context, const struct tests_inputs *inputs)
 {
-    struct approval_stems used = {NULL, 0};
+    struct approval_stems used = {NULL, 0, 0};
     struct json_value *sorted_used = NULL;
     struct test_records records = results_flatten(context->arena, inputs->files);
     add_problems(context, inputs);

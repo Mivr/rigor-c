@@ -11,11 +11,14 @@ struct approval_set {
     struct approval *valid;
     size_t count;
     const struct json_value *problems;
+    const struct approval **sorted;
+    size_t sorted_count;
 };
 
 struct approval_stems {
     struct json_value **items;
     size_t count;
+    size_t capacity;
 };
 
 bool approvals_load_resolved(struct judge_context *context, const char *path, struct approval_set *set);

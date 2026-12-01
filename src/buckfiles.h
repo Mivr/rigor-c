@@ -21,7 +21,6 @@ struct buck_reference {
 struct buck_patterns {
     struct regex dep_label;
     struct regex so_label;
-    struct regex sim_derived;
     struct regex glob;
 };
 

@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"dep\":\"//core:core_test\",\"from_layer\":\"high\",\"rule\":\"undeclared-edge\",\"severity\":\"error\",\"target\":\"//app:app\",\"to_layer\":\"testkit\"},{\"dep\":\"//kit:kit\",\"from_layer\":\"high\",\"rule\":\"undeclared-edge\",\"severity\":\"error\",\"target\":\"//app:app\",\"to_layer\":\"testkit\"},{\"rule\":\"ungoverned-module\",\"severity\":\"error\",\"target\":\"//misc:misc\"}],\"gate\":\"layering\",\"metadata\":{\"edges\":4,\"modules\":2},\"status\":\"FAIL\"}\n",
+ "stdout": "layering FAIL (3 findings)\n"
+}

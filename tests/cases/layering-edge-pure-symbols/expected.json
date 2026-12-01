@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: architecture: edge #1: a port edge needs a non-empty `symbols`; no other kind may have one",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"layering\",\"metadata\":{\"error\":\"InternalError: architecture: edge #1: a port edge needs a non-empty `symbols`; no other kind may have one\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

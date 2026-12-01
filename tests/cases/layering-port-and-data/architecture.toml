@@ -1,0 +1,15 @@
+[layers]
+order = ["low", "high"]
+[layer.low]
+modules = ["//core:core"]
+[layer.high]
+modules = ["//app/**"]
+[[edge]]
+from = "high"
+to = "low"
+kind = "port"
+symbols = ["core_add"]
+[[edge]]
+from = "//app:app"
+to = "//core:core"
+kind = "data"

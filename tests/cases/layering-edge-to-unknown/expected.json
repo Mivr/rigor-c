@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: architecture: edge #1 to must be a layer name or a module label, got 'middle'",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"layering\",\"metadata\":{\"error\":\"InternalError: architecture: edge #1 to must be a layer name or a module label, got 'middle'\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

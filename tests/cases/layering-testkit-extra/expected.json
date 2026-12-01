@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: architecture: [testkit] may only contain ['modules']",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"layering\",\"metadata\":{\"error\":\"InternalError: architecture: [testkit] may only contain ['modules']\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

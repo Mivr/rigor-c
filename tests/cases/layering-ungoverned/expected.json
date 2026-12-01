@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"rule\":\"ungoverned-module\",\"severity\":\"error\",\"target\":\"//misc:misc\"}],\"gate\":\"layering\",\"metadata\":{\"edges\":1,\"modules\":2},\"status\":\"FAIL\"}\n",
+ "stdout": "layering FAIL (1 findings)\n"
+}

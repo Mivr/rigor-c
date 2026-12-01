@@ -228,13 +228,18 @@ static bool is_runtime(struct text label)
     return text_is(label, "gate//rt:require") || text_is(label, "gate//rt:conv");
 }
 
-void third_party_split(struct judge_context *context, const struct facts_set *facts, const struct third_party *third,
-                       struct facts_split *split)
+static struct facts_list empty_list(struct arena *arena, size_t capacity)
 {
-    split->products.items = arena_allocate(context->arena, (facts->count + 1) * sizeof *split->products.items);
-    split->libraries.items = arena_allocate(context->arena, (facts->count + 1) * sizeof *split->libraries.items);
-    split->products.count = 0;
-    split->libraries.count = 0;
+    struct facts_list list = {arena_allocate(arena, (capacity + 1) * sizeof *list.items), 0};
+    return list;
+}
+
+void third_party_split_quietly(struct arena *arena, const struct facts_set *facts, const struct third_party *third,
+                               struct facts_split *split)
+{
+    split->products = empty_list(arena, facts->count);
+    split->libraries = empty_list(arena, facts->count);
+    split->dropped = empty_list(arena, facts->count);
     for (size_t i = 0; i < facts->count; i++) {
         const struct facts *item = &facts->items[i];
         if (is_runtime(item->label)) {
@@ -245,9 +250,18 @@ void third_party_split(struct judge_context *context, const struct facts_set *fa
         } else if (text_set_has(&third->trusted, item->label)) {
             split->libraries.items[split->libraries.count++] = item;
         } else {
-            struct json_value *finding = judge_finding(context, "third-party-not-allowed", SEVERITY_ERROR);
-            json_put_literal(context->arena, finding, "target", json_string(context->arena, item->label));
+            split->dropped.items[split->dropped.count++] = item;
         }
+    }
+}
+
+void third_party_split(struct judge_context *context, const struct facts_set *facts, const struct third_party *third,
+                       struct facts_split *split)
+{
+    third_party_split_quietly(context->arena, facts, third, split);
+    for (size_t i = 0; i < split->dropped.count; i++) {
+        struct json_value *finding = judge_finding(context, "third-party-not-allowed", SEVERITY_ERROR);
+        json_put_literal(context->arena, finding, "target", json_string(context->arena, split->dropped.items[i]->label));
     }
 }
 

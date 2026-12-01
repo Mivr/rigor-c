@@ -30,10 +30,13 @@ struct facts_list {
 struct facts_split {
     struct facts_list products;
     struct facts_list libraries;
+    struct facts_list dropped;
 };
 
 bool third_party_load(struct arena *arena, const char *directory, struct third_party *third, struct failure *failure);
 bool third_party_lines(struct arena *arena, struct failure *failure, const struct list_file *file, struct text_set *lines);
+void third_party_split_quietly(struct arena *arena, const struct facts_set *facts, const struct third_party *third,
+                               struct facts_split *split);
 void third_party_split(struct judge_context *context, const struct facts_set *facts, const struct third_party *third,
                        struct facts_split *split);
 const struct facts *facts_list_find(const struct facts_list *list, struct text label);

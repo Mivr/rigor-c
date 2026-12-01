@@ -1,0 +1,6 @@
+[layers]
+order = ["low", "high"]
+[layer.low]
+modules = ["//core:core"]
+[layer.high]
+modules = ["//app/**"]

@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: layering: the manifest leaves 'facts' null",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"layering\",\"metadata\":{\"error\":\"InternalError: layering: the manifest leaves 'facts' null\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

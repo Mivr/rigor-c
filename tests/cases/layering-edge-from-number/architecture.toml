@@ -1,0 +1,10 @@
+[layers]
+order = ["low", "high"]
+[layer.low]
+modules = ["//core:core"]
+[layer.high]
+modules = ["//app/**"]
+[[edge]]
+from = 1.5
+to = "low"
+kind = "pure"

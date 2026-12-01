@@ -1,6 +1,7 @@
 #include "cli.h"
 
 #include "gates.h"
+#include "judge_run.h"
 #include "request.h"
 
 #include <errno.h>
@@ -24,7 +25,11 @@ static int run_judge(int argument_count, char **arguments)
     if (!request_parse(argument_count, arguments, &request)) {
         return EXIT_ERROR;
     }
-    return refuse_unimplemented(&request);
+    const struct gate_spec *gate = gate_find(request.gate);
+    if (!gate_is_implemented(gate)) {
+        return refuse_unimplemented(&request);
+    }
+    return judge_run(&request, gate);
 }
 
 int cli_main(int argument_count, char **arguments)

@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"path\":\"core/a_test.h\",\"rule\":\"outside-allowed\",\"severity\":\"error\"},{\"path\":\"q/xa\",\"rule\":\"outside-allowed\",\"severity\":\"error\"}],\"gate\":\"contract\",\"metadata\":{\"changed_paths\":7,\"contract_id\":\"c\",\"head\":\"2222222222222222222222222222222222222222\",\"merge_base\":\"3333333333333333333333333333333333333333\"},\"status\":\"FAIL\"}\n",
+ "stdout": "contract FAIL (2 findings)\n"
+}

@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: gitfacts.json: a byte string is not text",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"contract\",\"metadata\":{\"error\":\"InternalError: gitfacts.json: a byte string is not text\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

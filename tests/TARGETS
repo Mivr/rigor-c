@@ -1,5 +1,5 @@
 load("//rules:c.bzl", "rigor_c_binary", "rigor_c_library")
-load("//rules:check.bzl", "check")
+load("//rules:check.bzl", "check", "python_check")
 
 rigor_c_library(
     name = "vectors",
@@ -24,3 +24,10 @@ rigor_c_library(
     )
     for kind, name in [("json", "json_test"), ("toml", "toml_test")]
 ]
+
+python_check(
+    name = "differential",
+    script = "differential.py",
+    args = ["run", "--rigor", "$(location //src:rigor)", "tests/cases"],
+    data = ["cases"],
+)

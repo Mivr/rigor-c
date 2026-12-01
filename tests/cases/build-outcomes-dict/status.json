@@ -1,0 +1,1 @@
+{"query": "ok", "targets": ["//a:t"], "modes": {"release": {"exit_code": 0, "outcomes": {"ab": 1, "cd": 2}}, "san": {"exit_code": 0, "outcomes": [["//a:t", "built"]]}}}

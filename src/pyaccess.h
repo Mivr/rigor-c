@@ -1,0 +1,18 @@
+#ifndef RIGOR_PYACCESS_H
+#define RIGOR_PYACCESS_H
+
+#include "failure.h"
+#include "json.h"
+
+struct pyaccess {
+    struct arena *arena;
+    struct failure *failure;
+};
+
+bool pyaccess_key(struct pyaccess access, const struct json_value *container, const char *key, struct json_value **value);
+bool pyaccess_items(struct pyaccess access, const struct json_value *iterable, const struct json_value **items);
+bool pyaccess_pair(struct pyaccess access, const struct json_value *item, struct json_value **first,
+                   struct json_value **second);
+bool pyaccess_raise(struct pyaccess access, const char *kind, struct text message);
+
+#endif

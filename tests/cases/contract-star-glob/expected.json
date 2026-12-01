@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: '**' must be a whole segment in glob 'core/a**'",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"contract\",\"metadata\":{\"error\":\"InternalError: '**' must be a whole segment in glob 'core/a**'\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: build: role 'status' must be a path or null",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"build\",\"metadata\":{\"error\":\"InternalError: build: role 'status' must be a path or null\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: TypeError: 'int' object is not iterable",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"build\",\"metadata\":{\"error\":\"TypeError: 'int' object is not iterable\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

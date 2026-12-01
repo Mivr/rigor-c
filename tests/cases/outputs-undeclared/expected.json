@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: build: --output ['b', 'table'], the judge makes []",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"build\",\"metadata\":{\"error\":\"InternalError: build: --output ['b', 'table'], the judge makes []\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

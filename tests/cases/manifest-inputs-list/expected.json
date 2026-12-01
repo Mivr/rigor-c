@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: odd judge manifest: gate must be a string and inputs an object",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"build\",\"metadata\":{\"error\":\"InternalError: odd judge manifest: gate must be a string and inputs an object\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

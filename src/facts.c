@@ -253,7 +253,7 @@ static bool load_entries(struct facts_reader *reader, const char *directory, con
 
 bool facts_load_directory(struct arena *arena, const char *directory, struct facts_set *set, struct failure *failure)
 {
-    struct facts_reader reader = {arena, failure, directory, {{NULL}, {NULL}, {NULL}, {NULL}}};
+    struct facts_reader reader = {arena, failure, directory, {{NULL, 0, NULL}, {NULL, 0, NULL}, {NULL, 0, NULL}, {NULL, 0, NULL}}};
     struct directory_listing listing;
     if (!directory_exists(directory)) {
         return fail_path(&reader, "facts path is not a directory: ", "");

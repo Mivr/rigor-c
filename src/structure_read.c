@@ -251,7 +251,11 @@ static bool load_all(struct facts_reader *reader, const char *directory, struct 
 
 bool structure_load_directory(struct arena *arena, const char *directory, struct structure_set *set, struct failure *failure)
 {
-    struct facts_reader reader = {arena, failure, directory, {{NULL}, {NULL}, {NULL}, {NULL}}};
+    struct facts_reader reader;
+    memset(&reader, 0, sizeof reader);
+    reader.arena = arena;
+    reader.failure = failure;
+    reader.path = directory;
     if (!directory_exists(directory)) {
         return fail_path(&reader, "structure facts path is not a directory: ", "");
     }

@@ -5,6 +5,7 @@
 #include "layering_judge.h"
 #include "semantic_judge.h"
 #include "symbols_judge.h"
+#include "tests_judge.h"
 #include "tests_stub_judge.h"
 
 #include <string.h>
@@ -36,9 +37,24 @@ static const struct gate_spec all_gates[] = {
       {"libc_android", ROLE_OPTIONAL},
       {"threads", ROLE_REQUIRED},
       {"third_party", ROLE_REQUIRED}}},
-    {"tests-msan", NULL, {{NULL, ROLE_REQUIRED}}},
-    {"tests-release", NULL, {{NULL, ROLE_REQUIRED}}},
-    {"tests-san", NULL, {{NULL, ROLE_REQUIRED}}},
+    {"tests-msan", sanitizer_tests_judge, {{"task", ROLE_REQUIRED},
+      {"plan", ROLE_REQUIRED},
+      {"release", ROLE_REQUIRED},
+      {"results", ROLE_REQUIRED},
+      {"expected", ROLE_REQUIRED},
+      {"approvals", ROLE_REQUIRED}}},
+    {"tests-release", tests_judge,
+     {{"task", ROLE_REQUIRED},
+      {"results", ROLE_REQUIRED},
+      {"expected", ROLE_REQUIRED},
+      {"previous", ROLE_OPTIONAL},
+      {"approvals", ROLE_REQUIRED}}},
+    {"tests-san", tests_judge,
+     {{"task", ROLE_REQUIRED},
+      {"results", ROLE_REQUIRED},
+      {"expected", ROLE_REQUIRED},
+      {"previous", ROLE_OPTIONAL},
+      {"approvals", ROLE_REQUIRED}}},
     {"tests-stub",
      tests_stub_judge,
      {{"task", ROLE_REQUIRED},
@@ -46,7 +62,12 @@ static const struct gate_spec all_gates[] = {
       {"san", ROLE_OPTIONAL},
       {"expected", ROLE_REQUIRED},
       {"previous", ROLE_REQUIRED}}},
-    {"tests-tsan", NULL, {{NULL, ROLE_REQUIRED}}},
+    {"tests-tsan", sanitizer_tests_judge, {{"task", ROLE_REQUIRED},
+      {"plan", ROLE_REQUIRED},
+      {"release", ROLE_REQUIRED},
+      {"results", ROLE_REQUIRED},
+      {"expected", ROLE_REQUIRED},
+      {"approvals", ROLE_REQUIRED}}},
     {"witness-tests", NULL, {{NULL, ROLE_REQUIRED}}},
 };
 

@@ -106,3 +106,32 @@ bool pyaccess_pair(struct pyaccess access, const struct json_value *item, struct
     *second = items->items[1];
     return true;
 }
+
+static bool out_of_range(struct pyaccess access, const char *what)
+{
+    struct buffer message;
+    buffer_start(&message, access.arena);
+    buffer_add_string(&message, what);
+    buffer_add_string(&message, " index out of range");
+    return pyaccess_raise(access, "IndexError", buffer_text(&message));
+}
+
+bool pyaccess_index(struct pyaccess access, const struct json_value *container, size_t index, struct json_value **value)
+{
+    if (container->kind == JSON_OBJECT) {
+        struct buffer message;
+        buffer_start(&message, access.arena);
+        buffer_add_unsigned(&message, index);
+        return pyaccess_raise(access, "KeyError", buffer_text(&message));
+    }
+    const struct json_value *items = NULL;
+    if (container->kind == JSON_ARRAY || container->kind == JSON_STRING) {
+        pyaccess_items(access, container, &items);
+        if (index >= items->count) {
+            return out_of_range(access, container->kind == JSON_ARRAY ? "list" : "string");
+        }
+        *value = items->items[index];
+        return true;
+    }
+    return raise_with_type(access, "'", container, "' object is not subscriptable");
+}

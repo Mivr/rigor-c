@@ -1,0 +1,1 @@
+{"attributes": {"root//\u00fc:x y": ["m", false], "r@//a:b+c": ["n", false], "root//a:A-z_0.9": ["o", false]}, "blockers": {}, "build": {"exit_code": 0, "outcomes": [["root//a:a_results", "built"]], "startup": false}}

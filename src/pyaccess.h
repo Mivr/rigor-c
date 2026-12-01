@@ -13,6 +13,7 @@ bool pyaccess_key(struct pyaccess access, const struct json_value *container, co
 bool pyaccess_items(struct pyaccess access, const struct json_value *iterable, const struct json_value **items);
 bool pyaccess_pair(struct pyaccess access, const struct json_value *item, struct json_value **first,
                    struct json_value **second);
+bool pyaccess_index(struct pyaccess access, const struct json_value *container, size_t index, struct json_value **value);
 bool pyaccess_raise(struct pyaccess access, const char *kind, struct text message);
 
 #endif

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Edge cases of the implemented gates, recorded from the Python gate and replayed against rigor-c.
 
-    python3 -I tests/differential.py record GATE_DIR CASES_DIR   # run the Python gate, write CASES_DIR
+    python3 -I tests/differential.py record GATE_DIR CASES_DIR [PREFIX...]  # run the Python gate, write CASES_DIR
     python3 -I tests/differential.py run --rigor BIN [CASES_DIR]  # replay against rigor-c (default tests/cases)
 
 The golden cases hold two judgements per gate. These add what a grade rarely records: malformed manifests, refused
@@ -24,6 +24,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.dont_write_bytecode = True
 sys.path.insert(0, HERE)
 import differential_facts  # noqa: E402  (a sibling module: python3 -I leaves the script's directory off sys.path)
+import differential_tests  # noqa: E402
 STATUS_OK = {"query": "ok", "targets": ["//a:t"], "modes": {"release": {"exit_code": 0, "outcomes": [["//a:t", "built"]]},
                                                           "san": {"exit_code": 0, "outcomes": [["//a:t", "built"]]}}}
 TREE = [{"blob": "b" * 40, "kind": "blob", "mode": "100644", "path": "core/a.c"}]
@@ -214,6 +215,7 @@ CASES = {
     "out-relative-missing-directory": manifest_case(None, out="no/such/dir/out.json"),
 }
 CASES.update(differential_facts.CASES)
+CASES.update(differential_tests.CASES)
 
 
 def render(value, case_dir, work):
@@ -285,11 +287,16 @@ def observe(rigor, directory):
         shutil.rmtree(work, ignore_errors=True)
 
 
-def record(gate_dir, cases_dir):
+def record(gate_dir, cases_dir, prefixes=()):
+    """Record every case (CASES_DIR is replaced), or with PREFIXES only the cases whose names start with one."""
     rigor = [sys.executable, "-I", os.path.join(gate_dir, "rigor")]
-    shutil.rmtree(cases_dir, ignore_errors=True)
+    if not prefixes:
+        shutil.rmtree(cases_dir, ignore_errors=True)
     for name, case in sorted(CASES.items()):
+        if prefixes and not name.startswith(tuple(prefixes)):
+            continue
         directory = os.path.join(os.path.abspath(cases_dir), name)
+        shutil.rmtree(directory, ignore_errors=True)
         os.makedirs(directory)
         write_case(directory, case)
         with open(os.path.join(directory, "expected.json"), "w", encoding="utf-8") as handle:
@@ -318,7 +325,7 @@ def replay(rigor, cases_dir):
 
 def main(argv):
     if argv[:1] == ["record"]:
-        return record(argv[1], argv[2])
+        return record(argv[1], argv[2], argv[3:])
     if argv[:2] == ["run", "--rigor"]:
         return replay([os.path.abspath(argv[2])], argv[3] if len(argv) > 3 else os.path.join(HERE, "cases"))
     print(__doc__)

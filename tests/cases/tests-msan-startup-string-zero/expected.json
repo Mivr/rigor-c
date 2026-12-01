@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"mode\":\"msan\",\"prerequisite\":\"the RE worker must allow personality(ADDR_NO_RANDOMIZE) (docs/toolchain.md, The farm prerequisite)\",\"rule\":\"sanitizer-startup\",\"severity\":\"error\"}],\"gate\":\"tests-msan\",\"metadata\":{\"exit_code\":\"0\",\"mode\":\"msan\",\"targets\":[\"root//a:a_results\",\"root//b:b_results\"]},\"status\":\"FAIL\"}\n",
+ "stdout": "tests-msan FAIL (1 findings)\n"
+}

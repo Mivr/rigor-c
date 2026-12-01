@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"asserts\":0,\"id\":\"a/y\",\"rule\":\"no-assertions\",\"severity\":\"error\"},{\"id\":\"a/v\",\"rule\":\"duplicate-test\",\"severity\":\"error\"},{\"id\":\"a/w\",\"rule\":\"missing-test\",\"severity\":\"error\"},{\"id\":\"a/x\",\"rule\":\"test-not-pass\",\"severity\":\"error\",\"status\":\"fail\"},{\"id\":\"a/z\",\"rule\":\"test-not-pass\",\"severity\":\"error\",\"status\":\"skip\"},{\"id\":\"b/dup\",\"rule\":\"duplicate-test\",\"severity\":\"error\"},{\"id\":\"b/fail\",\"rule\":\"unexpected-failing-test\",\"severity\":\"error\"},{\"id\":\"b/pass\",\"rule\":\"unexpected-test\",\"severity\":\"info\"},{\"id\":\"b/skip\",\"rule\":\"unexpected-test\",\"severity\":\"info\"}],\"gate\":\"tests-release\",\"metadata\":{\"approvals_used\":[],\"expected_count\":5,\"result_files\":[\"t.jsonl\"]},\"status\":\"FAIL\"}\n",
+ "stdout": "tests-release FAIL (9 findings)\n"
+}

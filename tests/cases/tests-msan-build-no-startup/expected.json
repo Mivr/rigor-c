@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: KeyError: 'startup'",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"tests-msan\",\"metadata\":{\"error\":\"KeyError: 'startup'\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

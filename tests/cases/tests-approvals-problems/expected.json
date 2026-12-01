@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"file\":\"x\",\"rule\":\"forged-approval\",\"severity\":\"error\"},{\"rule\":\"note\",\"severity\":\"info\"}],\"gate\":\"tests-release\",\"metadata\":{\"approvals_used\":[],\"expected_count\":2,\"result_files\":[\"t.jsonl\"]},\"status\":\"FAIL\"}\n",
+ "stdout": "tests-release FAIL (2 findings)\n"
+}

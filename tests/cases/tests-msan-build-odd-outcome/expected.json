@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: odd build outcome for x: 'odd'",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"tests-msan\",\"metadata\":{\"error\":\"InternalError: odd build outcome for x: 'odd'\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

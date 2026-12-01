@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: KeyError: 1",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"tests-tsan\",\"metadata\":{\"error\":\"KeyError: 1\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

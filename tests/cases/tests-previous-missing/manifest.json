@@ -1,0 +1,1 @@
+{"gate": "tests-release", "inputs": {"approvals": "approvals.resolved.json", "expected": "expected-tests.json", "previous": "nowhere.json", "results": "results", "task": "TASK.toml"}, "schema": 1}

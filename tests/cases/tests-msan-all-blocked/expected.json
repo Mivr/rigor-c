@@ -1,0 +1,6 @@
+{
+ "exit": 0,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"library\":0,\"rule\":\"msan-not-applicable\",\"severity\":\"info\",\"target\":\"//b:b_test\"},{\"library\":[1,\"x\"],\"rule\":\"msan-not-applicable\",\"severity\":\"info\",\"target\":\"//a:a_test\"},{\"rule\":\"no-msan-targets\",\"severity\":\"info\"}],\"gate\":\"tests-msan\",\"metadata\":{\"mode\":\"msan\",\"targets\":[]},\"status\":\"PASS\"}\n",
+ "stdout": "tests-msan PASS (3 findings)\n"
+}

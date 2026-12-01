@@ -2,6 +2,7 @@
 
 #include "buffer.h"
 #include "json_write.h"
+#include "pyaccess.h"
 
 #include <stdlib.h>
 
@@ -63,10 +64,25 @@ static bool sorted_findings(struct arena *arena, const struct gate_result *resul
     return true;
 }
 
+static bool check_severities(struct arena *arena, const struct gate_result *result, struct failure *failure)
+{
+    struct pyaccess access = {arena, failure};
+    for (size_t i = 0; i < result->findings->count; i++) {
+        struct json_value *severity = NULL;
+        if (!pyaccess_key(access, result->findings->items[i], "severity", &severity)) {
+            return false;
+        }
+        if (json_is_string(severity, "error")) {
+            return true;
+        }
+    }
+    return true;
+}
+
 bool result_bytes(struct arena *arena, const struct gate_result *result, struct text *bytes, struct failure *failure)
 {
     struct json_value *findings = NULL;
-    if (!sorted_findings(arena, result, &findings, failure)) {
+    if (!check_severities(arena, result, failure) || !sorted_findings(arena, result, &findings, failure)) {
         return false;
     }
     struct json_value *document = json_new(arena, JSON_OBJECT);

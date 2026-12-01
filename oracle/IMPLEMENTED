@@ -4,3 +4,7 @@ semantic-suppressions
 symbols
 layering
 tests-stub
+tests-release
+tests-san
+tests-msan
+tests-tsan

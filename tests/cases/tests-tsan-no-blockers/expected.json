@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: KeyError: 'blockers'",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"tests-tsan\",\"metadata\":{\"error\":\"KeyError: 'blockers'\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

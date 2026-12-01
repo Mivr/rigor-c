@@ -1,0 +1,3 @@
+{"id": "a/x", "status": "pass", "asserts": 1000000000000000000000000000000}
+{"id": "a/y", "status": "pass", "asserts": 0}
+{"summary": {"total": 2, "passed": 2}}

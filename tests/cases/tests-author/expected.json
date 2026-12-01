@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"id\":\"a/z\",\"rule\":\"duplicate-test\",\"severity\":\"error\"},{\"id\":\"b/fail\",\"rule\":\"unexpected-test\",\"severity\":\"info\",\"status\":\"fail\"},{\"id\":\"b/skip\",\"rule\":\"unexpected-test\",\"severity\":\"info\",\"status\":\"skip\"}],\"gate\":\"tests-release\",\"metadata\":{\"approvals_used\":[],\"expected_count\":3,\"result_files\":[\"t.jsonl\"],\"statuses_judged\":false},\"status\":\"FAIL\"}\n",
+ "stdout": "tests-release FAIL (3 findings)\n"
+}

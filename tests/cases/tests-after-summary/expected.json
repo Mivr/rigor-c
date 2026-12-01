@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"file\":\"t.jsonl\",\"line\":3,\"reason\":\"line-after-summary\",\"rule\":\"malformed-line\",\"severity\":\"error\"},{\"file\":\"t.jsonl\",\"line\":4,\"reason\":\"second-summary\",\"rule\":\"malformed-line\",\"severity\":\"error\"},{\"file\":\"t.jsonl\",\"line\":5,\"reason\":\"bad-summary\",\"rule\":\"malformed-line\",\"severity\":\"error\"},{\"id\":\"a/y\",\"rule\":\"missing-test\",\"severity\":\"error\"}],\"gate\":\"tests-release\",\"metadata\":{\"approvals_used\":[],\"expected_count\":2,\"result_files\":[\"t.jsonl\"]},\"status\":\"FAIL\"}\n",
+ "stdout": "tests-release FAIL (4 findings)\n"
+}

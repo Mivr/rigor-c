@@ -122,6 +122,7 @@ struct structure {
     size_t src_count;
     struct structure_unit *units;
     size_t unit_count;
+    size_t position;
 };
 
 struct structure_set {

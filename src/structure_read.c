@@ -180,6 +180,7 @@ static bool load_entries(struct facts_reader *reader, const char *directory, con
             !parse_structure(reader, bytes, &loaded->set->items[i])) {
             return false;
         }
+        loaded->set->items[i].position = i;
         loaded->set->count++;
     }
     loaded->failed_at = listing->count;

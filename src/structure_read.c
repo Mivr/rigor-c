@@ -3,8 +3,8 @@
 #include "buffer.h"
 #include "directory.h"
 #include "file_io.h"
-#include "pyorder.h"
 #include "pyrepr.h"
+#include "pyvalue.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -104,12 +104,12 @@ static bool same_sources(struct arena *arena, const struct json_value *srcs, con
 
 static bool sortable(const struct facts_reader *reader, const struct json_value *srcs)
 {
-    const struct json_value **items = arena_allocate(reader->arena, (srcs->count + 1) * sizeof *items);
+    struct json_value **items = arena_allocate(reader->arena, (srcs->count + 1) * sizeof *items);
     for (size_t i = 0; i < srcs->count; i++) {
         items[i] = srcs->items[i];
     }
     struct pyaccess access = {reader->arena, reader->failure};
-    return pyorder_sort(access, items, srcs->count);
+    return pyvalue_sort(access, items, srcs->count);
 }
 
 static bool parse_sources(const struct facts_reader *reader, const struct json_value *srcs, struct structure *parsed)

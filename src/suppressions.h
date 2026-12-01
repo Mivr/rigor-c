@@ -13,6 +13,7 @@ struct suppressions {
     struct approval_set approvals;
     struct pattern_set patterns;
     struct approval_stems used;
+    size_t used_capacity;
     struct buffer seen;
     struct text_set seen_set;
     bool *hits;

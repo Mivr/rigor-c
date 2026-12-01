@@ -127,6 +127,7 @@ static bool judge_removals(struct judge_context *context, const struct tests_inp
         return true;
     }
     struct text_set removed = text_set_minus(context->arena, inputs->previous, inputs->expected);
+    approvals_stems_start(context->arena, used, removed.count);
     for (size_t i = 0; i < removed.count; i++) {
         const struct approval *approval = approvals_covering(inputs->approvals, "test-removal", removed.items[i]);
         if (approval == NULL) {
@@ -176,7 +177,7 @@ static void put_metadata(struct judge_context *context, const struct tests_input
 
 bool tests_gate_judge(struct judge_context *context, const struct tests_inputs *inputs)
 {
-    struct approval_stems used = {NULL, 0, 0};
+    struct approval_stems used = {NULL, 0};
     struct json_value *sorted_used = NULL;
     struct test_records records = results_flatten(context->arena, inputs->files);
     add_problems(context, inputs);

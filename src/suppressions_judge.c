@@ -34,6 +34,21 @@ static struct text violation_scope(struct arena *arena, const struct violation *
     return buffer_text(&scope);
 }
 
+static bool use_approval(struct suppressions *state, const struct approval *approval)
+{
+    if (state->used.count == state->used_capacity) {
+        struct approval_stems grown;
+        state->used_capacity = state->used_capacity == 0 ? 16 : state->used_capacity * 2;
+        approvals_stems_start(state->context->arena, &grown, state->used_capacity);
+        for (size_t i = 0; i < state->used.count; i++) {
+            grown.items[i] = state->used.items[i];
+        }
+        grown.count = state->used.count;
+        state->used = grown;
+    }
+    return approvals_use(state->context, &state->used, approval);
+}
+
 bool suppressions_violation(struct suppressions *state, const struct violation *violation, const char *rule)
 {
     struct arena *arena = state->context->arena;
@@ -43,7 +58,7 @@ bool suppressions_violation(struct suppressions *state, const struct violation *
     }
     const struct approval *approval = approvals_covering(&state->approvals, "suppression", violation_scope(arena, violation));
     if (approval != NULL) {
-        return approvals_use(state->context, &state->used, approval);
+        return use_approval(state, approval);
     }
     struct json_value *finding = judge_finding(state->context, rule, SEVERITY_ERROR);
     json_put_literal(arena, finding, "path", json_string(arena, violation->shown));

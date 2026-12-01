@@ -5,6 +5,7 @@
 
 struct modes_calls {
     struct mode_unit *units;
+    struct mode_unit **by_name;
     bool *used;
     size_t count;
 };

@@ -59,6 +59,7 @@ void toml_flags_unset_all(struct toml_flags *flags, struct toml_key key)
         if (text_equal(node->members[i].key, key.parts[key.count - 1])) {
             memmove(&node->members[i], &node->members[i + 1], (node->count - i - 1) * sizeof node->members[0]);
             node->count--;
+            json_index_forget(node);
             return;
         }
     }

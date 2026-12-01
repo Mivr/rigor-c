@@ -26,6 +26,8 @@ jobs:
           git init -q .
           git fetch -q --depth 1 "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" "${GITHUB_SHA}"
           git checkout -q FETCH_HEAD
+      - name: Style (no comments, short functions, ...)
+        run: python3 -I tools/style_check.py
       - name: Build (${{ matrix.cc }}, ${{ matrix.mode }})
         run: CC=${{ matrix.cc }} tools/cc_build.sh ${{ matrix.mode }} out/${{ matrix.mode }}
       - name: Test

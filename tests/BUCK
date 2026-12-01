@@ -1,0 +1,26 @@
+load("//rules:c.bzl", "rigor_c_binary", "rigor_c_library")
+load("//rules:check.bzl", "check")
+
+rigor_c_library(
+    name = "vectors",
+    srcs = ["vectors.c"],
+    headers = ["vectors.h"],
+    deps = ["//src:rigor_lib"],
+)
+
+[
+    (
+        rigor_c_binary(
+            name = name,
+            srcs = [name + ".c"],
+            deps = [":vectors", "//src:rigor_lib"],
+        ),
+        check(
+            name = name + "_check",
+            binary = ":" + name,
+            args = ["tests"],
+            data = [kind + "_vectors.txt"],
+        ),
+    )
+    for kind, name in [("json", "json_test"), ("toml", "toml_test")]
+]

@@ -7,4 +7,7 @@ A gate that is not implemented yet exits 3 and leaves no result file: judge it w
 - Build on the RE farm with the pinned LLVM 19 and sysroot: `buck2 build //src:rigor` (`--target-platforms
   toolchains//:linux_san` for ASan/UBSan). Without the farm: `buck2 build --config-file .buckconfig.local-exec ...`,
   or `tools/cc_build.sh [release|san] OUT_DIR` with any C17 compiler (what CI does).
-- Test: `tools/test.sh OUT_DIR`.
+- Test: `tools/test.sh OUT_DIR`, or `buck2 build //tests:json_test_check //tests:toml_test_check` on the farm. The
+  JSON and TOML readers and the canonical JSON writer are checked against vectors recorded from the Python gate's
+  `jsonio` and `tomllib` (`tests/json_vectors.py`, `tests/toml_vectors.py`), error messages included.
+- Style: `python3 -I tools/style_check.py` (no comments, no macros, functions of at most 20 lines, ...).

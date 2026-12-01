@@ -11,6 +11,8 @@ is split like a shell word list, so `--rigor "python3 -I /g/gate/rigor"` times t
   (another working directory, time zone, locale, HOME, TMPDIR and stray variables), as R3 of test_judges.py does.
 * A gate it does not implement must refuse: exit 3 and no result file. Its cases are listed as pending.
 * A gate that refuses some cases and judges others is a failure.
+* oracle/IMPLEMENTED lists the gates rigor-c implements, one per line. A listed gate that refuses its cases is a failure,
+  so a judge that regresses to refusing cannot pass as pending.
 
 Prints the report (and writes it to --report): implemented and pending gates with their case counts, every
 mismatch, and the wall time of the runs. Exit 0 when nothing mismatched, 1 otherwise.
@@ -119,11 +121,29 @@ def judge_all(command, found, work, runs):
     return by_gate, time.monotonic() - started
 
 
-def report(by_gate, seconds, runs, commit):
+def listed_gates(path):
+    with open(path, encoding="utf-8") as handle:
+        return sorted({line.strip() for line in handle if line.strip()})
+
+
+def unmet_claims(by_gate, listed, filtered):
+    """Lines for the gates oracle/IMPLEMENTED lists that were refused, or that have no golden case."""
+    lines = []
+    for gate in listed:
+        if gate in by_gate and not by_gate[gate]["implemented"]:
+            lines.append("  %-22s REFUSED  listed in oracle/IMPLEMENTED, but every case was refused" % gate)
+        elif gate not in by_gate and not filtered:
+            lines.append("  %-22s UNKNOWN  listed in oracle/IMPLEMENTED, but no golden case has it" % gate)
+    return lines
+
+
+def report(by_gate, seconds, runs, commit, claims):
     lines = ["rigor-c oracle: golden judge cases of c-rigor-gate %s" % commit, ""]
     implemented = sorted(gate for gate, entry in by_gate.items() if entry["implemented"])
     pending = sorted(gate for gate, entry in by_gate.items() if not entry["implemented"])
-    failures = 0
+    failures = len(claims)
+    if claims:
+        lines += ["gates claimed but not judged (%d):" % len(claims)] + claims
     lines.append("implemented gates (%d of %d):" % (len(implemented), len(by_gate)))
     for gate in implemented:
         entry = by_gate[gate]
@@ -148,6 +168,8 @@ def main(argv):
     parser.add_argument("--report", help="also write the report here")
     parser.add_argument("--work", help="scratch directory (default: a new one next to --report, removed after)")
     parser.add_argument("--cases", default=os.path.join(HERE, "judges"))
+    parser.add_argument("--implemented", default=os.path.join(HERE, "IMPLEMENTED"),
+                        help="the gates that must be judged, one per line (empty or /dev/null: none)")
     parser.add_argument("--plain-only", action="store_true", help="skip the hostile run (timings)")
     parser.add_argument("--gates", help="only these gates, comma-separated (timings)")
     args = parser.parse_args(argv)
@@ -165,7 +187,8 @@ def main(argv):
         if not args.work:
             shutil.rmtree(work, ignore_errors=True)
     with open(os.path.join(HERE, "GATE_COMMIT"), encoding="utf-8") as handle:
-        text, failures = report(by_gate, seconds, runs, handle.read().strip())
+        claims = unmet_claims(by_gate, listed_gates(args.implemented), bool(args.gates))
+        text, failures = report(by_gate, seconds, runs, handle.read().strip(), claims)
     sys.stdout.write(text)
     if args.report:
         with open(args.report, "w", encoding="utf-8") as handle:

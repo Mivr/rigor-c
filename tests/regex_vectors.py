@@ -4,9 +4,10 @@
     python3 -I tests/regex_vectors.py > tests/regex_vectors.txt
 
 Each line is `<hex of MODE NUL PATTERN NUL INPUT> OK <hex of true or false>` (the format of tests/vectors.c):
-`re.fullmatch` (MODE full) or `re.match` (MODE match, a prefix) of the pattern on the input. The inputs are hand-written
-near misses and random strings over the pattern's own characters, the range ends and their neighbours, and a few non-ASCII
-ones.
+`re.fullmatch` (MODE full) or `re.match` (MODE match, a prefix) of the pattern on the input. Patterns of REFUSED are
+outside the engine's subset (anchors other than `$`, a repeated `$`, a repeated group, escapes of letters and digits,
+flags, named groups, `{,n}`) and must fail to compile. The inputs are hand-written near misses and random strings over
+the pattern's own characters, the range ends and their neighbours, and a few non-ASCII ones.
 """
 
 import random
@@ -25,12 +26,10 @@ FULL = [
     r"(//[A-Za-z0-9_./+-]*:[A-Za-z0-9_.+-]+|//[A-Za-z0-9_./+-]*:\*|//[A-Za-z0-9_./+-]*/\*\*)",
     r"[A-Za-z0-9_.-]+",
     r"[A-Za-z0-9_.+:-]+/[A-Za-z0-9_.+:-]+",
-    r"(?:[0-9a-f]{2})*",
     r"[0-9a-f]{4}",
     r"pass|fail rc=[0-9]+",
     r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,5}",
     r"([0-9]{2})\.jsonl",
-    r"a(b|bc)*?c",
     r"(ab|a)(bc|c)?d",
     r"[^/]*x.y",
     r"(:[A-Za-z0-9_.+-]+|//[A-Za-z0-9_./+-]*:[A-Za-z0-9_.+-]+)",
@@ -39,6 +38,9 @@ FULL = [
     r"src/([A-Za-z0-9_+-]+|[A-Za-z0-9_+-]*\*[A-Za-z0-9_+-]*)\.[ch]",
     r"[a-z0-9][a-z0-9-]*",
 ]
+REFUSED = [r"^a", r"a$*", r"$+", r"${2}", r"$?", r"(?:[0-9a-f]{2})*", r"a(b|bc)*?c", r"(a)+", r"(ab){2,3}", r"(a|b){0,}",
+           r"\d", r"[\w]", r"\Aa", r"a\Z", r"\ba", r"(?i)a", r"(?P<n>a)", r"a{,2}", r"a{2,1}", r"a**", r"*a", r"a{",
+           r"[a", r"(a", r"a)", r"[b-a]", r"\1"]
 MATCH = [
     r"[0-9]+ of [0-9]+ checks failed(;|$)",
     r"timeout after [0-9]+ s(;|$)",
@@ -86,6 +88,9 @@ def main():
                 case = ("%s\x00%s\x00%s" % (mode, pattern, text)).encode()
                 answer = b"true\n" if test(text) else b"false\n"
                 lines.append("%s OK %s" % (case.hex(), answer.hex()))
+    for pattern in REFUSED:
+        case = ("full\x00%s\x00a" % pattern).encode()
+        lines.append("%s ERROR error: the pattern does not compile" % case.hex())
     sys.stdout.write("\n".join(lines) + "\n")
     return 0
 

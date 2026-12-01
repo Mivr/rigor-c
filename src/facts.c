@@ -45,26 +45,15 @@ struct name_rule {
 
 static bool names_of(const struct facts_reader *reader, const struct json_value *value, struct name_rule rule, struct text_set *set)
 {
-    const char *what = rule.what;
-    const struct regex *pattern = rule.pattern;
-    bool valid = value->kind == JSON_ARRAY;
-    struct text *items = arena_allocate(reader->arena, (value->count + 1) * sizeof *items);
-    for (size_t i = 0; valid && i < value->count; i++) {
-        valid = value->items[i]->kind == JSON_STRING && regex_fullmatch(pattern, value->items[i]->string);
-        items[i] = valid ? value->items[i]->string : text_of("");
+    enum pycheck_names found = pycheck_names(reader->arena, value, rule.pattern, set);
+    if (found == PYCHECK_NAMES_VALID) {
+        return true;
     }
     struct buffer why;
     buffer_start(&why, reader->arena);
-    buffer_add_string(&why, what);
-    if (!valid) {
-        buffer_add_string(&why, " must be a list of valid names");
-        return facts_fail_text(reader, buffer_text(&why));
-    }
-    if (!text_set_build(reader->arena, items, value->count, set)) {
-        buffer_add_string(&why, " has duplicates");
-        return facts_fail_text(reader, buffer_text(&why));
-    }
-    return true;
+    buffer_add_string(&why, rule.what);
+    buffer_add_string(&why, found == PYCHECK_NAMES_INVALID ? " must be a list of valid names" : " has duplicates");
+    return facts_fail_text(reader, buffer_text(&why));
 }
 
 bool facts_strings(const struct facts_reader *reader, const struct json_value *value, const char *what, struct text_set *set)
@@ -95,9 +84,8 @@ bool facts_parse_json(const struct facts_reader *reader, struct text bytes, stru
     if (json_parse(reader->arena, bytes, document, &inner)) {
         return true;
     }
-    const char *kind = inner.kind;
-    if (strcmp(kind, "JSONDecodeError") != 0 && strcmp(kind, "ValueError") != 0 && strcmp(kind, "UnicodeDecodeError") != 0) {
-        return failure_raise(reader->failure, kind, inner.message);
+    if (!failure_is_value_error(&inner)) {
+        return failure_raise(reader->failure, inner.kind, inner.message);
     }
     struct buffer why;
     buffer_start(&why, reader->arena);

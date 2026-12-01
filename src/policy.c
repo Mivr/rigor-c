@@ -42,25 +42,14 @@ struct names_rule {
 static bool names_with(const struct policy_reader *reader, const struct json_value *value, struct names_rule rule,
                        struct text_set *set)
 {
-    struct text where = rule.where;
-    const struct regex *pattern = rule.pattern;
-    bool valid = value->kind == JSON_ARRAY;
-    struct text *items = arena_allocate(reader->arena, (value->count + 1) * sizeof *items);
-    for (size_t i = 0; valid && i < value->count; i++) {
-        valid = value->items[i]->kind == JSON_STRING && regex_fullmatch(pattern, value->items[i]->string);
-        items[i] = valid ? value->items[i]->string : text_of("");
+    enum pycheck_names found = pycheck_names(reader->arena, value, rule.pattern, set);
+    if (found == PYCHECK_NAMES_VALID) {
+        return true;
     }
     struct buffer why;
-    policy_why(reader, &why, "", where);
-    if (!valid) {
-        buffer_add_string(&why, " must be a list of valid names");
-        return policy_fail(reader, &why);
-    }
-    if (!text_set_build(reader->arena, items, value->count, set)) {
-        buffer_add_string(&why, " has duplicates");
-        return policy_fail(reader, &why);
-    }
-    return true;
+    policy_why(reader, &why, "", rule.where);
+    buffer_add_string(&why, found == PYCHECK_NAMES_INVALID ? " must be a list of valid names" : " has duplicates");
+    return policy_fail(reader, &why);
 }
 
 bool policy_names(const struct policy_reader *reader, const struct json_value *value, struct text where, struct text_set *set)
@@ -84,7 +73,7 @@ static bool only(const struct policy_reader *reader, const char *where, const st
     return policy_fail(reader, &why);
 }
 
-bool policy_read_toml(struct arena *arena, const char *path, struct json_value **document, struct failure *failure)
+static bool policy_read_toml(struct arena *arena, const char *path, struct json_value **document, struct failure *failure)
 {
     struct text bytes;
     struct failure inner;
@@ -95,7 +84,7 @@ bool policy_read_toml(struct arena *arena, const char *path, struct json_value *
     if (toml_parse(arena, bytes, document, &inner)) {
         return true;
     }
-    if (strcmp(inner.kind, "TOMLDecodeError") != 0 && strcmp(inner.kind, "UnicodeDecodeError") != 0) {
+    if (!failure_is_value_error(&inner)) {
         return failure_raise(failure, inner.kind, inner.message);
     }
     struct buffer message;

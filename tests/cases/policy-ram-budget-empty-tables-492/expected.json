@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: @CASE@/policy/ram-budget.toml: only a [binary.\"//x:y\"] table is allowed",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"semantic-suppressions\",\"metadata\":{\"error\":\"InternalError: @CASE@/policy/ram-budget.toml: only a [binary.\\\"//x:y\\\"] table is allowed\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

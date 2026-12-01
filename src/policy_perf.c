@@ -250,9 +250,9 @@ static bool parse_budget(const struct policy_reader *reader, const char *path, s
     struct json_value *document = NULL;
     struct failure inner;
     failure_clear(&inner);
-    struct toml_input input = {bytes, 1};
+    struct toml_input input = {bytes, 2};
     if (!toml_parse_deeper(reader->arena, input, &document, &inner)) {
-        if (strcmp(inner.kind, "TOMLDecodeError") != 0) {
+        if (!failure_is_value_error(&inner) || strcmp(inner.kind, "UnicodeDecodeError") == 0) {
             return failure_raise(reader->failure, inner.kind, inner.message);
         }
         struct buffer why;

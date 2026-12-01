@@ -50,18 +50,17 @@ static bool list_fail(const struct layering_reader *reader, struct text where, c
 
 static bool names(const struct layering_reader *reader, const struct json_value *value, struct list_rule rule, struct text_list *list)
 {
-    bool valid = value != NULL && value->kind == JSON_ARRAY;
-    list->items = arena_allocate(reader->arena, ((valid ? value->count : 0) + 1) * sizeof *list->items);
-    list->count = valid ? value->count : 0;
-    for (size_t i = 0; valid && i < value->count; i++) {
-        valid = value->items[i]->kind == JSON_STRING && regex_fullmatch(rule.pattern, value->items[i]->string);
-        list->items[i] = valid ? value->items[i]->string : text_of("");
-    }
     struct text_set unique;
-    if (!valid) {
-        return list_fail(reader, rule.where, " must be a list of valid names");
+    enum pycheck_names found = pycheck_names(reader->arena, value, rule.pattern, &unique);
+    if (found != PYCHECK_NAMES_VALID) {
+        return list_fail(reader, rule.where, found == PYCHECK_NAMES_INVALID ? " must be a list of valid names" : " has duplicates");
     }
-    return text_set_build(reader->arena, list->items, list->count, &unique) || list_fail(reader, rule.where, " has duplicates");
+    list->count = value->count;
+    list->items = arena_allocate(reader->arena, (value->count + 1) * sizeof *list->items);
+    for (size_t i = 0; i < value->count; i++) {
+        list->items[i] = value->items[i]->string;
+    }
+    return true;
 }
 
 static struct text where_of(const struct layering_reader *reader, const char *before, struct text name, const char *after)
@@ -181,7 +180,7 @@ static bool parse_toml(struct layering_reader *reader, const char *path, struct 
     if (toml_parse_deeper(reader->arena, input, document, &inner)) {
         return true;
     }
-    if (strcmp(inner.kind, "TOMLDecodeError") != 0) {
+    if (!failure_is_value_error(&inner)) {
         return failure_raise(reader->failure, inner.kind, inner.message);
     }
     struct buffer message;

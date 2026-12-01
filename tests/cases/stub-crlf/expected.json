@@ -1,0 +1,6 @@
+{
+ "exit": 0,
+ "internal_error": null,
+ "result": "{\"findings\":[],\"gate\":\"tests-stub\",\"metadata\":{\"fail_kinds\":{\"release\":{\"check\":1,\"crash\":0,\"no-checks\":0,\"other\":0,\"timeout\":0},\"san\":{\"check\":1,\"crash\":0,\"no-checks\":0,\"other\":0,\"timeout\":0}},\"new_count\":1,\"new_ids\":[\"a/new\"],\"role\":\"test-author\"},\"status\":\"PASS\"}\n",
+ "stdout": "tests-stub PASS (0 findings)\n"
+}

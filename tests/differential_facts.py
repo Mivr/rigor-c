@@ -595,3 +595,103 @@ LAYERING_CASES = {
 }
 
 CASES.update(LAYERING_CASES)
+
+AUTHOR = 'id = "t"\nallowed = ["**"]\nrole = "test-author"\n'
+STUB_INPUTS = {"task": "TASK.toml", "release": "results/release", "san": "results/san", "expected": "expected-tests.json",
+               "previous": "previous-tests.json"}
+
+
+def lines(*records, summary=True):
+    text = "".join(json.dumps(record) + "\n" if not isinstance(record, str) else record + "\n" for record in records)
+    tests = [r for r in records if isinstance(r, dict) and "id" in r]
+    if summary:
+        text += json.dumps({"summary": {"total": len(tests), "passed": sum(r.get("status") == "pass" for r in tests)}}) + "\n"
+    return text.encode()
+
+
+def record(test_id="a/new", status="fail", reason="1 of 2 checks failed", **extra):
+    found = {"id": test_id, "status": status, "asserts": 2}
+    if reason is not None:
+        found["reason"] = reason
+    found.update(extra)
+    return found
+
+
+def stub(release=None, san=None, expected=("a/old", "a/new"), previous=("a/old",), task=AUTHOR, inputs=None, files=None):
+    def ids(value):
+        return value if value is None or isinstance(value, bytes) else json.dumps({"ids": list(value)}).encode()
+    found = {"TASK.toml": task.encode(), "expected-tests.json": ids(expected), "previous-tests.json": ids(previous)}
+    for mode, data in (("release", release), ("san", san)):
+        for name, content in (data if data is not None else {"t.jsonl": lines(record())}).items():
+            found["results/%s/%s" % (mode, name)] = content
+    found.update(files or {})
+    return {"gate": "tests-stub", "files": {k: v for k, v in found.items() if v is not None},
+            "inputs": dict(STUB_INPUTS, **(inputs or {})), "dirs": ["results/release", "results/san"]}
+
+
+STUB_CASES = {
+    "stub-ok": stub(),
+    "stub-implementer": stub(task='id = "t"\nallowed = []\n'),
+    "stub-audit": stub(task='id = "t"\nallowed = []\nrole = "audit"\n', inputs={"release": None}),
+    "stub-bad-task": stub(task='id = "t"\nrole = "x"\n'),
+    "stub-task-toml-error": stub(task='id = \n'),
+    "stub-task-nested-494": stub(task=AUTHOR + "x = " + "[" * 494 + "1" + "]" * 494 + "\n"),
+    "stub-task-nested-495": stub(task=AUTHOR + "x = " + "[" * 495 + "1" + "]" * 495 + "\n"),
+    "stub-not-run-release": stub(inputs={"release": None}),
+    "stub-not-run-san": stub(inputs={"san": None}),
+    "stub-no-previous": stub(previous=None),
+    "stub-previous-directory": stub(previous=None, files={"previous-tests.json/x": b""}),
+    "stub-release-missing": stub(inputs={"release": "nowhere"}),
+    "stub-no-expected": stub(expected=None),
+    "stub-expected-invalid": stub(expected=b"{"),
+    "stub-expected-not-utf8": stub(expected=b'{"ids": ["\xff"]}'),
+    "stub-expected-deep": stub(expected=b"[" * 100000),
+    "stub-expected-keys": stub(expected=b'{"ids": [], "x": 1}'),
+    "stub-expected-list": stub(expected=b'[]'),
+    "stub-expected-ids-string": stub(expected=b'{"ids": "a/b"}'),
+    "stub-expected-bad-id": stub(expected=("a/b", "nope", 3)),
+    "stub-expected-bad-id-number": stub(expected=(3,)),
+    "stub-expected-duplicate": stub(expected=("a/b", "a/b")),
+    "stub-previous-bad": stub(previous=("x",)),
+    "stub-previous-and-expected-bad": stub(expected=("y",), previous=("x",)),
+    "stub-no-new-tests": stub(expected=("a/old",)),
+    "stub-new-ids-sorted": stub(expected=("z/z", "a/b", "m:n/x.y+z-w", "a/old"),
+                                release={"t.jsonl": lines(record("z/z"), record("a/b", reason="no checks executed"),
+                                                          record("m:n/x.y+z-w", reason=None))}),
+    "stub-passes": stub(release={"t.jsonl": lines(record(), record(status="pass"), record(status="skip"))},
+                        san={"t.jsonl": lines(record(status="skip", reason="skipped"))}),
+    "stub-missing": stub(release={"t.jsonl": lines(record("a/other"))}, san={}),
+    "stub-kinds": stub(expected=("a/a", "a/b", "a/c", "a/d", "a/e", "a/f", "a/g", "a/h"), previous=(),
+                       release={"t.jsonl": lines(record("a/a", reason="3 of 4 checks failed; ASan"),
+                                                 record("a/b", reason="timeout after 10 s"),
+                                                 record("a/b", reason="timeout after 10 s;x"),
+                                                 record("a/c", reason="timeout after 10 sx"),
+                                                 record("a/d", reason="killed by signal 9: SIGKILL"),
+                                                 record("a/e", reason="exited with status 3 after reporting"),
+                                                 record("a/f", reason="no checks executed\n"),
+                                                 record("a/g", reason="1 of 2 checks failed\nmore"),
+                                                 record("a/h", reason=None))},
+                       san={"t.jsonl": lines(record("a/a", reason="sanitizer report in a test that looked passing"),
+                                             record("a/b", reason="invalid report from the test process"),
+                                             record("a/c", reason="exited without reporting"),
+                                             record("a/d", reason="exited with status 1 before reportingX"),
+                                             record("a/e", reason="x" * 1024), record("a/f", reason="é" * 1024),
+                                             record("a/g", reason=""), record("a/h", reason="1 of 2 checks failed"))}),
+    "stub-bad-lines": stub(release={"t.jsonl": lines(record(reason="é" * 1025), record(asserts=-1), record(asserts=True),
+                                                     record(status="FAIL"), record("bad"), record(extra=1),
+                                                     {"id": "a/new", "status": "fail"}, "not json", "[1]", "\xff",
+                                                     record(reason=5), "", "  ", record(reason="no checks executed"))}),
+    "stub-after-summary": stub(release={"t.jsonl": lines(record(status="pass"), summary=False) +
+                                        b'{"summary": {"total": 0, "passed": 0}}\n' + lines(record(), summary=False)}),
+    "stub-bad-summary": stub(release={"t.jsonl": lines(summary=False) + b'{"summary": {"total": -1, "passed": 0}}\n' +
+                                      lines(record(status="pass"), summary=False)}),
+    "stub-summary-extra": stub(release={"t.jsonl": b'{"summary": {"total": 0, "passed": 0}, "x": 1}\n' +
+                                        lines(record(status="pass"), summary=False)}),
+    "stub-files": stub(release={"b.jsonl": lines(record(status="pass")), "a.jsonl": lines(record()),
+                                "c.txt": lines(record(status="skip")), "d.jsonl/x": b"", ".jsonl": lines(record(status="skip"))}),
+    "stub-crlf": stub(release={"t.jsonl": lines(record()).replace(b"\n", b"\r\n")}),
+    "stub-no-final-newline": stub(release={"t.jsonl": lines(record()).rstrip(b"\n")}),
+    "stub-blank-lines": stub(release={"t.jsonl": b"\n\n" + lines(record(status="pass")) + b"\n"}),
+}
+
+CASES.update(STUB_CASES)

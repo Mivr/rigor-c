@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"id\":\"a/new\",\"mode\":\"release\",\"rule\":\"test-passes-on-stub\",\"severity\":\"error\",\"status\":\"skip\"}],\"gate\":\"tests-stub\",\"metadata\":{\"fail_kinds\":{\"release\":{\"check\":0,\"crash\":0,\"no-checks\":0,\"other\":0,\"timeout\":0},\"san\":{\"check\":1,\"crash\":0,\"no-checks\":0,\"other\":0,\"timeout\":0}},\"new_count\":1,\"new_ids\":[\"a/new\"],\"role\":\"test-author\"},\"status\":\"FAIL\"}\n",
+ "stdout": "tests-stub FAIL (1 findings)\n"
+}

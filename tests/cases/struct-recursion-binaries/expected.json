@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"cycle\":[\"lib_go (core/core.c:3)\",\"run (core/core.c:3)\",\"lib_go (core/core.c:3)\"],\"file\":\"core/core.c\",\"function\":\"lib_go\",\"line\":3,\"module\":\"//core:core\",\"rule\":\"recursion\",\"severity\":\"error\"},{\"cycle\":[\"main (core/core.c:3)\",\"run (core/core.c:3)\",\"main (core/core.c:3)\"],\"file\":\"core/core.c\",\"function\":\"main\",\"line\":3,\"module\":\"//app:two\",\"rule\":\"recursion\",\"severity\":\"error\"}],\"gate\":\"structure\",\"metadata\":{\"address_taken\":[],\"calls\":6,\"functions\":5,\"indirect_sites\":{},\"library_callbacks\":{},\"limits\":{\"cyclomatic\":10,\"file_lines\":500,\"function_lines\":20,\"line_length\":160,\"nesting\":3,\"params\":4,\"statements\":20},\"modules\":{\"//app:one\":{\"functions\":2},\"//app:two\":{\"functions\":2},\"//core:core\":{\"functions\":1}},\"typing\":{\"converted\":[],\"enabled\":false,\"untyped\":null}},\"status\":\"FAIL\"}\n",
+ "stdout": "structure FAIL (2 findings)\n"
+}

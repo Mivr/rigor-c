@@ -1,0 +1,1 @@
+{"every": ["//core:core"], "header_only": [{"headers": [["x", "../plan.json"]]}], "modules": ["//core:core"], "built": ["//core:core"]}

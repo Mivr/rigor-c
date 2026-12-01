@@ -3,7 +3,7 @@
 A C rewrite of the judges of [c-rigor-gate](https://github.com/Mivr/c-rigor-gate) (`rigor judge GATE --inputs
 MANIFEST --out RESULT`), one gate at a time, byte for byte against the Python gate's golden cases (`oracle/`).
 Implemented: `build`, `contract`, `semantic-suppressions`, `symbols`, `layering`, `tests-stub`, `tests-release`,
-`tests-san`, `tests-msan`, `tests-tsan`, `mode-divergence`, `applicability`, `buckfiles`, `suppressions`. A gate that is not implemented yet exits 3 and leaves no
+`tests-san`, `tests-msan`, `tests-tsan`, `mode-divergence`, `applicability`, `buckfiles`, `suppressions`, `structure`. A gate that is not implemented yet exits 3 and leaves no
 result file (a stale one is removed): judge it with the Python gate.
 
 - Build on the RE farm with the pinned LLVM 19 and sysroot: `buck2 build //src:rigor` (`--target-platforms
@@ -19,7 +19,8 @@ result file (a stale one is removed): judge it with the Python gate.
   and git facts, malformed facts, policies and third-party lists (`tests/differential_facts.py`), test results, id
   lists, resolved approvals and sanitizer plans (`tests/differential_tests.py`), mode plans, facts and calls
   directories (`tests/differential_modes.py`), structure facts, profiles and the applicability table
-  (`tests/differential_applicability.py`, `tests/differential_structure_data.py`), and internal errors
+  (`tests/differential_applicability.py`, `tests/differential_structure_data.py`), every rule of `structure`, its plans,
+  policies and the lexed headers of header-only modules (`tests/differential_structure.py`), and internal errors
   from the Python gate (`tests/cases/`), and replays them against rigor-c: exit code, stdout, the internal-error line
   and the result file must match (`buck2 build //tests:differential`).
 - Style: `python3 -I tools/style_check.py` (no comments, no macros, functions of at most 20 lines, ...).
@@ -43,3 +44,8 @@ result file (a stale one is removed): judge it with the Python gate.
     different pair of types than Python's merges would.
   - An integer beyond 64 bits against a float (a stem, a label in a plan list) is compared in `long double`; Python
     compares the two exactly, so values within that precision of each other may compare differently.
+  - `structure`: whether a call through a value may reach an address-taken function is decided over a Python set of
+    types, in hash order, stopping at the first compatible one; when that set also holds a malformed type (no `(`
+    token), Python raises its `ValueError` or not depending on the hash seed. rigor-c always raises it. A header path
+    behind a chain of symbolic links deeper than Python's recursion limit resolves in rigor-c, where `os.path.realpath`
+    raises `RecursionError`.

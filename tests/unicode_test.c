@@ -3,9 +3,9 @@
 
 #include <string.h>
 
-enum unicode_mode { MODE_NFC, MODE_NFKC, MODE_CASEFOLD, MODE_XID_START, MODE_XID_CONTINUE, MODE_UNKNOWN };
+enum unicode_mode { MODE_NFC, MODE_NFKC, MODE_CASEFOLD, MODE_LOWER, MODE_XID_START, MODE_XID_CONTINUE, MODE_UPPER, MODE_UNKNOWN };
 
-static const char *const mode_names[] = {"nfc", "nfkc", "casefold", "xid_start", "xid_continue"};
+static const char *const mode_names[] = {"nfc", "nfkc", "casefold", "lower", "xid_start", "xid_continue", "upper"};
 
 static struct text split_at(struct text *rest, char separator)
 {
@@ -55,14 +55,17 @@ static struct json_value *integers(struct arena *arena, struct code_points value
 
 static struct code_points transform(struct arena *arena, enum unicode_mode mode, struct code_points input)
 {
-    if (mode == MODE_CASEFOLD) {
-        return unicode_casefold(arena, input);
+    if (mode == MODE_CASEFOLD || mode == MODE_LOWER) {
+        return mode == MODE_CASEFOLD ? unicode_casefold(arena, input) : unicode_lower(arena, input);
     }
     return unicode_normalize(arena, input, mode == MODE_NFKC);
 }
 
 static bool answer(enum unicode_mode mode, unsigned long code_point)
 {
+    if (mode == MODE_UPPER) {
+        return unicode_is_upper(code_point);
+    }
     return mode == MODE_XID_START ? unicode_is_xid_start(code_point) : unicode_is_xid_continue(code_point);
 }
 

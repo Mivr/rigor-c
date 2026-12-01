@@ -7,6 +7,7 @@
 #include "layering_judge.h"
 #include "modes_judge.h"
 #include "semantic_judge.h"
+#include "structure_judge.h"
 #include "suppressions_judge.h"
 #include "symbols_judge.h"
 #include "tests_judge.h"
@@ -48,7 +49,9 @@ static const struct gate_spec all_gates[] = {
     {"perf", NULL, {{NULL, ROLE_REQUIRED}}},
     {"semantic-suppressions", semantic_judge, {{"facts", ROLE_REQUIRED}, {"policy", ROLE_REQUIRED}, {"third_party", ROLE_REQUIRED}}},
     {"sim", NULL, {{NULL, ROLE_REQUIRED}}},
-    {"structure", NULL, {{NULL, ROLE_REQUIRED}}},
+    {"structure",
+     structure_judge,
+     {{"policy", ROLE_REQUIRED}, {"plan", ROLE_REQUIRED}, {"tree", ROLE_REQUIRED}, {"structure", ROLE_OPTIONAL}}},
     {"suppressions", suppressions_judge, {{"gitfacts", ROLE_REQUIRED}, {"approvals", ROLE_REQUIRED}, {"product", ROLE_REQUIRED}}},
     {"symbols",
      symbols_judge,

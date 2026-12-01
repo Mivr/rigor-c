@@ -170,10 +170,16 @@ static struct text without_carriage_returns(struct arena *arena, struct text inp
 
 bool toml_parse(struct arena *arena, struct text input, struct json_value **result, struct failure *failure)
 {
-    if (!utf8_require_valid(arena, input, failure)) {
+    struct toml_input plain = {input, 0};
+    return toml_parse_deeper(arena, plain, result, failure);
+}
+
+bool toml_parse_deeper(struct arena *arena, struct toml_input input, struct json_value **result, struct failure *failure)
+{
+    if (!utf8_require_valid(arena, input.bytes, failure)) {
         return false;
     }
-    struct toml_reader reader = {arena, without_carriage_returns(arena, input), 0, failure, 0};
+    struct toml_reader reader = {arena, without_carriage_returns(arena, input.bytes), 0, failure, input.extra_frames};
     struct document document = {&reader, json_new(arena, JSON_OBJECT), {arena, NULL, NULL}, {NULL, 0}};
     toml_flags_start(&document.flags, arena);
     if (!statements(&document)) {

@@ -29,10 +29,10 @@ file (a stale one is removed): judge it with the Python gate.
   rigor-c: exit code, stdout, the internal-error line and the result file must match (`buck2 build
   //tests:differential`).
 - Generators and mutation tools (`generate/`, `mutate/`): programs that the gate's Buck2 rules run as build actions, each
-  with the arguments, output bytes, exit code and messages of its Python original. `bin2c` and `enum2c` are done.
+  with the arguments, output bytes, exit code and messages of its Python original. `bin2c`, `enum2c` and `sim_merge` are done.
   `tests/tool_cases/` holds cases recorded from the Python programs: every call the gate's own unit tests make
   (`tests/tool_harvest.py`) and the odd command lines and inputs of `tests/tool_written.py`. `tests/tool_cases.py`
-  records and replays them (`buck2 build //tests:bin2c_cases //tests:enum2c_cases`), `tests/tool_fuzz.py` compares the two
+  records and replays them (`buck2 build //tests:sim_merge_cases`, and so on), `tests/tool_fuzz.py` compares the two
   programs on random inputs.
 - Style: `python3 -I tools/style_check.py` (no comments, no macros, functions of at most 20 lines, ...).
 - Oracle: `oracle/judges` are the golden judge cases of c-rigor-gate at `oracle/GATE_COMMIT` (refresh with
@@ -42,6 +42,12 @@ file (a stale one is removed): judge it with the Python gate.
 - Known divergences of the generators and mutation tools:
   - `--help` prints the usage lines only. The usage is the one of an 80-column terminal, whatever `COLUMNS` says.
   - After an uncaught Python exception, stderr is the last line of the traceback, without the stack.
+  - `sim_merge`: a `NaN` among `screens` comes last, and a `TypeError` about `screens` of mixed types names the types in the
+    order of their first use. Python sorts a set there, whose order differs from run to run.
+  - `sim_merge`: 64 or more failures whose `index` is a `NaN` or of mixed types may be ordered, or refused, by other
+    comparisons than those of Python's merges.
+  - A JSON syntax error within a few brackets of the nesting limit (9,997 levels) is reported as the `JSONDecodeError`, where
+    Python runs out of frames while raising it and reports `RecursionError`.
 - Known divergences from the Python gate (3.12.14):
   - TOML dates and times, and hex, octal or binary integers beyond 64 bits, are refused with `NotImplementedError`.
   - TOML nesting: the reader counts tomllib's Python frames from the depth each file is parsed at (`TASK.toml` and the
@@ -56,8 +62,6 @@ file (a stale one is removed): judge it with the Python gate.
   - A `tests-msan`/`tests-tsan` plan whose `attributes` is a list of 64 or more non-strings: rigor-c follows CPython's
     `list.sort` comparisons (one run, then binary insertion) exactly below 64 items; above, a `TypeError` may name a
     different pair of types than Python's merges would.
-  - An integer beyond 64 bits against a float (a stem, a label in a plan list) is compared in `long double`; Python
-    compares the two exactly, so values within that precision of each other may compare differently.
   - BUCK files: whether Python knows a `\N{...}` name outside Latin-1, Hangul syllables and CJK ideographs is not decided
     (there is no full name table): the judge stops with an internal error.
   - BUCK files: CPython's parser gives up at 6000 nested rule frames. rigor-c counts the frames of each construct, within

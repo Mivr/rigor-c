@@ -76,6 +76,7 @@ struct file_state {
     const struct regex *pattern;
     struct results_file *file;
     const struct json_value *summary;
+    bool clean_only;
 };
 
 static struct json_value *file_problem(struct file_state *state, const char *rule)
@@ -186,6 +187,9 @@ static void parse_lines(struct file_state *state, struct text data)
         if (i < data.length && data.bytes[i] != '\n') {
             continue;
         }
+        if (state->clean_only && state->file->problems->count > 0) {
+            return;
+        }
         struct text line = {data.bytes + start, i - start};
         if (i < data.length || line.length > 0) {
             parse_line(state, line, ++number);
@@ -194,19 +198,32 @@ static void parse_lines(struct file_state *state, struct text data)
     }
 }
 
+static void parse_text(struct file_state *state, struct text data)
+{
+    struct results_file *file = state->file;
+    file->records.items = arena_allocate(state->arena, line_capacity(data) * sizeof *file->records.items);
+    file->records.count = 0;
+    file->problems = json_new(state->arena, JSON_ARRAY);
+    parse_lines(state, data);
+    summary_findings(state);
+}
+
+bool results_parse_clean(struct arena *arena, const struct regex *pattern, struct text data, struct results_file *file)
+{
+    struct file_state state = {arena, pattern, file, NULL, true};
+    parse_text(&state, data);
+    return file->problems->count == 0;
+}
+
 bool results_parse_bytes(struct arena *arena, struct text name, struct text data, struct results_file *file)
 {
     struct regex pattern;
     if (!results_compile_test_id(arena, &pattern)) {
         return false;
     }
+    struct file_state state = {arena, &pattern, file, NULL, false};
     file->name = name;
-    file->records.items = arena_allocate(arena, line_capacity(data) * sizeof *file->records.items);
-    file->records.count = 0;
-    file->problems = json_new(arena, JSON_ARRAY);
-    struct file_state state = {arena, &pattern, file, NULL};
-    parse_lines(&state, data);
-    summary_findings(&state);
+    parse_text(&state, data);
     return true;
 }
 

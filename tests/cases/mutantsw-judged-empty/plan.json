@@ -1,0 +1,1 @@
+{"product_cell": "product", "modules": ["//core:core", "//util:util"], "chunks": [[0, 1]], "built": [0, 1], "perf_failed": [], "judged": [], "same": [], "equals_head": false}

@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: policy is not valid TOML: Cannot declare ('module', '//gate-mutants:m_util_util_9908b1a3') twice (at line 3, column 46)",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"mutants\",\"metadata\":{\"error\":\"InternalError: policy is not valid TOML: Cannot declare ('module', '//gate-mutants:m_util_util_9908b1a3') twice (at line 3, column 46)\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

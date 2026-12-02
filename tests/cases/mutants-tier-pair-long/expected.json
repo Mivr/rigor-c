@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: ValueError: dictionary update sequence element #1 has length 3; 2 is required",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"mutants\",\"metadata\":{\"error\":\"ValueError: dictionary update sequence element #1 has length 3; 2 is required\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

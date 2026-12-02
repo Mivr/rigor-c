@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: IndexError: cannot fit 'int' into an index-sized integer",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"mutants\",\"metadata\":{\"error\":\"IndexError: cannot fit 'int' into an index-sized integer\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

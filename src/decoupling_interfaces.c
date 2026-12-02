@@ -196,7 +196,7 @@ bool decoupling_judge_interfaces(struct decoupling_run *run, struct json_value *
     if (!decoupling_freezes(&run->config)) {
         return true;
     }
-    if (!decoupling_base_model(run->context, &interfaces->base)) {
+    if (!decoupling_base_model(run->context, run->head.tree.builds_read, &interfaces->base)) {
         return false;
     }
     struct decoupling_modules modules = decoupling_frozen_modules(&interfaces->base, &run->config);

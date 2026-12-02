@@ -238,6 +238,7 @@ static bool read_targets(struct decoupling_model *model)
     buffer_start(&targets, model->arena);
     for (size_t i = 0; valid && i < builds.count; i++) {
         valid = decoupling_buck_targets(model->arena, &model->tree, &builds.items[i], &targets);
+        model->tree.builds_read = true;
         ends[i] = targets.length / sizeof(struct decoupling_target);
     }
     model->targets = (struct decoupling_target *)(void *)targets.bytes;

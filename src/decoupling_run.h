@@ -58,7 +58,7 @@ void decoupling_judge_tests(struct decoupling_run *run);
 void decoupling_judge_contracts(struct decoupling_run *run);
 bool decoupling_judge_baseline(struct decoupling_run *run, const char *path, size_t extra_frames);
 bool decoupling_paths(struct pyaccess access, const struct json_value *value, struct text_list *paths);
-bool decoupling_base_model(struct judge_context *context, struct decoupling_model *model);
+bool decoupling_base_model(struct judge_context *context, bool builds_read, struct decoupling_model *model);
 bool decoupling_judge_interfaces(struct decoupling_run *run, struct json_value *frozen);
 
 #endif

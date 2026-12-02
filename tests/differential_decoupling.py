@@ -508,3 +508,24 @@ CASES.update(depth_cases("decoupling-architecture", lambda text: config_case("",
 CASES.update(depth_cases("decoupling-baseline", lambda text: baseline_case(text), DEPTHS))
 CASES.update({"decoupling-joined-%d" % count: value_case(joined(count)) for count in (988, 989)})
 CASES.update({"decoupling-joined-glob-%d" % count: value_case('glob(["*.c"]) + ' + joined(count - 1)) for count in (979, 980)})
+
+
+def clock_base(headers):
+    """The contract's BUCK file of the merge base lists HEADERS; the head is SHOP."""
+    return decoupling_case(base=edited({"contracts/clock/BUCK": LOAD + call("c_library", "clock", headers="=" + headers)}))
+
+
+# The merge base is modelled one Python frame deeper than the head.
+CASES.update({"decoupling-joined-base-%d" % count: clock_base(joined(count, '["clock.h"]')) for count in (987, 988)})
+CASES.update({"decoupling-joined-base-glob-%d" % count: clock_base('glob(["cl*.h"]) + ' + joined(count - 1, '["clock.h"]')) for count in (978, 979)})
+
+
+def deep_argument(count):
+    return call("c_library", "deep", visibility="=a" + ".b" * count)
+
+
+# The deepest argument ast.parse takes, in one the judge does not read: CPython has three levels less for the first file.
+CASES.update({"decoupling-nested-first-%d" % count: decoupling_case(edited({"a/BUCK": deep_argument(count)})) for count in (9990, 9991)})
+CASES.update({"decoupling-nested-later-%d" % count: decoupling_case(edited({"z/BUCK": deep_argument(count)})) for count in (9993, 9994)})
+CASES.update({"decoupling-nested-base-%d" % count: decoupling_case(base=edited({"a/BUCK": deep_argument(count)})) for count in (9993, 9994)})
+CASES.update({"decoupling-nested-base-first-%d" % count: decoupling_case({"a/a.h": ""}, base={"a/BUCK": deep_argument(count)}) for count in (9990, 9991)})

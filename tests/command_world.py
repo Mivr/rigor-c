@@ -19,6 +19,9 @@ import stat
 import subprocess
 import sys
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+PROBE = "@probe"
+PROBE_PROGRAM = None   # `command-probe` beside `rigor` by default
 # The environment of a farm action has no PATH.
 SYSTEM_PATH = os.environ.get("PATH", "/usr/bin:/bin")
 
@@ -91,9 +94,9 @@ GIT_ENVIRONMENT = {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1", 
 NAMESPACES = ("c-rigor-gate", "c-rigor-gate-human", "c-rigor-gate-verdict", "git", "other")
 # git's advice, worded differently by each version.
 GIT_HINTS = re.compile(r"(hint:[^\n]*\n)+")
-# The usage texts that differ on purpose: the command lists, and `approvals resolve` without the two options of the
-# mechanisms no gate uses (`--signer-roles`, `--ledger`).
-OWN_USAGE = re.compile(r"usage: rigor( approvals)? (\[-h\]\n +\{[a-z,-]+\}\n +\.\.\.|\[-h\] \{[a-z,]+\} \.\.\.|resolve \[-h\].*(\n .*)+)\n")
+# The usage texts that differ on purpose: the command lists, and the commands that take approvals without the two options
+# of the mechanisms no gate uses (`--signer-roles`, `--ledger`).
+OWN_USAGE = re.compile(r"usage: rigor ((approvals )?\[-h\](\n +| )\{[a-z,-]+\}(\n +| )\.\.\.|(approvals resolve|ratchet) \[-h\].*(\n .*)+)\n")
 
 
 def ssh_keygen_works(scratch):
@@ -112,6 +115,7 @@ class World:
         self.root = os.path.realpath(root)
         self.signer = signer
         self.keys = {}
+        self.requests = 0
         self.installed = False
         self.logs_git = False
         self.hidden = ["bin", "keys", "calls.log", "gate/rigor", "gate/rigor_lib"]
@@ -151,6 +155,9 @@ class World:
     def read(self, name):
         with open(self.at(name), "rb") as handle:
             return handle.read()
+
+    def missing(self, name):
+        return not os.path.lexists(self.at(name))
 
     def mkdir(self, name):
         os.makedirs(self.at(name), exist_ok=True)
@@ -247,7 +254,14 @@ class World:
             shutil.copytree(library, self.at("gate/rigor_lib"), dirs_exist_ok=True)
         return installed
 
+    def probe(self, name, request):
+        """The command line that calls a function without a command of its own (`tests/command/probe.c`)."""
+        self.requests += 1
+        return [PROBE, name, "--request", self.write("request-%d.json" % self.requests, json.dumps(request))]
+
     def run(self, program, argv, cwd=None):
+        if argv[0] == PROBE:
+            program, argv = probe_program(program), argv[1:]
         command = self.install(program) if self.installed else program
         path = self.at("bin") + ":" + self.path if self.path is not None else None
         environment = {"LC_ALL": "C", "COLUMNS": "80", **({"PATH": path} if path is not None else {}), **self.environment}
@@ -309,7 +323,14 @@ class World:
             return mode + "unreadable"
         with open(path, "rb") as handle:
             data = handle.read()
-        return mode + (self.clean(data) if len(data) <= 4000 else "sha256 " + hashlib.sha256(data).hexdigest())
+        shown = self.clean(data)
+        return mode + (shown if len(shown) <= 4000 else "sha256 " + hashlib.sha256(shown.encode("utf-8", "backslashreplace")).hexdigest())
+
+
+def probe_program(program):
+    if len(program) > 1:
+        return program[:-1] + [os.path.join(HERE, "command", "probe.py"), os.path.dirname(program[-1])]
+    return [PROBE_PROGRAM or os.path.join(os.path.dirname(program[0]), "command-probe")]
 
 
 def python_program(gate_dir):

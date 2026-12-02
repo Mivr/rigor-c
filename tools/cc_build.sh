@@ -45,6 +45,9 @@ library_objects="$(echo "$objects" | tr ' ' '\n' | grep -v '/main\.o$' | tr '\n'
 scan_library_objects="$(echo "$scan_objects" | tr ' ' '\n' | grep -v '/scan-main\.o$' | tr '\n' ' ')"
 # shellcheck disable=SC2086
 "$cc" $link -o "$out/rigor" $objects $command_objects $scan_library_objects -lm
+# shellcheck disable=SC2086
+"$cc" $flags $sealed $link -I"$here/src" -I"$here/command" -o "$out/command-probe" "$here/tests/command/probe.c" $command_objects $scan_library_objects \
+  $library_objects -lm
 tool_objects=""
 tool_mains=""
 for directory in generate mutate; do

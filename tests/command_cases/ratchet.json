@@ -1,0 +1,2037 @@
+{
+ "ratchet-approved": {
+  "calls": [
+   [
+    [
+     "ssh-keygen",
+     "-Y",
+     "find-principals",
+     "-f",
+     "@WORK@/allowed_signers",
+     "-s",
+     "@WORK@/approvals/5cb4b7b1bd643fcd8642107438ede5286c3576652f6acddddd1011a4ad0b54d2.json.sig"
+    ],
+    [
+     [
+      "LC_ALL",
+      "C"
+     ]
+    ],
+    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   ],
+   [
+    [
+     "ssh-keygen",
+     "-Y",
+     "verify",
+     "-f",
+     "@WORK@/allowed_signers",
+     "-I",
+     "orchestrator",
+     "-n",
+     "c-rigor-gate",
+     "-s",
+     "@WORK@/approvals/5cb4b7b1bd643fcd8642107438ede5286c3576652f6acddddd1011a4ad0b54d2.json.sig"
+    ],
+    [
+     [
+      "LC_ALL",
+      "C"
+     ]
+    ],
+    "5cb4b7b1bd643fcd8642107438ede5286c3576652f6acddddd1011a4ad0b54d2"
+   ],
+   [
+    [
+     "ssh-keygen",
+     "-Y",
+     "find-principals",
+     "-f",
+     "@WORK@/human_signers",
+     "-s",
+     "@WORK@/approvals/5cb4b7b1bd643fcd8642107438ede5286c3576652f6acddddd1011a4ad0b54d2.json.human.sig"
+    ],
+    [
+     [
+      "LC_ALL",
+      "C"
+     ]
+    ],
+    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   ],
+   [
+    [
+     "ssh-keygen",
+     "-Y",
+     "verify",
+     "-f",
+     "@WORK@/human_signers",
+     "-I",
+     "owner",
+     "-n",
+     "c-rigor-gate-human",
+     "-s",
+     "@WORK@/approvals/5cb4b7b1bd643fcd8642107438ede5286c3576652f6acddddd1011a4ad0b54d2.json.human.sig"
+    ],
+    [
+     [
+      "LC_ALL",
+      "C"
+     ]
+    ],
+    "5cb4b7b1bd643fcd8642107438ede5286c3576652f6acddddd1011a4ad0b54d2"
+   ],
+   [
+    [
+     "ssh-keygen",
+     "-Y",
+     "find-principals",
+     "-f",
+     "@WORK@/allowed_signers",
+     "-s",
+     "@WORK@/approvals/9d8c121a4015a61160d168e79c1f7724ee01d05c0b89a6ec88baf3e91815dc4b.json.sig"
+    ],
+    [
+     [
+      "LC_ALL",
+      "C"
+     ]
+    ],
+    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   ],
+   [
+    [
+     "ssh-keygen",
+     "-Y",
+     "verify",
+     "-f",
+     "@WORK@/allowed_signers",
+     "-I",
+     "orchestrator",
+     "-n",
+     "c-rigor-gate",
+     "-s",
+     "@WORK@/approvals/9d8c121a4015a61160d168e79c1f7724ee01d05c0b89a6ec88baf3e91815dc4b.json.sig"
+    ],
+    [
+     [
+      "LC_ALL",
+      "C"
+     ]
+    ],
+    "9d8c121a4015a61160d168e79c1f7724ee01d05c0b89a6ec88baf3e91815dc4b"
+   ],
+   [
+    [
+     "ssh-keygen",
+     "-Y",
+     "find-principals",
+     "-f",
+     "@WORK@/human_signers",
+     "-s",
+     "@WORK@/approvals/9d8c121a4015a61160d168e79c1f7724ee01d05c0b89a6ec88baf3e91815dc4b.json.human.sig"
+    ],
+    [
+     [
+      "LC_ALL",
+      "C"
+     ]
+    ],
+    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   ],
+   [
+    [
+     "ssh-keygen",
+     "-Y",
+     "verify",
+     "-f",
+     "@WORK@/human_signers",
+     "-I",
+     "owner",
+     "-n",
+     "c-rigor-gate-human",
+     "-s",
+     "@WORK@/approvals/9d8c121a4015a61160d168e79c1f7724ee01d05c0b89a6ec88baf3e91815dc4b.json.human.sig"
+    ],
+    [
+     [
+      "LC_ALL",
+      "C"
+     ]
+    ],
+    "9d8c121a4015a61160d168e79c1f7724ee01d05c0b89a6ec88baf3e91815dc4b"
+   ]
+  ],
+  "files": {
+   "allowed_signers": "644 orchestrator namespaces=\"c-rigor-gate\" ssh-ed25519 @KEY agent@\n",
+   "approvals/5cb4b7b1bd643fcd8642107438ede5286c3576652f6acddddd1011a4ad0b54d2.json": "644 {\"kind\":\"ratchet\",\"reason\":\"because\",\"repo_sha\":\"ce88175e8f25a5a46cbc48b2e4dc6b1e502668d8\",\"scope\":\"new.toml:mutants\"}\n",
+   "approvals/5cb4b7b1bd643fcd8642107438ede5286c3576652f6acddddd1011a4ad0b54d2.json.human.sig": "644 signature of human in c-rigor-gate-human",
+   "approvals/5cb4b7b1bd643fcd8642107438ede5286c3576652f6acddddd1011a4ad0b54d2.json.sig": "644 signature of agent in c-rigor-gate",
+   "approvals/9d8c121a4015a61160d168e79c1f7724ee01d05c0b89a6ec88baf3e91815dc4b.json": "644 {\"kind\":\"ratchet\",\"reason\":\"because\",\"repo_sha\":\"ce88175e8f25a5a46cbc48b2e4dc6b1e502668d8\",\"scope\":\"new.toml:skips\"}\n",
+   "approvals/9d8c121a4015a61160d168e79c1f7724ee01d05c0b89a6ec88baf3e91815dc4b.json.human.sig": "644 signature of human in c-rigor-gate-human",
+   "approvals/9d8c121a4015a61160d168e79c1f7724ee01d05c0b89a6ec88baf3e91815dc4b.json.sig": "644 signature of agent in c-rigor-gate",
+   "human_signers": "644 owner namespaces=\"c-rigor-gate-human\" ssh-ed25519 @KEY human@\n",
+   "new.toml": "644 mutants = 6\ntests = 10\nskips = [\"a\", \"b\", \"c\"]\n",
+   "old.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "repo/a.txt": "644 2\n",
+   "result.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"error\":\"InternalError: git rev-parse --verify failed (1): \"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [mutants]\ndirection = \"down\"\n[tests]\ndirection = \"up\"\n[skips]\ndirection = \"shrink\"\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "ratchet: PASS (0 findings)\n"
+   },
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: --approvals needs --repo and --head\n",
+    "stdout": ""
+   },
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: --approvals needs --repo and --head\n",
+    "stdout": ""
+   },
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: git rev-parse --verify failed (1): \n",
+    "stdout": ""
+   }
+  ]
+ },
+ "ratchet-approved-agent-only": {
+  "calls": [
+   [
+    [
+     "ssh-keygen",
+     "-Y",
+     "find-principals",
+     "-f",
+     "@WORK@/allowed_signers",
+     "-s",
+     "@WORK@/approvals/5cb4b7b1bd643fcd8642107438ede5286c3576652f6acddddd1011a4ad0b54d2.json.sig"
+    ],
+    [
+     [
+      "LC_ALL",
+      "C"
+     ]
+    ],
+    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   ],
+   [
+    [
+     "ssh-keygen",
+     "-Y",
+     "verify",
+     "-f",
+     "@WORK@/allowed_signers",
+     "-I",
+     "orchestrator",
+     "-n",
+     "c-rigor-gate",
+     "-s",
+     "@WORK@/approvals/5cb4b7b1bd643fcd8642107438ede5286c3576652f6acddddd1011a4ad0b54d2.json.sig"
+    ],
+    [
+     [
+      "LC_ALL",
+      "C"
+     ]
+    ],
+    "5cb4b7b1bd643fcd8642107438ede5286c3576652f6acddddd1011a4ad0b54d2"
+   ]
+  ],
+  "files": {
+   "allowed_signers": "644 orchestrator namespaces=\"c-rigor-gate\" ssh-ed25519 @KEY agent@\n",
+   "approvals/5cb4b7b1bd643fcd8642107438ede5286c3576652f6acddddd1011a4ad0b54d2.json": "644 {\"kind\":\"ratchet\",\"reason\":\"because\",\"repo_sha\":\"ce88175e8f25a5a46cbc48b2e4dc6b1e502668d8\",\"scope\":\"new.toml:mutants\"}\n",
+   "approvals/5cb4b7b1bd643fcd8642107438ede5286c3576652f6acddddd1011a4ad0b54d2.json.sig": "644 signature of agent in c-rigor-gate",
+   "human_signers": "644 owner namespaces=\"c-rigor-gate-human\" ssh-ed25519 @KEY human@\n",
+   "new.toml": "644 mutants = 6\ntests = 10\nskips = [\"a\", \"b\", \"c\"]\n",
+   "old.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "repo/a.txt": "644 2\n",
+   "result.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"error\":\"InternalError: git rev-parse --verify failed (1): \"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [mutants]\ndirection = \"down\"\n[tests]\ndirection = \"up\"\n[skips]\ndirection = \"shrink\"\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "ratchet: FAIL (3 findings)\n  {\"added\":[\"c\"],\"key\":\"skips\",\"rule\":\"ratchet-regressed\",\"severity\":\"error\"}\n  {\"file\":\"5cb4b7b1bd643fcd8642107438ede5286c3576652f6acddddd1011a4ad0b54d2.json\",\"reason\":\"human-signature-missing\",\"rule\":\"forged-approval\",\"severity\":\"error\"}\n  {\"key\":\"mutants\",\"new\":6,\"old\":5,\"rule\":\"ratchet-regressed\",\"severity\":\"error\"}\n"
+   },
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: --approvals needs --repo and --head\n",
+    "stdout": ""
+   },
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: --approvals needs --repo and --head\n",
+    "stdout": ""
+   },
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: git rev-parse --verify failed (1): \n",
+    "stdout": ""
+   }
+  ]
+ },
+ "ratchet-approved-kind": {
+  "calls": [
+   [
+    [
+     "ssh-keygen",
+     "-Y",
+     "find-principals",
+     "-f",
+     "@WORK@/allowed_signers",
+     "-s",
+     "@WORK@/approvals/3c8ce96cc3820d1e048ea865b64c7f17b14c149cbcdff43b96be155a7f2d359b.json.sig"
+    ],
+    [
+     [
+      "LC_ALL",
+      "C"
+     ]
+    ],
+    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   ],
+   [
+    [
+     "ssh-keygen",
+     "-Y",
+     "verify",
+     "-f",
+     "@WORK@/allowed_signers",
+     "-I",
+     "orchestrator",
+     "-n",
+     "c-rigor-gate",
+     "-s",
+     "@WORK@/approvals/3c8ce96cc3820d1e048ea865b64c7f17b14c149cbcdff43b96be155a7f2d359b.json.sig"
+    ],
+    [
+     [
+      "LC_ALL",
+      "C"
+     ]
+    ],
+    "3c8ce96cc3820d1e048ea865b64c7f17b14c149cbcdff43b96be155a7f2d359b"
+   ],
+   [
+    [
+     "ssh-keygen",
+     "-Y",
+     "find-principals",
+     "-f",
+     "@WORK@/human_signers",
+     "-s",
+     "@WORK@/approvals/3c8ce96cc3820d1e048ea865b64c7f17b14c149cbcdff43b96be155a7f2d359b.json.human.sig"
+    ],
+    [
+     [
+      "LC_ALL",
+      "C"
+     ]
+    ],
+    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   ],
+   [
+    [
+     "ssh-keygen",
+     "-Y",
+     "verify",
+     "-f",
+     "@WORK@/human_signers",
+     "-I",
+     "owner",
+     "-n",
+     "c-rigor-gate-human",
+     "-s",
+     "@WORK@/approvals/3c8ce96cc3820d1e048ea865b64c7f17b14c149cbcdff43b96be155a7f2d359b.json.human.sig"
+    ],
+    [
+     [
+      "LC_ALL",
+      "C"
+     ]
+    ],
+    "3c8ce96cc3820d1e048ea865b64c7f17b14c149cbcdff43b96be155a7f2d359b"
+   ]
+  ],
+  "files": {
+   "allowed_signers": "644 orchestrator namespaces=\"c-rigor-gate\" ssh-ed25519 @KEY agent@\n",
+   "approvals/3c8ce96cc3820d1e048ea865b64c7f17b14c149cbcdff43b96be155a7f2d359b.json": "644 {\"kind\":\"suppression\",\"reason\":\"because\",\"repo_sha\":\"ce88175e8f25a5a46cbc48b2e4dc6b1e502668d8\",\"scope\":\"new.toml:mutants\"}\n",
+   "approvals/3c8ce96cc3820d1e048ea865b64c7f17b14c149cbcdff43b96be155a7f2d359b.json.human.sig": "644 signature of human in c-rigor-gate-human",
+   "approvals/3c8ce96cc3820d1e048ea865b64c7f17b14c149cbcdff43b96be155a7f2d359b.json.sig": "644 signature of agent in c-rigor-gate",
+   "human_signers": "644 owner namespaces=\"c-rigor-gate-human\" ssh-ed25519 @KEY human@\n",
+   "new.toml": "644 mutants = 6\ntests = 10\nskips = [\"a\", \"b\", \"c\"]\n",
+   "old.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "repo/a.txt": "644 2\n",
+   "result.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"error\":\"InternalError: git rev-parse --verify failed (1): \"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [mutants]\ndirection = \"down\"\n[tests]\ndirection = \"up\"\n[skips]\ndirection = \"shrink\"\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "ratchet: FAIL (2 findings)\n  {\"added\":[\"c\"],\"key\":\"skips\",\"rule\":\"ratchet-regressed\",\"severity\":\"error\"}\n  {\"key\":\"mutants\",\"new\":6,\"old\":5,\"rule\":\"ratchet-regressed\",\"severity\":\"error\"}\n"
+   },
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: --approvals needs --repo and --head\n",
+    "stdout": ""
+   },
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: --approvals needs --repo and --head\n",
+    "stdout": ""
+   },
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: git rev-parse --verify failed (1): \n",
+    "stdout": ""
+   }
+  ]
+ },
+ "ratchet-approved-not-needed": {
+  "calls": [
+   [
+    [
+     "ssh-keygen",
+     "-Y",
+     "find-principals",
+     "-f",
+     "@WORK@/allowed_signers",
+     "-s",
+     "@WORK@/approvals/5cb4b7b1bd643fcd8642107438ede5286c3576652f6acddddd1011a4ad0b54d2.json.sig"
+    ],
+    [
+     [
+      "LC_ALL",
+      "C"
+     ]
+    ],
+    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   ],
+   [
+    [
+     "ssh-keygen",
+     "-Y",
+     "verify",
+     "-f",
+     "@WORK@/allowed_signers",
+     "-I",
+     "orchestrator",
+     "-n",
+     "c-rigor-gate",
+     "-s",
+     "@WORK@/approvals/5cb4b7b1bd643fcd8642107438ede5286c3576652f6acddddd1011a4ad0b54d2.json.sig"
+    ],
+    [
+     [
+      "LC_ALL",
+      "C"
+     ]
+    ],
+    "5cb4b7b1bd643fcd8642107438ede5286c3576652f6acddddd1011a4ad0b54d2"
+   ],
+   [
+    [
+     "ssh-keygen",
+     "-Y",
+     "find-principals",
+     "-f",
+     "@WORK@/human_signers",
+     "-s",
+     "@WORK@/approvals/5cb4b7b1bd643fcd8642107438ede5286c3576652f6acddddd1011a4ad0b54d2.json.human.sig"
+    ],
+    [
+     [
+      "LC_ALL",
+      "C"
+     ]
+    ],
+    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   ],
+   [
+    [
+     "ssh-keygen",
+     "-Y",
+     "verify",
+     "-f",
+     "@WORK@/human_signers",
+     "-I",
+     "owner",
+     "-n",
+     "c-rigor-gate-human",
+     "-s",
+     "@WORK@/approvals/5cb4b7b1bd643fcd8642107438ede5286c3576652f6acddddd1011a4ad0b54d2.json.human.sig"
+    ],
+    [
+     [
+      "LC_ALL",
+      "C"
+     ]
+    ],
+    "5cb4b7b1bd643fcd8642107438ede5286c3576652f6acddddd1011a4ad0b54d2"
+   ]
+  ],
+  "files": {
+   "allowed_signers": "644 orchestrator namespaces=\"c-rigor-gate\" ssh-ed25519 @KEY agent@\n",
+   "approvals/5cb4b7b1bd643fcd8642107438ede5286c3576652f6acddddd1011a4ad0b54d2.json": "644 {\"kind\":\"ratchet\",\"reason\":\"because\",\"repo_sha\":\"ce88175e8f25a5a46cbc48b2e4dc6b1e502668d8\",\"scope\":\"new.toml:mutants\"}\n",
+   "approvals/5cb4b7b1bd643fcd8642107438ede5286c3576652f6acddddd1011a4ad0b54d2.json.human.sig": "644 signature of human in c-rigor-gate-human",
+   "approvals/5cb4b7b1bd643fcd8642107438ede5286c3576652f6acddddd1011a4ad0b54d2.json.sig": "644 signature of agent in c-rigor-gate",
+   "human_signers": "644 owner namespaces=\"c-rigor-gate-human\" ssh-ed25519 @KEY human@\n",
+   "new.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "old.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "repo/a.txt": "644 2\n",
+   "result.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"error\":\"InternalError: git rev-parse --verify failed (1): \"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [mutants]\ndirection = \"down\"\n[tests]\ndirection = \"up\"\n[skips]\ndirection = \"shrink\"\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "ratchet: PASS (0 findings)\n"
+   },
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: --approvals needs --repo and --head\n",
+    "stdout": ""
+   },
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: --approvals needs --repo and --head\n",
+    "stdout": ""
+   },
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: git rev-parse --verify failed (1): \n",
+    "stdout": ""
+   }
+  ]
+ },
+ "ratchet-approved-one": {
+  "calls": [
+   [
+    [
+     "ssh-keygen",
+     "-Y",
+     "find-principals",
+     "-f",
+     "@WORK@/allowed_signers",
+     "-s",
+     "@WORK@/approvals/5cb4b7b1bd643fcd8642107438ede5286c3576652f6acddddd1011a4ad0b54d2.json.sig"
+    ],
+    [
+     [
+      "LC_ALL",
+      "C"
+     ]
+    ],
+    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   ],
+   [
+    [
+     "ssh-keygen",
+     "-Y",
+     "verify",
+     "-f",
+     "@WORK@/allowed_signers",
+     "-I",
+     "orchestrator",
+     "-n",
+     "c-rigor-gate",
+     "-s",
+     "@WORK@/approvals/5cb4b7b1bd643fcd8642107438ede5286c3576652f6acddddd1011a4ad0b54d2.json.sig"
+    ],
+    [
+     [
+      "LC_ALL",
+      "C"
+     ]
+    ],
+    "5cb4b7b1bd643fcd8642107438ede5286c3576652f6acddddd1011a4ad0b54d2"
+   ],
+   [
+    [
+     "ssh-keygen",
+     "-Y",
+     "find-principals",
+     "-f",
+     "@WORK@/human_signers",
+     "-s",
+     "@WORK@/approvals/5cb4b7b1bd643fcd8642107438ede5286c3576652f6acddddd1011a4ad0b54d2.json.human.sig"
+    ],
+    [
+     [
+      "LC_ALL",
+      "C"
+     ]
+    ],
+    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   ],
+   [
+    [
+     "ssh-keygen",
+     "-Y",
+     "verify",
+     "-f",
+     "@WORK@/human_signers",
+     "-I",
+     "owner",
+     "-n",
+     "c-rigor-gate-human",
+     "-s",
+     "@WORK@/approvals/5cb4b7b1bd643fcd8642107438ede5286c3576652f6acddddd1011a4ad0b54d2.json.human.sig"
+    ],
+    [
+     [
+      "LC_ALL",
+      "C"
+     ]
+    ],
+    "5cb4b7b1bd643fcd8642107438ede5286c3576652f6acddddd1011a4ad0b54d2"
+   ]
+  ],
+  "files": {
+   "allowed_signers": "644 orchestrator namespaces=\"c-rigor-gate\" ssh-ed25519 @KEY agent@\n",
+   "approvals/5cb4b7b1bd643fcd8642107438ede5286c3576652f6acddddd1011a4ad0b54d2.json": "644 {\"kind\":\"ratchet\",\"reason\":\"because\",\"repo_sha\":\"ce88175e8f25a5a46cbc48b2e4dc6b1e502668d8\",\"scope\":\"new.toml:mutants\"}\n",
+   "approvals/5cb4b7b1bd643fcd8642107438ede5286c3576652f6acddddd1011a4ad0b54d2.json.human.sig": "644 signature of human in c-rigor-gate-human",
+   "approvals/5cb4b7b1bd643fcd8642107438ede5286c3576652f6acddddd1011a4ad0b54d2.json.sig": "644 signature of agent in c-rigor-gate",
+   "human_signers": "644 owner namespaces=\"c-rigor-gate-human\" ssh-ed25519 @KEY human@\n",
+   "new.toml": "644 mutants = 6\ntests = 10\nskips = [\"a\", \"b\", \"c\"]\n",
+   "old.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "repo/a.txt": "644 2\n",
+   "result.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"error\":\"InternalError: git rev-parse --verify failed (1): \"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [mutants]\ndirection = \"down\"\n[tests]\ndirection = \"up\"\n[skips]\ndirection = \"shrink\"\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "ratchet: FAIL (1 findings)\n  {\"added\":[\"c\"],\"key\":\"skips\",\"rule\":\"ratchet-regressed\",\"severity\":\"error\"}\n"
+   },
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: --approvals needs --repo and --head\n",
+    "stdout": ""
+   },
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: --approvals needs --repo and --head\n",
+    "stdout": ""
+   },
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: git rev-parse --verify failed (1): \n",
+    "stdout": ""
+   }
+  ]
+ },
+ "ratchet-approved-other-file": {
+  "calls": [
+   [
+    [
+     "ssh-keygen",
+     "-Y",
+     "find-principals",
+     "-f",
+     "@WORK@/allowed_signers",
+     "-s",
+     "@WORK@/approvals/10119e0f95b5806b74dacca80a122d73178c8c9247e64795ed61a54fc9518d7a.json.sig"
+    ],
+    [
+     [
+      "LC_ALL",
+      "C"
+     ]
+    ],
+    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   ],
+   [
+    [
+     "ssh-keygen",
+     "-Y",
+     "verify",
+     "-f",
+     "@WORK@/allowed_signers",
+     "-I",
+     "orchestrator",
+     "-n",
+     "c-rigor-gate",
+     "-s",
+     "@WORK@/approvals/10119e0f95b5806b74dacca80a122d73178c8c9247e64795ed61a54fc9518d7a.json.sig"
+    ],
+    [
+     [
+      "LC_ALL",
+      "C"
+     ]
+    ],
+    "10119e0f95b5806b74dacca80a122d73178c8c9247e64795ed61a54fc9518d7a"
+   ],
+   [
+    [
+     "ssh-keygen",
+     "-Y",
+     "find-principals",
+     "-f",
+     "@WORK@/human_signers",
+     "-s",
+     "@WORK@/approvals/10119e0f95b5806b74dacca80a122d73178c8c9247e64795ed61a54fc9518d7a.json.human.sig"
+    ],
+    [
+     [
+      "LC_ALL",
+      "C"
+     ]
+    ],
+    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   ],
+   [
+    [
+     "ssh-keygen",
+     "-Y",
+     "verify",
+     "-f",
+     "@WORK@/human_signers",
+     "-I",
+     "owner",
+     "-n",
+     "c-rigor-gate-human",
+     "-s",
+     "@WORK@/approvals/10119e0f95b5806b74dacca80a122d73178c8c9247e64795ed61a54fc9518d7a.json.human.sig"
+    ],
+    [
+     [
+      "LC_ALL",
+      "C"
+     ]
+    ],
+    "10119e0f95b5806b74dacca80a122d73178c8c9247e64795ed61a54fc9518d7a"
+   ],
+   [
+    [
+     "ssh-keygen",
+     "-Y",
+     "find-principals",
+     "-f",
+     "@WORK@/allowed_signers",
+     "-s",
+     "@WORK@/approvals/99302605a1565db765393d13c55afbef8d5f218af678d4122c8ac4f439be09bb.json.sig"
+    ],
+    [
+     [
+      "LC_ALL",
+      "C"
+     ]
+    ],
+    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   ],
+   [
+    [
+     "ssh-keygen",
+     "-Y",
+     "verify",
+     "-f",
+     "@WORK@/allowed_signers",
+     "-I",
+     "orchestrator",
+     "-n",
+     "c-rigor-gate",
+     "-s",
+     "@WORK@/approvals/99302605a1565db765393d13c55afbef8d5f218af678d4122c8ac4f439be09bb.json.sig"
+    ],
+    [
+     [
+      "LC_ALL",
+      "C"
+     ]
+    ],
+    "99302605a1565db765393d13c55afbef8d5f218af678d4122c8ac4f439be09bb"
+   ],
+   [
+    [
+     "ssh-keygen",
+     "-Y",
+     "find-principals",
+     "-f",
+     "@WORK@/human_signers",
+     "-s",
+     "@WORK@/approvals/99302605a1565db765393d13c55afbef8d5f218af678d4122c8ac4f439be09bb.json.human.sig"
+    ],
+    [
+     [
+      "LC_ALL",
+      "C"
+     ]
+    ],
+    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   ],
+   [
+    [
+     "ssh-keygen",
+     "-Y",
+     "verify",
+     "-f",
+     "@WORK@/human_signers",
+     "-I",
+     "owner",
+     "-n",
+     "c-rigor-gate-human",
+     "-s",
+     "@WORK@/approvals/99302605a1565db765393d13c55afbef8d5f218af678d4122c8ac4f439be09bb.json.human.sig"
+    ],
+    [
+     [
+      "LC_ALL",
+      "C"
+     ]
+    ],
+    "99302605a1565db765393d13c55afbef8d5f218af678d4122c8ac4f439be09bb"
+   ],
+   [
+    [
+     "ssh-keygen",
+     "-Y",
+     "find-principals",
+     "-f",
+     "@WORK@/allowed_signers",
+     "-s",
+     "@WORK@/approvals/b71a80a5c1bd18b923a6e01e2d61b72568c949422a287b30072577385b746dc5.json.sig"
+    ],
+    [
+     [
+      "LC_ALL",
+      "C"
+     ]
+    ],
+    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   ],
+   [
+    [
+     "ssh-keygen",
+     "-Y",
+     "verify",
+     "-f",
+     "@WORK@/allowed_signers",
+     "-I",
+     "orchestrator",
+     "-n",
+     "c-rigor-gate",
+     "-s",
+     "@WORK@/approvals/b71a80a5c1bd18b923a6e01e2d61b72568c949422a287b30072577385b746dc5.json.sig"
+    ],
+    [
+     [
+      "LC_ALL",
+      "C"
+     ]
+    ],
+    "b71a80a5c1bd18b923a6e01e2d61b72568c949422a287b30072577385b746dc5"
+   ],
+   [
+    [
+     "ssh-keygen",
+     "-Y",
+     "find-principals",
+     "-f",
+     "@WORK@/human_signers",
+     "-s",
+     "@WORK@/approvals/b71a80a5c1bd18b923a6e01e2d61b72568c949422a287b30072577385b746dc5.json.human.sig"
+    ],
+    [
+     [
+      "LC_ALL",
+      "C"
+     ]
+    ],
+    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   ],
+   [
+    [
+     "ssh-keygen",
+     "-Y",
+     "verify",
+     "-f",
+     "@WORK@/human_signers",
+     "-I",
+     "owner",
+     "-n",
+     "c-rigor-gate-human",
+     "-s",
+     "@WORK@/approvals/b71a80a5c1bd18b923a6e01e2d61b72568c949422a287b30072577385b746dc5.json.human.sig"
+    ],
+    [
+     [
+      "LC_ALL",
+      "C"
+     ]
+    ],
+    "b71a80a5c1bd18b923a6e01e2d61b72568c949422a287b30072577385b746dc5"
+   ]
+  ],
+  "files": {
+   "allowed_signers": "644 orchestrator namespaces=\"c-rigor-gate\" ssh-ed25519 @KEY agent@\n",
+   "approvals/10119e0f95b5806b74dacca80a122d73178c8c9247e64795ed61a54fc9518d7a.json": "644 {\"kind\":\"ratchet\",\"reason\":\"because\",\"repo_sha\":\"ce88175e8f25a5a46cbc48b2e4dc6b1e502668d8\",\"scope\":\"new.toml:\"}\n",
+   "approvals/10119e0f95b5806b74dacca80a122d73178c8c9247e64795ed61a54fc9518d7a.json.human.sig": "644 signature of human in c-rigor-gate-human",
+   "approvals/10119e0f95b5806b74dacca80a122d73178c8c9247e64795ed61a54fc9518d7a.json.sig": "644 signature of agent in c-rigor-gate",
+   "approvals/99302605a1565db765393d13c55afbef8d5f218af678d4122c8ac4f439be09bb.json": "644 {\"kind\":\"ratchet\",\"reason\":\"because\",\"repo_sha\":\"ce88175e8f25a5a46cbc48b2e4dc6b1e502668d8\",\"scope\":\"old.toml:mutants\"}\n",
+   "approvals/99302605a1565db765393d13c55afbef8d5f218af678d4122c8ac4f439be09bb.json.human.sig": "644 signature of human in c-rigor-gate-human",
+   "approvals/99302605a1565db765393d13c55afbef8d5f218af678d4122c8ac4f439be09bb.json.sig": "644 signature of agent in c-rigor-gate",
+   "approvals/b71a80a5c1bd18b923a6e01e2d61b72568c949422a287b30072577385b746dc5.json": "644 {\"kind\":\"ratchet\",\"reason\":\"because\",\"repo_sha\":\"ce88175e8f25a5a46cbc48b2e4dc6b1e502668d8\",\"scope\":\"mutants\"}\n",
+   "approvals/b71a80a5c1bd18b923a6e01e2d61b72568c949422a287b30072577385b746dc5.json.human.sig": "644 signature of human in c-rigor-gate-human",
+   "approvals/b71a80a5c1bd18b923a6e01e2d61b72568c949422a287b30072577385b746dc5.json.sig": "644 signature of agent in c-rigor-gate",
+   "human_signers": "644 owner namespaces=\"c-rigor-gate-human\" ssh-ed25519 @KEY human@\n",
+   "new.toml": "644 mutants = 6\ntests = 10\nskips = [\"a\", \"b\", \"c\"]\n",
+   "old.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "repo/a.txt": "644 2\n",
+   "result.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"error\":\"InternalError: git rev-parse --verify failed (1): \"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [mutants]\ndirection = \"down\"\n[tests]\ndirection = \"up\"\n[skips]\ndirection = \"shrink\"\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "ratchet: FAIL (2 findings)\n  {\"added\":[\"c\"],\"key\":\"skips\",\"rule\":\"ratchet-regressed\",\"severity\":\"error\"}\n  {\"key\":\"mutants\",\"new\":6,\"old\":5,\"rule\":\"ratchet-regressed\",\"severity\":\"error\"}\n"
+   },
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: --approvals needs --repo and --head\n",
+    "stdout": ""
+   },
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: --approvals needs --repo and --head\n",
+    "stdout": ""
+   },
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: git rev-parse --verify failed (1): \n",
+    "stdout": ""
+   }
+  ]
+ },
+ "ratchet-bad-new": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 x = 1\nx = 2\n",
+   "old.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "result.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"error\":\"InternalError: @WORK@/new.toml is not valid TOML: Cannot overwrite a value (at line 2, column 6)\"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [mutants]\ndirection = \"down\"\n[tests]\ndirection = \"up\"\n[skips]\ndirection = \"shrink\"\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: @WORK@/new.toml is not valid TOML: Cannot overwrite a value (at line 2, column 6)\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "ratchet-bad-old": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "old.toml": "644 x = = 1",
+   "result.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"error\":\"InternalError: @WORK@/old.toml is not valid TOML: Invalid value (at line 1, column 5)\"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [mutants]\ndirection = \"down\"\n[tests]\ndirection = \"up\"\n[skips]\ndirection = \"shrink\"\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: @WORK@/old.toml is not valid TOML: Invalid value (at line 1, column 5)\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "ratchet-bad-spec": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "old.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "result.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"error\":\"InternalError: @WORK@/spec.toml is not valid TOML: Invalid statement (at line 1, column 1)\"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 ]"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: @WORK@/spec.toml is not valid TOML: Invalid statement (at line 1, column 1)\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "ratchet-better": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 mutants = 4\ntests = 11\nskips = []\n",
+   "old.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "result.json": "644 {\"findings\":[],\"gate\":\"ratchet\",\"metadata\":{\"approvals_used\":[],\"scope_file\":\"new.toml\"},\"status\":\"PASS\"}\n",
+   "spec.toml": "644 [mutants]\ndirection = \"down\"\n[tests]\ndirection = \"up\"\n[skips]\ndirection = \"shrink\"\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "ratchet: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "ratchet-carriage-return": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 mutants = 5\r\ntests = 10\r\nskips = [\"a\"]\r\n",
+   "old.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "result.json": "644 {\"findings\":[],\"gate\":\"ratchet\",\"metadata\":{\"approvals_used\":[],\"scope_file\":\"new.toml\"},\"status\":\"PASS\"}\n",
+   "spec.toml": "644 [mutants]\ndirection = \"down\"\n[tests]\ndirection = \"up\"\n[skips]\ndirection = \"shrink\"\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "ratchet: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "ratchet-deep-bad-spec": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "old.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "result.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"error\":\"InternalError: spec entry 'a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a' must be a table with only 'direction'\"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a]\nx = 1\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: spec entry 'a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a' must be a table with only 'direction'\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "ratchet-deep-lists": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n\nz = [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]\n",
+   "old.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n\nz = [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]\n",
+   "result.json": "644 {\"findings\":[{\"key\":\"z\",\"rule\":\"unspecified-key\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"approvals_used\":[],\"scope_file\":\"new.toml\"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [mutants]\ndirection = \"down\"\n[tests]\ndirection = \"up\"\n[skips]\ndirection = \"shrink\"\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "ratchet: FAIL (1 findings)\n  {\"key\":\"z\",\"rule\":\"unspecified-key\",\"severity\":\"error\"}\n"
+   }
+  ]
+ },
+ "ratchet-deep-lists-spec": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "old.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "result.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"error\":\"InternalError: spec entry 'skips' must be a table with only 'direction'\"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [mutants]\ndirection = \"down\"\n[tests]\ndirection = \"up\"\n[skips]\ndirection = \"shrink\"\n\nz = [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: spec entry 'skips' must be a table with only 'direction'\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "ratchet-deep-spec": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 ",
+   "old.toml": "644 ",
+   "result.json": "644 {\"findings\":[{\"key\":\"a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.x\",\"rule\":\"missing-key\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"approvals_used\":[],\"scope_file\":\"new.toml\"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a]\nx = {direction = \"up\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "ratchet: FAIL (1 findings)\n  {\"key\":\"a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.x\",\"rule\":\"missing-key\",\"severity\":\"error\"}\n"
+   }
+  ]
+ },
+ "ratchet-deep-values": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 [a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a]\nx = 1\n",
+   "old.toml": "644 [a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a]\nx = 2\n",
+   "result.json": "644 {\"findings\":[{\"key\":\"a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.x\",\"rule\":\"unspecified-key\",\"severity\":\"error\"},{\"key\":\"a.x\",\"rule\":\"missing-key\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"approvals_used\":[],\"scope_file\":\"new.toml\"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [a.x]\ndirection = \"up\"\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "ratchet: FAIL (2 findings)\n  {\"key\":\"a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.x\",\"rule\":\"unspecified-key\",\"severity\":\"error\"}\n  {\"key\":\"a.x\",\"rule\":\"missing-key\",\"severity\":\"error\"}\n"
+   }
+  ]
+ },
+ "ratchet-duplicates": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"a\"]\n",
+   "old.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "result.json": "644 {\"findings\":[{\"key\":\"skips\",\"reason\":\"duplicate-elements\",\"rule\":\"bad-value\",\"severity\":\"error\",\"side\":\"new\"}],\"gate\":\"ratchet\",\"metadata\":{\"approvals_used\":[],\"scope_file\":\"new.toml\"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [mutants]\ndirection = \"down\"\n[tests]\ndirection = \"up\"\n[skips]\ndirection = \"shrink\"\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "ratchet: FAIL (1 findings)\n  {\"key\":\"skips\",\"reason\":\"duplicate-elements\",\"rule\":\"bad-value\",\"severity\":\"error\",\"side\":\"new\"}\n"
+   }
+  ]
+ },
+ "ratchet-empty-files": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 ",
+   "old.toml": "644 ",
+   "result.json": "644 {\"findings\":[{\"key\":\"mutants\",\"rule\":\"missing-key\",\"severity\":\"error\"},{\"key\":\"skips\",\"rule\":\"missing-key\",\"severity\":\"error\"},{\"key\":\"tests\",\"rule\":\"missing-key\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"approvals_used\":[],\"scope_file\":\"new.toml\"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [mutants]\ndirection = \"down\"\n[tests]\ndirection = \"up\"\n[skips]\ndirection = \"shrink\"\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "ratchet: FAIL (3 findings)\n  {\"key\":\"mutants\",\"rule\":\"missing-key\",\"severity\":\"error\"}\n  {\"key\":\"skips\",\"rule\":\"missing-key\",\"severity\":\"error\"}\n  {\"key\":\"tests\",\"rule\":\"missing-key\",\"severity\":\"error\"}\n"
+   }
+  ]
+ },
+ "ratchet-empty-strings": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 mutants = 5\ntests = 10\nskips = [\"\"]\n",
+   "old.toml": "644 mutants = 5\ntests = 10\nskips = []\n",
+   "result.json": "644 {\"findings\":[{\"added\":[\"\"],\"key\":\"skips\",\"rule\":\"ratchet-regressed\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"approvals_used\":[],\"scope_file\":\"new.toml\"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [mutants]\ndirection = \"down\"\n[tests]\ndirection = \"up\"\n[skips]\ndirection = \"shrink\"\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "ratchet: FAIL (1 findings)\n  {\"added\":[\"\"],\"key\":\"skips\",\"rule\":\"ratchet-regressed\",\"severity\":\"error\"}\n"
+   }
+  ]
+ },
+ "ratchet-float-equal": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 mutants = 5.0\ntests = 1e1\nskips = []\n",
+   "old.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "result.json": "644 {\"findings\":[],\"gate\":\"ratchet\",\"metadata\":{\"approvals_used\":[],\"scope_file\":\"new.toml\"},\"status\":\"PASS\"}\n",
+   "spec.toml": "644 [mutants]\ndirection = \"down\"\n[tests]\ndirection = \"up\"\n[skips]\ndirection = \"shrink\"\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "ratchet: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "ratchet-floats": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 mutants = 5.1\ntests = 9.99\nskips = []\n",
+   "old.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "result.json": "644 {\"findings\":[{\"key\":\"mutants\",\"new\":5.1,\"old\":5,\"rule\":\"ratchet-regressed\",\"severity\":\"error\"},{\"key\":\"tests\",\"new\":9.99,\"old\":10,\"rule\":\"ratchet-regressed\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"approvals_used\":[],\"scope_file\":\"new.toml\"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [mutants]\ndirection = \"down\"\n[tests]\ndirection = \"up\"\n[skips]\ndirection = \"shrink\"\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "ratchet: FAIL (2 findings)\n  {\"key\":\"mutants\",\"new\":5.1,\"old\":5,\"rule\":\"ratchet-regressed\",\"severity\":\"error\"}\n  {\"key\":\"tests\",\"new\":9.99,\"old\":10,\"rule\":\"ratchet-regressed\",\"severity\":\"error\"}\n"
+   }
+  ]
+ },
+ "ratchet-huge": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 mutants = 1000000000000000000000000000001\ntests = 1000000000000000000000000000000\nskips = []\n",
+   "old.toml": "644 mutants = 1e30\ntests = 1e30\nskips = []\n",
+   "result.json": "644 {\"findings\":[{\"key\":\"tests\",\"new\":1000000000000000000000000000000,\"old\":1e+30,\"rule\":\"ratchet-regressed\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"approvals_used\":[],\"scope_file\":\"new.toml\"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [mutants]\ndirection = \"down\"\n[tests]\ndirection = \"up\"\n[skips]\ndirection = \"shrink\"\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "ratchet: FAIL (1 findings)\n  {\"key\":\"tests\",\"new\":1000000000000000000000000000000,\"old\":1e+30,\"rule\":\"ratchet-regressed\",\"severity\":\"error\"}\n"
+   }
+  ]
+ },
+ "ratchet-huge-integers": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 mutants = 1000000000000000000000000000001\ntests = 1000000000000000000000000000000\nskips = []\n",
+   "old.toml": "644 mutants = 1000000000000000000000000000000\ntests = 1000000000000000000000000000001\nskips = []\n",
+   "result.json": "644 {\"findings\":[{\"key\":\"mutants\",\"new\":1000000000000000000000000000001,\"old\":1000000000000000000000000000000,\"rule\":\"ratchet-regressed\",\"severity\":\"error\"},{\"key\":\"tests\",\"new\":1000000000000000000000000000000,\"old\":1000000000000000000000000000001,\"rule\":\"ratchet-regressed\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"approvals_used\":[],\"scope_file\":\"new.toml\"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [mutants]\ndirection = \"down\"\n[tests]\ndirection = \"up\"\n[skips]\ndirection = \"shrink\"\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "ratchet: FAIL (2 findings)\n  {\"key\":\"mutants\",\"new\":1000000000000000000000000000001,\"old\":1000000000000000000000000000000,\"rule\":\"ratchet-regressed\",\"severity\":\"error\"}\n  {\"key\":\"tests\",\"new\":1000000000000000000000000000000,\"old\":1000000000000000000000000000001,\"rule\":\"ratchet-regressed\",\"severity\":\"error\"}\n"
+   }
+  ]
+ },
+ "ratchet-literal-star-key": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 [t]\n\"*\" = 1\na = 1\n",
+   "old.toml": "644 [t]\n\"*\" = 2\na = 2\n",
+   "result.json": "644 {\"findings\":[{\"key\":\"t.\\\"*\\\"\",\"new\":1,\"old\":2,\"rule\":\"ratchet-regressed\",\"severity\":\"error\"},{\"key\":\"t.a\",\"new\":1,\"old\":2,\"rule\":\"ratchet-regressed\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"approvals_used\":[],\"scope_file\":\"new.toml\"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [t.\"*\"]\ndirection = \"up\"\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "ratchet: FAIL (2 findings)\n  {\"key\":\"t.\\\"*\\\"\",\"new\":1,\"old\":2,\"rule\":\"ratchet-regressed\",\"severity\":\"error\"}\n  {\"key\":\"t.a\",\"new\":1,\"old\":2,\"rule\":\"ratchet-regressed\",\"severity\":\"error\"}\n"
+   }
+  ]
+ },
+ "ratchet-missing": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 tests = 10\n",
+   "old.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "result.json": "644 {\"findings\":[{\"key\":\"mutants\",\"rule\":\"missing-key\",\"severity\":\"error\"},{\"key\":\"skips\",\"rule\":\"missing-key\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"approvals_used\":[],\"scope_file\":\"new.toml\"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [mutants]\ndirection = \"down\"\n[tests]\ndirection = \"up\"\n[skips]\ndirection = \"shrink\"\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "ratchet: FAIL (2 findings)\n  {\"key\":\"mutants\",\"rule\":\"missing-key\",\"severity\":\"error\"}\n  {\"key\":\"skips\",\"rule\":\"missing-key\",\"severity\":\"error\"}\n"
+   }
+  ]
+ },
+ "ratchet-name-then-star": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 a = 1\nb = 3\n",
+   "old.toml": "644 a = 2\nb = 2\n",
+   "result.json": "644 {\"findings\":[{\"key\":\"b\",\"new\":3,\"old\":2,\"rule\":\"ratchet-regressed\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"approvals_used\":[],\"scope_file\":\"new.toml\"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [a]\ndirection = \"up\"\n[\"*\"]\ndirection = \"down\"\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "ratchet: FAIL (1 findings)\n  {\"key\":\"b\",\"new\":3,\"old\":2,\"rule\":\"ratchet-regressed\",\"severity\":\"error\"}\n"
+   }
+  ]
+ },
+ "ratchet-nan": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 mutants = nan\ntests = inf\nskips = []\n",
+   "old.toml": "644 mutants = -inf\ntests = 10\nskips = []\n",
+   "result.json": "644 {\"findings\":[{\"key\":\"mutants\",\"reason\":\"not-finite-number\",\"rule\":\"bad-value\",\"severity\":\"error\",\"side\":\"new\"},{\"key\":\"mutants\",\"reason\":\"not-finite-number\",\"rule\":\"bad-value\",\"severity\":\"error\",\"side\":\"old\"},{\"key\":\"tests\",\"reason\":\"not-finite-number\",\"rule\":\"bad-value\",\"severity\":\"error\",\"side\":\"new\"}],\"gate\":\"ratchet\",\"metadata\":{\"approvals_used\":[],\"scope_file\":\"new.toml\"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [mutants]\ndirection = \"down\"\n[tests]\ndirection = \"up\"\n[skips]\ndirection = \"shrink\"\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "ratchet: FAIL (3 findings)\n  {\"key\":\"mutants\",\"reason\":\"not-finite-number\",\"rule\":\"bad-value\",\"severity\":\"error\",\"side\":\"new\"}\n  {\"key\":\"mutants\",\"reason\":\"not-finite-number\",\"rule\":\"bad-value\",\"severity\":\"error\",\"side\":\"old\"}\n  {\"key\":\"tests\",\"reason\":\"not-finite-number\",\"rule\":\"bad-value\",\"severity\":\"error\",\"side\":\"new\"}\n"
+   }
+  ]
+ },
+ "ratchet-negative": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 mutants = -5\ntests = -0.0\nskips = []\n",
+   "old.toml": "644 mutants = -6\ntests = 0\nskips = []\n",
+   "result.json": "644 {\"findings\":[{\"key\":\"mutants\",\"new\":-5,\"old\":-6,\"rule\":\"ratchet-regressed\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"approvals_used\":[],\"scope_file\":\"new.toml\"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [mutants]\ndirection = \"down\"\n[tests]\ndirection = \"up\"\n[skips]\ndirection = \"shrink\"\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "ratchet: FAIL (1 findings)\n  {\"key\":\"mutants\",\"new\":-5,\"old\":-6,\"rule\":\"ratchet-regressed\",\"severity\":\"error\"}\n"
+   }
+  ]
+ },
+ "ratchet-new-key": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "old.toml": "644 tests = 10\n",
+   "result.json": "644 {\"findings\":[{\"key\":\"mutants\",\"rule\":\"new-key\",\"severity\":\"info\"},{\"key\":\"skips\",\"rule\":\"new-key\",\"severity\":\"info\"}],\"gate\":\"ratchet\",\"metadata\":{\"approvals_used\":[],\"scope_file\":\"new.toml\"},\"status\":\"PASS\"}\n",
+   "spec.toml": "644 [mutants]\ndirection = \"down\"\n[tests]\ndirection = \"up\"\n[skips]\ndirection = \"shrink\"\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "ratchet: PASS (2 findings)\n  {\"key\":\"mutants\",\"rule\":\"new-key\",\"severity\":\"info\"}\n  {\"key\":\"skips\",\"rule\":\"new-key\",\"severity\":\"info\"}\n"
+   }
+  ]
+ },
+ "ratchet-no-out": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "old.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "spec.toml": "644 [mutants]\ndirection = \"down\"\n[tests]\ndirection = \"up\"\n[skips]\ndirection = \"shrink\"\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "ratchet: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "ratchet-not-utf8": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 mutants = 5 # \\xff\n",
+   "old.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "result.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"error\":\"InternalError: @WORK@/new.toml is not valid TOML: 'utf-8' codec can't decode byte 0xff in position 14: invalid start byte\"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [mutants]\ndirection = \"down\"\n[tests]\ndirection = \"up\"\n[skips]\ndirection = \"shrink\"\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: @WORK@/new.toml is not valid TOML: 'utf-8' codec can't decode byte 0xff in position 14: invalid start byte\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "ratchet-odd-names": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 [r]\n\"\" = 1\n\"a.b\" = 2\n\"\u00e9\" = 3\n\"x\\\"y\" = 4\n\"a\\nb\" = 5\n",
+   "old.toml": "644 [r]\n",
+   "result.json": "644 {\"findings\":[{\"key\":\"r.\\\"\\\"\",\"rule\":\"new-key\",\"severity\":\"info\"},{\"key\":\"r.\\\"\\u00e9\\\"\",\"rule\":\"new-key\",\"severity\":\"info\"},{\"key\":\"r.\\\"a.b\\\"\",\"rule\":\"new-key\",\"severity\":\"info\"},{\"key\":\"r.\\\"a\\nb\\\"\",\"rule\":\"new-key\",\"severity\":\"info\"},{\"key\":\"r.\\\"x\\\"y\\\"\",\"rule\":\"new-key\",\"severity\":\"info\"}],\"gate\":\"ratchet\",\"metadata\":{\"approvals_used\":[],\"scope_file\":\"new.toml\"},\"status\":\"PASS\"}\n",
+   "spec.toml": "644 [r.\"*\"]\ndirection = \"down\"\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "ratchet: PASS (5 findings)\n  {\"key\":\"r.\\\"\\\"\",\"rule\":\"new-key\",\"severity\":\"info\"}\n  {\"key\":\"r.\\\"\\u00e9\\\"\",\"rule\":\"new-key\",\"severity\":\"info\"}\n  {\"key\":\"r.\\\"a.b\\\"\",\"rule\":\"new-key\",\"severity\":\"info\"}\n  {\"key\":\"r.\\\"a\\nb\\\"\",\"rule\":\"new-key\",\"severity\":\"info\"}\n  {\"key\":\"r.\\\"x\\\"y\\\"\",\"rule\":\"new-key\",\"severity\":\"info\"}\n"
+   }
+  ]
+ },
+ "ratchet-places": {
+  "calls": [],
+  "files": {
+   "directory/": "empty",
+   "new.toml": "644 mutants = 6\ntests = 1\n",
+   "old.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "result.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"error\":\"NotADirectoryError: [Errno 20] Not a directory: '@WORK@/new.toml/'\"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [mutants]\ndirection = \"down\"\n[tests]\ndirection = \"up\"\n[skips]\ndirection = \"shrink\"\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "ratchet: FAIL (3 findings)\n  {\"key\":\"mutants\",\"new\":6,\"old\":5,\"rule\":\"ratchet-regressed\",\"severity\":\"error\"}\n  {\"key\":\"skips\",\"rule\":\"missing-key\",\"severity\":\"error\"}\n  {\"key\":\"tests\",\"new\":1,\"old\":10,\"rule\":\"ratchet-regressed\",\"severity\":\"error\"}\n"
+   },
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: IsADirectoryError: [Errno 21] Is a directory: '@WORK@/directory'\n",
+    "stdout": ""
+   },
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: FileNotFoundError: [Errno 2] No such file or directory: '@WORK@/none.toml'\n",
+    "stdout": ""
+   },
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: FileNotFoundError: [Errno 2] No such file or directory: '@WORK@/none.toml'\n",
+    "stdout": ""
+   },
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: NotADirectoryError: [Errno 20] Not a directory: '@WORK@/new.toml/'\n",
+    "stdout": ""
+   },
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: IsADirectoryError: [Errno 21] Is a directory: '@WORK@/.rigor-XXXXXX' -> '@WORK@/directory'\nrigor: could not update @WORK@/directory: [Errno 21] Is a directory: '@WORK@/.rigor-XXXXXX' -> '@WORK@/directory'\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "ratchet-precision": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 mutants = 9007199254740993\ntests = 9007199254740992\nskips = []\n",
+   "old.toml": "644 mutants = 9007199254740992.0\ntests = 9007199254740993\nskips = []\n",
+   "result.json": "644 {\"findings\":[{\"key\":\"mutants\",\"new\":9007199254740993,\"old\":9007199254740992.0,\"rule\":\"ratchet-regressed\",\"severity\":\"error\"},{\"key\":\"tests\",\"new\":9007199254740992,\"old\":9007199254740993,\"rule\":\"ratchet-regressed\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"approvals_used\":[],\"scope_file\":\"new.toml\"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [mutants]\ndirection = \"down\"\n[tests]\ndirection = \"up\"\n[skips]\ndirection = \"shrink\"\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "ratchet: FAIL (2 findings)\n  {\"key\":\"mutants\",\"new\":9007199254740993,\"old\":9007199254740992.0,\"rule\":\"ratchet-regressed\",\"severity\":\"error\"}\n  {\"key\":\"tests\",\"new\":9007199254740992,\"old\":9007199254740993,\"rule\":\"ratchet-regressed\",\"severity\":\"error\"}\n"
+   }
+  ]
+ },
+ "ratchet-ram-down": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 [binary.\"//a:b\"]\nmax_bytes = 9\n[binary.\"//c:d\"]\nmax_bytes = 8\n",
+   "old.toml": "644 [binary.\"//a:b\"]\nmax_bytes = 10\n[binary.\"//c:d\"]\nmax_bytes = 8\n",
+   "result.json": "644 {\"findings\":[],\"gate\":\"ratchet\",\"metadata\":{\"approvals_used\":[],\"scope_file\":\"new.toml\"},\"status\":\"PASS\"}\n",
+   "spec.toml": "644 [binary.\"*\".max_bytes]\ndirection = \"down\"\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "ratchet: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "ratchet-ram-empty-table": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 [binary]\n",
+   "old.toml": "644 [binary.\"//a:b\"]\nmax_bytes = 10\n",
+   "result.json": "644 {\"findings\":[{\"key\":\"binary.\\\"//a:b\\\".max_bytes\",\"rule\":\"missing-key\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"approvals_used\":[],\"scope_file\":\"new.toml\"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [binary.\"*\".max_bytes]\ndirection = \"down\"\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "ratchet: FAIL (1 findings)\n  {\"key\":\"binary.\\\"//a:b\\\".max_bytes\",\"rule\":\"missing-key\",\"severity\":\"error\"}\n"
+   }
+  ]
+ },
+ "ratchet-ram-new": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 [binary.\"//a:b\"]\nmax_bytes = 10\n[binary.\"//e:f\"]\nmax_bytes = 8\n",
+   "old.toml": "644 [binary.\"//a:b\"]\nmax_bytes = 10\n[binary.\"//c:d\"]\nmax_bytes = 8\n",
+   "result.json": "644 {\"findings\":[{\"key\":\"binary.\\\"//c:d\\\".max_bytes\",\"rule\":\"missing-key\",\"severity\":\"error\"},{\"key\":\"binary.\\\"//e:f\\\".max_bytes\",\"rule\":\"new-key\",\"severity\":\"info\"}],\"gate\":\"ratchet\",\"metadata\":{\"approvals_used\":[],\"scope_file\":\"new.toml\"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [binary.\"*\".max_bytes]\ndirection = \"down\"\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "ratchet: FAIL (2 findings)\n  {\"key\":\"binary.\\\"//c:d\\\".max_bytes\",\"rule\":\"missing-key\",\"severity\":\"error\"}\n  {\"key\":\"binary.\\\"//e:f\\\".max_bytes\",\"rule\":\"new-key\",\"severity\":\"info\"}\n"
+   }
+  ]
+ },
+ "ratchet-ram-not-a-table": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 binary = 4\n",
+   "old.toml": "644 [binary.\"//a:b\"]\nmax_bytes = 10\n",
+   "result.json": "644 {\"findings\":[{\"key\":\"binary\",\"rule\":\"unspecified-key\",\"severity\":\"error\"},{\"key\":\"binary.\\\"//a:b\\\".max_bytes\",\"rule\":\"missing-key\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"approvals_used\":[],\"scope_file\":\"new.toml\"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [binary.\"*\".max_bytes]\ndirection = \"down\"\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "ratchet: FAIL (2 findings)\n  {\"key\":\"binary\",\"rule\":\"unspecified-key\",\"severity\":\"error\"}\n  {\"key\":\"binary.\\\"//a:b\\\".max_bytes\",\"rule\":\"missing-key\",\"severity\":\"error\"}\n"
+   }
+  ]
+ },
+ "ratchet-ram-other-key": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 [binary.\"//a:b\"]\nmax_bytes = 10\nother = 2\nmax_bytes.x = 2\n[binary.x.y]\nz = 1\n",
+   "old.toml": "644 [binary.\"//a:b\"]\nmax_bytes = 10\n",
+   "result.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"error\":\"InternalError: @WORK@/new.toml is not valid TOML: Cannot overwrite a value (at line 4, column 16)\"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [binary.\"*\".max_bytes]\ndirection = \"down\"\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: @WORK@/new.toml is not valid TOML: Cannot overwrite a value (at line 4, column 16)\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "ratchet-ram-up": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 [binary.\"//a:b\"]\nmax_bytes = 11\n[binary.\"//c:d\"]\nmax_bytes = 8\n",
+   "old.toml": "644 [binary.\"//a:b\"]\nmax_bytes = 10\n[binary.\"//c:d\"]\nmax_bytes = 8\n",
+   "result.json": "644 {\"findings\":[{\"key\":\"binary.\\\"//a:b\\\".max_bytes\",\"new\":11,\"old\":10,\"rule\":\"ratchet-regressed\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"approvals_used\":[],\"scope_file\":\"new.toml\"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [binary.\"*\".max_bytes]\ndirection = \"down\"\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "ratchet: FAIL (1 findings)\n  {\"key\":\"binary.\\\"//a:b\\\".max_bytes\",\"new\":11,\"old\":10,\"rule\":\"ratchet-regressed\",\"severity\":\"error\"}\n"
+   }
+  ]
+ },
+ "ratchet-same": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "old.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "result.json": "644 {\"findings\":[],\"gate\":\"ratchet\",\"metadata\":{\"approvals_used\":[],\"scope_file\":\"new.toml\"},\"status\":\"PASS\"}\n",
+   "spec.toml": "644 [mutants]\ndirection = \"down\"\n[tests]\ndirection = \"up\"\n[skips]\ndirection = \"shrink\"\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "ratchet: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "ratchet-same-text": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 \"r.a\" = 1\n[r]\na = 5\n",
+   "old.toml": "644 \"r.a\" = 1\n[r]\na = 2\n",
+   "result.json": "644 {\"findings\":[{\"key\":\"r.a\",\"new\":5,\"old\":2,\"rule\":\"ratchet-regressed\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"approvals_used\":[],\"scope_file\":\"new.toml\"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [r.a]\ndirection = \"down\"\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "ratchet: FAIL (1 findings)\n  {\"key\":\"r.a\",\"new\":5,\"old\":2,\"rule\":\"ratchet-regressed\",\"severity\":\"error\"}\n"
+   }
+  ]
+ },
+ "ratchet-same-text-after": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 r = { a = 5 }\n\"r.a\" = 1\n",
+   "old.toml": "644 r = { a = 2 }\n",
+   "result.json": "644 {\"findings\":[],\"gate\":\"ratchet\",\"metadata\":{\"approvals_used\":[],\"scope_file\":\"new.toml\"},\"status\":\"PASS\"}\n",
+   "spec.toml": "644 [r.a]\ndirection = \"down\"\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "ratchet: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "ratchet-same-text-quotes": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 [r]\n'a \".\" b' = 5\n[r.'a ']\n' b' = 1\n",
+   "old.toml": "644 [r]\n'a \".\" b' = 5\n[r.'a ']\n' b' = 2\n",
+   "result.json": "644 {\"findings\":[{\"key\":\"r.\\\"a \\\".\\\" b\\\"\",\"new\":1,\"old\":2,\"rule\":\"ratchet-regressed\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"approvals_used\":[],\"scope_file\":\"new.toml\"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [r.'a '.' b']\ndirection = \"up\"\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "ratchet: FAIL (1 findings)\n  {\"key\":\"r.\\\"a \\\".\\\" b\\\"\",\"new\":1,\"old\":2,\"rule\":\"ratchet-regressed\",\"severity\":\"error\"}\n"
+   }
+  ]
+ },
+ "ratchet-same-text-spec": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 [r]\na = 5\n",
+   "old.toml": "644 [r]\na = 2\n",
+   "result.json": "644 {\"findings\":[],\"gate\":\"ratchet\",\"metadata\":{\"approvals_used\":[],\"scope_file\":\"new.toml\"},\"status\":\"PASS\"}\n",
+   "spec.toml": "644 [r.a]\ndirection = \"down\"\n[\"r.a\"]\ndirection = \"up\"\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "ratchet: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "ratchet-spec-array": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "old.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "result.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"error\":\"InternalError: spec entry 'mutants' must be a table with only 'direction'\"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [[mutants]]\ndirection = \"down\"\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: spec entry 'mutants' must be a table with only 'direction'\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "ratchet-spec-direction": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "old.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "result.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"error\":\"InternalError: spec entry 'mutants' has an unknown direction\"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [mutants]\ndirection = \"sideways\"\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: spec entry 'mutants' has an unknown direction\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "ratchet-spec-direction-list": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "old.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "result.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"error\":\"InternalError: spec entry 'mutants' has an unknown direction\"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [mutants]\ndirection = [\"down\"]\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: spec entry 'mutants' has an unknown direction\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "ratchet-spec-direction-table": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "old.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "result.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"error\":\"InternalError: spec entry 'mutants' has an unknown direction\"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [mutants.direction]\ndirection = \"down\"\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: spec entry 'mutants' has an unknown direction\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "ratchet-spec-empty": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "old.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "result.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"error\":\"InternalError: ratchet spec is empty\"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 # nothing\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: ratchet spec is empty\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "ratchet-spec-empty-table": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "old.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "result.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"error\":\"InternalError: spec entry 'mutants' must be a table with only 'direction'\"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [mutants]\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: spec entry 'mutants' must be a table with only 'direction'\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "ratchet-spec-mixed": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "old.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "result.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"error\":\"InternalError: spec entry 'mutants' must be a table with only 'direction'\"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [mutants.x]\ndirection = \"down\"\n[mutants]\nwhy = \"x\"\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: spec entry 'mutants' must be a table with only 'direction'\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "ratchet-spec-more-keys": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "old.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "result.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"error\":\"InternalError: spec entry 'mutants' must be a table with only 'direction'\"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [mutants]\ndirection = \"down\"\nwhy = \"x\"\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: spec entry 'mutants' must be a table with only 'direction'\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "ratchet-spec-nested-bad": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "old.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "result.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"error\":\"InternalError: spec entry 'r.\\\"a b\\\".c' has an unknown direction\"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [r.\"a b\".c]\ndirection = 1\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: spec entry 'r.\"a b\".c' has an unknown direction\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "ratchet-spec-nested-number": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "old.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "result.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"error\":\"InternalError: spec entry 'r.b.c' must be a table with only 'direction'\"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [r.a]\ndirection = \"up\"\n[r.b]\nc = { d = 1 }\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: spec entry 'r.b.c' must be a table with only 'direction'\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "ratchet-spec-no-direction": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "old.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "result.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"error\":\"InternalError: spec entry 'mutants' must be a table with only 'direction'\"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [mutants]\ndirections = \"down\"\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: spec entry 'mutants' must be a table with only 'direction'\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "ratchet-spec-number": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "old.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "result.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"error\":\"InternalError: spec entry 'mutants' must be a table with only 'direction'\"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 mutants = 1\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: spec entry 'mutants' must be a table with only 'direction'\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "ratchet-stale-result": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "old.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "result.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"error\":\"InternalError: ratchet spec is empty\"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 "
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: ratchet spec is empty\n",
+    "stdout": ""
+   },
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: ratchet spec is empty\nrigor: could not update @WORK@/no/such/result.json: [Errno 2] No such file or directory: '@WORK@/no/such/.rigor-XXXXXX'\n",
+    "stdout": ""
+   },
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: ratchet spec is empty\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "ratchet-star-only": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 a = 1\nb = 3\n",
+   "old.toml": "644 a = 2\nb = 2\n",
+   "result.json": "644 {\"findings\":[{\"key\":\"b\",\"new\":3,\"old\":2,\"rule\":\"ratchet-regressed\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"approvals_used\":[],\"scope_file\":\"new.toml\"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [\"*\"]\ndirection = \"down\"\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "ratchet: FAIL (1 findings)\n  {\"key\":\"b\",\"new\":3,\"old\":2,\"rule\":\"ratchet-regressed\",\"severity\":\"error\"}\n"
+   }
+  ]
+ },
+ "ratchet-star-then-name": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 a = 1\nb = 3\n",
+   "old.toml": "644 a = 2\nb = 2\n",
+   "result.json": "644 {\"findings\":[{\"key\":\"a\",\"new\":1,\"old\":2,\"rule\":\"ratchet-regressed\",\"severity\":\"error\"},{\"key\":\"b\",\"new\":3,\"old\":2,\"rule\":\"ratchet-regressed\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"approvals_used\":[],\"scope_file\":\"new.toml\"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [\"*\"]\ndirection = \"down\"\n[a]\ndirection = \"up\"\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "ratchet: FAIL (2 findings)\n  {\"key\":\"a\",\"new\":1,\"old\":2,\"rule\":\"ratchet-regressed\",\"severity\":\"error\"}\n  {\"key\":\"b\",\"new\":3,\"old\":2,\"rule\":\"ratchet-regressed\",\"severity\":\"error\"}\n"
+   }
+  ]
+ },
+ "ratchet-too-deep-bad-spec": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "old.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "result.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"error\":\"RecursionError: maximum recursion depth exceeded\"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a]\nx = 1\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: RecursionError: maximum recursion depth exceeded\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "ratchet-too-deep-lists-new": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n\nz = [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]\n",
+   "old.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "result.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"error\":\"RecursionError: maximum recursion depth exceeded\"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [mutants]\ndirection = \"down\"\n[tests]\ndirection = \"up\"\n[skips]\ndirection = \"shrink\"\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: RecursionError: maximum recursion depth exceeded\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "ratchet-too-deep-lists-old": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "old.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n\nz = [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]\n",
+   "result.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"error\":\"RecursionError: maximum recursion depth exceeded\"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [mutants]\ndirection = \"down\"\n[tests]\ndirection = \"up\"\n[skips]\ndirection = \"shrink\"\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: RecursionError: maximum recursion depth exceeded\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "ratchet-too-deep-lists-spec": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "old.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "result.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"error\":\"RecursionError: maximum recursion depth exceeded\"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [mutants]\ndirection = \"down\"\n[tests]\ndirection = \"up\"\n[skips]\ndirection = \"shrink\"\n\nz = [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: RecursionError: maximum recursion depth exceeded\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "ratchet-too-deep-spec": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 ",
+   "old.toml": "644 ",
+   "result.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"error\":\"RecursionError: maximum recursion depth exceeded\"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a]\nx = {direction = \"up\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: RecursionError: maximum recursion depth exceeded\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "ratchet-too-deep-values": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 [a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a]\nx = 1\n",
+   "old.toml": "644 [a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a]\nx = 2\n",
+   "result.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"error\":\"RecursionError: maximum recursion depth exceeded\"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [a.x]\ndirection = \"up\"\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: RecursionError: maximum recursion depth exceeded\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "ratchet-too-many-parts": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 [a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a]\nx = 1\n",
+   "old.toml": "644 [a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a]\nx = 2\n",
+   "result.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"error\":\"RecursionError: TOML key has more than the allowed 1000 parts\"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [a.x]\ndirection = \"up\"\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: RecursionError: TOML key has more than the allowed 1000 parts\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "ratchet-two-stars": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 [t.a]\nx = 1\ny = 2\n",
+   "old.toml": "644 [t.a]\nx = 2\ny = 1\n",
+   "result.json": "644 {\"findings\":[{\"key\":\"t.a.y\",\"new\":2,\"old\":1,\"rule\":\"ratchet-regressed\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"approvals_used\":[],\"scope_file\":\"new.toml\"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [t.\"*\".x]\ndirection = \"up\"\n[t.a.\"*\"]\ndirection = \"down\"\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "ratchet: FAIL (1 findings)\n  {\"key\":\"t.a.y\",\"new\":2,\"old\":1,\"rule\":\"ratchet-regressed\",\"severity\":\"error\"}\n"
+   }
+  ]
+ },
+ "ratchet-types": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 mutants = \"5\"\ntests = true\nskips = \"a\"\n",
+   "old.toml": "644 mutants = []\ntests = {}\nskips = [1]\n",
+   "result.json": "644 {\"findings\":[{\"key\":\"mutants\",\"reason\":\"not-finite-number\",\"rule\":\"bad-value\",\"severity\":\"error\",\"side\":\"new\"},{\"key\":\"mutants\",\"reason\":\"not-finite-number\",\"rule\":\"bad-value\",\"severity\":\"error\",\"side\":\"old\"},{\"key\":\"skips\",\"reason\":\"not-string-list\",\"rule\":\"bad-value\",\"severity\":\"error\",\"side\":\"new\"},{\"key\":\"skips\",\"reason\":\"not-string-list\",\"rule\":\"bad-value\",\"severity\":\"error\",\"side\":\"old\"},{\"key\":\"tests\",\"reason\":\"not-finite-number\",\"rule\":\"bad-value\",\"severity\":\"error\",\"side\":\"new\"},{\"key\":\"tests\",\"reason\":\"not-finite-number\",\"rule\":\"bad-value\",\"severity\":\"error\",\"side\":\"old\"}],\"gate\":\"ratchet\",\"metadata\":{\"approvals_used\":[],\"scope_file\":\"new.toml\"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [mutants]\ndirection = \"down\"\n[tests]\ndirection = \"up\"\n[skips]\ndirection = \"shrink\"\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "ratchet: FAIL (6 findings)\n  {\"key\":\"mutants\",\"reason\":\"not-finite-number\",\"rule\":\"bad-value\",\"severity\":\"error\",\"side\":\"new\"}\n  {\"key\":\"mutants\",\"reason\":\"not-finite-number\",\"rule\":\"bad-value\",\"severity\":\"error\",\"side\":\"old\"}\n  {\"key\":\"skips\",\"reason\":\"not-string-list\",\"rule\":\"bad-value\",\"severity\":\"error\",\"side\":\"new\"}\n  {\"key\":\"skips\",\"reason\":\"not-string-list\",\"rule\":\"bad-value\",\"severity\":\"error\",\"side\":\"old\"}\n  {\"key\":\"tests\",\"reason\":\"not-finite-number\",\"rule\":\"bad-value\",\"severity\":\"error\",\"side\":\"new\"}\n  {\"key\":\"tests\",\"reason\":\"not-finite-number\",\"rule\":\"bad-value\",\"severity\":\"error\",\"side\":\"old\"}\n"
+   }
+  ]
+ },
+ "ratchet-unspecified": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\nmore = 1\nb = 2\n[table]\nx = 1\n",
+   "old.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "result.json": "644 {\"findings\":[{\"key\":\"b\",\"rule\":\"unspecified-key\",\"severity\":\"error\"},{\"key\":\"more\",\"rule\":\"unspecified-key\",\"severity\":\"error\"},{\"key\":\"table\",\"rule\":\"unspecified-key\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"approvals_used\":[],\"scope_file\":\"new.toml\"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [mutants]\ndirection = \"down\"\n[tests]\ndirection = \"up\"\n[skips]\ndirection = \"shrink\"\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "ratchet: FAIL (3 findings)\n  {\"key\":\"b\",\"rule\":\"unspecified-key\",\"severity\":\"error\"}\n  {\"key\":\"more\",\"rule\":\"unspecified-key\",\"severity\":\"error\"}\n  {\"key\":\"table\",\"rule\":\"unspecified-key\",\"severity\":\"error\"}\n"
+   }
+  ]
+ },
+ "ratchet-unspecified-old": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "old.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\nmore = 1\n",
+   "result.json": "644 {\"findings\":[],\"gate\":\"ratchet\",\"metadata\":{\"approvals_used\":[],\"scope_file\":\"new.toml\"},\"status\":\"PASS\"}\n",
+   "spec.toml": "644 [mutants]\ndirection = \"down\"\n[tests]\ndirection = \"up\"\n[skips]\ndirection = \"shrink\"\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "ratchet: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "ratchet-usage": {
+  "calls": [],
+  "files": {
+   "./": "empty"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "@USAGE@\nrigor ratchet: error: the following arguments are required: --old, --new, --spec\n",
+    "stdout": ""
+   },
+   {
+    "exit": 2,
+    "stderr": "@USAGE@\nrigor ratchet: error: the following arguments are required: --new, --spec\n",
+    "stdout": ""
+   },
+   {
+    "exit": 2,
+    "stderr": "@USAGE@\nrigor: error: unrecognized arguments: d\n",
+    "stdout": ""
+   },
+   {
+    "exit": 2,
+    "stderr": "@USAGE@\nrigor ratchet: error: argument --spec: expected one argument\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "ratchet-worse": {
+  "calls": [],
+  "files": {
+   "new.toml": "644 mutants = 6\ntests = 9\nskips = [\"c\", \"a\", \"\u00e9\"]\n",
+   "old.toml": "644 mutants = 5\ntests = 10\nskips = [\"a\", \"b\"]\n",
+   "result.json": "644 {\"findings\":[{\"added\":[\"c\",\"\\u00e9\"],\"key\":\"skips\",\"rule\":\"ratchet-regressed\",\"severity\":\"error\"},{\"key\":\"mutants\",\"new\":6,\"old\":5,\"rule\":\"ratchet-regressed\",\"severity\":\"error\"},{\"key\":\"tests\",\"new\":9,\"old\":10,\"rule\":\"ratchet-regressed\",\"severity\":\"error\"}],\"gate\":\"ratchet\",\"metadata\":{\"approvals_used\":[],\"scope_file\":\"new.toml\"},\"status\":\"FAIL\"}\n",
+   "spec.toml": "644 [mutants]\ndirection = \"down\"\n[tests]\ndirection = \"up\"\n[skips]\ndirection = \"shrink\"\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "ratchet: FAIL (3 findings)\n  {\"added\":[\"c\",\"\\u00e9\"],\"key\":\"skips\",\"rule\":\"ratchet-regressed\",\"severity\":\"error\"}\n  {\"key\":\"mutants\",\"new\":6,\"old\":5,\"rule\":\"ratchet-regressed\",\"severity\":\"error\"}\n  {\"key\":\"tests\",\"new\":9,\"old\":10,\"rule\":\"ratchet-regressed\",\"severity\":\"error\"}\n"
+   }
+  ]
+ }
+}

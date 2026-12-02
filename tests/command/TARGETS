@@ -1,0 +1,7 @@
+load("//rules:c.bzl", "rigor_c_binary")
+
+rigor_c_binary(
+    name = "command-probe",
+    srcs = ["probe.c"],
+    deps = ["//command:command_lib", "//src:rigor_lib"],
+)

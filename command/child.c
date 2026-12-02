@@ -57,10 +57,16 @@ bool child_path_setting(struct arena *arena, const char **setting)
     return path != NULL;
 }
 
-static char **candidates_of(struct arena *arena, const char *program)
+static struct text searched_path(const struct child_call *call)
 {
     const char *path = getenv("PATH");
-    struct text left = text_of(path == NULL ? "" : path);
+    const char *unset = call->environment == NULL ? "/bin:/usr/bin" : "";
+    return text_of(path == NULL ? unset : path);
+}
+
+static char **candidates_of(struct arena *arena, const struct child_call *call)
+{
+    struct text left = searched_path(call);
     char **candidates = arena_allocate(arena, (left.length + 2) * sizeof *candidates);
     size_t count = 0;
     for (bool more = true; more;) {
@@ -70,7 +76,7 @@ static char **candidates_of(struct arena *arena, const char *program)
         buffer_start(&candidate, arena);
         buffer_add(&candidate, left.bytes, length);
         buffer_add_string(&candidate, length == 0 || left.bytes[length - 1] == '/' ? "" : "/");
-        buffer_add_string(&candidate, program);
+        buffer_add_text(&candidate, call->arguments[0]);
         candidates[count++] = candidate.bytes;
         more = colon != NULL;
         left.bytes += more ? length + 1 : length;
@@ -79,6 +85,8 @@ static char **candidates_of(struct arena *arena, const char *program)
     candidates[count] = NULL;
     return candidates;
 }
+
+extern char **environ;
 
 static char **copied_strings(struct arena *arena, const char *const *strings)
 {
@@ -251,8 +259,8 @@ static bool child_run(struct arena *arena, const struct child_call *call, struct
     if (arguments == NULL) {
         return failure_raise(failure, "ValueError", text_of("embedded null byte"));
     }
-    struct child_program program = {candidates_of(arena, arguments[0]), arguments, copied_strings(arena, call->environment),
-                                    call->input != NULL};
+    char **environment = call->environment == NULL ? environ : copied_strings(arena, call->environment);
+    struct child_program program = {candidates_of(arena, call), arguments, environment, call->input != NULL};
     struct exchange exchange = {.child = {.process = 0}};
     int problem = child_process_start(&program, &exchange.child);
     if (problem != 0) {

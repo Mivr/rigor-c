@@ -10,6 +10,7 @@ export LC_ALL=C
 declare -A given
 while [[ "${1-}" = --* ]]; do given[${1#--}]=$2; shift 2; done
 cert=$(cat "${given[cert]}")
+classes=$(cat "${given[classes]}")
 apk=$1 out=${2-} lib=${given[lib]} entry=lib/arm64-v8a/${given[lib]}
 read -r -a dexdump <<< "${given[dexdump]}"
 read -r -a zipalign <<< "${given[zipalign]}"
@@ -43,7 +44,7 @@ else
   problem library "$lib cannot be unpacked: $(head -n 1 "$work/log")"
 fi
 
-if [ ! -s "${given[classes]}" ]; then
+if [ -z "$classes" ]; then
   : # no Java was declared, so an APK with a classes.dex has an unexpected entry
 elif ! unzip -p "$apk" classes.dex > "$work/classes.dex" 2> "$work/log" < /dev/null; then
   problem dex "classes.dex cannot be unpacked: $(head -n 1 "$work/log")"
@@ -77,6 +78,7 @@ fi
 
 # with what aapt2 says on stderr: it warns about a resource that is missing in the APK, and exits 0
 "${aapt2[@]}" dump xmltree --file AndroidManifest.xml "${given[declared]}" > "$work/xml.declared" 2>&1 < /dev/null
+grep -q '^ *E: manifest' "$work/xml.declared" || { echo "apk_check: aapt2 does not show the declared manifest" >&2; exit 1; }
 if ! "${aapt2[@]}" dump xmltree --file AndroidManifest.xml "$apk" > "$work/xml.found" 2>&1 < /dev/null; then
   problem manifest "aapt2 cannot read it: $(head -n 2 "$work/xml.found")"
 elif ! cmp -s "$work/xml.declared" "$work/xml.found"; then

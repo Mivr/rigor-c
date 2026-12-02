@@ -16,13 +16,13 @@ for item in "$@"; do
   mkdir "$unpacked/${item%%=*}" && tar -xf "${item#*=}" -C "$unpacked/${item%%=*}" || refuse "cannot unpack $item"
 done
 sed "s|@UNPACKED@|$unpacked|g" "$manifest" > "$unpacked/manifest.json" || refuse "cannot write its manifest"
-set -- judge "$gate" --inputs "$unpacked/manifest.json" --out "$out/result.json"
+set -- judge "$gate" --root "" --inputs "$unpacked/manifest.json" --out "$out/result.json"
 [ -z "$table" ] || set -- "$@" --output "$table=$out/$table"
 "$rigor" "$@" > "$out/log" 2>&1
 code=$?
 case $code in
   0 | 2) [ -f "$out/result.json" ] || refuse "exit $code without a result: $(cat "$out/log")" ;;
-  1) ;;
+  1) [ -f "$out/result.json" ] || grep -qxF "$gate NOT_RUN" "$out/log" || refuse "exit 1 without a word: $(cat "$out/log")" ;;
   *) refuse "exit $code: $(cat "$out/log")" ;;
 esac
 echo "$code" > "$out/exit"

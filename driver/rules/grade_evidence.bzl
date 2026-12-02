@@ -51,7 +51,8 @@ def is_clean(status):
     return all([outcome == "built" for _, outcome in status["outcomes"]])
 
 def index_text(number):
-    return ("000" + str(number))[-3:]
+    """At least three digits. Every number has its own text: a product can have more than 1,000 targets."""
+    return "0" * (3 - len(str(number))) + str(number)
 
 def safe_name(name):
     return "".join([c if c.isalnum() or c in "_.-" else "_" for c in name.elems()])

@@ -62,8 +62,8 @@ one that did not build is followed by the reason.
 
 ## Between the driver and the script
 - **In:** files under `<tree>/grade/inputs`: the judge binary, the gate-owned product files, tars of the git facts and bundles, and `plan.bzl` with
-  a JSON document (gates, tier, generated packages, witness scope, and `id`, the sha256 of the rest). The script has no other parameters, except the
-  two `rigor.sim_*` settings that exist today.
+  a JSON document (gates, tier, the names of all these files, generated packages, witness scope, and `id`, the sha256 of the rest). The script
+  has no other parameters, except the two `rigor.sim_*` settings that exist today.
 - **Out:** one JSON document: the plan's `id`, per gate the output directory of its judge and the driver's metadata, the packages that do not load,
   the modes that built clean, and the mutants layout.
 - **File watcher:** `fs_hash_crawler`. Buck2's default, `notify`, missed a file in a directory made between two commands (seen with `gate-mutants`).
@@ -98,7 +98,7 @@ writes the code, not at the end.
 | 4 | A build cut short | the command exits non-zero and its answer is not read | tested (daemon killed) |
 | 5 | A farm outage | the event log: exit 2 | tested |
 | 6 | An event log that is missing, cut, of another Buck2, or with an unknown event that could hide a failure | the reader refuses it: exit 2 | tested |
-| 7 | An input left out | a judge that needs it reports an internal error, and the driver ends with exit 2 | tested for 5 inputs |
+| 7 | An input left out | the plan names every input and the script fails when the directory holds other files. A judge that needs a missing one reports an internal error, and the driver ends with exit 2 | tested |
 | 8 | An optional file the judge finds by itself, not declared: `ram-budget.toml`, the third-party lists | the driver declares them. The judge keeps the Python's behaviour, so this is the weak point: a file nobody declares is silently absent. CI traces every golden case and refuses an open outside the manifest's roles, so a new file of this kind fails a test | tested: `oracle/trace`, in CI |
 | 9 | A stale plan or stale tree | plan `id`, crawler, work directory cleared first | plan tested |
 | 10 | A product package that does not load | it is in `broken`, and `build` fails with `query-failed` | in the canaries |
@@ -112,6 +112,7 @@ writes the code, not at the end.
 | 18 | A dirty gate, or a daemon left running | never signed; exit 2 | tested |
 | 19 | A forged entry in the action cache | nothing in a cached grade, as today. `--uncached` runs every action and verifies the toolchain trees by manifest in each daemon that builds, and refuses a verification that came from the cache or did not run | tested |
 | 20 | A judge or host binary that is not the gate's | built from the gate commit and copied by the driver. An earlier build is used only under the rules of decision 3 below | tested: `gate/test` |
+| 21 | The evidence of one target under the file name of another (products with 1,000 targets and more) | every number has its own name | tested |
 
 ## Differences from the Python graph engine
 The comparison is `canary/twice` (#39): the pack with two gates. It lists these and hides nothing else:

@@ -14,6 +14,13 @@ import stand_in
 
 PROXY = 19092
 PACKAGE = "tree/grade/product/gate-mutants/BUCK"
+NUMBERS = b"""load("@gate//rules:grade_evidence.bzl", "index_text")
+
+def _numbers(ctx):
+    ctx.output.print("\\n".join([index_text(number) for number in range(1200)]))
+
+numbers = bxl_main(impl = _numbers, cli_args = {})
+"""
 
 
 class Faults:
@@ -51,6 +58,55 @@ class Faults:
         answer = grade.command("tree", "first", {}, [])
         codes = [grade.judged(gate)[0] for gate in gates if answer and gate in answer["judged"]]
         self.check("no " + name, answer is None or codes == [2] * len(gates), codes or grade.refused)
+
+    def cut_archive(self, name):
+        grade = self.grade()
+        os.truncate(self.path("tree/grade/inputs/" + name), 1000)
+        self.refuses(name + " cut short", grade)
+
+    def odd_input(self, name, data, gate):
+        """A file the judge of `gate` finds by its place must reach it: with nonsense in it there is no judgement."""
+        grade = self.grade()
+        stand_in.write(self.path("tree/grade/inputs/" + name), data)
+        answer = grade.command("tree", "first", {}, [])
+        code = grade.judged(gate)[0] if answer else None
+        self.check("nonsense in " + name, code == 2, code or grade.refused)
+
+    def other_inputs(self, name, change):
+        grade = self.grade()
+        listed = {"plan.bzl", *os.listdir(self.path("tree/grade/inputs"))}
+        self.refuses(name, grade, "first", {"inputs": sorted(change(listed))})
+
+    def product(self, name, path, text, expect):
+        """A fault of the product: text added to one of its files. It is data for the judges, never a failed command."""
+        path = self.path("tree/product/" + path)
+        with open(path, "rb") as file:
+            kept = file.read()
+        stand_in.write(path, kept + text)
+        try:
+            grade = self.grade()
+            answer = grade.command("tree", "first", {}, [])
+            seen = grade.refused
+            if answer:
+                rules = [item["rule"] for item in grade.judged("build")[1]["findings"]]
+                seen = {"build": rules, "clean": answer["clean"], "facts": "symbols" in answer["judged"], "layout": answer["layout"] is not None}
+            self.check(name, seen == expect, seen)
+            if answer and answer["broken"]:
+                self.refuses(name + ", later", grade, "later", {"apart": [], "gates": ["mutants"], "soak": None, "witness": {}})
+        finally:
+            stand_in.write(path, kept)
+
+    def numbers(self):
+        """Every number has its own file name: with two alike, the evidence of one target would hide that of another."""
+        grade = self.grade()
+        stand_in.write(self.path("tree/gate/rules/numbers.bxl"), NUMBERS)
+        grade.command("tree", "first", {}, [])
+        call = [stand_in.BUCK2, "bxl", "gate//rules:numbers.bxl:numbers"]
+        home = {"HOME": self.path("home"), "PATH": "/usr/bin:/bin"}
+        done = subprocess.run(call, cwd=self.path("tree/product"), env=home, capture_output=True, text=True, check=False)
+        os.unlink(self.path("tree/gate/rules/numbers.bxl"))
+        names = done.stdout.split()
+        self.check("numbers of 1,200 targets", names == ["%03d" % number for number in range(1200)], done.stderr[-170:] or names[-1:])
 
     def later(self, name, change, expect):
         grade = self.grade()
@@ -111,24 +167,25 @@ class Faults:
         config = self.path("tree/.buckconfig")
         with open(config) as file:
             kept = file.read()
-        outcomes = []
-        for start, length in ((1.5, 5), (1.7, 4), (1.4, 4)):
+        noticed = 0
+        for start in (0.5, 0.7, 0.9, 1.2, 1.6):   # a cached grade is over in about 1.2 s: most of these must hit it
             grade = self.grade()
             grade.stop("tree")
             stand_in.write(config, kept.replace(os.environ["FARM"], "127.0.0.1:%d" % PROXY).encode())
             proxy = Proxy()
-            away = threading.Timer(start, proxy.away_for, [length])
+            away = threading.Timer(start, proxy.away_for, [4])
             away.start()
             answer = grade.command("tree", "first", {}, [])
             away.join()
             clean = answer and answer["clean"]
-            outcomes.append(grade.refused or "survived, %s built clean" % clean)
-            self.check("farm away %.1f s after %.1f" % (length, start), answer is None or clean == ["release", "san"], outcomes[-1])
+            noticed += answer is None
+            self.check("farm away %.1f s after the start" % start, answer is None or clean == ["release", "san"], grade.refused or "survived")
             again = grade.command("tree", "first", {}, [])
             self.check("the same again", again is not None and again["clean"] == ["release", "san"], grade.refused or again["clean"])
             grade.stop("tree")
             proxy.close()
             stand_in.write(config, kept.encode())
+        self.check("one of the outages was noticed", noticed > 0, noticed)
 
 
 class Proxy:
@@ -168,6 +225,18 @@ def main():
     faults.judge_script("judge is killed", "kill -9 $$\n")
     faults.judge_script("judge says PASS, no result", "exit 0\n")
     faults.judge_script("judge is out of memory", "echo MemoryError >&2; exit 2\n")
+    faults.judge_script("judge exits 1 and says nothing", "exit 1\n")
+    faults.numbers()
+    faults.other_inputs("an input is not there", lambda listed: listed | {"decoupling.toml"})
+    faults.other_inputs("an input nobody planned", lambda listed: listed - {"rigor"})
+    faults.cut_archive("product.tar")
+    faults.cut_archive("gitfacts.tar")
+    faults.odd_input("ram-budget.toml", b"nonsense", "symbols")
+    not_loaded = {"build": ["query-failed"], "clean": [], "facts": False, "layout": False}
+    in_release = {"build": ["build-failed"], "clean": ["release"], "facts": True, "layout": True}
+    faults.product("package does not load", "core/BUCK", b"nonsense(\n", not_loaded)
+    faults.product("select in a package", "core/BUCK", b'\nc_library(name = "s", deps = select({"DEFAULT": [":core"]}))\n', not_loaded)
+    faults.product("test breaks in san", "core/core_test.c", b"\n#if __has_feature(address_sanitizer)\n#error\n#endif\n", in_release)
     faults.missing_input("policy.toml", ["semantic-suppressions", "symbols", "structure", "applicability"])
     faults.missing_input("expected-tests.json", ["tests-release", "tests-san"])
     faults.missing_input("approvals.resolved.json", ["suppressions", "tests-release", "tests-san"])

@@ -12,7 +12,7 @@ load("@project//grade/inputs:plan.bzl", "PLAN")
 def _first(ctx):
     grade = open_grade(ctx, json.decode(PLAN))
     clean = judge_first(grade)
-    close_grade(grade, clean = clean, layout = None if grade.product.broken or not grade.plan.get("build", True) else read_layout(ctx, grade.product, [], True))
+    close_grade(grade, clean = clean, layout = read_layout(ctx, grade.product, [], True) if grade.plan.get("build", True) else None)
 
 def _later(ctx):
     grade = open_grade(ctx, json.decode(PLAN))

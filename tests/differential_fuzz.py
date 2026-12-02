@@ -238,6 +238,7 @@ CASES = {
     "fuzz-index-invalid": fuzz_case(index=b"{]"),
     "fuzz-index-bad-utf8": fuzz_case(index=b'{"\xff": 1}'),
     "fuzz-index-list": fuzz_case(index=[]),
+    "fuzz-index-null": fuzz_case(index=b"null"),
     "fuzz-index-bad-label": fuzz_case(index={"p:fz": "t0"}),
     "fuzz-index-bad-id": fuzz_case(index={"//p:fz": ".t0"}),
     "fuzz-index-number-id": fuzz_case(index={"//p:fz": 1}),

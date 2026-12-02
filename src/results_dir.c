@@ -194,6 +194,11 @@ static bool check_required(struct judge_context *context, const struct results_s
     return true;
 }
 
+static bool index_missing(struct judge_context *context, const struct results_spec *spec, const char *directory)
+{
+    return results_fail(context, spec->gate, text_of(directory), "missing index.json");
+}
+
 static bool read_index(struct judge_context *context, const struct results_spec *spec, const char *directory,
                        struct results_index *index)
 {
@@ -203,10 +208,13 @@ static bool read_index(struct judge_context *context, const struct results_spec 
         return results_fail(context, spec->gate, text_of(directory), "results path is not a directory");
     }
     if (!file_is_regular(path)) {
-        return results_fail(context, spec->gate, text_of(directory), "missing index.json");
+        return index_missing(context, spec, directory);
     }
     if (!results_json(context, path, spec->wrap_json, &document) || !index_hashable(context, document)) {
         return false;
+    }
+    if (spec->null_is_missing && document->kind == JSON_NULL) {
+        return index_missing(context, spec, directory);
     }
     if (!index_valid(context, document, index)) {
         return results_fail(context, spec->gate, text_of(index_name), "must map distinct ids to target labels (label -> id)");

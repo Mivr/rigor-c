@@ -54,14 +54,14 @@ void json_index_member(struct arena *arena, struct json_value *object)
     object->indexed = object->count;
 }
 
-struct json_value *json_index_find(const struct json_value *object, struct text key)
+struct json_member *json_index_find(const struct json_value *object, struct text key)
 {
     size_t mask = object->slot_capacity - 1;
     size_t slot = key_hash(key) & mask;
     while (object->slots[slot] != 0) {
-        const struct json_member *member = &object->members[object->slots[slot] - 1];
+        struct json_member *member = &object->members[object->slots[slot] - 1];
         if (object->slots[slot] <= object->count && text_equal(member->key, key)) {
-            return member->value;
+            return member;
         }
         slot = (slot + 1) & mask;
     }

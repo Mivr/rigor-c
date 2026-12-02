@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: @CASE@/reports/000.json: baseline must be a string",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"mutants\",\"metadata\":{\"error\":\"InternalError: @CASE@/reports/000.json: baseline must be a string\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

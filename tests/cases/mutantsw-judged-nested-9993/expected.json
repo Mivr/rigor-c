@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: RecursionError: maximum recursion depth exceeded while encoding a JSON object",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"mutants-witness\",\"metadata\":{\"error\":\"RecursionError: maximum recursion depth exceeded while encoding a JSON object\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

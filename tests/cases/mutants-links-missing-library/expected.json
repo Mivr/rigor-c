@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: KeyError: '//util:util'",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"mutants\",\"metadata\":{\"error\":\"KeyError: '//util:util'\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

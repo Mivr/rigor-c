@@ -3,6 +3,7 @@
 #include "buffer.h"
 #include "pycheck.h"
 #include "pyrepr.h"
+#include "pyset.h"
 #include "pyvalue.h"
 
 #include <stdlib.h>
@@ -10,17 +11,6 @@
 static const char *const resolved_keys[] = {"error", "problems", "valid"};
 static const char *const approval_keys[] = {"kind", "scope", "reason", "repo_sha", "stem"};
 static const char malformed_prefix[] = "approvals.resolved.json: malformed approval: ";
-
-enum stem_class {
-    STEM_STRING,
-    STEM_NUMBER,
-    STEM_NULL
-};
-
-struct placed_stem {
-    struct json_value *stem;
-    size_t position;
-};
 
 static bool raise_message(struct judge_context *context, const char *before, const struct json_value *value)
 {
@@ -158,88 +148,7 @@ bool approvals_use(struct judge_context *context, struct approval_stems *used, c
     return true;
 }
 
-static enum stem_class class_of(const struct json_value *stem)
-{
-    if (stem->kind == JSON_STRING) {
-        return STEM_STRING;
-    }
-    return stem->kind == JSON_NULL ? STEM_NULL : STEM_NUMBER;
-}
-
-static int compare_values(const struct json_value *first, const struct json_value *second)
-{
-    int order = (int)class_of(first) - (int)class_of(second);
-    if (order != 0 || class_of(first) == STEM_NULL) {
-        return order;
-    }
-    return class_of(first) == STEM_STRING ? text_compare(first->string, second->string) : pycheck_number_compare(first, second);
-}
-
-static int compare_placed(const void *left, const void *right)
-{
-    const struct placed_stem *first = left;
-    const struct placed_stem *second = right;
-    int order = compare_values(first->stem, second->stem);
-    return order != 0 ? order : compare_positions(first->position, second->position);
-}
-
-static int compare_placed_positions(const void *left, const void *right)
-{
-    return compare_positions(((const struct placed_stem *)left)->position, ((const struct placed_stem *)right)->position);
-}
-
-static size_t unique_stems(struct arena *arena, const struct approval_stems *used, struct placed_stem **unique)
-{
-    struct placed_stem *placed = arena_allocate(arena, (used->count + 1) * sizeof *placed);
-    size_t kept = 0;
-    for (size_t i = 0; i < used->count; i++) {
-        placed[i].stem = used->items[i];
-        placed[i].position = i;
-    }
-    qsort(placed, used->count, sizeof *placed, compare_placed);
-    for (size_t i = 0; i < used->count; i++) {
-        if (kept == 0 || compare_values(placed[kept - 1].stem, placed[i].stem) != 0) {
-            placed[kept++] = placed[i];
-        }
-    }
-    qsort(placed, kept, sizeof *placed, compare_placed_positions);
-    *unique = placed;
-    return kept;
-}
-
-static size_t first_incomparable(const struct placed_stem *unique, size_t count)
-{
-    size_t place = 1;
-    while (place < count && class_of(unique[place].stem) != STEM_NULL && class_of(unique[place].stem) == class_of(unique[place - 1].stem)) {
-        place++;
-    }
-    return place;
-}
-
-static bool refuse_order(struct judge_context *context, const struct placed_stem *unique, size_t place)
-{
-    struct buffer message;
-    buffer_start(&message, context->arena);
-    buffer_add_string(&message, "'<' not supported between instances of '");
-    buffer_add_string(&message, json_type_name(unique[place].stem));
-    buffer_add_string(&message, "' and '");
-    buffer_add_string(&message, json_type_name(unique[place - 1].stem));
-    buffer_add_byte(&message, '\'');
-    return failure_raise(context->failure, "TypeError", buffer_text(&message));
-}
-
 bool approvals_sorted_stems(struct judge_context *context, const struct approval_stems *used, struct json_value **list)
 {
-    struct placed_stem *unique = NULL;
-    size_t count = unique_stems(context->arena, used, &unique);
-    size_t place = first_incomparable(unique, count);
-    if (place < count) {
-        return refuse_order(context, unique, place);
-    }
-    qsort(unique, count, sizeof *unique, compare_placed);
-    *list = json_new(context->arena, JSON_ARRAY);
-    for (size_t i = 0; i < count; i++) {
-        json_append(context->arena, *list, unique[i].stem);
-    }
-    return true;
+    return pyset_sorted(judge_access(context), used->items, used->count, list);
 }

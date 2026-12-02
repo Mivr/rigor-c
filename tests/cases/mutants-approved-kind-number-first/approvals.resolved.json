@@ -1,0 +1,1 @@
+{"error": null, "problems": [], "valid": [{"kind": null, "scope": "x", "reason": "r", "repo_sha": "0000000000000000000000000000000000000000", "stem": "a"}, {"kind": "equivalent-mutant", "scope": "0000000000000003", "reason": "r", "repo_sha": "0000000000000000000000000000000000000000", "stem": "a"}]}

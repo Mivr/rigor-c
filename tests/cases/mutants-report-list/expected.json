@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: @CASE@/reports/000.json: report must be an object with exactly the keys ['baseline_runs', 'label', 'mutants', 'schema', 'sources', 'tests']",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"mutants\",\"metadata\":{\"error\":\"InternalError: @CASE@/reports/000.json: report must be an object with exactly the keys ['baseline_runs', 'label', 'mutants', 'schema', 'sources', 'tests']\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

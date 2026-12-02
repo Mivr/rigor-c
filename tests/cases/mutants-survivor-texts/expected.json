@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"file\":\"core/core.c\",\"function\":\"add\",\"id\":\"0000000000000003\",\"line\":-1000000000000000000000000000000,\"module\":\"//core:core\",\"operator\":\"\\u0000\",\"original\":\"\\u00e9\\ud800\\n\",\"replacement\":\"\",\"rule\":\"survived-mutant\",\"severity\":\"error\"}],\"gate\":\"mutants\",\"metadata\":{\"approvals_used\":[],\"modules\":{\"//core:core\":{\"operators\":{\"\\u0000\":1},\"survivors\":[{\"at\":\"core/core.c:-1000000000000000000000000000000\",\"id\":\"0000000000000003\",\"operator\":\"\\u0000\",\"replacement\":\"\"}],\"tce\":{\"equivalent_o0\":0,\"equivalent_o2\":0},\"total\":1,\"verdicts\":{\"duplicate\":0,\"equivalent\":0,\"killed-assert\":0,\"killed-crash\":0,\"killed-perf\":0,\"survived\":1,\"unrun\":0,\"unviable\":0}}},\"targets\":{\"//core:core\":\"//gate-mutants:m_core_core_e8c011ea\"},\"tier\":\"full\"},\"status\":\"FAIL\"}\n",
+ "stdout": "mutants FAIL (1 findings)\n"
+}

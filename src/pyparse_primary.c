@@ -46,7 +46,7 @@ static struct py_node *slice_or_starred(struct py_parser *parser)
 
 static struct py_node *slice_tuple(struct py_parser *parser, struct py_node *first)
 {
-    struct py_node *tuple = py_add(parser, py_new(parser, PY_TUPLE, first->line), first);
+    struct py_node *tuple = py_add(parser, py_new(parser, PY_TUPLE, first->first_line), first);
     for (;;) {
         size_t mark = parser->position;
         struct py_node *next = py_take_op(parser, ",") ? slice_or_starred(parser) : NULL;

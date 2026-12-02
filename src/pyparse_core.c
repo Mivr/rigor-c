@@ -123,6 +123,7 @@ struct py_node *py_new(struct py_parser *parser, enum py_kind kind, size_t line)
     memset(node, 0, sizeof *node);
     node->kind = kind;
     node->line = line;
+    node->first_line = line;
     node->height = 1;
     return node;
 }

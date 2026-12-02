@@ -20,6 +20,22 @@ import store  # noqa: E402
 OUT = "buck-out/v2/gen/root/0123456789abcdef/p/__facts__/"
 CELLS = ["--gate-cell", "gate", "--product-cell", "root"]
 
+WORDS = {   # what argparse takes as a value: anything for an option of two values, no option-like word for one
+    "unit-like-an-option": ["--unit", "-a.c.o", "-a.i"],
+    "unit-named-as-an-option": ["--unit", "--label", "a.i"],
+    "unit-named-help": ["--unit", "-h", "a.i"],
+    "unit-before-separator": ["--unit", "a.c.o", "--", "a.i"],
+    "unit-cut-short": ["--unit", "a.c.o"],
+    "unit-attached": ["--unit=a.c.o", "a.i"],
+    "marker-like-an-option": ["--vendor-marker", "-a"],
+    "marker-of-two-words": ["--vendor-marker", "-a b"],
+    "marker-negative-number": ["--vendor-marker", "-1.5", "--vendor-marker", "-.5", "--vendor-marker", "-12"],
+    "marker-no-number": ["--vendor-marker", "-1."],
+    "marker-help-of-two-words": ["--system-root", "-h b", "--unit", "a.c.o"],
+    "marker-attached": ["--vendor-marker=--unit", "--unit", "a.c.o", "a.i"],
+    "marker-empty": ["--vendor-marker", "", "--unit", "a.c.o", "a.i"],
+}
+
 
 def case(tool, name, argv, files, programs=()):
     return {"tool": tool, "name": name, "argv": argv, "files": files, "executables": [], "programs": list(programs),
@@ -35,6 +51,9 @@ def facts_modes():
         for root in (".", "elsewhere"):
             argv = ["scan", "--label", "//p:p", "--cscan", "{CSCAN}"] + CELLS + ["--product-root", root, "--out", OUT + "calls.json"]
             yield case("facts_modes", "unit-%s-root-%s" % (unit, root), argv + named, {"a.i": text})
+    argv = ["scan", "--label", "//p:p", "--cscan", "{CSCAN}"] + CELLS + ["--product-root", ".", "--out", OUT + "calls.json"]
+    for name, more in WORDS.items():
+        yield case("facts_modes", "words-" + name, argv + more, {"a.i": text, "-a.i": text})
 
 
 WRITTEN = {"facts_modes": facts_modes}

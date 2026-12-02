@@ -16,4 +16,4 @@ Build it with `buck2 build //scan:rigor-scan` or `tools/cc_build.sh`.
   - Of a traceback or of argparse's usage text only the last line is printed (`Kind: message`, `PROG: error: ...`), and there is
     no `-h`.
   - A line marker whose number has more than 18 digits is refused; Python reads up to 4300. No compiler writes one.
-  - Arguments that are not UTF-8: Python's `surrogateescape` is not reproduced.
+  - Arguments that are not UTF-8 are refused (exit 2); Python reads them with `surrogateescape`.

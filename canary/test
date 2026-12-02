@@ -59,6 +59,8 @@ check 'a missing finding' 1 'failed {"tests":["weaker"]}' fault weak-test missin
 check 'a gate that should not fail' 1 'failed {"clone":["broken"],"tests":["weak","weaker"]}' fault weak-test extra-gate
 check 'a gate that should fail' 1 'MISS weak-test: grade: failed {}' fault weak-test missing-gate
 check 'a red control' 1 'MISS control: grade: must PASS: overall FAIL' fault control red
+check 'a control that says FAIL and exits 0' 1 'must PASS: overall FAIL, exit 0, failed {}' fault control contradiction
+check 'a gate that should have run' 1 'not run ["clone"], expected []' fault weak-test skipped
 check 'a verdict that leaves gates out' 1 'the verdict lists the gates ["clone"]' fault control short-verdict
 check 'a status nobody knows' 1 'clone has the status SKIPPED' fault control odd-status
 check 'a verdict without its core' 1 'MISS control' fault control no-core

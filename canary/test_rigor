@@ -43,7 +43,7 @@ case $fault in
 esac
 
 "$REAL_JQ" -n --rawfile order "$GATE/gate/order.txt" --slurpfile expect "$expect" --arg fault "$fault" --arg tier "$tier" --arg head "$RANDOM$RANDOM" '
-  ($expect[0] // {control: true}) as $want | ($order | split("\n") | map(select(. != ""))) as $gates | ($want.not_run // []) as $not_run
+  ($expect[0] // {control: true}) as $want | ($order | split("\n") | map(select(. != ""))) as $gates | (($want.not_run // []) + (if $fault == "skipped" then ["clone"] else [] end)) as $not_run
   | ($want.fail // {}
      | if $fault == "extra-gate" then .clone = ["broken"]
        elif $fault == "missing-gate" then {}
@@ -58,6 +58,7 @@ esac
         if $fault == "forged" then "PASS" elif $fail[.] then "FAIL" elif IN($not_run[]) then "NOT_RUN" else "PASS" end)}))}}
   | if $fault == "short-verdict" then .core.gates |= .[:1]
     elif $fault == "odd-status" then .core.gates[0].status = "SKIPPED"
+    elif $fault == "contradiction" then .core.overall = "FAIL"
     elif $fault == "no-core" then del(.core)
     else . end
   | {verdict: ., results: [.core.gates[]? | select(.status != "NOT_RUN")
@@ -70,6 +71,7 @@ for gate in $gates; do
 done
 case $fault in
   wrong-code) exit 2 ;;
+  contradiction) exit 0 ;;
   forged) exit 0 ;;
   green-code) exit 1 ;;
   torn) head -c 100 "$work/all.json" > "$verdict" ;;

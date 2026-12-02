@@ -62,6 +62,9 @@ file (a stale one is removed): judge it with the Python gate.
   - JSON files are UTF-8. Python's `json.loads` also reads UTF-16 and UTF-32.
   - The scratch directories of `mutate_tool` have names of another length (`mutant-` and 6 characters); only the messages of
     a compiler or linker that failed the action show them.
+  - With no locale in its environment, Python sets `LC_CTYPE=C.UTF-8` (PEP 538), and the compilers, linkers and test binaries
+    it runs inherit it. The C programs hand on the environment they got, as the `/bin/sh` of the gate's test actions does.
+  - A `linkrun` whose scratch directory cannot be removed fails as in Python, but leaves no record.
 - Known divergences from the Python gate (3.12.14):
   - TOML dates and times, and hex, octal or binary integers beyond 64 bits, are refused with `NotImplementedError`.
   - TOML nesting: the reader counts tomllib's Python frames from the depth each file is parsed at (`TASK.toml` and the

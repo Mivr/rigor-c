@@ -271,6 +271,8 @@ def run_cases():
              linkrun("leaves-read-only-files", 'd=$(dirname "$4"); mkdir "$d/x"; echo y > "$d/x/y"; chmod 500 "$d/x"\n'),
              linkrun("arguments", 'echo "[\\"$1\\",\\"$2\\",\\"$3\\",$#]" > "$4"\n'), linkrun("is-quiet", 'echo out; echo err >&2; cat; echo "{}" > "$4"\n'),
              linkrun("its-own-session", '[ "$(ps -o sid= -p $$ | tr -d " ")" = $$ ] && echo "[true]" > "$4"\n'),
+             linkrun("inherits-no-descriptor", 'for d in 3 4 5 6 7 8 9; do [ -e /proc/$$/fd/$d ] && echo "[$d]"; done > "$4"\n'),
+             linkrun("inherits-no-ignored-signal", 'kill -PIPE $$\necho "[true]" > "$4"\n'), linkrun("removes-its-scratch-directory", 'rm -rf "$(dirname "$4")"\nexit 1\n'),
              case("run-not-executable", ["linkrun", "--out", "o.json", "--", "./ld2", "bin"], {"ld2": "#!/bin/sh\necho '#!/no/such/interpreter' > \"$3\"\nexit 4\n"}),
              case("run-link-dies", ["linkrun", "--out", "o.json", "--", "./ld2"], {"ld2": "#!/bin/sh\necho why >&2\nkill -TERM $$\n"}),
              case("run-no-separator", ["linkrun", "--out", "o.json"]), case("run-no-out", ["linkrun", "--", "./ld"]), case("run-linker-missing", ["linkrun", "--out", "o", "--", "no-such-ld"])]

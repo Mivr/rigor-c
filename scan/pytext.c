@@ -18,7 +18,9 @@ struct text pytext_decode(struct arena *arena, struct text bytes)
     buffer_start(&out, arena);
     struct text rest = bytes;
     while (utf8_find_problem(rest, &problem)) {
-        buffer_add(&out, rest.bytes, problem.start);
+        if (problem.start > 0) {
+            buffer_add(&out, rest.bytes, problem.start);
+        }
         buffer_add_text(&out, replacement_character);
         rest = text_from(rest, problem.end);
     }

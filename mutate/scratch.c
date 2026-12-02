@@ -68,11 +68,13 @@ static int remove_entries(DIR *stream)
     return problem;
 }
 
-static int remove_tree(int parent, const char *name)
+static int unless_missing(int problem)
 {
-    if (unlinkat(parent, name, 0) == 0) {
-        return 0;
-    }
+    return problem == ENOENT ? 0 : problem;
+}
+
+static int remove_directory(int parent, const char *name)
+{
     int flags = O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC;
     int descriptor = openat(parent, name, flags);
     if (descriptor < 0 && errno == EACCES && fchmodat(parent, name, S_IRWXU, 0) == 0) {
@@ -80,17 +82,25 @@ static int remove_tree(int parent, const char *name)
     }
     DIR *stream = descriptor < 0 ? NULL : fdopendir(descriptor);
     if (stream == NULL) {
-        return errno;
+        return unless_missing(errno);
     }
     fchmod(descriptor, S_IRWXU);
     int problem = remove_entries(stream);
     closedir(stream);
-    return problem != 0 || unlinkat(parent, name, AT_REMOVEDIR) == 0 ? problem : errno;
+    return problem != 0 || unlinkat(parent, name, AT_REMOVEDIR) == 0 ? problem : unless_missing(errno);
+}
+
+static int remove_tree(int parent, const char *name)
+{
+    if (unlinkat(parent, name, 0) == 0) {
+        return 0;
+    }
+    return errno == ENOENT ? 0 : remove_directory(parent, name);
 }
 
 bool scratch_close(struct work work, struct text directory)
 {
     const char *path = arena_copy(work.arena, directory.bytes, directory.length);
-    int problem = remove_tree(AT_FDCWD, path);
+    int problem = remove_directory(AT_FDCWD, path);
     return problem == 0 || file_os_error(work.arena, problem, path, work.failure);
 }

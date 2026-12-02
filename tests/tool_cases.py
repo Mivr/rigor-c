@@ -33,6 +33,8 @@ CSCAN = "@CSCAN@"   # in a case: the path of the gate's cscan.py, which Python l
 KILLED = (-9, 137)
 SCRATCH_NAME = re.compile(r"/[^ ]*/mutant-[A-Za-z0-9_]+")   # a random name of a scratch directory
 PYTHON = "3.12.14"
+# Every program is started with an open descriptor and an ignored signal, which it must not hand on to what it runs.
+START = ["/bin/sh", "-c", "trap '' PIPE; exec 5</dev/null; exec \"$@\"", "sh"]
 
 
 def pack(data):
@@ -105,7 +107,7 @@ def observe(command, case, cscan="no-such-cscan.py"):
         populate(work, case["files"])
         before = snapshot(work)
         environment = {"PATH": "/usr/bin:/bin", "LC_ALL": "C.UTF-8", "TMPDIR": scratch, "PWD": work}
-        done = subprocess.run([native(word) for word in command + with_cscan(case["args"], cscan)], cwd=work, env=environment,
+        done = subprocess.run([native(word) for word in START + command + with_cscan(case["args"], cscan)], cwd=work, env=environment,
                               stdin=subprocess.DEVNULL, capture_output=True, timeout=600)
         if done.returncode in KILLED:
             raise SystemExit("%s was killed: a resource limit is no result" % case["name"])

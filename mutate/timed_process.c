@@ -3,6 +3,7 @@
 #include "timed_process.h"
 
 #include "file_io.h"
+#include "process.h"
 
 #include <errno.h>
 #include <fcntl.h>
@@ -30,16 +31,25 @@ static struct timespec duration(double seconds)
     return (struct timespec){whole, (long)((positive - (double)whole) * nanoseconds)};
 }
 
-static void become(const char *const *arguments, const sigset_t *mask, int report)
+static bool redirect(void)
+{
+    int null = open("/dev/null", O_RDWR);
+    bool redirected = dup2(null, STDIN_FILENO) >= 0 && dup2(null, STDOUT_FILENO) >= 0 && dup2(null, STDERR_FILENO) >= 0;
+    if (null > STDERR_FILENO) {
+        close(null);
+    }
+    return redirected;
+}
+
+static void become(const char *const *arguments, const sigset_t *mask, int pipe_end)
 {
     union {
         const char *const *read_only;
         char *const *writable;
     } words = {arguments};
-    int null = open("/dev/null", O_RDWR);
+    int report = fcntl(pipe_end, F_DUPFD_CLOEXEC, STDERR_FILENO + 1);
     setsid();
-    bool redirected = dup2(null, STDIN_FILENO) >= 0 && dup2(null, STDOUT_FILENO) >= 0 && dup2(null, STDERR_FILENO) >= 0;
-    if (redirected && sigprocmask(SIG_SETMASK, mask, NULL) == 0) {
+    if (redirect() && sigprocmask(SIG_SETMASK, mask, NULL) == 0) {
         execve(arguments[0], words.writable, environ);
     }
     int problem = errno;
@@ -50,6 +60,7 @@ static void become(const char *const *arguments, const sigset_t *mask, int repor
 static int start(const char *const *arguments, const sigset_t *mask, pid_t *process)
 {
     int report[2];
+    process_prepare_spawn();
     if (pipe(report) != 0) {
         return errno;
     }

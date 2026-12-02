@@ -29,16 +29,16 @@ A difference from Python that is accepted on purpose is written down in the READ
 3. The test harness here (`oracle/run.py`, `tests/*.py`, `tools/*.py`) is Python too. The recorders go with the gate they
    record from. What replays the cases and checks style becomes C or shell.
 4. Products pin a gate commit, so they keep working and move when they bump the pin.
-5. Only after the deletion do the behaviours copied from Python on purpose get fixed: c-rigor-gate #421, #422 and #424.
+5. Only after the deletion do the behaviours copied from Python on purpose get fixed: c-rigor-gate #421, #422, #424 and #426.
 
 ## Ledger
 Lines are code lines at the frozen commit, unit tests excluded. "Own directory" is where the C goes.
 
 | Area | Python | Lines | Own directory | State |
 |---|---|---|---|---|
-| Judges and the readers they use | `*_judge.py`, `fuzz_gate`, `jsonio`, `facts_*`, `approvals`, `buckfiles`, ... | about 10,500 | `src/` | 11 of 23 gates merged, 4 in review, 8 in progress |
-| Fact scanners, run as build actions | `cscan`, `structure_scan`, `facts_modes`, `facts_inert`, `third_party/tp_facts` | about 4,100 | `scan/` | started 2026-12-02 |
-| Generators and mutation, run as build actions | `bin2c`, `enum2c`, `po2c`, `sim_merge`, `mutate/gen`, `mutate/tool` | about 2,400 | `generate/`, `mutate/` | started 2026-12-02 |
+| Judges and the readers they use | `*_judge.py`, `fuzz_gate`, `jsonio`, `facts_*`, `approvals`, `buckfiles`, ... | about 10,500 | `src/` | 15 of 23 gates merged, 5 in review (#15, #16, #17, #21), 3 in progress |
+| Fact scanners, run as build actions | `cscan`, `structure_scan`, `facts_modes`, `facts_inert`, `third_party/tp_facts` | about 4,100 | `scan/` | ported on a branch, no PR yet |
+| Generators and mutation, run as build actions | `bin2c`, `enum2c`, `po2c`, `sim_merge`, `mutate/gen`, `mutate/tool` | about 2,400 | `generate/`, `mutate/` | generators in review (#18 to #20), mutation in progress |
 | Verdict and signing commands | `verdict`, `verdict_inputs`, `baselines`, `approve`, `ratchet`, `ledger`, `verify`, `gitfacts`, ... | about 3,500 | `command/` | not started |
 | Grade driver, graph engine only | `grade*`, `graph_*`, `cells`, `product_layout`, `profiles`, `toolchain_verify`, ... | about 6,000 | `driver/` | not started |
 | Agent trajectory check | `trajectory*` | 6,181 | `trajectory/` | not started |

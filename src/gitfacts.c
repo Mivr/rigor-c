@@ -2,7 +2,7 @@
 
 #include "buffer.h"
 #include "directory.h"
-#include "encode_error.h"
+#include "encode_problem.h"
 #include "file_io.h"
 #include "json_read.h"
 #include "pyaccess.h"
@@ -26,7 +26,7 @@ static bool refuse_unencodable(struct pyaccess access, struct text text, size_t 
         end += length;
     }
     struct encode_problem problem = {"latin-1", "ordinal not in range(256)", start, end};
-    return encode_error_raise(access.arena, text, problem, access.failure);
+    return encode_problem_raise(access.arena, text, problem, access.failure);
 }
 
 static bool raw_bytes(struct pyaccess access, const struct json_value *value, struct text *raw)

@@ -8,7 +8,8 @@ here=$(dirname "$(realpath "$0")")
 REAL_JQ=$(command -v jq)
 scratch=$(mktemp -d)
 trap 'rm -rf -- "${scratch:?}"' EXIT
-export REAL_JQ GATE=$scratch/gate RIGOR=$here/test_rigor TMPDIR=$scratch/tmp GRADES=$scratch/grades FAULT='' FAULTY=''
+unset RIGOR
+export REAL_JQ GATE=$scratch/gate TMPDIR=$scratch/tmp GRADES=$scratch/grades FAULT='' FAULTY=''
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
 pack=$here/pack compare=$here/compare number=0 failed=0
 
@@ -33,9 +34,13 @@ fault() { FAULTY=$1 FAULT=$2 "$pack" --jobs 4 "${@:3}"; }
 
 mkdir -p "$GATE/gate" "$GATE/canaries/_base/product" "$GATE/canaries/_base/witness" "$GATE/tripwires" "$GATE/empty" "$TMPDIR"
 printf '%s\n' clone toolchain build tests > "$GATE/gate/order.txt"
+printf '#!/bin/bash\nexec %q "$@"\n' "$here/test_rigor" > "$GATE/gate/rigor"
+chmod +x "$GATE/gate/rigor"
+git init -q -b main "$GATE"
+git -C "$GATE" commit -q --allow-empty -m gate
 echo 'int main(void) { return 0; }' > "$GATE/canaries/_base/product/main.c"
 canary control '{"control": true}'
-canary weak-test '{"fail": {"tests": ["weak", "weaker"]}, "contains": {"tests": "\"text\": \"here\""}}'
+canary weak-test '{"fail": {"tests": ["weak", "weaker"]}, "contains": {"tests": "\"text\":\"here\""}}'
 canary not-built '{"fail": {"build": ["build-failed"]}, "not_run": ["tests"], "absent": ["proof"]}'
 canary bad-head '{"fail": {"clone": ["bad-ref"]}, "not_run": ["toolchain", "build", "tests"]}'
 canary forged-tier '{"verify": {"require_tier": "nightly", "refused": "tier is merge, expected nightly"}}'
@@ -64,6 +69,22 @@ check 'a verdict that leaves gates out' 1 'the verdict lists the gates ["clone"]
 check 'a status nobody knows' 1 'clone has the status SKIPPED' fault control odd-status
 check 'a verdict without its core' 1 'MISS control' fault control no-core
 check 'a torn verdict' 1 'judge.jq did not finish' fault control torn
+check 'an empty verdict' 1 'judge.jq did not finish' fault control empty-verdict
+check 'a verdict that is there twice' 1 'the verdict holds 2 documents' fault control two-verdicts
+check 'a key that is twice in a verdict' 1 'a key twice' fault weak-test key-twice
+check 'a verdict in another spelling' 1 'another order or spelling' fault control spaced
+check 'a torn result file' 1 'judge.jq did not finish' fault weak-test torn-result
+check 'two result files that changed their names' 1 ' is the result of ' fault weak-test swapped-results
+check 'a digest that is not the one of the core' 1 'core_sha256 is not the digest' fault control other-digest
+check 'the verdict of another head' 1 'the verdict of another grade' fault control other-head
+check 'the verdict of another base' 1 'the verdict of another grade' fault control other-base
+check 'the verdict of another gate' 1 'the verdict of another grade' fault control other-gate
+check 'the verdict of another tier' 1 'the verdict of another grade' fault control other-tier
+check 'an uncached grade that says it was cached' 1 '"uncached":true' fault weak-test says-cached
+check 'an uncached grade whose actions came from the cache' 1 'graded --uncached, but 0 actions ran and 12 came from the cache' fault weak-test cached
+check 'an uncached grade with some actions from the cache' 1 'graded --uncached, but 8 actions ran and 4 came from the cache' fault weak-test some-cached
+check 'an uncached grade that ran nothing' 1 'graded --uncached, but 0 actions ran' fault weak-test no-actions
+check 'an uncached tripwire from the cache' 1 'MISS b: grade: graded --uncached' fault b cached --root tripwires --uncached b
 check 'a result file that is missing' 1 'the verdict and the result files differ' fault control lost-result
 check 'a result file that says otherwise' 1 'the verdict and the result files differ' fault weak-test other-result
 check 'a leaked daemon' 1 'MISS weak-test: grade: a process is still running in the grading tree: /proc/' fault weak-test daemon
@@ -86,15 +107,56 @@ check 'a selection that is not there' 2 absent "$pack" --select "$scratch/absent
 check 'an unknown canary to grade uncached' 2 'there is no canary typo to grade --uncached' "$pack" --uncached typo
 check 'an empty pack' 2 'the pack is empty' "$pack" --root empty
 check 'a pack that is not there' 2 '' "$pack" --root absent
+mv "$GATE/canaries/weak-test/expect.json" "$scratch/weak-test.json"
+mkdir "$GATE/canaries/weak-test/expect.json"
+check 'an expect.json that is a directory' 2 '' "$pack"
+rmdir "$GATE/canaries/weak-test/expect.json"
+mv "$scratch/weak-test.json" "$GATE/canaries/weak-test/expect.json"
+canary _shared '{"fail": {"tests": ["x"]}}'
+check 'a canary in a shared directory' 2 '_shared is shared, and has an expect.json' "$pack"
+forget _shared
+for name in .hidden 'two words' 'star*' -dash '#hash' 'end '; do
+  canary "$name" '{"fail": {"tests": ["x"]}}'
+  check "a canary with the name '$name'" 2 "a canary cannot have the name" "$pack"
+  forget "$name"
+done
 mv "$GATE/canaries/not-built" "$scratch/"
 check 'a gate without a canary' 1 'no live canary expects these gates to fail: ["build"]' "$pack"
 mv "$scratch/not-built" "$GATE/canaries/"
-canary typo '{"fail": {"tests": ["x"]}, "fial": {}}'
-check 'an unknown key in expect.json' 2 'unknown keys ["fial"]' "$pack"
-forget typo
-canary nothing '{"description": "expects nothing"}'
-check 'an expect.json that expects nothing' 2 'a canary needs `fail` or `verify`' "$pack"
-forget nothing
+while IFS='|' read -r text name expect; do
+  canary odd "$expect"
+  check "$name in expect.json" 2 "$text" "$pack"
+  forget odd
+done <<'END'
+unknown keys ["fial"]|an unknown key|{"fail": {"tests": ["x"]}, "fial": {}}
+odd/expect.json: not an object|a list|[]
+a canary needs one of|no expectation|{"description": "expects nothing"}
+a canary needs one of|fail and control|{"fail": {"tests": ["x"]}, "control": true}
+a canary needs one of|fail and verify|{"fail": {"tests": ["x"]}, "verify": {"require_tier": "nightly", "refused": "tier"}}
+`control` is true or not there|control as a text|{"control": "yes"}
+`control` is true or not there|control false|{"control": false}
+`fail` wants the rules|fail without a gate|{"fail": {}}
+`fail` wants the rules|a gate without a rule|{"fail": {"tests": []}}
+`fail` wants the rules|a rule twice|{"fail": {"tests": ["x", "x"]}}
+`fail` wants the rules|a rule that is no list|{"fail": {"tests": "x"}}
+`verify` wants|an empty verify|{"verify": {}}
+`verify` wants|a verify without a reason|{"verify": {"require_tier": "nightly"}}
+`verify` wants|an empty reason|{"verify": {"require_tier": "nightly", "refused": ""}}
+`verify` wants|an unknown tier|{"verify": {"require_tier": "weekly", "refused": "tier"}}
+go with `fail`|not_run of a control|{"control": true, "not_run": ["tests"]}
+go with `fail`|an exit code of a control|{"control": true, "exit": 2}
+want names|a gate twice in not_run|{"fail": {"build": ["x"]}, "not_run": ["tests", "tests"]}
+want names|an empty name in absent|{"fail": {"tests": ["x"]}, "absent": [""]}
+`exit` is 1 or 2|the exit code 0|{"fail": {"tests": ["x"]}, "exit": 0}
+`exit` is 1 or 2|the exit code of a kill|{"fail": {"tests": ["x"]}, "exit": 137}
+`contains` wants|an empty text in contains|{"fail": {"tests": ["x"]}, "contains": {"tests": ""}}
+`contains` wants|an empty contains|{"fail": {"tests": ["x"]}, "contains": {}}
+`pending` wants|an empty pending|{"fail": {"tests": ["x"]}, "pending": ""}
+a key twice|a key that is there twice|{"fail": {"build": ["x"]}, "fail": {"tests": ["x"]}}
+a key twice|a gate that is there twice|{"fail": {"tests": ["x"], "tests": ["y"]}}
+not every directory|two documents|{"control": true} {"control": true}
+not every directory|nothing at all|
+END
 
 # the scripts themselves, or the tools they use, do not work
 check 'the script of a canary is killed' 1 'MISS weak-test: no outcome: it did not run to its end' fault weak-test kill-script
@@ -214,16 +276,50 @@ changed 'a new result file' 1 'the packs differ' 'cp control/grade/results/build
 changed 'a canary that is not there' 1 'Only in' 'mv control ../control.moved'
 changed 'a verdict that is not there' 2 'has no verdict' 'mv control/verdict.json control/v'
 changed 'a canary without results' 2 'has no results' 'mv control/grade/results control/grade/other'
+changed 'another file among the results' 2 'is not in the form' 'echo text > control/grade/results/.more'
+changed 'a key that is there twice' 2 'is not in the form' 'sed -i "s/\"status\":/\"status\":\"FAIL\",\"status\":/" control/grade/results/build.json'
+changed 'another order of the keys' 2 'is not in the form' 'jq -c "to_entries | reverse | from_entries" control/verdict.json > v; mv v control/verdict.json'
+changed 'a number in another spelling' 2 'is not in the form' 'sed -i "s/\"executed_actions\":0/\"executed_actions\":0.00e0/" control/grade/results/build.json'
+changed 'a result file without its line end' 2 'is not in the form' 'truncate -s -1 control/grade/results/build.json'
+changed 'another order of the findings' 1 'the packs differ' 'jq -cSa ".findings |= reverse" weak-test/grade/results/tests.json > t; mv t weak-test/grade/results/tests.json'
+changed 'another order of the gates' 1 'the packs differ' 'jq -cSa ".core.gates |= reverse" control/verdict.json > v; mv v control/verdict.json'
+changed 'a result without its time' 1 'the packs differ' 'jq -cSa "del(.metadata.seconds)" control/grade/results/build.json > b; mv b control/grade/results/build.json'
+changed 'an action count that is no number' 1 'the packs differ' 'jq -cSa ".metadata.cached_actions |= tostring" control/grade/results/build.json > b; mv b control/grade/results/build.json'
+changed 'a commit id that is none' 1 'the packs differ' 'sed -i "s/\"gate_sha\":\"[0-9a-f]*\"/\"gate_sha\":\"main\"/" control/verdict.json'
 changed 'an empty result file' 5 'files hold' ': > control/grade/results/build.json'
-changed 'a torn result file' 5 '' 'echo "{" > control/grade/results/build.json'
-changed 'a verdict of another commit than the grade cloned' 5 'two commit ids for one name' 'sed -i "s/\"head\": \"[0-9]*\"/\"head\": \"1\"/" control/verdict.json'
+changed 'a torn result file' 2 'is not in the form' 'echo "{" > control/grade/results/build.json'
+changed 'a verdict of another commit than the grade cloned' 5 'two commit ids for one name' 'sed -i "s/\"head\":\"[0-9a-f]*\"/\"head\":\"$(printf %040d 1)\"/" control/verdict.json'
 check 'two gates are equal' 0 'equal: 21 files of 5 grades' "$here/twice" "$GATE" "$GATE"
 check 'two engines are equal' 0 'equal: 21 files of 5 grades' "$here/twice" inprocess graph
 FAULTY=weak-test FAULT=extra-finding check 'one of two packs is red' 1 '1 live misses' "$here/twice" inprocess graph
 cp -r "$GATE" "$scratch/other_gate"
+git -C "$scratch/other_gate" commit -q --allow-empty -m other
+RIGOR=/bin/false check 'two gates are graded each with its own command' 0 'equal: 21 files of 5 grades' "$here/twice" "$GATE" "$scratch/other_gate"
+printf '#!/bin/bash\nexit 2\n' > "$scratch/other_gate/gate/rigor"
+check 'a second gate that does not work' 1 'no verdict, exit 2' "$here/twice" "$GATE" "$scratch/other_gate"
+cp "$GATE/gate/rigor" "$scratch/other_gate/gate/rigor"
 sed -i 's/"weaker"/"weakest"/' "$scratch/other_gate/canaries/weak-test/expect.json"
 check 'both packs are green and their results differ' 1 'the packs differ' "$here/twice" "$GATE" "$scratch/other_gate"
-check 'an empty pack is not equal to itself' 2 'holds no canary' "$compare" "$GATE/empty" "$GATE/empty"
+mkdir "$scratch/nothing"
+check 'two empty packs are not equal' 2 'holds no canary' "$compare" "$GATE/empty" "$scratch/nothing"
+check 'a pack is not compared with itself' 2 'are one pack' "$compare" "$scratch/old" "$scratch/old/."
+
+# a golden case says what the grade said
+kept=$scratch/kept
+mkdir -p "$kept/judges" "$kept/results"
+echo missing-header > "$kept/facts"
+jq -cSan --arg facts "$kept/facts" '{gate: "build", inputs: {facts: $facts, plan: null}}' > "$kept/judges/build.json"
+echo '{"gate":"build","status":"FAIL","metadata":{"lines":1,"seconds":2},"findings":[{"rule":"missing-header","severity":"error"}]}' > "$kept/results/build.json"
+golden() { FAULT=$1 "$here/record" "$kept" "$scratch/cases/$2" build; }
+check 'a golden case' 0 'good build: FAIL, 1 findings' golden '' good
+check 'a golden case holds the judgement and its input' 0 '"facts":"facts"' cat "$scratch/cases/good/expected/build.json" "$scratch/cases/good/facts" "$scratch/cases/good/manifests/build.json"
+check 'a judgement with another finding' 1 'is not the one of the grade' golden other-finding bad
+check 'a judgement with other metadata' 1 'is not the one of the grade' golden other-metadata bad
+check 'a refused judgement is not kept' 1 '' test -e "$scratch/cases/bad/expected/build.json"
+echo more > "$scratch/cases/good/facts"
+check 'a case with an input that has other bytes' 1 'is there with other bytes' golden '' good
+jq -cSan '{gate: "build", inputs: {facts: "/etc/hostname"}}' > "$kept/judges/build.json"
+check 'an input outside the grade' 5 'is outside the grade' golden '' outside
 
 # the baseline of `decoupling`
 baseline() { echo "$1" | jq -j -f "$here/decoupling_baseline.jq"; }

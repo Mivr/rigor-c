@@ -1,8 +1,9 @@
 #!/bin/bash
 # canary/record GRADE CASE GATE...: record the judgements of these gates as a golden case. GRADE is the grade of a pack kept with
 # `canary/pack --keep` (RUN/ID/grade), CASE the directory of the case (new, or one to which gates are added), RIGOR the command that judges.
-# GRADED_AT is the directory the grade was made in, when the pack was moved since. The files that the judge's manifest names are copied into the case at their paths in the grade. The judgement over the copy must say
-# what the grade's own result says, or the case is refused: its findings, and no metadata that the grade's does not have.
+# GRADED_AT is the directory the grade was made in, when the pack was moved since. The files that the judge's manifest names are copied
+# into the case at their paths in the grade. The judgement over the copy must say
+# what the grade's own result says: its findings, and no metadata that the grade's does not have. If not, no judgement is recorded.
 set -euo pipefail
 shopt -s inherit_errexit nullglob
 here=$(dirname "$(realpath "$0")")
@@ -59,7 +60,7 @@ for gate in "$@"; do
   jq -e -n --slurpfile mine "$case/expected/$gate.json" --slurpfile graded "$grade/results/$gate.json" '
     def within($big): if type != "object" then . == $big else ($big | type) == "object" and all(to_entries[]; .key as $key | .value | within($big[$key])) end;
     $mine[0].status == $graded[0].status and $mine[0].findings == $graded[0].findings and ($mine[0].metadata | within($graded[0].metadata))' > /dev/null ||
-    { echo "record: $gate: the judgement over the copy is not the one of the grade" >&2; exit 1; }
+    { rm -f -- "$case/expected/$gate.json"; echo "record: $gate: the judgement over the copy is not the one of the grade" >&2; exit 1; }
   jq -r --arg name "${case##*/}" '"\($name) \(.gate): \(.status), \(.findings | length) findings"' "$case/expected/$gate.json"
 done
 find "$case" -type d -empty -delete

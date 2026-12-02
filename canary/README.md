@@ -14,7 +14,7 @@ canary/test                                                    # what must turn 
 ```
 
 `GATE` is a checkout of the gate, and `canary/pack` runs its `gate/rigor`. That file is a Python program in the Python gate and a C program in the new
-one, and nothing else here knows the difference. `RIGOR` names another command.
+one, and nothing else here knows the difference. `RIGOR` names another command for one `pack`. `twice` ignores it when it grades two gates.
 
 | File | What it does |
 |---|---|
@@ -37,9 +37,19 @@ one, and nothing else here knows the difference. `RIGOR` names another command.
 - `judge.jq` ends with the line `judged`. A `jq` that fails or says nothing is red, not free of reasons.
 - The search for daemons left in the grading tree must find its own process. If it does not, the search is broken and the canary is red.
 - A verdict must be whole: the gates of `gate/order.txt` in their order, each with a known status, and for each gate that ran a result file with the same status.
-  `runner.py` did not check this.
+  It must name the commits, the gate and the tier that were asked for, and be canonical JSON byte for byte, so no key is there twice, with the right `core_sha256`.
+- The canary that is graded `--uncached` must have run actions, and none may have come from the cache. The gate only says so itself: the verdict's `uncached`
+  is the option it got, so the action counts of its builds are read.
+- An `expect.json` must expect something. `plan.jq` refuses one that is empty in any part, names a key twice, or has a key that would be ignored.
+
+`runner.py` checked none of the last three.
 
 `canary/test` injects each of these faults and checks that the pack turns red for that reason.
+
+## What `compare` does not see
+The time, the action counts and Buck2's stderr in `metadata` (only that they are there), the name of the scratch directory, the gate's own files in the manifest of
+`assemble`, `core_sha256`, and the commit ids, which become their names. `one` has checked the commits and the digest. Everything else in the result
+files and verdicts counts, byte for byte. What the grade prints and its other files (`judges/`, `facts/`, ...) are not compared.
 
 ## What the host needs
 bash 4.4 or newer, coreutils, diffutils, findutils, git, `ssh-keygen`, `jq` 1.7 and Perl with `prove` (package `perl` in Debian). The Python runner

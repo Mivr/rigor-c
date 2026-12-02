@@ -1,6 +1,6 @@
 #!/bin/bash
 # canary/twice A B [OPTION OF canary/pack]...: grade the pack with A and with B, and compare every result file and verdict. A and B are
-# each the checkout of a gate (the Python one and one with the C programs, say) or the name of an engine of GATE.
+# each the checkout of a gate (the Python one and one with the C programs, say), graded with its own gate/rigor, or the name of an engine of GATE.
 # Exit 0 when both packs are what they should be and their results are equal.
 set -euo pipefail
 shopt -s inherit_errexit
@@ -15,7 +15,7 @@ trap 'chmod -R u+rwX "$scratch"; rm -rf -- "${scratch:?}"' EXIT
 grade() { # grade WHICH NAME: the kept pack goes to $scratch/NAME
   local kept
   echo "== $1"
-  if [ -d "$1" ]; then GATE=$1 "$here/pack" --keep "${@:3}"; else "$here/pack" --keep --engine "$1" "${@:3}"; fi
+  if [ -d "$1" ]; then env -u RIGOR GATE="$1" "$here/pack" --keep "${@:3}"; else "$here/pack" --keep --engine "$1" "${@:3}"; fi
   kept=("$scratch"/rigor-canaries.*)
   [ "${#kept[@]}" = 1 ]
   mv "${kept[0]}" "$scratch/$2"

@@ -1,15 +1,33 @@
 # What canary/pack grades: the line `selection TEXT`, the line `uncached ID`, and `grade ID` for each canary in the order they start: the
-# controls, the uncached one, and the others, the ones that run the most gates first. The inputs are the expect.json files of the whole pack. Refuses a pack or
-# a selection that would leave something out.
+# controls, the uncached one, and the others, the ones that run the most gates first. The inputs are the expect.json files of the whole
+# pack, and `values` is how many values they hold. Refuses a pack or a selection that would leave something out, and an expect.json that
+# expects nothing or that `one` and judge.jq would not look at in full.
 def refuse: "pack: \(.)\n" | halt_error(2);
 def keys_known: ["absent", "bypass", "contains", "control", "description", "exit", "fail", "not_run", "pending", "verify"];
+def text: type == "string" and test("\\S") and (test("\n") | not);
+def names: type == "array" and . != [] and all(.[]; type == "string" and test("^\\S+$")) and length == (unique | length);
+def filled(check): type == "object" and . != {} and all(.[]; check);
+def wrong: # what is wrong with an expect.json
+  if type != "object" then "not an object"
+  elif keys - keys_known != [] then "unknown keys \(keys - keys_known)"
+  elif ([.fail, .verify, .control | select(. != null)] | length) != 1 then "a canary needs one of `fail`, `verify` and `control`"
+  elif has("control") and .control != true then "`control` is true or not there"
+  elif has("fail") and (.fail | filled(names) | not) then "`fail` wants the rules of at least one gate"
+  elif has("verify") and (.verify | filled(text) and keys == ["refused", "require_tier"] and (.require_tier | IN("merge", "nightly")) | not) then "`verify` wants `require_tier` and `refused`"
+  elif has("fail") == false and (has("not_run") or has("exit")) then "`not_run` and `exit` go with `fail`"
+  elif has("not_run") and (.not_run | . == [] or names | not) or has("absent") and (.absent | names | not) then "`not_run` and `absent` want names"
+  elif has("exit") and (.exit | IN(1, 2) | not) then "`exit` is 1 or 2"
+  elif has("contains") and (.contains | filled(text) | not) then "`contains` wants a text for each gate"
+  elif has("pending") and (.pending | text | not) then "`pending` wants a text"
+  else empty end;
 (reduce inputs as $expect ({}; .[input_filename | split("/")[-2]] += [$expect])) as $read
 | ($read | keys) as $ids | ($read | map_values(.[0])) as $pack
 | if $ids == [] then "the pack is empty" | refuse else . end
 | ($names | split("\n") | map(select(. != ""))) as $directories
 | if $ids != ($directories | sort) or any($read[]; length != 1) then "not every directory of the pack has one expect.json" | refuse else . end
-| ($pack[] | (keys - keys_known | select(. != []) | "expect.json: unknown keys \(.)" | refuse)),
-  ($pack | to_entries[] | select(.value.fail == null and .value.verify == null and .value.control != true) | "\(.key)/expect.json: a canary needs `fail` or `verify`" | refuse),
+| ($ids[] | select(test("^[A-Za-z0-9][A-Za-z0-9._-]*$") | not) | "a canary cannot have the name \(tojson)" | refuse),
+  ($pack | to_entries[] | "\(.key)/expect.json: \(.value | wrong)" | refuse),
+  (select([$read[][] | tostream | select(length == 2)] | length != $values) | "an expect.json has a key twice" | refuse),
   ( [$ids[] | select($pack[.].control == true)] as $controls
   | ($only | split("\n") | map(select(. != ""))) as $only
   | ($selection | split("\n") | map(gsub("^\\s+|\\s+$"; "") | select(. != ""))) as $listed

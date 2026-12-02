@@ -84,10 +84,14 @@ left_processes() { # the search runs in the scratch directory itself: when it do
   done <<< "$found"
 }
 
-judge() { # judge NAME VERDICT EXPECT CODE: the reasons of judge.jq, which ends with the line `judged` when it looked at everything
+judge() { # judge NAME VERDICT EXPECT CODE HEAD UNCACHED: the reasons of judge.jq, which ends with the line `judged` when it looked at everything
   local said lines status=0 results=("$work/$1/results"/*.json)
+  cmp -s <(jq -cSa . "$2" "${results[@]}" 2> /dev/null) <(cat "$2" "${results[@]}") ||
+    why "$1: the verdict or a result file is not what jq -cSa makes of it: torn, a key twice, or another order or spelling"
+  [ "$(jq -cSa .core "$2" 2> /dev/null | sha256sum)" = "$(jq -r .core_sha256 "$2" 2> /dev/null)  -" ] || why "$1: core_sha256 is not the digest of the verdict's core"
   said=$(jq -n -r -f "$here/judge.jq" --slurpfile expect "$3" --slurpfile verdict "$2" --rawfile order "$CANARY_GATE/gate/order.txt" \
-    --argjson code "$4" --arg gates "$gates" --arg tripwire "$([ "${pack##*/}" != tripwires ] || echo "$id")" "${results[@]}" < /dev/null 2>&1) || status=$?
+    --argjson code "$4" --arg base "$base" --arg head "$5" --argjson uncached "$6" --arg tier "${tier:-nightly}" --arg gate_sha "$gate_sha" \
+    --arg gates "$gates" --arg tripwire "$([ "${pack##*/}" != tripwires ] || echo "$id")" "${results[@]}" < /dev/null 2>&1) || status=$?
   mapfile -t lines <<< "$said"
   if [ "$status" = 0 ] && [ "${lines[-1]}" = judged ]; then unset 'lines[-1]'; else why "$1: judge.jq did not finish, exit $status"; fi
   for said in "${lines[@]}"; do why "$1: $said"; done
@@ -107,13 +111,14 @@ evidence() { # `contains` (text in the result file of a gate) and `absent` (file
   done <<< "$names"
 }
 
-grade() { # grade NAME HEAD VERDICT EXPECT [OPTION...]
-  local name=$1 head=$2 verdict=$3 want=$4 code=0
+grade() { # grade NAME HEAD VERDICT EXPECT [--uncached] [OPTION...]
+  local name=$1 head=$2 verdict=$3 want=$4 code=0 cold=false
   shift 4
+  [ "${1-}" != --uncached ] || cold=true
   "$CANARY_RIGOR" grade --product-repo "$repo" --base "$base" --head "$head" --product "$canary/product.toml" --task "$task" \
     --witness "$witness" "${options[@]}" "$@" --work "$work/$name" --out "$verdict" > "$work/$name.log" 2>&1 || code=$?
   left_processes "$name"
-  if [ -f "$verdict" ]; then judge "$name" "$verdict" "$want" "$code"; else why "$name: no verdict, exit $code"; fi
+  if [ -f "$verdict" ]; then judge "$name" "$verdict" "$want" "$code" "$head" "$cold"; else why "$name: no verdict, exit $code"; fi
 }
 
 verify() { # verify TIER EXIT TEXT: `rigor verify --require-tier TIER` on the signed verdict
@@ -124,9 +129,11 @@ verify() { # verify TIER EXIT TEXT: `rigor verify --require-tier TIER` on the si
 
 mkdir "$work"
 trap finish EXIT
+unset "${!GIT_@}"
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_TERMINAL_PROMPT=0 TMPDIR=$work
 export GIT_AUTHOR_NAME=canary GIT_AUTHOR_EMAIL=canary@example.invalid GIT_COMMITTER_NAME=canary GIT_COMMITTER_EMAIL=canary@example.invalid
 cd "$CANARY_GATE"
+gate_sha=$(git rev-parse HEAD)
 pending=$(jq -r '.pending // empty' "$expect")
 refused=$(jq -r '.verify.require_tier // empty' "$expect")
 if [ -f "$canary/pin.toml" ] && [ ! -f "$canary/regress.patch" ]; then

@@ -12,6 +12,10 @@ Who uses it: `selftest/canaries.sh`, `selftest/tripwires.sh`, `selftest/grade.sh
 | `--root`, `--jobs`, `--only`, `--uncached`, `--keep`, `--tier`, `--engine`, `--product-cell`, `--hist-repo` | kept, with the same names |
 | exact failing gates and rules, NOT_RUN gates, exit code, `contains`, `absent`, `verify`, `control` | kept |
 | the verdict lists every gate, and each result file agrees with it | new |
+| the verdict is of the commits, the gate and the tier that were asked for, in canonical JSON, with the digest of its core | new |
+| the `--uncached` canary ran its actions, none from the cache | new. The runner only passed the option |
+| an `expect.json` that expects nothing, in whole or in part, or has a key twice | refused. The Python accepted it |
+| a hidden directory of the pack, and a name that is not letters, digits and `._-` | refused |
 | coverage: each gate of `gate/order.txt` but `toolchain` is the expected failure of a live canary | kept |
 | a selection names only known canaries and every control | kept |
 | a directory of the pack without `expect.json` | refused. It was skipped |
@@ -36,7 +40,8 @@ Who uses it: `canaries/runner.py`, `docs/canaries.md`.
 
 ### `tools/pack_compare.py` (212): kept in `compare`, `results.jq`
 Who uses it: `tools/engine_compare.py`, `selftest/grade.sh`, `docs/grade.md`, `docs/judges.md`, `docs/trust.md`. It makes the same things equal in the same
-places. A pack in a tar file is dropped: unpack it first. A canary without results and an empty result file are refused.
+places, but the time, the action counts and the stderr must be there, and only 40 hex digits are a commit id. A pack in a tar file is dropped: unpack it
+first. A canary without results, a file that is not canonical JSON, and the comparison of a pack with itself are refused.
 
 ### `tools/engine_compare.py` (81): kept in `twice`
 Who uses it: `selftest/grade_engine.sh`, `docs/grade.md`. `twice` also compares two gates, which is the parity run.
@@ -72,7 +77,7 @@ tools/buck2 log show LOG | jq -n '[inputs | .Event.data.SpanEnd?.data.ActionExec
 | Tool | Who uses it | Now |
 |---|---|---|
 | `expected.py add` (69) | `docs/grade.md`, `docs/witness.md`, and people who update a product's test list | the first command below. It only adds, as before. A wrong id is found by the next grade (`missing-test`) |
-| `decoupling.py baseline` (112) | `docs/decoupling.md`, `docs/lessons-decoupling.md` | `jq -j -f canary/decoupling_baseline.jq WORK/results/decoupling.json` after a grade without a baseline. `--check` is `diff` with the committed file. The estimate without a build (no `--facts`) is dropped: the documentation asks for `--facts` for the file that is pinned |
+| `decoupling.py baseline` (112) | `docs/decoupling.md`, `docs/lessons-decoupling.md` | `jq -j -f canary/decoupling_baseline.jq WORK/results/decoupling.json` after a grade without a baseline. `--check` is `diff` with the committed file, whose comment names the old tool until it is written again. The estimate without a build (no `--facts`) is dropped: the documentation asks for `--facts` for the file that is pinned |
 | `witness.py from-commit` (171 with the two below) | `selftest/grade.sh`, `docs/witness.md` | the second command below |
 | `witness.py digest`, `check`, `perf.py digest`, `check` (54) | `docs/witness.md`, `docs/perf.md` | dropped. No script runs them. `rigor grade --witness` and `--perf` make the same checks at `clone` and put the digest into the verdict, in C with #40, which is open |
 
@@ -84,6 +89,10 @@ printf 'product = "P"\n\n[module."//core:core"]\norigin = "from-commit"\nwritten
 ```
 
 Each command was run beside its Python tool on kept grades: the same ids, the same baselines for six canaries, and the same bundle.
+
+### `tools/sim/fixture_to_fr.py` (184): left
+Who uses it: `docs/sim.md`, and a unit test that checks the committed output. It made `sim/inv/tests/fixtures_data.{h,c}` from two recordings of a relay board.
+The output is the fixture. The converter goes with the Python unless the board is recorded again before that.
 
 ## Where the gate calls Python, and what will be called instead
 Nothing here changes the gate. The lines are those of 64b6e93.

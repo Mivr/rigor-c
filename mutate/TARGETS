@@ -13,5 +13,5 @@ rigor_c_library(
         srcs = [name + "_main.c"],
         deps = [":mutate_lib", "//scan:scan_lib", "//src:rigor_lib"],
     )
-    for name in ["mutate_gen"]
+    for name in ["mutate_gen", "mutate_tool"]
 ]

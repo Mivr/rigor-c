@@ -1,0 +1,8 @@
+[sim]
+required = false
+target = "//p:gone"
+[sim.seeds]
+merge = 12
+nightly = 12
+[sim.soak_days]
+nightly = 30

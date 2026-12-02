@@ -19,6 +19,14 @@ bool pyaccess_raise_typed(struct pyaccess access, const char *before, const stru
     return pyaccess_raise(access, "TypeError", buffer_text(&message));
 }
 
+bool pyaccess_key_error(struct pyaccess access, const struct json_value *key)
+{
+    struct buffer message;
+    buffer_start(&message, access.arena);
+    pyrepr_value(&message, key);
+    return pyaccess_raise(access, "KeyError", buffer_text(&message));
+}
+
 bool pyaccess_key_text(struct pyaccess access, const struct json_value *container, struct text key, struct json_value **value)
 {
     if (container->kind == JSON_ARRAY) {

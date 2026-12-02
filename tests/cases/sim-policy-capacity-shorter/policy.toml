@@ -1,0 +1,12 @@
+[sim]
+required = true
+target = "//p:sim"
+[sim.seeds]
+merge = 12
+nightly = 12
+[sim.soak_days]
+nightly = 30
+[soak.capacity.pool]
+event = "x"
+bound = 3
+rate_per_day = 2

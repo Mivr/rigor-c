@@ -19,7 +19,7 @@ for group, found in (("checks", checks.of_the_judges()), ("mutants", mutants.of_
     for name, made in found.items():
         good, every = CASES.setdefault(made.case["gate"] if group == "checks" else group, ([], []))
         every.append(made)
-        if recorded[name]["runs"][0]["exit"] != 2:
+        if name in recorded and recorded[name]["runs"][0]["exit"] != 2:
             good.append(made)
 LABELS = ("//core:core", "//app:app", "//lib:lib", "gate//ctest:ctest", "gate//third_party/lvgl:lvgl", "//core:core_test", "core/a.c", "a.c", "c_binary", "c_test", "c_library",
           "read", "malloc", "pure", "adapter", "L2", "L3")
@@ -102,8 +102,9 @@ def random_mutants(world, rng):
 def random_bundle(world, rng):
     """A bundle with files changed, added, linked or taken away."""
     case, made = some_case("bundles", rng, lambda name: name.startswith(("bundle/", "witness/")))
-    runs = bundles.judged(case, made.directory)(world)
-    inside = [made.directory + "/", made.directory + ("/files/" if made.directory == "witness" else "/gen/")]
+    runs = bundles.judged(case, made.kind)(world)
+    directory, place = bundles.KINDS[made.kind][1:3]
+    inside = [directory + "/", directory + place[len("bundle"):]]
     for _ in range(rng.choice((0, 0, 1, 2))):
         name = rng.choice(inside) + rng.choice(("a", "b/c", "\udcff", "é", "core", "core/x.c", "z/y/x"))
         if os.path.lexists(world.at(name)):
@@ -153,5 +154,5 @@ def random_suppressions(world, rng):
 
 
 GROUPS = {"facts": random_case("semantic-suppressions"), "symbols": random_case("symbols"), "modes": random_case("mode-divergence"), "structure": random_case("structure"),
-          "buckfiles": random_case("buckfiles"), "policy-check": random_case("applicability"), "guards": random_guards, "suppressions": random_suppressions, "fuzz": random_case("fuzz"), "sim": random_case("sim"),
+          "buckfiles": random_case("buckfiles"), "policy-check": random_case("applicability"), "guards": random_guards, "suppressions": random_suppressions, "fuzz": random_case("fuzz"), "sim": random_case("sim"), "oracle": random_case("oracle"),
           "mutants": random_mutants, "bundles": random_bundle}

@@ -1,0 +1,18 @@
+#!/bin/bash
+# package/install GATE: put the scripts, rules, manifests, selftests and documentation of this directory into GATE, a tree of c-rigor-gate
+# at 64b6e93. It changes nothing unless GATE is exactly that tree, apart from what its .gitignore names. Nothing is committed.
+set -euo pipefail
+here=$(dirname "$(realpath "$0")")
+gate=$(realpath -- "${1:?usage: package/install GATE}")
+frozen=708ed7c270a1c96621b752bca7f30de75da3161d # git rev-parse 64b6e93^{tree}
+# an index of its own: GATE may be a checkout, a plain copy, or a directory inside another repository
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_DIR GIT_WORK_TREE=$gate
+GIT_DIR=$(mktemp -d)
+trap 'rm -rf -- "${GIT_DIR:?}"' EXIT
+cd "$gate"
+git init --quiet
+git add --all
+[ "$(git write-tree)" = "$frozen" ] || { echo "install: $gate is not the tree of c-rigor-gate 64b6e93" >&2; exit 1; }
+git apply "$here"/patches/*.patch
+xargs -d '\n' rm -- < "$here/removed.txt"
+cp -R -- "$here/files/." .

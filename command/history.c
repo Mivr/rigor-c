@@ -1,15 +1,14 @@
 #include "history.h"
 
-#include "git_objects.h"
+#include "history_frozen.h"
 #include "patch_added.h"
-#include "repo_path.h"
-#include "utf8.h"
 
 #include <stdlib.h>
 
 struct reader {
     const struct git *git;
-    const struct product_config *product;
+    struct history_layout layout;
+    struct history_frozen frozen;
     struct list wanted;
     struct history *history;
 };
@@ -84,15 +83,6 @@ static bool read_changes(struct reader *reader)
     return true;
 }
 
-static bool is_copied(struct arena *arena, const struct product_config *product, const struct layout_globs *always, const struct git_entry *entry)
-{
-    struct utf8_problem problem;
-    if (utf8_find_problem(entry->path, &problem) || repo_path_unsafe_reason(entry->path) != NULL) {
-        return false;
-    }
-    return layout_copies(arena, product, always, entry->path) && (text_is(entry->mode, "100644") || text_is(entry->mode, "100755"));
-}
-
 static struct json_value *entry_value(struct arena *arena, const struct git_entry *entry)
 {
     struct json_value *object = json_new(arena, JSON_OBJECT);
@@ -107,7 +97,6 @@ static bool read_tree(struct reader *reader)
 {
     struct arena *arena = reader->git->arena;
     struct git_entries entries;
-    struct layout_globs always = layout_always(arena);
     reader->history->tree = json_new(arena, JSON_ARRAY);
     if (!git_list_tree(reader->git, reader->history->range.head, &entries)) {
         return false;
@@ -115,7 +104,7 @@ static bool read_tree(struct reader *reader)
     for (size_t i = 0; i < entries.count; i++) {
         const struct git_entry *entry = &entries.items[i];
         json_append(arena, reader->history->tree, entry_value(arena, entry));
-        if (reader->product != NULL && is_copied(arena, reader->product, &always, entry)) {
+        if (history_layout_copies(arena, &reader->layout, entry)) {
             list_add_text(arena, &reader->wanted, entry->blob);
         }
     }
@@ -131,9 +120,29 @@ static bool read_blobs(struct reader *reader)
     return names->count == 0 || git_read_blobs(reader->git, names->items, names->count, reader->history->blobs.contents);
 }
 
-bool history_read(const struct git *git, struct git_range range, const struct product_config *product, struct history *history)
+static bool list_frozen(struct reader *reader)
 {
-    struct reader reader = {git, product, {NULL, 0, 0}, history};
+    if (reader->frozen.config == NULL) {
+        return true;
+    }
+    if (!history_frozen_list(&reader->frozen, reader->history->merge_base, &reader->layout)) {
+        return false;
+    }
+    history_frozen_want(&reader->frozen, &reader->wanted);
+    return true;
+}
+
+static bool read_frozen(struct reader *reader)
+{
+    struct history *history = reader->history;
+    history->frozen = json_new(reader->git->arena, JSON_NULL);
+    return reader->frozen.config == NULL || history_frozen_read(&reader->frozen, &history->blobs, &history->frozen);
+}
+
+bool history_read(const struct git *git, struct git_range range, struct history_scope scope, struct history *history)
+{
+    struct reader reader = {git, history_layout_of(git->arena, scope.product), {git, scope.frozen, NULL}, {NULL, 0, 0}, history};
     history->range = range;
-    return git_merge_base(git, range.base, range.head, &history->merge_base) && read_changes(&reader) && read_tree(&reader) && read_blobs(&reader);
+    return git_merge_base(git, range.base, range.head, &history->merge_base) && read_changes(&reader) && read_tree(&reader) &&
+           list_frozen(&reader) && read_blobs(&reader) && read_frozen(&reader);
 }

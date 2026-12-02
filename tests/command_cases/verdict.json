@@ -2495,33 +2495,7 @@
  },
  "sign-verdict": {
   "calls": [
-   [
-    [
-     "ssh-keygen",
-     "-Y",
-     "sign",
-     "-n",
-     "c-rigor-gate-verdict",
-     "-f",
-     "@WORK@/keys/gate",
-     "@WORK@/verdict.json"
-    ],
-    [
-     [
-      "COLUMNS",
-      "80"
-     ],
-     [
-      "LC_ALL",
-      "C"
-     ],
-     [
-      "OTHER",
-      "kept"
-     ]
-    ],
-    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-   ]
+   "COLUMNS=80 LC_ALL=C OTHER=kept ssh-keygen -Y sign -n c-rigor-gate-verdict -f @WORK@/keys/gate @WORK@/verdict.json < e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   ],
   "files": {
    "plain": "644 x",

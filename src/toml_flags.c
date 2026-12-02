@@ -1,7 +1,5 @@
 #include "toml_flags.h"
 
-#include <string.h>
-
 enum { RECURSIVE_SHIFT = 4 };
 
 void toml_flags_start(struct toml_flags *flags, struct arena *arena)
@@ -52,16 +50,12 @@ void toml_flags_set(struct toml_flags *flags, struct toml_key key, enum toml_fla
 void toml_flags_unset_all(struct toml_flags *flags, struct toml_key key)
 {
     struct json_value *node = flags->root;
-    for (size_t i = 0; i + 1 < key.count && node != NULL; i++) {
+    for (size_t i = 0; i < key.count && node != NULL; i++) {
         node = json_get(node, key.parts[i]);
     }
-    for (size_t i = 0; node != NULL && i < node->count; i++) {
-        if (text_equal(node->members[i].key, key.parts[key.count - 1])) {
-            memmove(&node->members[i], &node->members[i + 1], (node->count - i - 1) * sizeof node->members[0]);
-            node->count--;
-            json_index_forget(node);
-            return;
-        }
+    if (node != NULL) {
+        node->flags = 0;
+        json_clear(node);
     }
 }
 

@@ -32,6 +32,7 @@ import differential_perf  # noqa: E402
 import differential_structure  # noqa: E402
 import differential_suppressions  # noqa: E402
 import differential_tests  # noqa: E402
+import differential_witness  # noqa: E402
 STATUS_OK = {"query": "ok", "targets": ["//a:t"], "modes": {"release": {"exit_code": 0, "outcomes": [["//a:t", "built"]]},
                                                           "san": {"exit_code": 0, "outcomes": [["//a:t", "built"]]}}}
 TREE = [{"blob": "b" * 40, "kind": "blob", "mode": "100644", "path": "core/a.c"}]
@@ -229,6 +230,7 @@ CASES.update(differential_buckfiles.CASES)
 CASES.update(differential_suppressions.CASES)
 CASES.update(differential_structure.CASES)
 CASES.update(differential_perf.CASES)
+CASES.update(differential_witness.CASES)
 CASES.update(differential_fuzz.CASES)
 
 
@@ -319,9 +321,17 @@ def record(gate_dir, cases_dir, prefixes=()):
     return 0
 
 
+def unrecorded(names, cases_dir):
+    """The cases above that the committed directory lacks, or holds without a definition here."""
+    committed = os.path.realpath(cases_dir) == os.path.realpath(os.path.join(HERE, "cases"))
+    return sorted(set(CASES) ^ set(names)) if committed else []
+
+
 def replay(rigor, cases_dir):
-    failures = 0
     names = sorted(os.listdir(cases_dir))
+    failures = len(unrecorded(names, cases_dir))
+    for name in unrecorded(names, cases_dir):
+        print("FAIL %s is not recorded (or no longer defined)" % name)
     for name in names:
         directory = os.path.join(os.path.abspath(cases_dir), name)
         with open(os.path.join(directory, "expected.json"), encoding="utf-8") as handle:

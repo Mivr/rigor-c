@@ -1,0 +1,1 @@
+{"gate": "witness-tests", "inputs": {"approvals": "approvals.resolved.json", "expected": "expected-tests.json", "gitfacts": "nowhere", "plan": "plan.json", "policy": "policy.toml", "release": "results/release", "san": "results/san", "status": "status.json", "task": "TASK.toml", "witness": "witness"}, "schema": 1}

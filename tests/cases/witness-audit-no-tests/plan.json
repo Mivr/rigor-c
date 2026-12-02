@@ -1,0 +1,1 @@
+{"layout": {"libs": ["//core:core", "//util:util"], "binaries": [], "tests": ["//util:util_test"], "deps": {"//core:core": [], "//util:util": [], "//util:util_test": ["//util:util"]}, "external": [], "links": null, "apart": [], "sourceless": []}, "manifest_sha256": "abababababababababababababababababababababababababababababababab", "equals_head": false}

@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: witness bundle must hold exactly witness.toml and files/, found ['README', 'files', 'witness.toml']",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"witness-tests\",\"metadata\":{\"error\":\"InternalError: witness bundle must hold exactly witness.toml and files/, found ['README', 'files', 'witness.toml']\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

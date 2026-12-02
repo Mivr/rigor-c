@@ -1,0 +1,1 @@
+{"query": "ok", "targets": [], "modes": {"release": {"exit_code": 0, "outcomes": [["root//core:core_test_results", "built"], ["root//util:util_test_results", "built"]]}, "san": {"exit_code": 0, "outcomes": [["root//core:core_test_results", "built"], ["root//util:util_test_results", "built"]]}}}

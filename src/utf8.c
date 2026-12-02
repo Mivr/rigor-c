@@ -2,6 +2,10 @@
 
 #include "buffer.h"
 
+#include <string.h>
+
+enum { SURROGATE_LEAD = 0xED, SURROGATE_SECOND = 0xA0, SURROGATE_LENGTH = 3 };
+
 static const char invalid_start[] = "invalid start byte";
 static const char invalid_continuation[] = "invalid continuation byte";
 static const char unexpected_end[] = "unexpected end of data";
@@ -165,6 +169,41 @@ bool utf8_require_valid(struct arena *arena, struct text input, struct failure *
     buffer_add_string(&message, ": ");
     buffer_add_string(&message, problem.reason);
     return failure_raise(failure, "UnicodeDecodeError", buffer_text(&message));
+}
+
+static void add_surrogates(struct buffer *message, struct text input, size_t start, size_t end)
+{
+    size_t position = utf8_count_code_points(input, start);
+    size_t length = 0;
+    if (end - start > SURROGATE_LENGTH) {
+        buffer_add_string(message, "characters in position ");
+        buffer_add_unsigned(message, position);
+        buffer_add_byte(message, '-');
+        position += (end - start) / SURROGATE_LENGTH - 1;
+    } else {
+        buffer_add_string(message, "character '\\u");
+        buffer_add_hex(message, utf8_decode(input, start, &length), 4);
+        buffer_add_string(message, "' in position ");
+    }
+    buffer_add_unsigned(message, position);
+}
+
+bool utf8_require_encodable(struct arena *arena, struct text input, struct failure *failure)
+{
+    struct utf8_problem problem;
+    if (input.length == 0 || memchr(input.bytes, SURROGATE_LEAD, input.length) == NULL || !utf8_find_problem(input, &problem)) {
+        return true;
+    }
+    size_t end = problem.start;
+    while (end < input.length && byte_at(input, end) == SURROGATE_LEAD && byte_at(input, end + 1) >= SURROGATE_SECOND) {
+        end += SURROGATE_LENGTH;
+    }
+    struct buffer message;
+    buffer_start(&message, arena);
+    buffer_add_string(&message, "'utf-8' codec can't encode ");
+    add_surrogates(&message, input, problem.start, end);
+    buffer_add_string(&message, ": surrogates not allowed");
+    return failure_raise(failure, "UnicodeEncodeError", buffer_text(&message));
 }
 
 bool utf8_is_python_space(unsigned long code_point)

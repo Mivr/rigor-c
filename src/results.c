@@ -194,6 +194,16 @@ static void parse_lines(struct file_state *state, struct text data)
     }
 }
 
+void results_parse_text(struct arena *arena, const struct regex *pattern, struct text data, struct results_file *file)
+{
+    file->records.items = arena_allocate(arena, line_capacity(data) * sizeof *file->records.items);
+    file->records.count = 0;
+    file->problems = json_new(arena, JSON_ARRAY);
+    struct file_state state = {arena, pattern, file, NULL};
+    parse_lines(&state, data);
+    summary_findings(&state);
+}
+
 bool results_parse_bytes(struct arena *arena, struct text name, struct text data, struct results_file *file)
 {
     struct regex pattern;
@@ -201,12 +211,7 @@ bool results_parse_bytes(struct arena *arena, struct text name, struct text data
         return false;
     }
     file->name = name;
-    file->records.items = arena_allocate(arena, line_capacity(data) * sizeof *file->records.items);
-    file->records.count = 0;
-    file->problems = json_new(arena, JSON_ARRAY);
-    struct file_state state = {arena, &pattern, file, NULL};
-    parse_lines(&state, data);
-    summary_findings(&state);
+    results_parse_text(arena, &pattern, data, file);
     return true;
 }
 

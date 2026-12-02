@@ -36,13 +36,18 @@ void pycheck_sorted_names(struct buffer *out, struct name_list names)
 
 static bool has_substring(struct text haystack, struct text needle)
 {
-    size_t length = needle.length;
-    for (size_t i = 0; i + length <= haystack.length; i++) {
-        if (length == 0 || memcmp(haystack.bytes + i, needle.bytes, length) == 0) {
+    size_t start = 0;
+    while (needle.length > 0 && start + needle.length <= haystack.length) {
+        const char *found = memchr(haystack.bytes + start, needle.bytes[0], haystack.length - needle.length - start + 1);
+        if (found == NULL) {
+            return false;
+        }
+        if (memcmp(found, needle.bytes, needle.length) == 0) {
             return true;
         }
+        start = (size_t)(found - haystack.bytes) + 1;
     }
-    return false;
+    return needle.length == 0;
 }
 
 static bool list_has_string(const struct json_value *list, struct text key)

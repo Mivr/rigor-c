@@ -31,6 +31,7 @@ struct results_files {
 };
 
 bool results_parse_directory(struct arena *arena, const char *directory, struct results_files *files, struct failure *failure);
+void results_parse_text(struct arena *arena, const struct regex *pattern, struct text data, struct results_file *file);
 bool results_parse_bytes(struct arena *arena, struct text name, struct text data, struct results_file *file);
 struct test_records results_flatten(struct arena *arena, const struct results_files *files);
 bool results_test_id(const struct regex *pattern, const struct json_value *value);

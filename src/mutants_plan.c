@@ -108,7 +108,8 @@ struct test_index mutants_plan_test_index(struct arena *arena, const struct layo
         const struct json_value *deps = json_get(layout->deps, layout->tests.strings.items[i]);
         for (size_t j = 0; j < deps->count; j++) {
             struct test_link link = {deps->items[j]->string, layout->tests.strings.items[i]};
-            index.links[index.count++] = link;
+            index.links[index.count] = link;
+            index.count += deps->items[j]->kind == JSON_STRING ? 1 : 0;
         }
     }
     unique_links(&index);

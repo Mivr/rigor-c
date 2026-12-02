@@ -21,6 +21,7 @@ struct structure_function_ref {
 
 struct structure_node {
     struct text handle;
+    struct json_value *name;
     const struct structure_function *func;
     size_t *modules;
     size_t module_count;

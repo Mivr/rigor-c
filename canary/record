@@ -1,0 +1,66 @@
+#!/bin/bash
+# canary/record GRADE CASE GATE...: record the judgements of these gates as a golden case. GRADE is the grade of a pack kept with
+# `canary/pack --keep` (RUN/ID/grade), CASE the directory of the case (new, or one to which gates are added), RIGOR the command that judges.
+# GRADED_AT is the directory the grade was made in, when the pack was moved since. The files that the judge's manifest names are copied
+# into the case at their paths in the grade. The judgement over the copy must say
+# what the grade's own result says: its findings, and no metadata that the grade's does not have. If not, no judgement is recorded.
+set -euo pipefail
+shopt -s inherit_errexit nullglob
+here=$(dirname "$(realpath "$0")")
+gate_root=$(realpath "${GATE:-$here/..}")
+rigor=$(realpath "${RIGOR:-$gate_root/gate/rigor}")
+grade=$(realpath "$1")
+mkdir -p "$2"
+case=$(realpath "$2")
+shift 2
+lists=(ALLOWED_LABELS ALLOWED_TEST_LABELS RESERVED_PREFIXES LIFETIME_EXPORTS LIFETIME_TYPES REGISTRATION_CALLS)
+
+take() { # take FROM TO: copy a file or a directory; one that another gate of the case has copied must be the same
+  [ -e "$1" ] || return 0
+  if [ -e "$2" ]; then
+    diff -rq "$1" "$2" > /dev/null || { echo "record: $2 is there with other bytes" >&2; return 1; }
+  else
+    mkdir -p "$(dirname "$2")"
+    cp -RL --no-preserve=mode "$1" "$2"
+  fi
+}
+tree_files() { # the product files that the judge of a gate reads from the grading tree
+  case $1 in
+    decoupling) jq -r '.product_paths[]' "$2" ;;
+    structure) jq -r '.header_only[].headers[][1]' "$2" ;;
+    *) echo "record: which files of the tree does $1 read?" >&2; return 1 ;;
+  esac
+}
+
+for gate in "$@"; do
+  manifest=$grade/judges/$gate.json
+  mkdir -p "$case/manifests" "$case/expected" "$case/outputs"
+  jq -cS --arg work "${GRADED_AT:-$grade}/" '.inputs |= with_entries(
+    if .value == null then . elif .key == "third_party" then .value = "third_party"
+    elif .value | startswith($work) then .value |= ltrimstr($work) else error("\(.key) is outside the grade: \(.value)") end)' "$manifest" > "$case/manifests/$gate.json"
+  roles=$(jq -r '.inputs | to_entries[] | select(.value != null) | "\(.key) \(.value)"' "$case/manifests/$gate.json")
+  while read -r role path; do
+    case $role in
+      '') ;;
+      third_party)
+        for list in "${lists[@]}"; do
+          files=$(cd "$gate_root/third_party" && find . -type f -name "$list")
+          for file in $files; do take "$gate_root/third_party/$file" "$case/third_party/$file"; done
+        done
+        [ -d "$case/third_party" ] || { echo "record: no lists in $gate_root/third_party" >&2; exit 1; } ;;
+      tree)
+        files=$(tree_files "$gate" "$grade/judges/$gate.plan.json")
+        while read -r file; do [ -z "$file" ] || take "$grade/$path/$file" "$case/$path/$file"; done <<< "$files" ;;
+      *) take "$grade/$path" "$case/$path" ;;
+    esac
+  done <<< "$roles"
+  outputs=()
+  [ "$gate" != applicability ] || outputs=(--output "table=$case/outputs/applicability.table")
+  "$rigor" judge "$gate" --inputs "$case/manifests/$gate.json" --root "$case" --out "$case/expected/$gate.json" "${outputs[@]}" > /dev/null || [ "$?" = 1 ]
+  jq -e -n --slurpfile mine "$case/expected/$gate.json" --slurpfile graded "$grade/results/$gate.json" '
+    def within($big): if type != "object" then . == $big else ($big | type) == "object" and all(to_entries[]; .key as $key | .value | within($big[$key])) end;
+    $mine[0].status == $graded[0].status and $mine[0].findings == $graded[0].findings and ($mine[0].metadata | within($graded[0].metadata))' > /dev/null ||
+    { rm -f -- "$case/expected/$gate.json"; echo "record: $gate: the judgement over the copy is not the one of the grade" >&2; exit 1; }
+  jq -r --arg name "${case##*/}" '"\($name) \(.gate): \(.status), \(.findings | length) findings"' "$case/expected/$gate.json"
+done
+find "$case" -type d -empty -delete

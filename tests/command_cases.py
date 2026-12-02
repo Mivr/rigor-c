@@ -98,7 +98,8 @@ def observe_job(job):
 def observed(program, group, names, chosen_signers):
     """{(name, signer): outcome} of the cases, several at a time."""
     jobs = [(program, group, name, signer) for name in names for signer in chosen_signers
-            if signer == "stand-in" or not getattr(GROUPS[group][name], "stand_in_only", False)]
+            if (signer == "stand-in" or not getattr(GROUPS[group][name], "stand_in_only", False))
+            and (os.geteuid() != 0 or not getattr(GROUPS[group][name], "never_as_root", False))]
     with multiprocessing.Pool(WORKERS) as pool:
         return {job[2:]: outcome for job, outcome in zip(jobs, pool.map(observe_job, jobs, chunksize=1))}
 

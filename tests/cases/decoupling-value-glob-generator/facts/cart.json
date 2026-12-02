@@ -1,0 +1,1 @@
+{"deps": [], "kind": "c_library", "label": "//parts/cart:cart", "schema": 1, "system_libs": [], "units": [{"attributes": [], "data": [], "defined": ["cart_total"], "guards": [], "identifiers": [], "line_directives": [], "mutable": [], "name": "cart.c.o", "pragmas": [], "system_includes": [], "undefined": ["base_add"], "weak": []}]}

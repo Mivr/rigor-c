@@ -1,0 +1,7 @@
+[contract]
+may_use = 5
+[tests]
+simulation = 5
+[modules]
+frozen = ["x"]
+fake = ["y"]

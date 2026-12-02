@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: TypeError: string indices must be integers, not 'str'",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"TypeError: string indices must be integers, not 'str'\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

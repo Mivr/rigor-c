@@ -2,27 +2,6 @@
 
 #include "unicode_normal.h"
 
-#include <string.h>
-
-enum piece_kind { PIECE_NEWLINE, PIECE_RAW, PIECE_COMMENT, PIECE_OPEN, PIECE_CODE };
-
-struct lexer {
-    struct arena *arena;
-    struct clex_nfa nfa;
-    struct clex_chars chars;
-    struct clex_set state;
-    uint32_t last;
-    uint32_t *line;
-    size_t length;
-    size_t start;
-    bool started;
-    size_t capacity;
-    struct clex_refusals *found;
-};
-
-static const char marker_why[] = "a GNU line marker: only the compiler writes one";
-static const char directive_why[] = "a directive after Unicode white space or a universal character name: the compile honours it, clang -E does not";
-
 static size_t line_end(const struct clex_chars *chars, size_t index)
 {
     while (index < chars->count && chars->points[index] != '\n') {
@@ -58,220 +37,96 @@ static size_t header_end(const struct clex_chars *chars, size_t index)
     return index;
 }
 
-static bool starts_raw(const struct lexer *lexer, uint32_t point)
+static bool starts_raw(const struct clex_reader *reader, uint32_t point)
 {
     bool joined = point == '_' || point == '$' || unicode_is_alnum(point);
-    return (lexer->last == 'r' || lexer->last == 'g') && !joined && clex_has(&lexer->state, lexer->nfa.raw_end);
+    return (reader->last == 'r' || reader->last == 'g') && !joined && clex_has(&reader->state, reader->nfa->raw_end);
 }
 
-static bool starts_header(const struct lexer *lexer)
+static bool starts_header(const struct clex_reader *reader)
 {
-    return clex_has(&lexer->state, lexer->nfa.directive_end) || clex_has(&lexer->state, lexer->nfa.has_end);
+    return clex_has(&reader->state, reader->nfa->directive_end) || clex_has(&reader->state, reader->nfa->has_end);
 }
 
-static enum piece_kind comment_piece(const struct clex_chars *chars, size_t index, size_t *end)
+static enum clex_kind comment_piece(const struct clex_chars *chars, size_t index, size_t *end)
 {
     bool line = chars->points[index + 1] == '/';
     *end = line ? line_end(chars, index) : comment_end(chars, index);
-    return *end == 0 ? PIECE_OPEN : PIECE_COMMENT;
+    return *end == 0 ? CLEX_OPEN : CLEX_COMMENT;
 }
 
-static enum piece_kind code_piece(const struct lexer *lexer, size_t index, size_t *end)
+static enum clex_kind code_piece(const struct clex_reader *reader, size_t index, size_t *end)
 {
-    uint32_t point = lexer->chars.points[index];
-    if (point == '<' && starts_header(lexer)) {
-        *end = header_end(&lexer->chars, index);
+    uint32_t point = reader->chars.points[index];
+    if (point == '<' && starts_header(reader)) {
+        *end = header_end(&reader->chars, index);
     } else if (point == '"' || point == '\'') {
-        *end = literal_end(&lexer->chars, index);
+        *end = literal_end(&reader->chars, index);
+        return CLEX_LITERAL;
     }
-    return PIECE_CODE;
+    return CLEX_CODE;
 }
 
-static enum piece_kind piece(const struct lexer *lexer, size_t index, size_t *end)
+static enum clex_kind piece(const struct clex_reader *reader, size_t index, size_t *end)
 {
-    const struct clex_chars *chars = &lexer->chars;
+    const struct clex_chars *chars = &reader->chars;
     uint32_t point = chars->points[index];
     uint32_t next = index + 1 < chars->count ? chars->points[index + 1] : 0;
     *end = index + 1;
     if (point == '\n') {
-        return PIECE_NEWLINE;
+        return CLEX_NEWLINE;
     }
-    if (starts_raw(lexer, point)) {
+    if (starts_raw(reader, point)) {
         *end = line_end(chars, index);
-        return PIECE_RAW;
+        return CLEX_RAW;
     }
     if (point == '/' && (next == '/' || next == '*')) {
         return comment_piece(chars, index, end);
     }
-    return code_piece(lexer, index, end);
+    return code_piece(reader, index, end);
 }
 
-static void read_point(struct lexer *lexer, uint32_t point)
+static void read_point(struct clex_reader *reader, uint32_t point)
 {
-    lexer->line[lexer->length++] = point;
-    clex_step(&lexer->nfa, &lexer->state, point);
-    lexer->last = point;
+    clex_step(reader->nfa, &reader->state, point);
+    reader->last = point;
 }
 
-static void add_refusal(struct lexer *lexer, const char *rule, const char *why)
+static void read_piece(struct clex_reader *reader, const struct clex_piece *found)
 {
-    struct clex_refusals *found = lexer->found;
-    if (found->count == lexer->capacity) {
-        size_t capacity = lexer->capacity * 2 + 8;
-        struct clex_refusal *items = arena_allocate(lexer->arena, capacity * sizeof *items);
-        if (found->count > 0) {
-            memcpy(items, found->items, found->count * sizeof *items);
-        }
-        found->items = items;
-        lexer->capacity = capacity;
-    }
-    struct clex_refusal refusal = {lexer->start, rule, why};
-    found->items[found->count++] = refusal;
-}
-
-static size_t hash_end(const uint32_t *points, size_t count, size_t offset)
-{
-    if (offset < count && points[offset] == '#') {
-        return offset + 1;
-    }
-    return offset + 1 < count && points[offset] == '%' && points[offset + 1] == ':' ? offset + 2 : 0;
-}
-
-static bool plain_blanks(const uint32_t *points, size_t from, size_t stop)
-{
-    for (size_t i = from; i < stop; i++) {
-        if (points[i] != ' ' && points[i] != '\t' && points[i] != '\f' && points[i] != '\v') {
-            return false;
+    if (found->kind == CLEX_NEWLINE) {
+        reader->state = clex_start(reader->nfa);
+        reader->last = 0;
+    } else if (found->kind == CLEX_COMMENT || found->kind == CLEX_OPEN) {
+        read_point(reader, ' ');
+    } else {
+        for (size_t i = 0; i < found->count; i++) {
+            read_point(reader, found->points[i]);
         }
     }
-    return true;
 }
 
-static bool name_point(uint32_t point)
+void clex_open(struct clex_reader *reader, struct arena *arena, const struct clex_nfa *nfa, struct text bytes)
 {
-    return (point >= 'a' && point <= 'z') || (point >= 'A' && point <= 'Z') || (point >= '0' && point <= '9') || point == '_';
+    reader->nfa = nfa;
+    reader->chars = clex_logical_chars(arena, bytes);
+    reader->state = clex_start(nfa);
+    reader->last = 0;
+    reader->index = 0;
 }
 
-static size_t hex_escape(const uint32_t *points, size_t count, size_t offset, size_t digits)
+bool clex_next(struct clex_reader *reader, struct clex_piece *found)
 {
-    size_t found = 0;
-    while (found < digits && offset + 2 + found < count && clex_is_hex(points[offset + 2 + found])) {
-        found++;
-    }
-    return found == digits ? digits + 2 : 0;
-}
-
-static size_t braced_escape(const uint32_t *points, size_t count, size_t offset)
-{
-    if (offset + 2 >= count || points[offset + 2] != '{') {
-        return 0;
-    }
-    size_t close = offset + 3;
-    while (close < count && points[close] != '}' && points[close] != '\n') {
-        close++;
-    }
-    return close < count && points[close] == '}' ? close - offset + 1 : 0;
-}
-
-static size_t escape_length(const uint32_t *points, size_t count, size_t offset)
-{
-    uint32_t kind = offset + 1 < count && points[offset] == '\\' ? points[offset + 1] : 0;
-    size_t length = kind == 'u' ? hex_escape(points, count, offset, 4) : kind == 'U' ? hex_escape(points, count, offset, 8) : 0;
-    if (length == 0 && (kind == 'u' || kind == 'N')) {
-        length = braced_escape(points, count, offset);
-    }
-    return length;
-}
-
-size_t clex_space_end(const uint32_t *points, size_t count, size_t offset)
-{
-    while (offset < count) {
-        size_t unit = clex_is_blank(points[offset]) ? 1 : escape_length(points, count, offset);
-        if (unit == 0) {
-            return offset;
-        }
-        offset += unit;
-    }
-    return offset;
-}
-
-static void check_line(struct lexer *lexer)
-{
-    const uint32_t *points = lexer->line;
-    size_t count = lexer->length;
-    size_t before = clex_space_end(points, count, 0);
-    size_t after_hash = hash_end(points, count, before);
-    if (after_hash == 0) {
-        return;
-    }
-    size_t name = clex_space_end(points, count, after_hash);
-    if (name < count && points[name] >= '0' && points[name] <= '9') {
-        add_refusal(lexer, "line-marker", marker_why);
-    }
-    size_t name_end = name;
-    while (name_end < count && name_point(points[name_end])) {
-        name_end++;
-    }
-    size_t end = clex_space_end(points, count, name_end);
-    bool plain = plain_blanks(points, 0, before) && plain_blanks(points, after_hash, name) && plain_blanks(points, name_end, end);
-    if (!plain) {
-        add_refusal(lexer, "unicode-directive", directive_why);
-    }
-}
-
-static void finish_line(struct lexer *lexer)
-{
-    check_line(lexer);
-    lexer->length = 0;
-    lexer->started = false;
-    lexer->state = clex_start(&lexer->nfa);
-    lexer->last = 0;
-}
-
-static bool lex_piece(struct lexer *lexer, size_t index, size_t *end)
-{
-    enum piece_kind kind = piece(lexer, index, end);
-    if (!lexer->started) {
-        lexer->start = lexer->chars.lines[index];
-        lexer->started = true;
-    }
-    if (kind == PIECE_OPEN) {
-        lexer->found->open = true;
-        lexer->found->open_line = lexer->chars.lines[index];
+    if (reader->index >= reader->chars.count) {
         return false;
     }
-    if (kind == PIECE_NEWLINE) {
-        finish_line(lexer);
-    } else if (kind == PIECE_COMMENT) {
-        read_point(lexer, ' ');
-    } else {
-        for (size_t i = index; i < *end; i++) {
-            read_point(lexer, lexer->chars.points[i]);
-        }
-    }
+    size_t end = 0;
+    found->kind = piece(reader, reader->index, &end);
+    end = found->kind == CLEX_OPEN ? reader->chars.count : end;
+    found->points = reader->chars.points + reader->index;
+    found->count = end - reader->index;
+    found->line = reader->chars.lines[reader->index];
+    reader->index = end;
+    read_piece(reader, found);
     return true;
-}
-
-void clex_source_refusals(struct arena *arena, struct text bytes, struct clex_refusals *found)
-{
-    struct lexer *lexer = arena_allocate(arena, sizeof *lexer);
-    memset(lexer, 0, sizeof *lexer);
-    memset(found, 0, sizeof *found);
-    lexer->arena = arena;
-    lexer->found = found;
-    clex_build(arena, &lexer->nfa);
-    lexer->chars = clex_logical_chars(arena, bytes);
-    lexer->line = arena_allocate(arena, (lexer->chars.count + 1) * sizeof *lexer->line);
-    finish_line(lexer);
-    size_t index = 0;
-    while (index < lexer->chars.count) {
-        size_t end = index + 1;
-        if (!lex_piece(lexer, index, &end)) {
-            return;
-        }
-        index = end;
-    }
-    if (lexer->length > 0) {
-        check_line(lexer);
-    }
 }

@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"excluded\":2,\"max\":0,\"rule\":\"oracle-excluded-grew\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"excluded\":2,\"excluded_sha256\":\"7650c857a6fd47fc9e78b619246e1da650dce26877f861f421b0725f9f048b56\",\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"2a68c1c391f0f2db9d3c18f4128892f79e8a21e5e0ae7a282091193f37560fa4\",\"replayed\":0,\"steps\":5,\"traces\":2},\"status\":\"FAIL\"}\n",
+ "stdout": "oracle FAIL (1 findings)\n"
+}

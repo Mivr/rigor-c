@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: oracle: normalise row 0: needs exactly id, kind (drop-field, drop-fx, round-field), decision, reason and the keys of its kind",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: normalise row 0: needs exactly id, kind (drop-field, drop-fx, round-field), decision, reason and the keys of its kind\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

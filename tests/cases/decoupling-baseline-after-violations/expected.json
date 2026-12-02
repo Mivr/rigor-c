@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: decoupling: no facts for //lib/base:base",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"decoupling\",\"metadata\":{\"error\":\"InternalError: decoupling: no facts for //lib/base:base\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

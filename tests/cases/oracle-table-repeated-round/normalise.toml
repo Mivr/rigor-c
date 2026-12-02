@@ -1,0 +1,14 @@
+[[row]]
+id = "r1"
+kind = "round-field"
+decision = "D1"
+reason = "why"
+field = "n"
+to = 10
+[[row]]
+id = "r2"
+kind = "round-field"
+decision = "D1"
+reason = "why"
+field = "n"
+to = 5

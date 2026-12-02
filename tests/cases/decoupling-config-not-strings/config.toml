@@ -1,0 +1,2 @@
+[modules]
+contract = ["//a:b", 5]

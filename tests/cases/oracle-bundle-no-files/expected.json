@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: oracle bundle must hold exactly oracle.toml and files/, found ['oracle.toml']",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle bundle must hold exactly oracle.toml and files/, found ['oracle.toml']\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: oracle.toml is not valid UTF-8 TOML: Invalid value (at line 1, column 5)",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle.toml is not valid UTF-8 TOML: Invalid value (at line 1, column 5)\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

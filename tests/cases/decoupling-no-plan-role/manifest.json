@@ -1,0 +1,1 @@
+{"gate": "decoupling", "inputs": {"architecture": null, "baseline": null, "config": "config.toml", "facts": "facts", "gitfacts": "gitfacts", "plan": null, "tree": "tree"}, "schema": 1}

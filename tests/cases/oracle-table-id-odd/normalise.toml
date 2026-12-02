@@ -1,0 +1,6 @@
+[[row]]
+id = "a b"
+kind = "drop-field"
+decision = "D1"
+reason = "why"
+field = ""

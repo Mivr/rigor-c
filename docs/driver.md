@@ -110,7 +110,7 @@ writes the code, not at the end.
 
 ## Differences from the Python graph engine
 The comparison is `canary/twice` (#39): the pack with two gates. It lists these and hides nothing else:
-- `buckconfig_sha256`: the `file_watcher` line. `toolchain_buck_sha256`, the gate commit and the gate manifest: the gate's own files.
+- `buckconfig_sha256`: the `file_watcher` and `tools` lines. `toolchain_buck_sha256`, the gate commit and the gate manifest: the gate's own files.
 - `seconds`, `executed_actions` and `cached_actions`: the stages are cut differently. They are metadata, outside `core`.
 - `stderr_tail`. Paths inside the text of an internal error can differ too. No canary shows one so far.
 - An outage that gave `build-failed` gives exit 2.
@@ -121,7 +121,7 @@ will apply them, add the C sources, and fail when the checkout is another commit
 downloads, nothing else. Its output is the later pull request.
 
 Rules that call Python today and will call C: `facts`, `structure`, `third_party`, `catalog`, `embed`, `enum`, `sim`, `mutate`. `android`, `apk`,
-`toolchains/fetch.bzl` and `third_party/tls_peer` need the helpers of #37. The tools are compiled by the pinned toolchain as targets of the gate.
+`toolchains/fetch.bzl` and `third_party/tls_peer` need the helpers of #37. The tools are compiled by the pinned toolchain.
 The host binary is the same source, built once per gate commit. `gate/rigor` becomes a shell wrapper that builds it with the pinned Buck2 and starts it.
 
 The proof that no Python is left is a run with a `python3` that logs its caller and fails, on the host and in the actions. Event logs do not show the
@@ -135,8 +135,9 @@ command lines of farm actions, so reading them proves nothing.
 5. The pack, the tripwires, and timings against 4.5 to 4.9 s warm.
 
 ## Decisions on the open points
-1. **The C tools are targets of the gate.** The warm grade is measured with them. If they cost more than 0.3 s, the driver passes the built tools as input files,
-   like the judge binary.
-2. **`--uncached` compiles the tools too.**
+1. **The C tools are input files of a grading tree, and targets everywhere else.** The limit was 0.3 s. On the control (cold daemon, all in the farm's cache, medians
+   of 6 interleaved runs, `first` plus `later`) the Python tools took 1.99 s, the C tools as targets 2.55 s, and as files 2.11 s. The driver writes them to `grade/tools`, and
+   the generated `.buckconfig` names that package (`[rigor] tools`). `gate//native:programs` is the one target that has them all, with `rigor` itself.
+2. **`--uncached` compiles the tools too:** the driver builds `gate//native:programs` again, without the cache.
 3. **The wrapper may start a binary it built earlier** only for a cached grade, when the gate checkout is clean, the file is outside every product and work tree,
    and its sha256 equals the one recorded when it was built. An `--uncached` grade always builds it again. A dirty gate never signs, as today.

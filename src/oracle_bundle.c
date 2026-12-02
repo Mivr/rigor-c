@@ -117,6 +117,7 @@ static bool parse_manifest(struct bundle_load *load, struct toml_input input)
     if (document->count != keys.count || !pycheck_exact_keys(document, keys)) {
         return fail(run, "must have exactly the keys origin, produced_from, product, trace");
     }
+    run->product = json_get_literal(document, "product")->string;
     return produced_from(run, document) && read_traces(load, json_get_literal(document, "trace")) &&
            top_string(run, document, "product", "product must be a non-empty string") &&
            top_string(run, document, "origin", "origin must be a non-empty string");

@@ -673,6 +673,137 @@
    }
   ]
  },
+ "check-oracle-options": {
+  "calls": [],
+  "files": {},
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   },
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "oracle: FAIL (1 findings)\n  {\"reason\":\"no bundle\",\"rule\":\"oracle-bundle-missing\",\"severity\":\"error\"}\n"
+   },
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   },
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: @WORK@/none: the results directory does not exist\n",
+    "stdout": ""
+   },
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   },
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: @WORK@/policy.toml: the results directory does not exist\n",
+    "stdout": ""
+   },
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle bundle is not a directory (or is a symlink): @WORK@/linked\n",
+    "stdout": ""
+   },
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   },
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   },
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   },
+   {
+    "exit": 2,
+    "stderr": "usage: rigor oracle [-h] [--bundle BUNDLE] --results RESULTS [--policy POLICY]\n                    [--normalise NORMALISE] [--excluded EXCLUDED] [--out OUT]\nrigor oracle: error: the following arguments are required: --results\n",
+    "stdout": ""
+   },
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: FileNotFoundError: [Errno 2] No such file or directory: ''\n",
+    "stdout": ""
+   },
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle bundle: cannot stat : [Errno 2] No such file or directory: ''\n",
+    "stdout": ""
+   },
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: FileNotFoundError: [Errno 2] No such file or directory: ''\n",
+    "stdout": ""
+   },
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: FileNotFoundError: [Errno 2] No such file or directory: ''\n",
+    "stdout": ""
+   },
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: : the results directory does not exist\n",
+    "stdout": ""
+   },
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   },
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: FileNotFoundError: [Errno 2] No such file or directory: '@WORK@/none'\n",
+    "stdout": ""
+   },
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle bundle: cannot stat @WORK@/none: [Errno 2] No such file or directory: '@WORK@/none'\n",
+    "stdout": ""
+   },
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: FileNotFoundError: [Errno 2] No such file or directory: '@WORK@/none'\n",
+    "stdout": ""
+   },
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: FileNotFoundError: [Errno 2] No such file or directory: '@WORK@/none'\n",
+    "stdout": ""
+   },
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: @WORK@/none: the results directory does not exist\n",
+    "stdout": ""
+   },
+   {
+    "exit": 2,
+    "stderr": "@USAGE@\nrigor: error: unrecognized arguments: x\n",
+    "stdout": ""
+   },
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "oracle: FAIL (1 findings)\n  {\"reason\":\"no bundle\",\"rule\":\"oracle-bundle-missing\",\"severity\":\"error\"}\n"
+   },
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "oracle: FAIL (1 findings)\n  {\"reason\":\"no bundle\",\"rule\":\"oracle-bundle-missing\",\"severity\":\"error\"}\n"
+   }
+  ]
+ },
  "check-profiles": {
   "calls": [],
   "files": {
@@ -15544,6 +15675,3880 @@
     "exit": 2,
     "stderr": "rigor: internal error: InternalError: //core:core: units in one mode only: ['b.o', 'extra.o']\n",
     "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-bundle-empty": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle bundle must hold exactly oracle.toml and files/, found []\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle bundle must hold exactly oracle.toml and files/, found []\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-bundle-extra-entry": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle bundle must hold exactly oracle.toml and files/, found ['files', \\\"it's\\\", 'oracle.toml']\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle bundle must hold exactly oracle.toml and files/, found ['files', \"it's\", 'oracle.toml']\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-bundle-file": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle bundle is not a directory (or is a symlink): @WORK@/plan.json\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle bundle is not a directory (or is a symlink): @WORK@/plan.json\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-bundle-files-is-file": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle bundle: files is not a directory\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle bundle: files is not a directory\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-bundle-files-is-link": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle bundle: files is not a directory\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle bundle: files is not a directory\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-bundle-link": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle bundle is not a directory (or is a symlink): @WORK@/link\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle bundle is not a directory (or is a symlink): @WORK@/link\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-bundle-manifest-directory": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle bundle: not a regular file: @WORK@/bundle/oracle.toml\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle bundle: not a regular file: @WORK@/bundle/oracle.toml\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-bundle-manifest-link": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle bundle: cannot open @WORK@/bundle/oracle.toml: [Errno 40] Too many levels of symbolic links: '@WORK@/bundle/oracle.toml'\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle bundle: cannot open @WORK@/bundle/oracle.toml: [Errno 40] Too many levels of symbolic links: '@WORK@/bundle/oracle.toml'\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-bundle-many-differ": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: files: files and [trace] differ (unlisted: ['a.trace', 'b.trace', 'd.trace']; missing: ['v.trace', 'w.trace', 'x.trace'])\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: files: files and [trace] differ (unlisted: ['a.trace', 'b.trace', 'd.trace']; missing: ['v.trace', 'w.trace', 'x.trace'])\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-bundle-missing": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle bundle: cannot stat @WORK@/nowhere: [Errno 2] No such file or directory: '@WORK@/nowhere'\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle bundle: cannot stat @WORK@/nowhere: [Errno 2] No such file or directory: '@WORK@/nowhere'\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-bundle-no-files": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle bundle must hold exactly oracle.toml and files/, found ['oracle.toml']\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle bundle must hold exactly oracle.toml and files/, found ['oracle.toml']\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-bundle-not-required": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"989bbbcb923ef1de10d9f16f8a87d96b174e8761ca8e3ce70bde8ddbcb0a282c\",\"replayed\":1,\"steps\":3,\"traces\":1},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-oracle-bundle-not-there": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: files: files and [trace] differ (unlisted: []; missing: ['two.trace'])\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: files: files and [trace] differ (unlisted: []; missing: ['two.trace'])\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-bundle-trace-directory": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle bundle: not a regular file: @WORK@/bundle/files/one.trace\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle bundle: not a regular file: @WORK@/bundle/files/one.trace\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-bundle-trace-link": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle bundle: cannot open @WORK@/bundle/files/one.trace: [Errno 40] Too many levels of symbolic links: '@WORK@/bundle/files/one.trace'\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle bundle: cannot open @WORK@/bundle/files/one.trace: [Errno 40] Too many levels of symbolic links: '@WORK@/bundle/files/one.trace'\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-bundle-unlisted": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: files: files and [trace] differ (unlisted: ['two.trace']; missing: [])\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: files: files and [trace] differ (unlisted: ['two.trace']; missing: [])\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-drop-constants": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[\"r1\"],\"normalise_sha256\":\"963d5d4d97aede1820962f27b56cbeb3c1843fdd9d3195f78cdc9bdf14c0c768\",\"oracle_sha256\":\"024747134691c8f090b45e2ca3084fea8038fe56bc0a4acf02b5954cec6044b1\",\"replayed\":1,\"steps\":1,\"traces\":1},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-oracle-drop-effects": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[\"r1\"],\"normalise_sha256\":\"f7fd2a6c74c7a1cb1c767af44bd90c69ad411eeda8242d3ca384af52594744b0\",\"oracle_sha256\":\"b17ed31d1d9603fac7c540f1378e3d1d292d03ca9315e5fac92f54eb20a92b3c\",\"replayed\":1,\"steps\":1,\"traces\":1},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-oracle-drop-effects-line": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"byte\":25,\"line\":3,\"rule\":\"oracle-divergence\",\"severity\":\"error\",\"step\":0,\"trace\":\"one\",\"what\":\"vw\"}],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[\"r1\"],\"normalise_sha256\":\"f7fd2a6c74c7a1cb1c767af44bd90c69ad411eeda8242d3ca384af52594744b0\",\"oracle_sha256\":\"b1eff7b362e8e941ccb3458ffab3d42a1adaa42b0351062b40d7136ca437a5a2\",\"replayed\":1,\"steps\":1,\"traces\":1},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "oracle: FAIL (1 findings)\n  {\"byte\":25,\"line\":3,\"rule\":\"oracle-divergence\",\"severity\":\"error\",\"step\":0,\"trace\":\"one\",\"what\":\"vw\"}\n"
+   }
+  ]
+ },
+ "judged-oracle-drop-effects-other": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"byte\":6,\"line\":3,\"rule\":\"oracle-divergence\",\"severity\":\"error\",\"step\":0,\"trace\":\"one\",\"what\":\"vw\"}],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[\"r1\"],\"normalise_sha256\":\"f7fd2a6c74c7a1cb1c767af44bd90c69ad411eeda8242d3ca384af52594744b0\",\"oracle_sha256\":\"b17ed31d1d9603fac7c540f1378e3d1d292d03ca9315e5fac92f54eb20a92b3c\",\"replayed\":1,\"steps\":1,\"traces\":1},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "oracle: FAIL (1 findings)\n  {\"byte\":6,\"line\":3,\"rule\":\"oracle-divergence\",\"severity\":\"error\",\"step\":0,\"trace\":\"one\",\"what\":\"vw\"}\n"
+   }
+  ]
+ },
+ "judged-oracle-drop-field": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[\"r1\"],\"normalise_sha256\":\"963d5d4d97aede1820962f27b56cbeb3c1843fdd9d3195f78cdc9bdf14c0c768\",\"oracle_sha256\":\"989bbbcb923ef1de10d9f16f8a87d96b174e8761ca8e3ce70bde8ddbcb0a282c\",\"replayed\":1,\"steps\":3,\"traces\":1},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-oracle-drop-field-absent": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"byte\":31,\"line\":7,\"rule\":\"oracle-divergence\",\"severity\":\"error\",\"step\":1,\"trace\":\"one\",\"what\":\"vw\"}],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[\"r1\"],\"normalise_sha256\":\"c3604a323c91b28304271b41ce3c258743465ea9c3127b9a4c02dd98deac50fe\",\"oracle_sha256\":\"989bbbcb923ef1de10d9f16f8a87d96b174e8761ca8e3ce70bde8ddbcb0a282c\",\"replayed\":1,\"steps\":3,\"traces\":1},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "oracle: FAIL (1 findings)\n  {\"byte\":31,\"line\":7,\"rule\":\"oracle-divergence\",\"severity\":\"error\",\"step\":1,\"trace\":\"one\",\"what\":\"vw\"}\n"
+   }
+  ]
+ },
+ "judged-oracle-drop-field-kind": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"byte\":37,\"line\":5,\"rule\":\"oracle-divergence\",\"severity\":\"error\",\"step\":1,\"trace\":\"one\",\"what\":\"vw\"}],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[\"r1\"],\"normalise_sha256\":\"82ae967141edca6b7e1456d1280ebcb30b5eb0aa8bffbedcea715b1f54216b89\",\"oracle_sha256\":\"989bbbcb923ef1de10d9f16f8a87d96b174e8761ca8e3ce70bde8ddbcb0a282c\",\"replayed\":1,\"steps\":3,\"traces\":1},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "oracle: FAIL (1 findings)\n  {\"byte\":37,\"line\":5,\"rule\":\"oracle-divergence\",\"severity\":\"error\",\"step\":1,\"trace\":\"one\",\"what\":\"vw\"}\n"
+   }
+  ]
+ },
+ "judged-oracle-drop-field-missing-side": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[\"r1\"],\"normalise_sha256\":\"963d5d4d97aede1820962f27b56cbeb3c1843fdd9d3195f78cdc9bdf14c0c768\",\"oracle_sha256\":\"c3e98e4afb54b4086eae72d924f175967e12935e7fce492dbbf67f52e3fd7589\",\"replayed\":1,\"steps\":1,\"traces\":1},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-oracle-drop-field-other": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"byte\":31,\"line\":7,\"rule\":\"oracle-divergence\",\"severity\":\"error\",\"step\":1,\"trace\":\"one\",\"what\":\"vw\"}],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[\"r1\"],\"normalise_sha256\":\"963d5d4d97aede1820962f27b56cbeb3c1843fdd9d3195f78cdc9bdf14c0c768\",\"oracle_sha256\":\"989bbbcb923ef1de10d9f16f8a87d96b174e8761ca8e3ce70bde8ddbcb0a282c\",\"replayed\":1,\"steps\":3,\"traces\":1},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "oracle: FAIL (1 findings)\n  {\"byte\":31,\"line\":7,\"rule\":\"oracle-divergence\",\"severity\":\"error\",\"step\":1,\"trace\":\"one\",\"what\":\"vw\"}\n"
+   }
+  ]
+ },
+ "judged-oracle-drop-nested": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[\"r1\"],\"normalise_sha256\":\"963d5d4d97aede1820962f27b56cbeb3c1843fdd9d3195f78cdc9bdf14c0c768\",\"oracle_sha256\":\"7b978d85a928da7398f115f80763457b7b337d5cb16cb2b4381109d037db6f1f\",\"replayed\":1,\"steps\":1,\"traces\":1},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-oracle-drop-respelled": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[\"r1\"],\"normalise_sha256\":\"963d5d4d97aede1820962f27b56cbeb3c1843fdd9d3195f78cdc9bdf14c0c768\",\"oracle_sha256\":\"dc380fd4863ed56caf0754991086ef437f9343db8a20aeac85024f141d75dbac\",\"replayed\":1,\"steps\":1,\"traces\":1},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-oracle-drop-surrogate": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"UnicodeEncodeError: 'utf-8' codec can't encode character '\\\\udfff' in position 7: surrogates not allowed\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: UnicodeEncodeError: 'utf-8' codec can't encode character '\\udfff' in position 7: surrogates not allowed\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-drop-surrogate-dropped": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[\"r1\"],\"normalise_sha256\":\"963d5d4d97aede1820962f27b56cbeb3c1843fdd9d3195f78cdc9bdf14c0c768\",\"oracle_sha256\":\"b9c4c588f8e2430eb5656a4ecc788dfecb285117cf606d1040f4837db3505695\",\"replayed\":1,\"steps\":1,\"traces\":1},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-oracle-drop-surrogate-no-table": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"byte\":31,\"line\":3,\"rule\":\"oracle-divergence\",\"severity\":\"error\",\"step\":0,\"trace\":\"one\",\"what\":\"vw\"}],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"oracle_sha256\":\"d622cfb17552460bed958aede082493f1e094d4d878091c82868677a4ec97868\",\"replayed\":1,\"steps\":1,\"traces\":1},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "oracle: FAIL (1 findings)\n  {\"byte\":31,\"line\":3,\"rule\":\"oracle-divergence\",\"severity\":\"error\",\"step\":0,\"trace\":\"one\",\"what\":\"vw\"}\n"
+   }
+  ]
+ },
+ "judged-oracle-drop-surrogates-right": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"UnicodeEncodeError: 'utf-8' codec can't encode characters in position 6-7: surrogates not allowed\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: UnicodeEncodeError: 'utf-8' codec can't encode characters in position 6-7: surrogates not allowed\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-excluded": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":1,\"excluded_sha256\":\"68b8b42848f3828be88ee741d8d619e888e78803b6dd9df65af6208affb9ce56\",\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"2a68c1c391f0f2db9d3c18f4128892f79e8a21e5e0ae7a282091193f37560fa4\",\"replayed\":1,\"steps\":5,\"traces\":2},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-oracle-excluded-decision-number": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: exclude entry 1 decision: must be a non-empty string\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: exclude entry 1 decision: must be a non-empty string\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-excluded-decision-odd": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: exclude entry 0: odd decision id\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: exclude entry 0: odd decision id\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-excluded-depth-a1-493": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: excluded: may only contain [[exclude]] tables\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: excluded: may only contain [[exclude]] tables\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-excluded-depth-a1-494": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: excluded: may only contain [[exclude]] tables\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: excluded: may only contain [[exclude]] tables\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-excluded-depth-as-493": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: excluded: may only contain [[exclude]] tables\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: excluded: may only contain [[exclude]] tables\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-excluded-depth-t-328": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: excluded: may only contain [[exclude]] tables\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: excluded: may only contain [[exclude]] tables\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-excluded-depth-t-329": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: excluded: may only contain [[exclude]] tables\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: excluded: may only contain [[exclude]] tables\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-excluded-empty": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"989bbbcb923ef1de10d9f16f8a87d96b174e8761ca8e3ce70bde8ddbcb0a282c\",\"replayed\":1,\"steps\":3,\"traces\":1},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-oracle-excluded-extra-key": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: excluded: may only contain [[exclude]] tables\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: excluded: may only contain [[exclude]] tables\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-excluded-grew": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"excluded\":2,\"max\":0,\"rule\":\"oracle-excluded-grew\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"excluded\":2,\"excluded_sha256\":\"7650c857a6fd47fc9e78b619246e1da650dce26877f861f421b0725f9f048b56\",\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"2a68c1c391f0f2db9d3c18f4128892f79e8a21e5e0ae7a282091193f37560fa4\",\"replayed\":0,\"steps\":5,\"traces\":2},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "oracle: FAIL (1 findings)\n  {\"excluded\":2,\"max\":0,\"rule\":\"oracle-excluded-grew\",\"severity\":\"error\"}\n"
+   }
+  ]
+ },
+ "judged-oracle-excluded-id-empty": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: exclude entry 0 trace_id: must be a non-empty string\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: exclude entry 0 trace_id: must be a non-empty string\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-excluded-id-odd": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: exclude entry 0: bad or repeated trace id \\\"o'ne\\\"\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: exclude entry 0: bad or repeated trace id \"o'ne\"\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-excluded-id-repeated": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: exclude entry 1: bad or repeated trace id 'one'\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: exclude entry 1: bad or repeated trace id 'one'\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-excluded-missing": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"FileNotFoundError: [Errno 2] No such file or directory: '@WORK@/nowhere'\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: FileNotFoundError: [Errno 2] No such file or directory: '@WORK@/nowhere'\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-excluded-missing-key": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: exclude entry 0: needs exactly trace_id, reason and decision\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: exclude entry 0: needs exactly trace_id, reason and decision\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-excluded-number": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: exclude entry 0: needs exactly trace_id, reason and decision\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: exclude entry 0: needs exactly trace_id, reason and decision\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-excluded-reason-empty": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: exclude entry 0 reason: must be a non-empty string\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: exclude entry 0 reason: must be a non-empty string\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-excluded-table": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: excluded: may only contain [[exclude]] tables\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: excluded: may only contain [[exclude]] tables\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-excluded-toml-error": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: @WORK@/excluded.toml is not valid TOML: Invalid value (at line 1, column 5)\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: @WORK@/excluded.toml is not valid TOML: Invalid value (at line 1, column 5)\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-excluded-unknown": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: excluded: entries for traces the bundle does not hold: ['w', 'x', 'y']\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: excluded: entries for traces the bundle does not hold: ['w', 'x', 'y']\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-manifest-bad-utf8": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle.toml is not valid UTF-8 TOML: 'utf-8' codec can't decode byte 0xff in position 5: invalid start byte\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle.toml is not valid UTF-8 TOML: 'utf-8' codec can't decode byte 0xff in position 5: invalid start byte\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-manifest-big-integer": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"ValueError: Exceeds the limit (4300 digits) for integer string conversion: value has 4301 digits; use sys.set_int_max_str_digits() to increase the limit\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: ValueError: Exceeds the limit (4300 digits) for integer string conversion: value has 4301 digits; use sys.set_int_max_str_digits() to increase the limit\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-manifest-commit-empty": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: oracle.toml: produced_from must be a non-empty string\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: oracle.toml: produced_from must be a non-empty string\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-manifest-commit-number": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: oracle.toml: produced_from must be a non-empty string\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: oracle.toml: produced_from must be a non-empty string\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-manifest-commit-upper": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: oracle.toml: produced_from must be 40 lowercase hex\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: oracle.toml: produced_from must be 40 lowercase hex\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-manifest-depth-a1-493": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: oracle.toml: must have exactly the keys origin, produced_from, product, trace\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: oracle.toml: must have exactly the keys origin, produced_from, product, trace\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-manifest-depth-a1-494": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: oracle.toml: must have exactly the keys origin, produced_from, product, trace\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: oracle.toml: must have exactly the keys origin, produced_from, product, trace\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-manifest-depth-as-493": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: oracle.toml: must have exactly the keys origin, produced_from, product, trace\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: oracle.toml: must have exactly the keys origin, produced_from, product, trace\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-manifest-depth-t-328": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: oracle.toml: must have exactly the keys origin, produced_from, product, trace\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: oracle.toml: must have exactly the keys origin, produced_from, product, trace\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-manifest-depth-t-329": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: oracle.toml: must have exactly the keys origin, produced_from, product, trace\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: oracle.toml: must have exactly the keys origin, produced_from, product, trace\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-manifest-extra-key": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: oracle.toml: must have exactly the keys origin, produced_from, product, trace\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: oracle.toml: must have exactly the keys origin, produced_from, product, trace\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-manifest-missing-key": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: oracle.toml: must have exactly the keys origin, produced_from, product, trace\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: oracle.toml: must have exactly the keys origin, produced_from, product, trace\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-manifest-origin-number": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: oracle.toml: origin must be a non-empty string\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: oracle.toml: origin must be a non-empty string\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-manifest-product-empty": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: oracle.toml: product must be a non-empty string\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: oracle.toml: product must be a non-empty string\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-manifest-steps-bool": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: oracle.toml trace one steps: must be a non-negative integer\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: oracle.toml trace one steps: must be a non-negative integer\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-manifest-steps-huge": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: one: oracle.toml says 9999999999999999999999999999999999999999 steps, the file has 3\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: one: oracle.toml says 9999999999999999999999999999999999999999 steps, the file has 3\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-manifest-steps-negative": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: oracle.toml trace one steps: must be a non-negative integer\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: oracle.toml trace one steps: must be a non-negative integer\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-manifest-steps-other": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: one: oracle.toml says 4 steps, the file has 3\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: one: oracle.toml says 4 steps, the file has 3\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-manifest-toml-error": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle.toml is not valid UTF-8 TOML: Invalid value (at line 1, column 5)\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle.toml is not valid UTF-8 TOML: Invalid value (at line 1, column 5)\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-manifest-trace-empty": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: oracle.toml: [trace] must list at least one trace\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: oracle.toml: [trace] must list at least one trace\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-manifest-trace-extra": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: oracle.toml: trace one must have exactly the keys sha256, steps\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: oracle.toml: trace one must have exactly the keys sha256, steps\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-manifest-trace-number": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: oracle.toml: [trace] must list at least one trace\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: oracle.toml: [trace] must list at least one trace\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-manifest-trace-odd-id": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: oracle.toml: bad trace id \\\"o'ne\\\"\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: oracle.toml: bad trace id \"o'ne\"\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-manifest-trace-row-number": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: oracle.toml: trace one must have exactly the keys sha256, steps\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: oracle.toml: trace one must have exactly the keys sha256, steps\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-manifest-trace-sha": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: oracle.toml: trace one sha256 must be 64 lowercase hex\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: oracle.toml: trace one sha256 must be 64 lowercase hex\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-manifest-trace-sha-number": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: oracle.toml: trace one sha256 must be 64 lowercase hex\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: oracle.toml: trace one sha256 must be 64 lowercase hex\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-manifest-trace-sha-other": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: one: sha256 of the file is not the one oracle.toml lists\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: one: sha256 of the file is not the one oracle.toml lists\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-no-bundle-bad-excluded": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: excluded: may only contain [[exclude]] tables\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: excluded: may only contain [[exclude]] tables\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-no-bundle-bad-table": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: normalise: may only contain [[row]] tables\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: normalise: may only contain [[row]] tables\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-no-bundle-excluded": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"reason\":\"no bundle\",\"rule\":\"oracle-bundle-missing\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"excluded\":2,\"replayed\":0,\"steps\":0,\"traces\":0},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "oracle: FAIL (1 findings)\n  {\"reason\":\"no bundle\",\"rule\":\"oracle-bundle-missing\",\"severity\":\"error\"}\n"
+   }
+  ]
+ },
+ "judged-oracle-no-bundle-failed": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"reason\":\"no bundle\",\"rule\":\"oracle-bundle-missing\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"replayed\":0,\"steps\":0,\"traces\":0},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "oracle: FAIL (1 findings)\n  {\"reason\":\"no bundle\",\"rule\":\"oracle-bundle-missing\",\"severity\":\"error\"}\n"
+   }
+  ]
+ },
+ "judged-oracle-pass": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"989bbbcb923ef1de10d9f16f8a87d96b174e8761ca8e3ce70bde8ddbcb0a282c\",\"replayed\":1,\"steps\":3,\"traces\":1},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-oracle-plan-invalid-json": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"989bbbcb923ef1de10d9f16f8a87d96b174e8761ca8e3ce70bde8ddbcb0a282c\",\"replayed\":1,\"steps\":3,\"traces\":1},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-oracle-plan-list": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"989bbbcb923ef1de10d9f16f8a87d96b174e8761ca8e3ce70bde8ddbcb0a282c\",\"replayed\":1,\"steps\":3,\"traces\":1},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-oracle-plan-missing": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"989bbbcb923ef1de10d9f16f8a87d96b174e8761ca8e3ce70bde8ddbcb0a282c\",\"replayed\":1,\"steps\":3,\"traces\":1},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-oracle-plan-no-replay": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"989bbbcb923ef1de10d9f16f8a87d96b174e8761ca8e3ce70bde8ddbcb0a282c\",\"replayed\":1,\"steps\":3,\"traces\":1},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-oracle-plan-null": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"989bbbcb923ef1de10d9f16f8a87d96b174e8761ca8e3ce70bde8ddbcb0a282c\",\"replayed\":1,\"steps\":3,\"traces\":1},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-oracle-plan-number": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"989bbbcb923ef1de10d9f16f8a87d96b174e8761ca8e3ce70bde8ddbcb0a282c\",\"replayed\":1,\"steps\":3,\"traces\":1},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-oracle-plan-string": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"989bbbcb923ef1de10d9f16f8a87d96b174e8761ca8e3ce70bde8ddbcb0a282c\",\"replayed\":1,\"steps\":3,\"traces\":1},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-oracle-policy-bad-utf8": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: @WORK@/policy.toml is not valid TOML: 'utf-8' codec can't decode byte 0xff in position 5: invalid start byte\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: @WORK@/policy.toml is not valid TOML: 'utf-8' codec can't decode byte 0xff in position 5: invalid start byte\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-policy-big-integer": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"ValueError: Exceeds the limit (4300 digits) for integer string conversion: value has 4301 digits; use sys.set_int_max_str_digits() to increase the limit\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: ValueError: Exceeds the limit (4300 digits) for integer string conversion: value has 4301 digits; use sys.set_int_max_str_digits() to increase the limit\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-policy-depth-a1-493": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: policy: may only contain required, replayer, traces and excluded_max\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: policy: may only contain required, replayer, traces and excluded_max\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-policy-depth-a1-494": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: policy: may only contain required, replayer, traces and excluded_max\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: policy: may only contain required, replayer, traces and excluded_max\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-policy-depth-as-493": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: policy: may only contain required, replayer, traces and excluded_max\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: policy: may only contain required, replayer, traces and excluded_max\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-policy-depth-t-328": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: policy: may only contain required, replayer, traces and excluded_max\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: policy: may only contain required, replayer, traces and excluded_max\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-policy-depth-t-329": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: policy: may only contain required, replayer, traces and excluded_max\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: policy: may only contain required, replayer, traces and excluded_max\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-policy-directory": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"IsADirectoryError: [Errno 21] Is a directory: '@WORK@/bundle'\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: IsADirectoryError: [Errno 21] Is a directory: '@WORK@/bundle'\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-policy-extra-key": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: policy: may only contain required, replayer, traces and excluded_max\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: policy: may only contain required, replayer, traces and excluded_max\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-policy-max-bool": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: policy excluded_max: must be a non-negative integer\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: policy excluded_max: must be a non-negative integer\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-policy-max-huge": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: policy excluded_max: must be a non-negative integer\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: policy excluded_max: must be a non-negative integer\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-policy-max-most": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"989bbbcb923ef1de10d9f16f8a87d96b174e8761ca8e3ce70bde8ddbcb0a282c\",\"replayed\":1,\"steps\":3,\"traces\":1},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-oracle-policy-max-negative": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: policy excluded_max: must be a non-negative integer\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: policy excluded_max: must be a non-negative integer\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-policy-max-over": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: policy excluded_max: must be a non-negative integer\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: policy excluded_max: must be a non-negative integer\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-policy-missing": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"FileNotFoundError: [Errno 2] No such file or directory: '@WORK@/nowhere'\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: FileNotFoundError: [Errno 2] No such file or directory: '@WORK@/nowhere'\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-policy-replayer-empty": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"989bbbcb923ef1de10d9f16f8a87d96b174e8761ca8e3ce70bde8ddbcb0a282c\",\"replayed\":1,\"steps\":3,\"traces\":1},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-oracle-policy-replayer-number": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: policy replayer: must be a target label\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: policy replayer: must be a target label\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-policy-replayer-odd": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: policy replayer: must be a target label\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: policy replayer: must be a target label\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-policy-required-number": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: policy required: must be true or false\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: policy required: must be true or false\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-policy-toml-error": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: @WORK@/policy.toml is not valid TOML: Expected ']' at the end of a table declaration (at line 1, column 3)\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: @WORK@/policy.toml is not valid TOML: Expected ']' at the end of a table declaration (at line 1, column 3)\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-policy-traces-longest": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"oracle-bundle-missing\",\"severity\":\"error\",\"trace\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"989bbbcb923ef1de10d9f16f8a87d96b174e8761ca8e3ce70bde8ddbcb0a282c\",\"replayed\":1,\"steps\":3,\"traces\":1},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "oracle: FAIL (1 findings)\n  {\"rule\":\"oracle-bundle-missing\",\"severity\":\"error\",\"trace\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}\n"
+   }
+  ]
+ },
+ "judged-oracle-policy-traces-missing": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"oracle-bundle-missing\",\"severity\":\"error\",\"trace\":\"eins\"},{\"rule\":\"oracle-bundle-missing\",\"severity\":\"error\",\"trace\":\"zwei\"}],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"989bbbcb923ef1de10d9f16f8a87d96b174e8761ca8e3ce70bde8ddbcb0a282c\",\"replayed\":1,\"steps\":3,\"traces\":1},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "oracle: FAIL (2 findings)\n  {\"rule\":\"oracle-bundle-missing\",\"severity\":\"error\",\"trace\":\"eins\"}\n  {\"rule\":\"oracle-bundle-missing\",\"severity\":\"error\",\"trace\":\"zwei\"}\n"
+   }
+  ]
+ },
+ "judged-oracle-policy-traces-number": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: policy traces: must be a list of distinct trace ids\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: policy traces: must be a list of distinct trace ids\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-policy-traces-repeated": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: policy traces: must be a list of distinct trace ids\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: policy traces: must be a list of distinct trace ids\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-policy-traces-string": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: policy traces: must be a list of distinct trace ids\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: policy traces: must be a list of distinct trace ids\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-policy-traces-too-long": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: policy traces: must be a list of distinct trace ids\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: policy traces: must be a list of distinct trace ids\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-replay-cfg": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"byte\":57,\"line\":1,\"rule\":\"oracle-divergence\",\"severity\":\"error\",\"step\":0,\"trace\":\"one\",\"what\":\"cfg\"}],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"989bbbcb923ef1de10d9f16f8a87d96b174e8761ca8e3ce70bde8ddbcb0a282c\",\"replayed\":1,\"steps\":3,\"traces\":1},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "oracle: FAIL (1 findings)\n  {\"byte\":57,\"line\":1,\"rule\":\"oracle-divergence\",\"severity\":\"error\",\"step\":0,\"trace\":\"one\",\"what\":\"cfg\"}\n"
+   }
+  ]
+ },
+ "judged-oracle-replay-cfg-longer": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"byte\":159,\"line\":1,\"rule\":\"oracle-divergence\",\"severity\":\"error\",\"step\":0,\"trace\":\"one\",\"what\":\"cfg\"}],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"989bbbcb923ef1de10d9f16f8a87d96b174e8761ca8e3ce70bde8ddbcb0a282c\",\"replayed\":1,\"steps\":3,\"traces\":1},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "oracle: FAIL (1 findings)\n  {\"byte\":159,\"line\":1,\"rule\":\"oracle-divergence\",\"severity\":\"error\",\"step\":0,\"trace\":\"one\",\"what\":\"cfg\"}\n"
+   }
+  ]
+ },
+ "judged-oracle-replay-effect": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"byte\":46,\"line\":5,\"rule\":\"oracle-divergence\",\"severity\":\"error\",\"step\":1,\"trace\":\"one\",\"what\":\"fx\"}],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"989bbbcb923ef1de10d9f16f8a87d96b174e8761ca8e3ce70bde8ddbcb0a282c\",\"replayed\":1,\"steps\":3,\"traces\":1},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "oracle: FAIL (1 findings)\n  {\"byte\":46,\"line\":5,\"rule\":\"oracle-divergence\",\"severity\":\"error\",\"step\":1,\"trace\":\"one\",\"what\":\"fx\"}\n"
+   }
+  ]
+ },
+ "judged-oracle-replay-effect-port": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"byte\":24,\"line\":6,\"rule\":\"oracle-divergence\",\"severity\":\"error\",\"step\":1,\"trace\":\"one\",\"what\":\"fx\"}],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"989bbbcb923ef1de10d9f16f8a87d96b174e8761ca8e3ce70bde8ddbcb0a282c\",\"replayed\":1,\"steps\":3,\"traces\":1},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "oracle: FAIL (1 findings)\n  {\"byte\":24,\"line\":6,\"rule\":\"oracle-divergence\",\"severity\":\"error\",\"step\":1,\"trace\":\"one\",\"what\":\"fx\"}\n"
+   }
+  ]
+ },
+ "judged-oracle-replay-empty": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: one.trace: must be non-empty LF-terminated text without CR, at most 8388608 bytes\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: one.trace: must be non-empty LF-terminated text without CR, at most 8388608 bytes\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-replay-failed-no-replayer": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: @WORK@/results/one.trace: not the output of a replayed trace of the bundle\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: @WORK@/results/one.trace: not the output of a replayed trace of the bundle\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-replay-failed-unknown-exclusion": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: excluded: entries for traces the bundle does not hold: ['two']\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: excluded: entries for traces the bundle does not hold: ['two']\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-replay-fewer-effects": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"byte\":6,\"line\":6,\"rule\":\"oracle-divergence\",\"severity\":\"error\",\"step\":1,\"trace\":\"one\",\"what\":\"fx\"}],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"989bbbcb923ef1de10d9f16f8a87d96b174e8761ca8e3ce70bde8ddbcb0a282c\",\"replayed\":1,\"steps\":3,\"traces\":1},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "oracle: FAIL (1 findings)\n  {\"byte\":6,\"line\":6,\"rule\":\"oracle-divergence\",\"severity\":\"error\",\"step\":1,\"trace\":\"one\",\"what\":\"fx\"}\n"
+   }
+  ]
+ },
+ "judged-oracle-replay-fewer-steps": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"byte\":0,\"line\":4,\"rule\":\"oracle-divergence\",\"severity\":\"error\",\"step\":1,\"trace\":\"one\",\"what\":\"steps\"}],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"989bbbcb923ef1de10d9f16f8a87d96b174e8761ca8e3ce70bde8ddbcb0a282c\",\"replayed\":1,\"steps\":3,\"traces\":1},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "oracle: FAIL (1 findings)\n  {\"byte\":0,\"line\":4,\"rule\":\"oracle-divergence\",\"severity\":\"error\",\"step\":1,\"trace\":\"one\",\"what\":\"steps\"}\n"
+   }
+  ]
+ },
+ "judged-oracle-replay-input": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"byte\":33,\"line\":2,\"rule\":\"oracle-divergence\",\"severity\":\"error\",\"step\":0,\"trace\":\"one\",\"what\":\"in\"}],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"989bbbcb923ef1de10d9f16f8a87d96b174e8761ca8e3ce70bde8ddbcb0a282c\",\"replayed\":1,\"steps\":3,\"traces\":1},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "oracle: FAIL (1 findings)\n  {\"byte\":33,\"line\":2,\"rule\":\"oracle-divergence\",\"severity\":\"error\",\"step\":0,\"trace\":\"one\",\"what\":\"in\"}\n"
+   }
+  ]
+ },
+ "judged-oracle-replay-input-longer": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"byte\":34,\"line\":2,\"rule\":\"oracle-divergence\",\"severity\":\"error\",\"step\":0,\"trace\":\"one\",\"what\":\"in\"}],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"989bbbcb923ef1de10d9f16f8a87d96b174e8761ca8e3ce70bde8ddbcb0a282c\",\"replayed\":1,\"steps\":3,\"traces\":1},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "oracle: FAIL (1 findings)\n  {\"byte\":34,\"line\":2,\"rule\":\"oracle-divergence\",\"severity\":\"error\",\"step\":0,\"trace\":\"one\",\"what\":\"in\"}\n"
+   }
+  ]
+ },
+ "judged-oracle-replay-more-effects": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"byte\":6,\"line\":3,\"rule\":\"oracle-divergence\",\"severity\":\"error\",\"step\":0,\"trace\":\"one\",\"what\":\"vw\"}],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"989bbbcb923ef1de10d9f16f8a87d96b174e8761ca8e3ce70bde8ddbcb0a282c\",\"replayed\":1,\"steps\":3,\"traces\":1},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "oracle: FAIL (1 findings)\n  {\"byte\":6,\"line\":3,\"rule\":\"oracle-divergence\",\"severity\":\"error\",\"step\":0,\"trace\":\"one\",\"what\":\"vw\"}\n"
+   }
+  ]
+ },
+ "judged-oracle-replay-more-steps": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"byte\":0,\"line\":10,\"rule\":\"oracle-divergence\",\"severity\":\"error\",\"step\":3,\"trace\":\"one\",\"what\":\"steps\"}],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"989bbbcb923ef1de10d9f16f8a87d96b174e8761ca8e3ce70bde8ddbcb0a282c\",\"replayed\":1,\"steps\":3,\"traces\":1},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "oracle: FAIL (1 findings)\n  {\"byte\":0,\"line\":10,\"rule\":\"oracle-divergence\",\"severity\":\"error\",\"step\":3,\"trace\":\"one\",\"what\":\"steps\"}\n"
+   }
+  ]
+ },
+ "judged-oracle-replay-multibyte": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"byte\":29,\"line\":3,\"rule\":\"oracle-divergence\",\"severity\":\"error\",\"step\":0,\"trace\":\"one\",\"what\":\"vw\"}],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"1321775d5195284e4ff1dd86492a46c4ca26d6994d79fa1325902a91872dabf8\",\"replayed\":1,\"steps\":1,\"traces\":1},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "oracle: FAIL (1 findings)\n  {\"byte\":29,\"line\":3,\"rule\":\"oracle-divergence\",\"severity\":\"error\",\"step\":0,\"trace\":\"one\",\"what\":\"vw\"}\n"
+   }
+  ]
+ },
+ "judged-oracle-replay-no-steps": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"byte\":0,\"line\":2,\"rule\":\"oracle-divergence\",\"severity\":\"error\",\"step\":0,\"trace\":\"one\",\"what\":\"steps\"}],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"989bbbcb923ef1de10d9f16f8a87d96b174e8761ca8e3ce70bde8ddbcb0a282c\",\"replayed\":1,\"steps\":3,\"traces\":1},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "oracle: FAIL (1 findings)\n  {\"byte\":0,\"line\":2,\"rule\":\"oracle-divergence\",\"severity\":\"error\",\"step\":0,\"trace\":\"one\",\"what\":\"steps\"}\n"
+   }
+  ]
+ },
+ "judged-oracle-replay-odd": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: one.trace line 1: not valid JSON: Expecting value: line 1 column 1 (char 0)\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: one.trace line 1: not valid JSON: Expecting value: line 1 column 1 (char 0)\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-replay-prefix-of-effects": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"byte\":6,\"line\":4,\"rule\":\"oracle-divergence\",\"severity\":\"error\",\"step\":0,\"trace\":\"one\",\"what\":\"vw\"}],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"335574cb95e13c8650f358a5d7f09e0f1ec143a7b6c8a138e8670655980042b7\",\"replayed\":1,\"steps\":1,\"traces\":1},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "oracle: FAIL (1 findings)\n  {\"byte\":6,\"line\":4,\"rule\":\"oracle-divergence\",\"severity\":\"error\",\"step\":0,\"trace\":\"one\",\"what\":\"vw\"}\n"
+   }
+  ]
+ },
+ "judged-oracle-replay-records-after": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: one.trace: records after the ns record at line 3\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: one.trace: records after the ns record at line 3\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-replay-unsettled": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"oracle-no-settle\",\"severity\":\"error\",\"step\":1,\"trace\":\"one\"}],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"989bbbcb923ef1de10d9f16f8a87d96b174e8761ca8e3ce70bde8ddbcb0a282c\",\"replayed\":1,\"steps\":3,\"traces\":1},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "oracle: FAIL (1 findings)\n  {\"rule\":\"oracle-no-settle\",\"severity\":\"error\",\"step\":1,\"trace\":\"one\"}\n"
+   }
+  ]
+ },
+ "judged-oracle-replay-unsettled-extra-step": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"byte\":0,\"line\":10,\"rule\":\"oracle-divergence\",\"severity\":\"error\",\"step\":3,\"trace\":\"one\",\"what\":\"steps\"}],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"989bbbcb923ef1de10d9f16f8a87d96b174e8761ca8e3ce70bde8ddbcb0a282c\",\"replayed\":1,\"steps\":3,\"traces\":1},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "oracle: FAIL (1 findings)\n  {\"byte\":0,\"line\":10,\"rule\":\"oracle-divergence\",\"severity\":\"error\",\"step\":3,\"trace\":\"one\",\"what\":\"steps\"}\n"
+   }
+  ]
+ },
+ "judged-oracle-replay-unsettled-first": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"oracle-no-settle\",\"severity\":\"error\",\"step\":0,\"trace\":\"one\"}],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"989bbbcb923ef1de10d9f16f8a87d96b174e8761ca8e3ce70bde8ddbcb0a282c\",\"replayed\":1,\"steps\":3,\"traces\":1},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "oracle: FAIL (1 findings)\n  {\"rule\":\"oracle-no-settle\",\"severity\":\"error\",\"step\":0,\"trace\":\"one\"}\n"
+   }
+  ]
+ },
+ "judged-oracle-replay-unsettled-other-input": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"oracle-no-settle\",\"severity\":\"error\",\"step\":0,\"trace\":\"one\"}],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"989bbbcb923ef1de10d9f16f8a87d96b174e8761ca8e3ce70bde8ddbcb0a282c\",\"replayed\":1,\"steps\":3,\"traces\":1},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "oracle: FAIL (1 findings)\n  {\"rule\":\"oracle-no-settle\",\"severity\":\"error\",\"step\":0,\"trace\":\"one\"}\n"
+   }
+  ]
+ },
+ "judged-oracle-replay-unsettled-spaced": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: one.trace line 3: not a vw record at the time of its input\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: one.trace line 3: not a vw record at the time of its input\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-replay-unsettled-time": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: one.trace line 3: not a vw record at the time of its input\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: one.trace line 3: not a vw record at the time of its input\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-replay-view": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"byte\":46,\"line\":3,\"rule\":\"oracle-divergence\",\"severity\":\"error\",\"step\":0,\"trace\":\"one\",\"what\":\"vw\"}],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"989bbbcb923ef1de10d9f16f8a87d96b174e8761ca8e3ce70bde8ddbcb0a282c\",\"replayed\":1,\"steps\":3,\"traces\":1},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "oracle: FAIL (1 findings)\n  {\"byte\":46,\"line\":3,\"rule\":\"oracle-divergence\",\"severity\":\"error\",\"step\":0,\"trace\":\"one\",\"what\":\"vw\"}\n"
+   }
+  ]
+ },
+ "judged-oracle-replay-view-key-order": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"byte\":22,\"line\":3,\"rule\":\"oracle-divergence\",\"severity\":\"error\",\"step\":0,\"trace\":\"one\",\"what\":\"vw\"}],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"989bbbcb923ef1de10d9f16f8a87d96b174e8761ca8e3ce70bde8ddbcb0a282c\",\"replayed\":1,\"steps\":3,\"traces\":1},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "oracle: FAIL (1 findings)\n  {\"byte\":22,\"line\":3,\"rule\":\"oracle-divergence\",\"severity\":\"error\",\"step\":0,\"trace\":\"one\",\"what\":\"vw\"}\n"
+   }
+  ]
+ },
+ "judged-oracle-results-directory": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: @WORK@/results/one.trace: not the output of a replayed trace of the bundle\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: @WORK@/results/one.trace: not the output of a replayed trace of the bundle\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-results-empty": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"expected\":1,\"replayed\":0,\"rule\":\"oracle-count-short\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"989bbbcb923ef1de10d9f16f8a87d96b174e8761ca8e3ce70bde8ddbcb0a282c\",\"replayed\":0,\"steps\":3,\"traces\":1},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "oracle: FAIL (1 findings)\n  {\"expected\":1,\"replayed\":0,\"rule\":\"oracle-count-short\",\"severity\":\"error\"}\n"
+   }
+  ]
+ },
+ "judged-oracle-results-excluded-trace": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: @WORK@/results/one.trace: not the output of a replayed trace of the bundle\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: @WORK@/results/one.trace: not the output of a replayed trace of the bundle\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-results-file": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: @WORK@/plan.json: the results directory does not exist\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: @WORK@/plan.json: the results directory does not exist\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-results-link": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: @WORK@/results/one.trace: not the output of a replayed trace of the bundle\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: @WORK@/results/one.trace: not the output of a replayed trace of the bundle\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-results-missing": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: @WORK@/nowhere: the results directory does not exist\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: @WORK@/nowhere: the results directory does not exist\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-results-no-name": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: @WORK@/results/.trace: not the output of a replayed trace of the bundle\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: @WORK@/results/.trace: not the output of a replayed trace of the bundle\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-results-one-of-two": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"expected\":2,\"replayed\":1,\"rule\":\"oracle-count-short\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"2a68c1c391f0f2db9d3c18f4128892f79e8a21e5e0ae7a282091193f37560fa4\",\"replayed\":1,\"steps\":5,\"traces\":2},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "oracle: FAIL (1 findings)\n  {\"expected\":2,\"replayed\":1,\"rule\":\"oracle-count-short\",\"severity\":\"error\"}\n"
+   }
+  ]
+ },
+ "judged-oracle-results-order": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: one.trace line 1: not valid JSON: Expecting value: line 1 column 1 (char 0)\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: one.trace line 1: not valid JSON: Expecting value: line 1 column 1 (char 0)\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-results-other-name": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: @WORK@/results/one.txt: not the output of a replayed trace of the bundle\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: @WORK@/results/one.txt: not the output of a replayed trace of the bundle\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-results-suffix-order": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"oracle-bundle-missing\",\"severity\":\"error\",\"trace\":\"b\"}],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"77021f605e00b8557b7c30678cb9f4579fd65ee40a33527a3003250c2489a976\",\"replayed\":4,\"steps\":12,\"traces\":4},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "oracle: FAIL (1 findings)\n  {\"rule\":\"oracle-bundle-missing\",\"severity\":\"error\",\"trace\":\"b\"}\n"
+   }
+  ]
+ },
+ "judged-oracle-results-unknown-trace": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: @WORK@/results/zwei.trace: not the output of a replayed trace of the bundle\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: @WORK@/results/zwei.trace: not the output of a replayed trace of the bundle\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-round": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[\"r1\"],\"normalise_sha256\":\"a21eccbbedb67fea07fa1534266149caf211ee08e7b9d858a704cda80acd4001\",\"oracle_sha256\":\"957b1c1f6245e56cf6724bc74f63dc7c30a4210f4ad7e6603335ab5ec8833037\",\"replayed\":1,\"steps\":1,\"traces\":1},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-oracle-round-and-drop": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[\"r1\",\"r2\"],\"normalise_sha256\":\"54403495bc32ac59d709da8d7d2cc6d722970983bdf076efe4c0dc262bebbcc5\",\"oracle_sha256\":\"7e0279e385b9ef9e7344da8e1a01892572dcfeb616e04c14f83ee3c200acbe5b\",\"replayed\":1,\"steps\":1,\"traces\":1},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-oracle-round-at-64-bits": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"byte\":25,\"line\":3,\"rule\":\"oracle-divergence\",\"severity\":\"error\",\"step\":0,\"trace\":\"one\",\"what\":\"vw\"}],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[\"r1\"],\"normalise_sha256\":\"a21eccbbedb67fea07fa1534266149caf211ee08e7b9d858a704cda80acd4001\",\"oracle_sha256\":\"44567b41f4840258a572754f1460c15740c6b7d236983b4d91675642842c84d8\",\"replayed\":1,\"steps\":1,\"traces\":1},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "oracle: FAIL (1 findings)\n  {\"byte\":25,\"line\":3,\"rule\":\"oracle-divergence\",\"severity\":\"error\",\"step\":0,\"trace\":\"one\",\"what\":\"vw\"}\n"
+   }
+  ]
+ },
+ "judged-oracle-round-bool": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"byte\":25,\"line\":3,\"rule\":\"oracle-divergence\",\"severity\":\"error\",\"step\":0,\"trace\":\"one\",\"what\":\"vw\"}],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[\"r1\"],\"normalise_sha256\":\"a21eccbbedb67fea07fa1534266149caf211ee08e7b9d858a704cda80acd4001\",\"oracle_sha256\":\"5adcbf7606ac3f491d790b463231b07519b09f1ca95eef5fba3ce092b6212a3e\",\"replayed\":1,\"steps\":1,\"traces\":1},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "oracle: FAIL (1 findings)\n  {\"byte\":25,\"line\":3,\"rule\":\"oracle-divergence\",\"severity\":\"error\",\"step\":0,\"trace\":\"one\",\"what\":\"vw\"}\n"
+   }
+  ]
+ },
+ "judged-oracle-round-differs": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"byte\":25,\"line\":3,\"rule\":\"oracle-divergence\",\"severity\":\"error\",\"step\":0,\"trace\":\"one\",\"what\":\"vw\"}],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[\"r1\"],\"normalise_sha256\":\"a21eccbbedb67fea07fa1534266149caf211ee08e7b9d858a704cda80acd4001\",\"oracle_sha256\":\"e2a1d8c10bbf9fc41a50e1f53d20c5dc874fecac63d97960b51df61b9f7e2d6f\",\"replayed\":1,\"steps\":1,\"traces\":1},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "oracle: FAIL (1 findings)\n  {\"byte\":25,\"line\":3,\"rule\":\"oracle-divergence\",\"severity\":\"error\",\"step\":0,\"trace\":\"one\",\"what\":\"vw\"}\n"
+   }
+  ]
+ },
+ "judged-oracle-round-effect": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[\"r1\"],\"normalise_sha256\":\"a21eccbbedb67fea07fa1534266149caf211ee08e7b9d858a704cda80acd4001\",\"oracle_sha256\":\"1eb6cb7aa4c0572a7a5d6c7a4134f5b4917bb3f05455618cad3cfe89be0352e3\",\"replayed\":1,\"steps\":1,\"traces\":1},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-oracle-round-float": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"byte\":26,\"line\":3,\"rule\":\"oracle-divergence\",\"severity\":\"error\",\"step\":0,\"trace\":\"one\",\"what\":\"vw\"}],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[\"r1\"],\"normalise_sha256\":\"a21eccbbedb67fea07fa1534266149caf211ee08e7b9d858a704cda80acd4001\",\"oracle_sha256\":\"8b6c78b822a53f103d93091aa6f0dea95d47e41cd327d1037276b2c2741bd95e\",\"replayed\":1,\"steps\":1,\"traces\":1},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "oracle: FAIL (1 findings)\n  {\"byte\":26,\"line\":3,\"rule\":\"oracle-divergence\",\"severity\":\"error\",\"step\":0,\"trace\":\"one\",\"what\":\"vw\"}\n"
+   }
+  ]
+ },
+ "judged-oracle-round-huge": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"byte\":56,\"line\":3,\"rule\":\"oracle-divergence\",\"severity\":\"error\",\"step\":0,\"trace\":\"one\",\"what\":\"vw\"}],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[\"r1\"],\"normalise_sha256\":\"51dfced24ed44a71cd8bb643f5afacb5709d49cf75a09feca13bed4952235581\",\"oracle_sha256\":\"feea1ba7aae99cc2ef6cb4e81e63b284c8b2909cb10d40fb75490462ebcca96c\",\"replayed\":1,\"steps\":1,\"traces\":1},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "oracle: FAIL (1 findings)\n  {\"byte\":56,\"line\":3,\"rule\":\"oracle-divergence\",\"severity\":\"error\",\"step\":0,\"trace\":\"one\",\"what\":\"vw\"}\n"
+   }
+  ]
+ },
+ "judged-oracle-round-huge-negative": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[\"r1\"],\"normalise_sha256\":\"c884cc5552fdf18ea6fd2e0c0f9bfda095d41d774f5f235fc60cb718e0a83038\",\"oracle_sha256\":\"1cb5c4602e200265e5a2d0f09d4b21d19a208689b4d3e2a569a50863509d4613\",\"replayed\":1,\"steps\":1,\"traces\":1},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-oracle-round-most-digits": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[\"r1\"],\"normalise_sha256\":\"a21eccbbedb67fea07fa1534266149caf211ee08e7b9d858a704cda80acd4001\",\"oracle_sha256\":\"9bfed7e671b27c8e677f5e25a5a698013dd449fb95823a53665e389a4d475574\",\"replayed\":1,\"steps\":1,\"traces\":1},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-oracle-round-other-types": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[\"r1\"],\"normalise_sha256\":\"a21eccbbedb67fea07fa1534266149caf211ee08e7b9d858a704cda80acd4001\",\"oracle_sha256\":\"0e3f1ba42a5381a9f8c97f0c317641b3a499477319c710d65883720aa48faedc\",\"replayed\":1,\"steps\":1,\"traces\":1},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-oracle-round-time": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[\"r1\"],\"normalise_sha256\":\"652e2362feb0fd63278a6ddb9f9c079e7c970916c51ba6b85a121c915bcc0703\",\"oracle_sha256\":\"1eb6cb7aa4c0572a7a5d6c7a4134f5b4917bb3f05455618cad3cfe89be0352e3\",\"replayed\":1,\"steps\":1,\"traces\":1},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-oracle-round-too-many-digits": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"ValueError: Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: ValueError: Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-round-zero": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[\"r1\"],\"normalise_sha256\":\"a21eccbbedb67fea07fa1534266149caf211ee08e7b9d858a704cda80acd4001\",\"oracle_sha256\":\"28708e4ed034989eab6e801d544173c48afc6ad699faf2c0ae400823595d4e74\",\"replayed\":1,\"steps\":1,\"traces\":1},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-oracle-table-big-integer": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"ValueError: Exceeds the limit (4300 digits) for integer string conversion: value has 4301 digits; use sys.set_int_max_str_digits() to increase the limit\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: ValueError: Exceeds the limit (4300 digits) for integer string conversion: value has 4301 digits; use sys.set_int_max_str_digits() to increase the limit\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-table-decision-number": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: normalise row 0 decision: must be a non-empty string\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: normalise row 0 decision: must be a non-empty string\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-table-decision-odd": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: normalise row 1: odd id or decision\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: normalise row 1: odd id or decision\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-table-depth-a1-493": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: normalise: may only contain [[row]] tables\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: normalise: may only contain [[row]] tables\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-table-depth-a1-494": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: normalise: may only contain [[row]] tables\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: normalise: may only contain [[row]] tables\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-table-depth-as-493": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: normalise: may only contain [[row]] tables\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: normalise: may only contain [[row]] tables\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-table-depth-t-328": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: normalise: may only contain [[row]] tables\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: normalise: may only contain [[row]] tables\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-table-depth-t-329": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: normalise: may only contain [[row]] tables\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: normalise: may only contain [[row]] tables\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-table-empty": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"oracle_sha256\":\"989bbbcb923ef1de10d9f16f8a87d96b174e8761ca8e3ce70bde8ddbcb0a282c\",\"replayed\":1,\"steps\":3,\"traces\":1},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-oracle-table-extra-key": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: normalise: may only contain [[row]] tables\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: normalise: may only contain [[row]] tables\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-table-field-empty": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: normalise row 0 field: must be a non-empty string\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: normalise row 0 field: must be a non-empty string\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-table-field-number": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: normalise row 0 field: must be a non-empty string\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: normalise row 0 field: must be a non-empty string\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-table-id-empty": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: normalise row 0 id: must be a non-empty string\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: normalise row 0 id: must be a non-empty string\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-table-id-odd": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: normalise row 0: odd id or decision\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: normalise row 0: odd id or decision\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-table-kind-list": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"TypeError: unhashable type: 'list'\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: TypeError: unhashable type: 'list'\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-table-kind-missing": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: normalise row 0: needs exactly id, kind (drop-field, drop-fx, round-field), decision, reason and the keys of its kind\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: normalise row 0: needs exactly id, kind (drop-field, drop-fx, round-field), decision, reason and the keys of its kind\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-table-kind-number": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: normalise row 0: needs exactly id, kind (drop-field, drop-fx, round-field), decision, reason and the keys of its kind\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: normalise row 0: needs exactly id, kind (drop-field, drop-fx, round-field), decision, reason and the keys of its kind\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-table-kind-table": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"TypeError: unhashable type: 'dict'\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: TypeError: unhashable type: 'dict'\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-table-kind-unknown": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: normalise row 0: needs exactly id, kind (drop-field, drop-fx, round-field), decision, reason and the keys of its kind\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: normalise row 0: needs exactly id, kind (drop-field, drop-fx, round-field), decision, reason and the keys of its kind\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-table-late-error": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: normalise row 2: needs exactly id, kind (drop-field, drop-fx, round-field), decision, reason and the keys of its kind\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: normalise row 2: needs exactly id, kind (drop-field, drop-fx, round-field), decision, reason and the keys of its kind\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-table-missing": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"FileNotFoundError: [Errno 2] No such file or directory: '@WORK@/nowhere'\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: FileNotFoundError: [Errno 2] No such file or directory: '@WORK@/nowhere'\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-table-more-keys": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: normalise row 0: needs exactly id, kind (drop-field, drop-fx, round-field), decision, reason and the keys of its kind\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: normalise row 0: needs exactly id, kind (drop-field, drop-fx, round-field), decision, reason and the keys of its kind\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-table-other-key": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: normalise row 0: needs exactly id, kind (drop-field, drop-fx, round-field), decision, reason and the keys of its kind\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: normalise row 0: needs exactly id, kind (drop-field, drop-fx, round-field), decision, reason and the keys of its kind\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-table-port-list": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: normalise row 0: port must be one of ['opener.open', 'store.save', 'store.load', 'audit.append', 'codes.role_of', 'coils.read', 'volume.free_mb', 'sync.note']\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: normalise row 0: port must be one of ['opener.open', 'store.save', 'store.load', 'audit.append', 'codes.role_of', 'coils.read', 'volume.free_mb', 'sync.note']\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-table-port-unknown": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: normalise row 0: port must be one of ['opener.open', 'store.save', 'store.load', 'audit.append', 'codes.role_of', 'coils.read', 'volume.free_mb', 'sync.note']\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: normalise row 0: port must be one of ['opener.open', 'store.save', 'store.load', 'audit.append', 'codes.role_of', 'coils.read', 'volume.free_mb', 'sync.note']\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-table-reason-empty": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: normalise row 0 reason: must be a non-empty string\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: normalise row 0 reason: must be a non-empty string\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-table-repeated-field": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: normalise: two rows for the same field or port\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: normalise: two rows for the same field or port\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-table-repeated-id": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: normalise: row ids must be distinct\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: normalise: row ids must be distinct\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-table-repeated-port": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: normalise: two rows for the same field or port\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: normalise: two rows for the same field or port\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-table-repeated-round": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: normalise: two rows for the same field or port\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: normalise: two rows for the same field or port\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-table-row-number": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: normalise row 0: needs exactly id, kind (drop-field, drop-fx, round-field), decision, reason and the keys of its kind\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: normalise row 0: needs exactly id, kind (drop-field, drop-fx, round-field), decision, reason and the keys of its kind\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-table-row-table": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: normalise: may only contain [[row]] tables\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: normalise: may only contain [[row]] tables\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-table-to-bool": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: normalise row 0: to must be an integer of at least 2\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: normalise row 0: to must be an integer of at least 2\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-table-to-one": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: normalise row 0: to must be an integer of at least 2\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: normalise row 0: to must be an integer of at least 2\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-table-to-over": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: normalise row 0: to must be an integer of at least 2\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: normalise row 0: to must be an integer of at least 2\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-table-toml-error": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: @WORK@/normalise.toml is not valid TOML: Invalid value (at line 1, column 5)\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: @WORK@/normalise.toml is not valid TOML: Invalid value (at line 1, column 5)\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-task-depth-a1-493": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"989bbbcb923ef1de10d9f16f8a87d96b174e8761ca8e3ce70bde8ddbcb0a282c\",\"replayed\":1,\"steps\":3,\"traces\":1},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-oracle-task-depth-a1-494": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"989bbbcb923ef1de10d9f16f8a87d96b174e8761ca8e3ce70bde8ddbcb0a282c\",\"replayed\":1,\"steps\":3,\"traces\":1},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-oracle-task-depth-as-493": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"989bbbcb923ef1de10d9f16f8a87d96b174e8761ca8e3ce70bde8ddbcb0a282c\",\"replayed\":1,\"steps\":3,\"traces\":1},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-oracle-task-depth-as-494": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"989bbbcb923ef1de10d9f16f8a87d96b174e8761ca8e3ce70bde8ddbcb0a282c\",\"replayed\":1,\"steps\":3,\"traces\":1},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-oracle-task-depth-t-328": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"989bbbcb923ef1de10d9f16f8a87d96b174e8761ca8e3ce70bde8ddbcb0a282c\",\"replayed\":1,\"steps\":3,\"traces\":1},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-oracle-task-depth-t-329": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"989bbbcb923ef1de10d9f16f8a87d96b174e8761ca8e3ce70bde8ddbcb0a282c\",\"replayed\":1,\"steps\":3,\"traces\":1},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-oracle-task-toml-error": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"989bbbcb923ef1de10d9f16f8a87d96b174e8761ca8e3ce70bde8ddbcb0a282c\",\"replayed\":1,\"steps\":3,\"traces\":1},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-oracle-test-author": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"989bbbcb923ef1de10d9f16f8a87d96b174e8761ca8e3ce70bde8ddbcb0a282c\",\"replayed\":1,\"steps\":3,\"traces\":1},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-oracle-trace-bad-utf8": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 1: not valid JSON: 'utf-8' codec can't decode byte 0xff in position 6: invalid start byte\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 1: not valid JSON: 'utf-8' codec can't decode byte 0xff in position 6: invalid start byte\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-big-integer": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"2db2eb2455fc81d6912542a4bf5f1f81db84c6c89b25f15dc0f205786d9fe1c5\",\"replayed\":1,\"steps\":1,\"traces\":1},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-oracle-trace-big-time": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"746c1eb409bcaf232f6c46d276652f6f328e3e96fdeb65968dbb4ce32d480d1b\",\"replayed\":1,\"steps\":1,\"traces\":1},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-oracle-trace-bom": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 1: not valid JSON: Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 1: not valid JSON: Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-carriage-return": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one: must be non-empty LF-terminated text without CR, at most 8388608 bytes\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one: must be non-empty LF-terminated text without CR, at most 8388608 bytes\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-cfg-empty": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 1: keys must be ['k', 'v', 'id', 'src', 'seed', 'start_ms', 'lang', 'inventory', 'codes', 'pulse_units', 'min_free_mb', 'offline_age_ms'], got []\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 1: keys must be ['k', 'v', 'id', 'src', 'seed', 'start_ms', 'lang', 'inventory', 'codes', 'pulse_units', 'min_free_mb', 'offline_age_ms'], got []\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-cfg-extra-key": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 1: keys must be ['k', 'v', 'id', 'src', 'seed', 'start_ms', 'lang', 'inventory', 'codes', 'pulse_units', 'min_free_mb', 'offline_age_ms'], got ['k', 'v', 'id', 'src', 'seed', 'start_ms', 'lang', 'inventory', 'codes', 'pulse_units', 'min_free_mb', 'offline_age_ms', 'x']\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 1: keys must be ['k', 'v', 'id', 'src', 'seed', 'start_ms', 'lang', 'inventory', 'codes', 'pulse_units', 'min_free_mb', 'offline_age_ms'], got ['k', 'v', 'id', 'src', 'seed', 'start_ms', 'lang', 'inventory', 'codes', 'pulse_units', 'min_free_mb', 'offline_age_ms', 'x']\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-cfg-key-order": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 1: keys must be ['k', 'v', 'id', 'src', 'seed', 'start_ms', 'lang', 'inventory', 'codes', 'pulse_units', 'min_free_mb', 'offline_age_ms'], got ['v', 'k', 'id', 'src', 'seed', 'start_ms', 'lang', 'inventory', 'codes', 'pulse_units', 'min_free_mb', 'offline_age_ms']\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 1: keys must be ['k', 'v', 'id', 'src', 'seed', 'start_ms', 'lang', 'inventory', 'codes', 'pulse_units', 'min_free_mb', 'offline_age_ms'], got ['v', 'k', 'id', 'src', 'seed', 'start_ms', 'lang', 'inventory', 'codes', 'pulse_units', 'min_free_mb', 'offline_age_ms']\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-cfg-keys": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 1: keys must be ['k', 'v', 'id', 'src', 'seed', 'start_ms', 'lang', 'inventory', 'codes', 'pulse_units', 'min_free_mb', 'offline_age_ms'], got ['k', \\\"v'\\\"]\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 1: keys must be ['k', 'v', 'id', 'src', 'seed', 'start_ms', 'lang', 'inventory', 'codes', 'pulse_units', 'min_free_mb', 'offline_age_ms'], got ['k', \"v'\"]\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-cfg-kind": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 1: must be a cfg record of vm-trace/1\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 1: must be a cfg record of vm-trace/1\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-cfg-version": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 1: must be a cfg record of vm-trace/1\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 1: must be a cfg record of vm-trace/1\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-constants": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"21bcb7648e27d3e10eb42e9d60ae0345ad37042f27a394a4583d71bd8e82c025\",\"replayed\":1,\"steps\":1,\"traces\":1},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-oracle-trace-effect-not-compact": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 3: not a compact JSON object\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 3: not a compact JSON object\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-effect-other-kind": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 3: not a compact JSON object\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 3: not a compact JSON object\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-effect-port": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 3: not an fx record of vm-trace/1 at the time of its input\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 3: not an fx record of vm-trace/1 at the time of its input\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-effect-port-list": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 3: not an fx record of vm-trace/1 at the time of its input\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 3: not an fx record of vm-trace/1 at the time of its input\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-effect-prefix": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 3: must start with the keys ['k', 't', 'port']\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 3: must start with the keys ['k', 't', 'port']\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-effect-spaced": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 3: not a vw record at the time of its input\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 3: not a vw record at the time of its input\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-effect-time": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 3: not an fx record of vm-trace/1 at the time of its input\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 3: not an fx record of vm-trace/1 at the time of its input\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-effect-time-float": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"8602847fd0011446a118131841ddbfedc6aa7a5cbf32631d99867dcadc4a148f\",\"replayed\":1,\"steps\":1,\"traces\":1},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-oracle-trace-effect-time-nan": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 3: not an fx record of vm-trace/1 at the time of its input\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 3: not an fx record of vm-trace/1 at the time of its input\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-effect-time-string": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 3: not an fx record of vm-trace/1 at the time of its input\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 3: not an fx record of vm-trace/1 at the time of its input\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-empty": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one: must be non-empty LF-terminated text without CR, at most 8388608 bytes\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one: must be non-empty LF-terminated text without CR, at most 8388608 bytes\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-ends-empty": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one: an empty line\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one: an empty line\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-escaped": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 1: not a compact JSON object\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 1: not a compact JSON object\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-escapes": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"93f7a35baedc581fc477272302d5bd380795239c4b1026db0bb107173a995db9\",\"replayed\":1,\"steps\":1,\"traces\":1},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-oracle-trace-every-op": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"eafe3f20c2ab9f05876c351aa019ba7a2cf370f45221a12e1a16a6a70765a40f\",\"replayed\":1,\"steps\":13,\"traces\":1},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-oracle-trace-every-port": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"7e5124d3015bd95e7804eda23a54024a2c7b97743f5aed873b824b9221c87c50\",\"replayed\":1,\"steps\":1,\"traces\":1},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-oracle-trace-extra-data": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 2: not valid JSON: Extra data: line 1 column 4 (char 3)\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 2: not valid JSON: Extra data: line 1 column 4 (char 3)\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-fail-fewer-keys": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 2: not an input record of vm-trace/1 (op 'fail')\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 2: not an input record of vm-trace/1 (op 'fail')\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-fail-key-order": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 2: not an input record of vm-trace/1 (op 'fail')\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 2: not an input record of vm-trace/1 (op 'fail')\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-float-spelled": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 1: not a compact JSON object\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 1: not a compact JSON object\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-floats": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"37dea0bd4ab3ff58741bd40b94c2788afb9d2d4fc2f49591cc3bade23502d669\",\"replayed\":1,\"steps\":1,\"traces\":1},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-oracle-trace-floats-powers": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"132ae06264fa2685d07eae088bfb2f99704a9b5e0230b6ea14aa4f174bbd534f\",\"replayed\":1,\"steps\":1,\"traces\":1},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-oracle-trace-infinite": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 1: not a compact JSON object\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 1: not a compact JSON object\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-input-keys": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 2: not an input record of vm-trace/1 (op 'digit')\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 2: not an input record of vm-trace/1 (op 'digit')\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-input-kind": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 2: not an input record of vm-trace/1 (op 'digit')\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 2: not an input record of vm-trace/1 (op 'digit')\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-input-kind-list-op": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 2: not an input record of vm-trace/1 (op ['x'])\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 2: not an input record of vm-trace/1 (op ['x'])\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-input-more-keys": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 2: not an input record of vm-trace/1 (op 'digit')\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 2: not an input record of vm-trace/1 (op 'digit')\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-input-op-dict": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"TypeError: unhashable type: 'dict'\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: TypeError: unhashable type: 'dict'\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-input-op-list": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"TypeError: unhashable type: 'list'\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: TypeError: unhashable type: 'list'\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-input-op-number": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 2: not an input record of vm-trace/1 (op 1.5)\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 2: not an input record of vm-trace/1 (op 1.5)\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-input-op-unknown": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 2: not an input record of vm-trace/1 (op \\\"it's\\\")\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 2: not an input record of vm-trace/1 (op \"it's\")\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-input-prefix": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 2: must start with the keys ['k', 't', 'op']\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 2: must start with the keys ['k', 't', 'op']\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-input-short": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 2: must start with the keys ['k', 't', 'op']\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 2: must start with the keys ['k', 't', 'op']\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-input-time-bool": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 2 t: must be a non-negative integer\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 2 t: must be a non-negative integer\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-input-time-float": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 2 t: must be a non-negative integer\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 2 t: must be a non-negative integer\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-input-time-negative": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 2 t: must be a non-negative integer\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 2 t: must be a non-negative integer\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-input-time-null": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 2 t: must be a non-negative integer\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 2 t: must be a non-negative integer\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-list": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 1: not a compact JSON object\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 1: not a compact JSON object\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-minus-zero": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 1: not a compact JSON object\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 1: not a compact JSON object\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-nested-9996": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"17fa7feba107507f7794809012e1d01bd3a024f7e56b7bfb7b327847cc05c8d1\",\"replayed\":1,\"steps\":1,\"traces\":1},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-oracle-trace-nested-9997": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 1: not valid JSON: maximum recursion depth exceeded while decoding a JSON array from a unicode string\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 1: not valid JSON: maximum recursion depth exceeded while decoding a JSON array from a unicode string\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-no-newline": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one: must be non-empty LF-terminated text without CR, at most 8388608 bytes\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one: must be non-empty LF-terminated text without CR, at most 8388608 bytes\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-no-steps": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"b734acaaf90f9fb0706bc9cb4a89e0541478ff3977ed4e6980a91a49156a4c93\",\"replayed\":1,\"steps\":0,\"traces\":1},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-oracle-trace-no-view": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one: the input at line 4 has no view\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one: the input at line 4 has no view\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-no-view-effects": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one: the input at line 4 has no view\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one: the input at line 4 has no view\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-no-view-input": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 5: not a vw record at the time of its input\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 5: not a vw record at the time of its input\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-not-compact": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 1: not a compact JSON object\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 1: not a compact JSON object\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-not-json": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 1: not valid JSON: Expecting value: line 1 column 1 (char 0)\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 1: not valid JSON: Expecting value: line 1 column 1 (char 0)\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-only-newline": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one: an empty line\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one: an empty line\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-repeated-key": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 1: not a compact JSON object\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 1: not a compact JSON object\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-starts-empty": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one: an empty line\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one: an empty line\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-surrogate": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"UnicodeEncodeError: 'utf-8' codec can't encode character '\\\\ud800' in position 47: surrogates not allowed\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: UnicodeEncodeError: 'utf-8' codec can't encode character '\\ud800' in position 47: surrogates not allowed\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-surrogates": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"UnicodeEncodeError: 'utf-8' codec can't encode characters in position 46-47: surrogates not allowed\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: UnicodeEncodeError: 'utf-8' codec can't encode characters in position 46-47: surrogates not allowed\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-too-big-integer": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 1: not valid JSON: Exceeds the limit (4300 digits) for integer string conversion: value has 4301 digits; use sys.set_int_max_str_digits() to increase the limit\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 1: not valid JSON: Exceeds the limit (4300 digits) for integer string conversion: value has 4301 digits; use sys.set_int_max_str_digits() to increase the limit\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-upper-escape": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 1: not a compact JSON object\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 1: not a compact JSON object\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-view-bad-utf8": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 3 s: not valid JSON: 'utf-8' codec can't decode byte 0xc3 in position 6: invalid continuation byte\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 3 s: not valid JSON: 'utf-8' codec can't decode byte 0xc3 in position 6: invalid continuation byte\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-view-empty-state": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"c224b4fc12214cbd31877da5498770995552bc0d0f7f0f98f28d08ec52d69b6a\",\"replayed\":1,\"steps\":1,\"traces\":1},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-oracle-trace-view-half-state": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 3: not a vw record at the time of its input\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 3: not a vw record at the time of its input\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-view-list": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 3: not a vw record at the time of its input\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 3: not a vw record at the time of its input\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-view-loose-state": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"1d9670351ca82219cb76929f9ffd5442820cec6e1222b6c1da5af8615df95e7b\",\"replayed\":1,\"steps\":1,\"traces\":1},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-oracle-trace-view-missing": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 6: must start with the keys ['k', 't', 'op']\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 6: must start with the keys ['k', 't', 'op']\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-view-not-json": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 3 s: not valid JSON: Expecting ':' delimiter: line 1 column 5 (char 4)\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 3 s: not valid JSON: Expecting ':' delimiter: line 1 column 5 (char 4)\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-view-time": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 3: not a vw record at the time of its input\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 3: not a vw record at the time of its input\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-view-time-empty": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 3: not a vw record at the time of its input\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 3: not a vw record at the time of its input\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-view-time-many-digits": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"ValueError: Exceeds the limit (4300 digits) for integer string conversion: value has 4301 digits; use sys.set_int_max_str_digits() to increase the limit\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: ValueError: Exceeds the limit (4300 digits) for integer string conversion: value has 4301 digits; use sys.set_int_max_str_digits() to increase the limit\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-view-time-many-digits-odd": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 3: not a vw record at the time of its input\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 3: not a vw record at the time of its input\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-view-time-zeros": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 3: not a vw record at the time of its input\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 3: not a vw record at the time of its input\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-view-two-objects": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 3 s: not valid JSON: Extra data: line 1 column 3 (char 2)\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 3 s: not valid JSON: Extra data: line 1 column 3 (char 2)\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-view-unsettled": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 3: not a vw record at the time of its input\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 3: not a vw record at the time of its input\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-two-traces": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"2a68c1c391f0f2db9d3c18f4128892f79e8a21e5e0ae7a282091193f37560fa4\",\"replayed\":2,\"steps\":5,\"traces\":2},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-oracle-walk-nested-988": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[\"r1\"],\"normalise_sha256\":\"963d5d4d97aede1820962f27b56cbeb3c1843fdd9d3195f78cdc9bdf14c0c768\",\"oracle_sha256\":\"e4686fb7ba3bc79930228bd8662bbfeaf9e478acd2490808b7523eced654f06d\",\"replayed\":1,\"steps\":1,\"traces\":1},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-oracle-walk-nested-empty": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[\"r1\"],\"normalise_sha256\":\"963d5d4d97aede1820962f27b56cbeb3c1843fdd9d3195f78cdc9bdf14c0c768\",\"oracle_sha256\":\"f9110a112769b09d20c525414c00a0e9535e7c158dbe527f914d5246621eca2e\",\"replayed\":1,\"steps\":1,\"traces\":1},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-oracle-walk-nested-string": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[\"r1\"],\"normalise_sha256\":\"963d5d4d97aede1820962f27b56cbeb3c1843fdd9d3195f78cdc9bdf14c0c768\",\"oracle_sha256\":\"50434b4ba9bbb263ec26bc171db38e19a6cba47dc3580b47789cd5a8bd3593cd\",\"replayed\":1,\"steps\":1,\"traces\":1},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
    }
   ]
  },

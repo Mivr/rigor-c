@@ -10,6 +10,7 @@
 #include "guards.h"
 #include "history_command.h"
 #include "mutants_command.h"
+#include "oracle_command.h"
 #include "native_text.h"
 #include "policy_check.h"
 #include "pyrepr.h"
@@ -31,7 +32,7 @@ static const struct command_entry *const entries[] = {&approve_command, &counter
                                                       &baseline_seed_command, &baseline_digest_command, &ratchet_command, &verdict_command,
                                                       &verify_command, &gitfacts_command, &suppressions_command,
                                                       &facts_command, &buckfiles_command, &mutants_command, &structure_command, &policy_check_command,
-                                                      &fuzz_command, &guards_command, &sim_command};
+                                                      &fuzz_command, &guards_command, &sim_command, &oracle_command};
 
 static const struct command_group groups[] = {
     {"approvals", "approvals_command", "usage: rigor approvals [-h] {resolve} ...\n", "resolve"},

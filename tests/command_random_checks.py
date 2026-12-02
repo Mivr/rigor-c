@@ -54,11 +54,11 @@ def change_one(document, rng):
 def changed_json(data, rng):
     try:
         document = json.loads(data)
-    except ValueError:
+        for _ in range(rng.choice((1, 1, 1, 2))):
+            change_one(document, rng)
+        return common.text_of(document).encode("utf-8", "surrogatepass")
+    except (ValueError, RecursionError):   # not JSON, or nested too deep for this program
         return common.mutate(data, rng)
-    for _ in range(rng.choice((1, 1, 1, 2))):
-        change_one(document, rng)
-    return common.text_of(document).encode("utf-8", "surrogatepass")
 
 
 def changed_policy(data, rng):
@@ -102,10 +102,13 @@ def random_mutants(world, rng):
 def random_bundle(world, rng):
     """A bundle with files changed, added, linked or taken away."""
     case, made = some_case("bundles", rng, lambda name: name.startswith(("bundle/", "witness/")))
-    runs = bundles.judged(case, made.directory)(world)
-    inside = [made.directory + "/", made.directory + ("/files/" if made.directory == "witness" else "/gen/")]
+    runs = bundles.judged(case, made.kind)(world)
+    directory, place = bundles.KINDS[made.kind][1:3]
+    inside = [directory + "/", directory + place[len("bundle"):]]
     for _ in range(rng.choice((0, 0, 1, 2))):
         name = rng.choice(inside) + rng.choice(("a", "b/c", "\udcff", "é", "core", "core/x.c", "z/y/x"))
+        if os.path.lexists(world.at(name)):
+            continue   # to write to a pipe would wait for its reader
         kind = rng.random()
         try:
             if kind < 0.5:
@@ -151,5 +154,5 @@ def random_suppressions(world, rng):
 
 
 GROUPS = {"facts": random_case("semantic-suppressions"), "symbols": random_case("symbols"), "modes": random_case("mode-divergence"), "structure": random_case("structure"),
-          "buckfiles": random_case("buckfiles"), "policy-check": random_case("applicability"), "guards": random_guards, "suppressions": random_suppressions, "fuzz": random_case("fuzz"), "sim": random_case("sim"),
+          "buckfiles": random_case("buckfiles"), "policy-check": random_case("applicability"), "guards": random_guards, "suppressions": random_suppressions, "fuzz": random_case("fuzz"), "sim": random_case("sim"), "oracle": random_case("oracle"),
           "mutants": random_mutants, "bundles": random_bundle}

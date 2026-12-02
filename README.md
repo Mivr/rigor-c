@@ -68,10 +68,11 @@ file (a stale one is removed): judge it with the Python gate.
   - `--help` prints the usage lines only, at 80 columns; `rigor` alone lists the commands that exist here.
   - `approvals resolve`, `ratchet`, `suppressions` and `mutants` have no `--signer-roles` and no `--ledger`: no gate passes
     them (`docs/parity.md`).
-  - `facts`, `structure`, `policy-check`, `guards`, `gitfacts --product` and, for the spec, `sim` count Python's stack frames
-    as their judges do. Python starts these commands a frame or two higher, so it still reads a file that is nested one or
-    two levels deeper than the last one that is read here (`RecursionError`, exit 2). The same holds for the number of lists
-    that a `srcs` or `headers` value of the merge base joins with `+`.
+  - `facts`, `structure`, `policy-check`, `guards`, `oracle`, `gitfacts --product` and, for the spec, `sim` count Python's
+    stack frames as their judges do. Python starts these commands a frame or two higher, so it still reads a file that is
+    nested one or two levels deeper than the last one that is read here (`RecursionError`, exit 2). The same holds for a
+    trace that `oracle` normalises, and for the number of lists that a `srcs` or `headers` value of the merge base joins
+    with `+` (`gitfacts`).
   - `buckfiles` does not print the `SyntaxWarning`s of CPython's parser (`1if`, `"\d"`) on stderr; the result is the same.
   - `guards` refuses a line total beyond 64 bits with `NotImplementedError`.
   - stdout is encoded as in the C locale (UTF-8 with `surrogateescape`), whatever the locale is.

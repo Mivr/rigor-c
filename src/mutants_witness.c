@@ -8,11 +8,6 @@
 
 enum witness_frames { LISTED_FRAMES = 2 };
 
-static void put(struct witness_plan *plan, const char *key, struct json_value *value)
-{
-    json_set_literal(plan->base.context->arena, plan->base.context->result->metadata, key, value);
-}
-
 static bool filter_modules(struct witness_plan *plan, const struct label_filter *filter)
 {
     struct planned_modules *modules = &plan->base.modules;
@@ -77,10 +72,10 @@ static bool witness_modules(struct witness_plan *plan)
         return false;
     }
     if (judged) {
-        put(plan, "scope", plan->judged);
+        witness_put(plan, "scope", plan->judged);
     }
-    put(plan, "modules", json_new(context->arena, JSON_OBJECT));
-    put(plan, "approvals_used", json_new(context->arena, JSON_ARRAY));
+    witness_put(plan, "modules", json_new(context->arena, JSON_OBJECT));
+    witness_put(plan, "approvals_used", json_new(context->arena, JSON_ARRAY));
     return plan->base.modules.count == 0 || witness_compare_head(plan);
 }
 
@@ -122,9 +117,9 @@ static bool put_answer(struct witness_plan *plan, const struct gate_answer *answ
         }
         json_put(context->arena, modules, answer->summaries->members[i].key, redacted);
     }
-    put(plan, "modules", modules);
-    put(plan, "approvals_used", answer->used);
-    put(plan, "approvals_used_by_kind", answer->used_by_kind);
+    witness_put(plan, "modules", modules);
+    witness_put(plan, "approvals_used", answer->used);
+    witness_put(plan, "approvals_used_by_kind", answer->used_by_kind);
     return true;
 }
 
@@ -141,9 +136,9 @@ static bool judge_modules(struct witness_plan *plan)
     for (size_t i = 0; i < same.count; i++) {
         json_append(context->arena, accepted, json_string(context->arena, same.items[i]));
     }
-    put(plan, "targets", mutants_target_map(context->arena, &plan->base.modules));
-    put(plan, "head_approvals_accepted", accepted);
-    put(plan, "approvals_used_by_kind", json_new(context->arena, JSON_OBJECT));
+    witness_put(plan, "targets", mutants_target_map(context->arena, &plan->base.modules));
+    witness_put(plan, "head_approvals_accepted", accepted);
+    witness_put(plan, "approvals_used_by_kind", json_new(context->arena, JSON_OBJECT));
     inputs.head_kind = &same;
     if (!judge_plan_key(context, plan->base.document, "built", &inputs.built)) {
         return false;
@@ -171,4 +166,9 @@ bool mutants_witness_judge(struct judge_context *context)
         return false;
     }
     return (plan.base.modules.count == 0 || judge_modules(&plan)) && mutants_finish(&plan.base);
+}
+
+void witness_put(struct witness_plan *plan, const char *key, struct json_value *value)
+{
+    json_set_literal(plan->base.context->arena, plan->base.context->result->metadata, key, value);
 }

@@ -1,5 +1,6 @@
 #include "pycheck.h"
 
+#include "pyint.h"
 #include "pyrepr.h"
 
 #include <stdlib.h>
@@ -144,14 +145,6 @@ bool json_is_natural(const struct json_value *value)
     return value->kind == JSON_INTEGER && !is_negative(value);
 }
 
-static int compare_digits(struct text left, struct text right)
-{
-    if (left.length != right.length) {
-        return left.length < right.length ? -1 : 1;
-    }
-    return text_compare(left, right);
-}
-
 static int compare_big(const struct json_value *left, const struct json_value *right)
 {
     bool left_negative = is_negative(left);
@@ -162,7 +155,7 @@ static int compare_big(const struct json_value *left, const struct json_value *r
         int order = left->digits.length == 0 ? -1 : 1;
         return left_negative ? -order : order;
     }
-    int order = compare_digits(left->digits, right->digits);
+    int order = pyint_compare(left->digits, right->digits);
     return left_negative ? -order : order;
 }
 

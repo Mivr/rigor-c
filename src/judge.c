@@ -57,3 +57,32 @@ void judge_add_output(struct judge_context *context, const char *name, struct te
     struct judge_output output = {name, bytes};
     context->outputs[context->output_count++] = output;
 }
+
+bool judge_error_value(struct judge_context *context, const char *before, const struct json_value *value)
+{
+    struct buffer message;
+    buffer_start(&message, context->arena);
+    buffer_add_string(&message, before);
+    pyrepr_value(&message, value);
+    return judge_internal_error(context, buffer_text(&message));
+}
+
+bool judge_module_error(struct judge_context *context, struct text label, const char *why)
+{
+    struct buffer message;
+    buffer_start(&message, context->arena);
+    buffer_add_string(&message, "policy: module ");
+    buffer_add_text(&message, label);
+    buffer_add_string(&message, why);
+    return judge_internal_error(context, buffer_text(&message));
+}
+
+bool judge_error_joined(struct judge_context *context, const char *first, const char *second, struct text third)
+{
+    struct buffer message;
+    buffer_start(&message, context->arena);
+    buffer_add_string(&message, first);
+    buffer_add_string(&message, second);
+    buffer_add_text(&message, third);
+    return judge_internal_error(context, buffer_text(&message));
+}

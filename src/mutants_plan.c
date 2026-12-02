@@ -59,18 +59,12 @@ bool mutants_plan_layout_of(struct pyaccess access, const struct json_value *doc
     return frozen(access, document, "apart", &layout->apart) && frozen(access, document, "sourceless", &layout->sourceless);
 }
 
-static bool starts_with(struct text value, const char *prefix)
-{
-    size_t length = strlen(prefix);
-    return value.length >= length && memcmp(value.bytes, prefix, length) == 0;
-}
-
 struct text_set mutants_plan_mutated(struct arena *arena, const struct layout *layout, const struct text_set *listed)
 {
     struct text_set found = {arena_allocate(arena, (layout->libs.strings.count + 1) * sizeof *found.items), 0};
     for (size_t i = 0; i < layout->libs.strings.count; i++) {
         struct text label = layout->libs.strings.items[i];
-        if (text_set_has(listed, label) && !text_set_has(&layout->sourceless.strings, label) && !starts_with(label, "//gate-perf:")) {
+        if (text_set_has(listed, label) && !text_set_has(&layout->sourceless.strings, label) && !text_starts_with(label, text_of("//gate-perf:"))) {
             found.items[found.count++] = label;
         }
     }

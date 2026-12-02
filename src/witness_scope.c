@@ -9,25 +9,6 @@
 
 #include <stdlib.h>
 
-static bool module_problem(struct judge_context *context, struct text label, const char *why)
-{
-    struct buffer message;
-    buffer_start(&message, context->arena);
-    buffer_add_string(&message, "policy: module ");
-    buffer_add_text(&message, label);
-    buffer_add_string(&message, why);
-    return judge_internal_error(context, buffer_text(&message));
-}
-
-static bool repr_problem(struct judge_context *context, const char *before, const struct json_value *value)
-{
-    struct buffer message;
-    buffer_start(&message, context->arena);
-    buffer_add_string(&message, before);
-    pyrepr_value(&message, value);
-    return judge_internal_error(context, buffer_text(&message));
-}
-
 static bool compile_globs(struct judge_context *context, const struct text *patterns, size_t count, struct glob_list *globs)
 {
     globs->globs = arena_allocate(context->arena, (count + 1) * sizeof *globs->globs);
@@ -43,18 +24,18 @@ static bool compile_globs(struct judge_context *context, const struct text *patt
 static bool impl_globs(struct judge_context *context, struct text label, const struct json_value *value, struct glob_list *globs)
 {
     if (value->kind != JSON_ARRAY || value->count == 0) {
-        return module_problem(context, label, ": impl must be a non-empty list of globs");
+        return judge_module_error(context, label, ": impl must be a non-empty list of globs");
     }
     struct text *patterns = arena_allocate(context->arena, (value->count + 1) * sizeof *patterns);
     for (size_t i = 0; i < value->count; i++) {
         if (value->items[i]->kind != JSON_STRING) {
-            return module_problem(context, label, ": impl must hold only strings");
+            return judge_module_error(context, label, ": impl must hold only strings");
         }
         patterns[i] = value->items[i]->string;
     }
     struct text_set unique;
     if (!text_set_build(context->arena, patterns, value->count, &unique)) {
-        return module_problem(context, label, ": duplicate impl globs");
+        return judge_module_error(context, label, ": duplicate impl globs");
     }
     return compile_globs(context, patterns, value->count, globs);
 }
@@ -68,7 +49,7 @@ static bool impl_entry_of(struct judge_context *context, const struct regex *lab
                           struct impl_entry *entry)
 {
     if (!regex_fullmatch(label, module->key)) {
-        return repr_problem(context, "policy: bad module label ", json_string(context->arena, module->key));
+        return judge_error_value(context, "policy: bad module label ", json_string(context->arena, module->key));
     }
     entry->label = module->key;
     return impl_globs(context, module->key, json_get_literal(module->value, "impl"), &entry->globs);
@@ -111,7 +92,7 @@ bool witness_impl_missing(struct judge_context *context, const struct impl_map *
     }
     for (size_t i = 0; i < judged->count; i++) {
         if (!regex_fullmatch(&label, judged->items[i])) {
-            return repr_problem(context, "bad judged module label: ", json_string(context->arena, judged->items[i]));
+            return judge_error_value(context, "bad judged module label: ", json_string(context->arena, judged->items[i]));
         }
     }
     for (size_t i = 0; i < judged->count; i++) {

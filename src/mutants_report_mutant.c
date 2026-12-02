@@ -13,7 +13,7 @@ static bool read_low(const struct report_reader *reader, const struct json_value
     struct report_part part = {"mutant ", mutant->ident, " o0"};
     struct name_list keys = {digest_keys, sizeof digest_keys / sizeof digest_keys[0]};
     mutant->has_low = low != NULL;
-    return low == NULL || (report_exact(reader, low, keys, part) && report_digest(reader, low, part, &mutant->low));
+    return low == NULL || (mutants_report_exact(reader, low, keys, part) && mutants_report_digest(reader, low, part, &mutant->low));
 }
 
 static bool read_compile(const struct report_reader *reader, const struct json_value *info, struct mutant *mutant)
@@ -21,9 +21,9 @@ static bool read_compile(const struct report_reader *reader, const struct json_v
     struct report_part part = {"mutant ", mutant->ident, ""};
     struct name_list keys = {compile_keys, sizeof compile_keys / sizeof compile_keys[0]};
     if (!pycheck_only_keys(info, keys) || json_get_literal(info, "status") == NULL || json_get_literal(info, "hash") == NULL) {
-        return report_fail(reader, part, ": bad compile info");
+        return mutants_report_fail(reader, part, ": bad compile info");
     }
-    return report_digest(reader, info, part, &mutant->object) && read_low(reader, json_get_literal(info, "o0"), mutant);
+    return mutants_report_digest(reader, info, part, &mutant->object) && read_low(reader, json_get_literal(info, "o0"), mutant);
 }
 
 static bool knows_tests(const struct mutant_report *report, const struct json_value *runs)
@@ -44,11 +44,11 @@ static bool read_runs(const struct report_reader *reader, struct mutant *mutant)
     struct report_part part = {"mutant ", mutant->ident, ""};
     mutant->runs = json_get_literal(mutant->document, "runs");
     if (!knows_tests(reader->report, mutant->runs)) {
-        return report_fail(reader, part, ": runs name unknown tests");
+        return mutants_report_fail(reader, part, ": runs name unknown tests");
     }
     part.after = " run";
     for (size_t i = 0; i < mutant->runs->count; i++) {
-        if (!report_run(reader, mutant->runs->members[i].value, part)) {
+        if (!mutants_report_run(reader, mutant->runs->members[i].value, part)) {
             return false;
         }
     }
@@ -58,10 +58,10 @@ static bool read_runs(const struct report_reader *reader, struct mutant *mutant)
 static bool read_fields(const struct report_reader *reader, struct mutant *mutant)
 {
     const struct json_value *item = mutant->document;
-    return report_text(reader, json_get_literal(item, "file"), report_part_of("file"), &mutant->file) &&
-           report_integer(reader, json_get_literal(item, "line"), report_part_of("line")) && report_field(reader, item, "operator") &&
-           report_text(reader, json_get_literal(item, "function"), report_part_of("function"), &mutant->function) &&
-           report_field(reader, item, "original") && report_field(reader, item, "replacement");
+    return mutants_report_text(reader, json_get_literal(item, "file"), mutants_report_part_of("file"), &mutant->file) &&
+           mutants_report_integer(reader, json_get_literal(item, "line"), mutants_report_part_of("line")) && mutants_report_field(reader, item, "operator") &&
+           mutants_report_text(reader, json_get_literal(item, "function"), mutants_report_part_of("function"), &mutant->function) &&
+           mutants_report_field(reader, item, "original") && mutants_report_field(reader, item, "replacement");
 }
 
 static bool read_mutant(const struct report_reader *reader, const struct json_value *item, struct mutant *mutant)
@@ -69,12 +69,12 @@ static bool read_mutant(const struct report_reader *reader, const struct json_va
     struct name_list keys = {mutant_keys, sizeof mutant_keys / sizeof mutant_keys[0]};
     memset(mutant, 0, sizeof *mutant);
     mutant->document = item;
-    if (!report_exact(reader, item, keys, report_part_of("mutant")) ||
-        !report_text(reader, json_get_literal(item, "id"), report_part_of("mutant id"), &mutant->ident)) {
+    if (!mutants_report_exact(reader, item, keys, mutants_report_part_of("mutant")) ||
+        !mutants_report_text(reader, json_get_literal(item, "id"), mutants_report_part_of("mutant id"), &mutant->ident)) {
         return false;
     }
     if (!regex_fullmatch(&reader->patterns->ident, mutant->ident)) {
-        return report_refuse_value(reader, "bad mutant id ", json_get_literal(item, "id"));
+        return mutants_report_refuse_value(reader, "bad mutant id ", json_get_literal(item, "id"));
     }
     return read_compile(reader, json_get_literal(item, "compile"), mutant) && read_runs(reader, mutant) && read_fields(reader, mutant);
 }
@@ -97,7 +97,7 @@ static bool distinct_mutants(const struct report_reader *reader)
     qsort(sorted, report->mutant_count, sizeof *sorted, compare_mutants);
     for (size_t i = 1; i < report->mutant_count; i++) {
         if (compare_mutants(&sorted[i - 1], &sorted[i]) == 0) {
-            return report_refuse(reader, "duplicate mutant ids");
+            return mutants_report_refuse(reader, "duplicate mutant ids");
         }
     }
     return true;
@@ -117,14 +117,14 @@ static bool place_mutants(const struct report_reader *reader)
     for (size_t i = 0; i < report->mutant_count; i++) {
         const struct json_value *place = json_get(places, report->mutants[i].file);
         if (place == NULL) {
-            return report_refuse(reader, "a mutant names a file that is not a source");
+            return mutants_report_refuse(reader, "a mutant names a file that is not a source");
         }
         report->mutants[i].source = (size_t)place->integer;
     }
     return true;
 }
 
-bool report_mutants(const struct report_reader *reader, const struct json_value *entries)
+bool mutants_report_mutants(const struct report_reader *reader, const struct json_value *entries)
 {
     struct mutant_report *report = reader->report;
     report->mutants = arena_allocate(reader->context->arena, (entries->count + 1) * sizeof *report->mutants);

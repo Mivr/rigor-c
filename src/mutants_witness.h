@@ -15,5 +15,6 @@ bool witness_redacted(struct judge_context *context, const struct json_value *su
 bool witness_same(struct witness_plan *plan, struct text_set *same);
 bool witness_compare_head(struct witness_plan *plan);
 bool mutants_witness_judge(struct judge_context *context);
+void witness_put(struct witness_plan *plan, const char *key, struct json_value *value);
 
 #endif

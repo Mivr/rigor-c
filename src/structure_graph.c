@@ -182,13 +182,12 @@ struct json_value *structure_path_names(const struct structure_model *model, con
         length++;
     }
     struct json_value *names = json_new(model->arena, JSON_ARRAY);
-    struct json_value **items = arena_allocate(model->arena, (length + 1) * sizeof *items);
+    names->items = arena_allocate(model->arena, (length + 1) * sizeof *names->items);
+    names->count = length;
+    names->capacity = length;
     size_t index = length;
     for (size_t node = target; node != missing; node = bfs->previous[node]) {
-        items[--index] = json_string(model->arena, model->nodes[node].func->name);
-    }
-    for (size_t i = 0; i < length; i++) {
-        json_append(model->arena, names, items[i]);
+        names->items[--index] = model->nodes[node].name;
     }
     return names;
 }

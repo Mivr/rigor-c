@@ -82,21 +82,21 @@ struct report_file {
     struct json_value *document;
 };
 
-struct report_part report_part_of(const char *name);
-bool report_fail(const struct report_reader *reader, struct report_part part, const char *why);
-bool report_bad(const struct report_reader *reader, struct report_part part, const char *why, const struct json_value *value);
-bool report_exact(const struct report_reader *reader, const struct json_value *value, struct name_list keys, struct report_part part);
-bool report_text(const struct report_reader *reader, const struct json_value *value, struct report_part part, struct text *text);
-bool report_field(const struct report_reader *reader, const struct json_value *entry, const char *key);
-bool report_refuse(const struct report_reader *reader, const char *why);
-bool report_refuse_value(const struct report_reader *reader, const char *why, const struct json_value *value);
-bool report_integer(const struct report_reader *reader, const struct json_value *value, struct report_part part);
-bool report_digest(const struct report_reader *reader, const struct json_value *info, struct report_part part, struct object_digest *digest);
-bool report_run(const struct report_reader *reader, const struct json_value *run, struct report_part part);
-bool report_sources(const struct report_reader *reader, const struct json_value *entries);
-bool report_mutants(const struct report_reader *reader, const struct json_value *entries);
-bool report_compile(struct arena *arena, struct report_patterns *patterns);
-bool report_open(struct judge_context *context, const struct report_place *place, struct text name, struct report_file *file);
+struct report_part mutants_report_part_of(const char *name);
+bool mutants_report_fail(const struct report_reader *reader, struct report_part part, const char *why);
+bool mutants_report_bad(const struct report_reader *reader, struct report_part part, const char *why, const struct json_value *value);
+bool mutants_report_exact(const struct report_reader *reader, const struct json_value *value, struct name_list keys, struct report_part part);
+bool mutants_report_text(const struct report_reader *reader, const struct json_value *value, struct report_part part, struct text *text);
+bool mutants_report_field(const struct report_reader *reader, const struct json_value *entry, const char *key);
+bool mutants_report_refuse(const struct report_reader *reader, const char *why);
+bool mutants_report_refuse_value(const struct report_reader *reader, const char *why, const struct json_value *value);
+bool mutants_report_integer(const struct report_reader *reader, const struct json_value *value, struct report_part part);
+bool mutants_report_digest(const struct report_reader *reader, const struct json_value *info, struct report_part part, struct object_digest *digest);
+bool mutants_report_run(const struct report_reader *reader, const struct json_value *run, struct report_part part);
+bool mutants_report_sources(const struct report_reader *reader, const struct json_value *entries);
+bool mutants_report_mutants(const struct report_reader *reader, const struct json_value *entries);
+bool mutants_report_compile(struct arena *arena, struct report_patterns *patterns);
+bool mutants_report_open(struct judge_context *context, const struct report_place *place, struct text name, struct report_file *file);
 bool mutants_load_reports(struct judge_context *context, const char *directory, struct mutant_reports *reports);
 
 #endif

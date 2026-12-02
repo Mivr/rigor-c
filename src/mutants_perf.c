@@ -44,16 +44,6 @@ static void baseline_finding(struct perf_state *state, const struct perf_class *
     }
 }
 
-static struct text reason_text(struct arena *arena, const char *before, struct text what, const char *after)
-{
-    struct buffer reason;
-    buffer_start(&reason, arena);
-    buffer_add_string(&reason, before);
-    buffer_add_text(&reason, what);
-    buffer_add_string(&reason, after);
-    return buffer_text(&reason);
-}
-
 static void unusable_baseline(struct perf_state *state, const struct perf_class *class, const struct perf_records *records)
 {
     struct arena *arena = state->run->context->arena;
@@ -61,7 +51,7 @@ static void unusable_baseline(struct perf_state *state, const struct perf_class 
         baseline_finding(state, class, "perf-counter-unavailable", text_of(""));
         return;
     }
-    baseline_finding(state, class, "perf-baseline-bad", reason_text(arena, "not ok (", perf_status_of(arena, records)->string, ")"));
+    baseline_finding(state, class, "perf-baseline-bad", buffer_wrapped(arena, "not ok (", perf_status_of(arena, records)->string, ")"));
 }
 
 static bool judge_baseline(struct perf_state *state, const struct perf_class *class, const struct json_value *target)
@@ -76,7 +66,7 @@ static bool judge_baseline(struct perf_state *state, const struct perf_class *cl
         return false;
     }
     if (exceeded->count > 0) {
-        baseline_finding(state, class, "perf-baseline-bad", reason_text(state->run->context->arena, "outside ", class->cost_class, ""));
+        baseline_finding(state, class, "perf-baseline-bad", buffer_wrapped(state->run->context->arena, "outside ", class->cost_class, ""));
         return true;
     }
     state->usable[state->usable_count++] = class;

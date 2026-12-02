@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: oracle: excluded: entries for traces the bundle does not hold: ['w', 'x', 'y']",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: excluded: entries for traces the bundle does not hold: ['w', 'x', 'y']\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

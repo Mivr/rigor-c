@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: oracle: oracle.toml: must have exactly the keys origin, produced_from, product, trace",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: oracle.toml: must have exactly the keys origin, produced_from, product, trace\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

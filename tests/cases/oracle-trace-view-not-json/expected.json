@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: oracle: trace one line 3 s: not valid JSON: Expecting ':' delimiter: line 1 column 5 (char 4)",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 3 s: not valid JSON: Expecting ':' delimiter: line 1 column 5 (char 4)\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

@@ -1,0 +1,17 @@
+[[row]]
+id = "r1"
+kind = "drop-field"
+decision = "D1"
+reason = "why"
+field = "n"
+[[row]]
+id = "r1"
+kind = "drop-field"
+decision = "D1"
+reason = "why"
+field = "n"
+[[row]]
+id = "r1"
+kind = "x"
+decision = "D1"
+reason = "why"

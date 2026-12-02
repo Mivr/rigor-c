@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: oracle: policy traces: must be a list of distinct trace ids",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: policy traces: must be a list of distinct trace ids\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

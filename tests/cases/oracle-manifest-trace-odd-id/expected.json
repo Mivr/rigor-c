@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: oracle: oracle.toml: bad trace id \"o'ne\"",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: oracle.toml: bad trace id \\\"o'ne\\\"\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

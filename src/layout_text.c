@@ -1,6 +1,7 @@
 #include "layout_text.h"
 
 #include "buffer.h"
+#include "file_io.h"
 #include "unicode_normal.h"
 #include "utf8.h"
 
@@ -72,6 +73,21 @@ struct text layout_dirname(struct text path)
     }
     struct text result = {path.bytes, head == 0 ? end : head};
     return result;
+}
+
+struct text layout_join(struct arena *arena, struct text directory, struct text name)
+{
+    if (directory.length == 0 || (name.length > 0 && name.bytes[0] == '/')) {
+        return name;
+    }
+    size_t slash = directory.bytes[directory.length - 1] == '/' ? 0 : 1;
+    char *joined = arena_allocate(arena, directory.length + slash + name.length);
+    memcpy(joined, directory.bytes, directory.length);
+    memcpy(joined + directory.length, "/", slash);
+    if (name.length > 0) {
+        memcpy(joined + directory.length + slash, name.bytes, name.length);
+    }
+    return (struct text){joined, directory.length + slash + name.length};
 }
 
 struct path_pieces {
@@ -192,4 +208,10 @@ bool layout_os_path(struct arena *arena, struct text value, const char **path, s
     buffer_add(&out, "", 1);
     *path = out.bytes;
     return true;
+}
+
+bool layout_read(struct arena *arena, struct text path, struct text *bytes, struct failure *failure)
+{
+    const char *full = NULL;
+    return layout_os_path(arena, path, &full, failure) && file_read(arena, full, bytes, failure);
 }

@@ -99,6 +99,7 @@ struct py_node {
     bool has_text;
     struct text text;
     size_t line;
+    size_t first_line;
     size_t height;
     struct py_node **items;
     size_t count;

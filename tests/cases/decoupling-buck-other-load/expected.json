@@ -1,0 +1,6 @@
+{
+ "exit": 0,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"baseline_sha256\":null,\"config_sha256\":\"66706a5afbf24a56a8f2c4cfccf752bf215871989682af638251b8cd063b2755\",\"rule\":\"decoupling-inputs\",\"severity\":\"info\"}],\"gate\":\"decoupling\",\"metadata\":{\"fan_out\":{\"modules\":4,\"per_module\":{\"//contracts/clock:clock\":[1,0],\"//contracts/clock:fake\":[0,0],\"//lib/base:base\":[0,0],\"//lib/base:color\":[1,0]},\"tests_relinked_max\":0,\"tests_relinked_sum\":0},\"frozen\":[\"//contracts/clock:clock\"],\"rules\":{\"contract-has-behaviour\":{\"new\":0,\"stale\":0,\"violations\":0},\"library-in-test-package\":{\"new\":0,\"stale\":0,\"violations\":0},\"missing-export\":{\"new\":0,\"stale\":0,\"violations\":0},\"needless-export\":{\"new\":0,\"stale\":0,\"violations\":0},\"unit-test-links-component\":{\"new\":0,\"stale\":0,\"violations\":0},\"unleveled-test\":{\"new\":0,\"stale\":0,\"violations\":0},\"unused-dep\":{\"new\":0,\"stale\":0,\"violations\":0}},\"targets\":6,\"tests\":{\"integration\":1,\"simulation\":0,\"unit\":0,\"unleveled\":0}},\"status\":\"PASS\"}\n",
+ "stdout": "decoupling PASS (1 findings)\n"
+}

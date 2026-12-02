@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"line\":1,\"path\":\"core/fuzz.c\",\"pattern\":\"fuzzer-entry\",\"rule\":\"forbidden-pattern\",\"severity\":\"error\"},{\"line\":1,\"path\":\"core/x_fuzz.c\",\"pattern\":\"nolint\",\"rule\":\"forbidden-pattern\",\"severity\":\"error\"},{\"line\":1,\"path\":\"core/x_fuzz.h\",\"pattern\":\"fuzzer-entry\",\"rule\":\"forbidden-pattern\",\"severity\":\"error\"}],\"gate\":\"suppressions\",\"metadata\":{\"approvals_used\":[],\"head\":\"2222222222222222222222222222222222222222\",\"merge_base\":\"3333333333333333333333333333333333333333\"},\"status\":\"FAIL\"}\n",
+ "stdout": "suppressions FAIL (3 findings)\n"
+}

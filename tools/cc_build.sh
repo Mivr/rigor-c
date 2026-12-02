@@ -32,7 +32,7 @@ for job in $jobs; do
 done
 [ "$failed" -eq 0 ] || { echo "cc_build.sh: compilation failed" >&2; exit 1; }
 # shellcheck disable=SC2086
-"$cc" $link -o "$out/rigor" $objects
+"$cc" $link -o "$out/rigor" $objects -lm
 library_objects="$(echo "$objects" | tr ' ' '\n' | grep -v '/main\.o$' | tr '\n' ' ')"
 tool_objects=""
 tool_mains=""
@@ -52,7 +52,7 @@ done
 for main_object in $tool_mains; do
   name="$(basename "$main_object" _main.o)"
   # shellcheck disable=SC2086
-  "$cc" $link -o "$out/${name#*-}" "$main_object" $tool_objects $library_objects
+  "$cc" $link -o "$out/${name#*-}" "$main_object" $tool_objects $library_objects -lm
 done
 helpers=""
 for helper in "$here"/tests/*.c; do
@@ -66,6 +66,6 @@ for test_source in "$here"/tests/*_test.c; do
   [ -e "$test_source" ] || continue
   name="$(basename "$test_source" .c)"
   # shellcheck disable=SC2086
-  "$cc" $flags $sealed $link -I"$here/src" -I"$here/tests" -o "$out/$name" "$test_source" $helpers $library_objects
+  "$cc" $flags $sealed $link -I"$here/src" -I"$here/tests" -o "$out/$name" "$test_source" $helpers $library_objects -lm
 done
 echo "$out/rigor"

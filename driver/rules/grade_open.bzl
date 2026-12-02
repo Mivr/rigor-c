@@ -79,6 +79,8 @@ def required(grade, name):
 def open_grade(ctx, plan):
     actions = ctx.bxl_actions(target_platform = "toolchains//:linux_release").actions
     inputs = {_name(node): ctx.fs.source(node) for node in ctx.fs.list(INPUTS)}
+    if sorted(inputs.keys()) != sorted(plan["inputs"]):   # most files are optional for their judge, which passes without them
+        fail("the inputs are {}, the plan names {}".format(sorted(inputs.keys()), sorted(plan["inputs"])))
     policies = actions.copied_dir("policy", {name: inputs[name] for name in POLICY if name in inputs})
     inputs["policy.toml"] = policies.project("policy.toml")
     return struct(

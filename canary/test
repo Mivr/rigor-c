@@ -32,7 +32,6 @@ forget() { mv "$GATE/canaries/$1" "$scratch/forgotten.$1.$number"; }
 fault() { FAULTY=$1 FAULT=$2 "$pack" --jobs 4 "${@:3}"; }
 
 mkdir -p "$GATE/gate" "$GATE/canaries/_base/product" "$GATE/canaries/_base/witness" "$GATE/tripwires" "$GATE/empty" "$TMPDIR"
-ln -s ../canaries/_base "$GATE/tripwires/_base"
 printf '%s\n' clone toolchain build tests > "$GATE/gate/order.txt"
 echo 'int main(void) { return 0; }' > "$GATE/canaries/_base/product/main.c"
 canary control '{"control": true}'

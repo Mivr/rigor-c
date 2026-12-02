@@ -11,7 +11,7 @@ shopt -s inherit_errexit nullglob
 here=$(dirname "$(realpath "$0")")
 canary=${1%/expect.json}
 id=${canary##*/}
-pack=${canary%/*}
+pack=${canary%/*} shared=$CANARY_GATE/canaries
 work=$CANARY_RUN/$id
 repo=$work/repo
 expect=$canary/expect.json
@@ -59,7 +59,7 @@ commit() {
 build() { # prints "base head", and the control head of a historical canary
   local tree head
   if [ -f "$canary/pin.toml" ]; then "$here/historical" "$canary" "$work"; return; fi
-  tree=$(first "$canary/product" "$pack/_base/product")
+  tree=$(first "$canary/product" "$shared/_base/product")
   cp -RL "$tree" "$repo"
   git init -q -b main "$repo"
   BASE=$(commit base)
@@ -141,11 +141,11 @@ read -r base head control < "$work/commits"
 gates=''
 if [ -f "$canary/pin.toml" ]; then gates=$(sed -n 's/^gates = \[\(.*\)\]$/\1/p' "$canary/pin.toml" | tr -d '" '); fi
 task=$(first "$canary/task.toml" "$work/task.toml")
-witness=$(first "$canary/witness" "$pack/_base/witness")
+witness=$(first "$canary/witness" "$shared/_base/witness")
 tier=$CANARY_TIER uncached=()
 [ -z "$gates" ] || options+=(--only "$gates")
 if [ -d "$canary/oracle" ]; then options+=(--oracle "$canary/oracle")
-elif [ -f "$canary/oracle-policy.toml" ]; then options+=(--oracle "$pack/_oracle/bundle"); fi
+elif [ -f "$canary/oracle-policy.toml" ]; then options+=(--oracle "$shared/_oracle/bundle"); fi
 [ ! -d "$canary/approvals" ] || options+=(--approvals "$canary/approvals")
 [ -z "$CANARY_CELL" ] || options+=("--product-cell=$CANARY_CELL")
 [ -z "$CANARY_ENGINE" ] || options+=("--engine=$CANARY_ENGINE")

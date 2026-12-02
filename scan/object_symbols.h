@@ -21,6 +21,5 @@ struct object_symbols {
 bool object_symbols_read(struct work work, const struct object_file *object, struct object_symbols *symbols);
 bool object_mutable_read(struct work work, const struct object_file *object, struct object_symbols *symbols);
 struct json_value *object_data_read(struct work work, const struct object_file *object);
-struct json_value *text_set_json(struct arena *arena, const struct text_set *set);
 
 #endif

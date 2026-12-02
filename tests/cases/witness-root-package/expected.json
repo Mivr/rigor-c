@@ -1,0 +1,6 @@
+{
+ "exit": 0,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"judged\":[],\"modules\":[],\"role\":\"implementer\",\"rule\":\"witness-scope\",\"severity\":\"info\"}],\"gate\":\"witness-tests\",\"metadata\":{\"judged\":[],\"role\":\"implementer\",\"scope\":[]},\"status\":\"PASS\"}\n",
+ "stdout": "witness-tests PASS (1 findings)\n"
+}

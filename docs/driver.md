@@ -145,6 +145,11 @@ command lines of farm actions, so reading them proves nothing.
 4. Witness tree, baselines, `--uncached`, outages and the retry.
 5. The pack, the tripwires, and timings against 4.5 to 4.9 s warm.
 
+## Measured
+On 2026-12-02, against `64b6e93` with `--engine graph`, on a busy machine: the pack (223 canaries) and the 5 tripwires are equal, apart from the accepted
+`.buckconfig` hash. Seconds for Python and C: control from the cache 5.4 and 4.2, control with a new comment in two files 14.5 and 12.1, pack with 2 jobs and a
+full cache 813 and 744. `--uncached` takes the C about 55 s more (69 and 124), because it compiles its own programs first (decision 2 below).
+
 ## Decisions on the open points
 1. **The C tools are input files of a grading tree, and targets everywhere else.** The limit was 0.3 s. On the control (cold daemon, all in the farm's cache, medians
    of 6 interleaved runs, `first` plus `later`) the Python tools took 1.99 s, the C tools as targets 2.55 s, and as files 2.11 s. The driver writes them to `grade/tools`, and

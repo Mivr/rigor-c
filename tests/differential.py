@@ -311,9 +311,17 @@ def record(gate_dir, cases_dir, prefixes=()):
     return 0
 
 
+def unrecorded(names, cases_dir):
+    """The cases above that the committed directory lacks, or holds without a definition here."""
+    committed = os.path.realpath(cases_dir) == os.path.realpath(os.path.join(HERE, "cases"))
+    return sorted(set(CASES) ^ set(names)) if committed else []
+
+
 def replay(rigor, cases_dir):
-    failures = 0
     names = sorted(os.listdir(cases_dir))
+    failures = len(unrecorded(names, cases_dir))
+    for name in unrecorded(names, cases_dir):
+        print("FAIL %s is not recorded (or no longer defined)" % name)
     for name in names:
         directory = os.path.join(os.path.abspath(cases_dir), name)
         with open(os.path.join(directory, "expected.json"), encoding="utf-8") as handle:

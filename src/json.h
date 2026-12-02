@@ -41,7 +41,7 @@ void json_put_literal(struct arena *arena, struct json_value *object, const char
 struct json_value *json_get(const struct json_value *object, struct text key);
 void json_index_member(struct arena *arena, struct json_value *object);
 struct json_value *json_index_find(const struct json_value *object, struct text key);
-void json_index_forget(struct json_value *object);
+void json_clear(struct json_value *object);
 struct json_value *json_get_literal(const struct json_value *object, const char *key);
 bool json_is_string(const struct json_value *value, const char *literal);
 bool json_number_equals(const struct json_value *value, long long number);

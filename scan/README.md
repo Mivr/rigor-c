@@ -9,7 +9,7 @@ Build it with `buck2 build //scan:rigor-scan` or `tools/cc_build.sh`.
   recorded from the Python gate; `fuzz --gate CHECKOUT` compares any number of fresh ones.
 - `tests/scan/replay.py`: whole runs against results recorded from Python: exit code, error line, every written file.
   `data/unit-*` are the runs and texts of the gate's own unit tests (`harvest.py`), `data/action-*` real build actions of its
-  canaries (`actions.py harvest`). The toolchain's answers are recorded too, so nothing of it is needed.
+  canaries (`actions.py harvest`), `data/written-*` cases written by hand (`written.py`). The toolchain's answers are recorded too, so nothing of it is needed.
 - `tests/scan/actions.py compare`: the captured actions themselves, with the real llvm-nm and clang, against the files the
   farm wrote.
 - Known differences from the Python scanners (3.12.14):

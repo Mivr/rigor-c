@@ -21,6 +21,7 @@ struct toolchain_code {
 
 void toolchain_code_feed(struct toolchain_code *code, struct token token, struct place place);
 void toolchain_code_leave(struct toolchain_code *code);
-const struct list *toolchain_code_reach(struct toolchain_code *code, unsigned name);
+void toolchain_code_settle(struct toolchain_code *code);
+const struct id_map *toolchain_code_reach(const struct toolchain_code *code, unsigned name);
 
 #endif

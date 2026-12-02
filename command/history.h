@@ -2,6 +2,7 @@
 #define RIGOR_HISTORY_H
 
 #include "git_diff.h"
+#include "gitfacts.h"
 #include "product_layout.h"
 #include "pyaccess.h"
 
@@ -10,11 +11,11 @@ struct history {
     struct text merge_base;
     struct json_value *changed;
     struct json_value *tree;
-    struct text_set blob_names;
-    struct text *blobs;
+    struct gitfacts_blobs blobs;
 };
 
 bool history_read(const struct git *git, struct git_range range, const struct product_config *product, struct history *history);
+struct json_value *history_document(struct arena *arena, const struct history *history);
 bool history_write(struct pyaccess access, const char *directory, const struct history *history);
 
 #endif

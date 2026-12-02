@@ -185,14 +185,19 @@ static bool registrations(const struct third_party_load *load)
     return true;
 }
 
+bool third_party_labels(struct arena *arena, const char *path, struct text_set *labels, struct failure *failure)
+{
+    const struct list_file file = {path, "gate//third_party/[a-z0-9_]+:[a-z0-9_]+", "label", labels};
+    return third_party_lines(arena, failure, &file, labels);
+}
+
 static bool label_lists(const struct third_party_load *load)
 {
-    static const char *const label_pattern = "gate//third_party/[a-z0-9_]+:[a-z0-9_]+";
     struct third_party *third = load->third;
-    if (!read_list(load, directory_join(load->arena, load->directory, text_of("ALLOWED_LABELS")),
-                   (struct list_file){NULL, label_pattern, "label", NULL}, &third->allowed) ||
-        !read_list(load, directory_join(load->arena, load->directory, text_of("ALLOWED_TEST_LABELS")),
-                   (struct list_file){NULL, label_pattern, "label", NULL}, &third->test_allowed)) {
+    const char *allowed = directory_join(load->arena, load->directory, text_of("ALLOWED_LABELS"));
+    const char *test_allowed = directory_join(load->arena, load->directory, text_of("ALLOWED_TEST_LABELS"));
+    if (!third_party_labels(load->arena, allowed, &third->allowed, load->failure) ||
+        !third_party_labels(load->arena, test_allowed, &third->test_allowed, load->failure)) {
         return false;
     }
     struct text_set shared = text_set_meet(load->arena, &third->allowed, &third->test_allowed);

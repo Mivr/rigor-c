@@ -20,7 +20,7 @@ struct fact_rows {
     size_t count;
     size_t capacity;
     enum fact_group group;
-    const struct text_set *allowed;
+    const struct structure_policy *policy;
 };
 
 static void add_row(struct fact_rows *rows, struct fact_row row)
@@ -39,7 +39,7 @@ static void add_row(struct fact_rows *rows, struct fact_row row)
 
 static const char *union_rule(const struct fact_rows *rows, const struct structure *structure, const struct structure_fact *fact)
 {
-    if (!text_set_has(rows->allowed, structure->label)) {
+    if (!text_set_has(&rows->policy->allow_unions, structure->label)) {
         return "union-not-allowed";
     }
     return fact->flag ? NULL : "untagged-union";
@@ -80,7 +80,8 @@ static const struct structure_facts *function_facts(const struct structure_funct
 
 static void add_facts(struct fact_rows *rows, size_t module, const struct structure *structure, const struct structure_facts *facts)
 {
-    for (size_t i = 0; facts != NULL && i < facts->count; i++) {
+    bool exempt = rows->group == GROUP_POINTER && text_equal(structure->label, rows->policy->cast_module);
+    for (size_t i = 0; facts != NULL && !exempt && i < facts->count; i++) {
         add_fact(rows, module, structure, &facts->items[i]);
     }
 }
@@ -125,9 +126,9 @@ static void emit(struct structure_model *model, const struct fact_rows *rows, co
     }
 }
 
-static void group_findings(struct structure_model *model, enum fact_group group, const struct text_set *allowed)
+static void group_findings(struct structure_model *model, enum fact_group group, const struct structure_policy *policy)
 {
-    struct fact_rows rows = {model->arena, NULL, 0, 0, group, allowed};
+    struct fact_rows rows = {model->arena, NULL, 0, 0, group, policy};
     collect(model, &rows);
     if (rows.count == 0) {
         return;
@@ -140,9 +141,9 @@ static void group_findings(struct structure_model *model, enum fact_group group,
     }
 }
 
-void structure_fact_findings(struct structure_model *model, const struct text_set *allow_unions)
+void structure_fact_findings(struct structure_model *model, const struct structure_policy *policy)
 {
     for (int group = GROUP_POINTER; group <= GROUP_CHAR; group++) {
-        group_findings(model, (enum fact_group)group, allow_unions);
+        group_findings(model, (enum fact_group)group, policy);
     }
 }

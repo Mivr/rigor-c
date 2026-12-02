@@ -285,14 +285,20 @@ enum options_outcome options_parse_below(const struct options_parent *parent, co
     return outcome == OPTIONS_PARSED ? check_complete(&parsing) : outcome;
 }
 
-const char *options_last(const struct options *options, size_t option)
+char *const *options_last_values(const struct options *options, size_t option)
 {
     for (size_t i = options->count; i > 0; i--) {
         if (options->uses[i - 1].option == option) {
-            return options->uses[i - 1].values[0];
+            return options->uses[i - 1].values;
         }
     }
     return NULL;
+}
+
+const char *options_last(const struct options *options, size_t option)
+{
+    char *const *values = options_last_values(options, option);
+    return values == NULL ? NULL : values[0];
 }
 
 size_t options_uses(const struct options *options, size_t option)

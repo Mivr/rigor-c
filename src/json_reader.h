@@ -14,6 +14,7 @@ struct json_reader {
     size_t depth;
     struct failure *failure;
     bool loose;
+    struct json_value **recent;
     size_t hook_depth;
 };
 

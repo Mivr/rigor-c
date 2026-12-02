@@ -153,6 +153,9 @@ static enum read_outcome refuse_constant(struct json_reader *reader, const char 
 
 enum read_outcome json_read_scalar(struct json_reader *reader, struct json_value **value)
 {
+    if (is_digit_at(reader, reader->offset)) {
+        return read_number(reader, value);
+    }
     for (size_t i = 0; i < sizeof words / sizeof words[0]; i++) {
         if (json_reader_has_word(reader, words[i].spelling)) {
             reader->offset += strlen(words[i].spelling);

@@ -4,18 +4,21 @@
 
 #include "file_io.h"
 
+#include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <poll.h>
 #include <signal.h>
 #include <spawn.h>
+#include <stdlib.h>
 #include <string.h>
+#include <sys/ioctl.h>
 #include <sys/wait.h>
 #include <unistd.h>
 
 extern char **environ;
 
-enum { STREAM_COUNT = 2, READ_CHUNK = 1 << 16, READ_END = 0, WRITE_END = 1 };
+enum { STREAM_COUNT = 2, READ_END = 0, WRITE_END = 1 };
 
 struct child {
     pid_t process;
@@ -67,6 +70,29 @@ static char **arguments_of(struct arena *arena, const struct list *command)
     return arguments;
 }
 
+static void seal_descriptors(void)
+{
+    DIR *stream = opendir("/proc/self/fd");
+    const struct dirent *entry = stream == NULL ? NULL : readdir(stream);
+    while (entry != NULL) {
+        int descriptor = (int)strtol(entry->d_name, NULL, 10);
+        if (descriptor > STDERR_FILENO) {
+            fcntl(descriptor, F_SETFD, FD_CLOEXEC);
+        }
+        entry = readdir(stream);
+    }
+    if (stream != NULL) {
+        closedir(stream);
+    }
+}
+
+void process_prepare_spawn(void)
+{
+    seal_descriptors();
+    signal(SIGPIPE, SIG_DFL);
+    signal(SIGXFSZ, SIG_DFL);
+}
+
 static int spawn(struct child *child, char **arguments)
 {
     posix_spawn_file_actions_t actions;
@@ -78,10 +104,17 @@ static int spawn(struct child *child, char **arguments)
     return problem;
 }
 
+static size_t waiting_bytes(int descriptor)
+{
+    int count = 0;
+    return ioctl(descriptor, FIONREAD, &count) == 0 && count > 0 ? (size_t)count : 1;
+}
+
 static int read_stream(struct child *child, size_t stream)
 {
     struct buffer *out = &child->streams[stream];
-    ssize_t count = read(child->pipes[stream][READ_END], buffer_reserve(out, READ_CHUNK), READ_CHUNK);
+    size_t waiting = waiting_bytes(child->pipes[stream][READ_END]);
+    ssize_t count = read(child->pipes[stream][READ_END], buffer_reserve(out, waiting), waiting);
     if (count > 0) {
         buffer_commit(out, (size_t)count);
     } else if (count == 0) {
@@ -137,6 +170,7 @@ bool process_run(struct work work, const struct list *command, struct finished_p
 {
     struct child child;
     char **arguments = arguments_of(work.arena, command);
+    process_prepare_spawn();
     int problem = open_pipes(&child, work.arena) ? spawn(&child, arguments) : errno;
     const char *named = problem == 0 ? NULL : arguments[0];
     if (problem == 0) {

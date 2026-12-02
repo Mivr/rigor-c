@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: witness bundle: files is not a directory",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"witness-tests\",\"metadata\":{\"error\":\"InternalError: witness bundle: files is not a directory\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

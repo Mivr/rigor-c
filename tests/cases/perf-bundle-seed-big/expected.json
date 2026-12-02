@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: perf.toml: target many-keys seed must be in [0, 2^64)",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"perf\",\"metadata\":{\"error\":\"InternalError: perf.toml: target many-keys seed must be in [0, 2^64)\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

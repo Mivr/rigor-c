@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: policy: module //core:core perf 9walk: a perf target name matches [a-z][a-z0-9_]*",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"perf\",\"metadata\":{\"error\":\"InternalError: policy: module //core:core perf 9walk: a perf target name matches [a-z][a-z0-9_]*\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"module\":\"//q:lib\",\"rule\":\"fuzz-harness-no-call\",\"severity\":\"error\",\"target\":\"//p:fz\"}],\"gate\":\"fuzz\",\"metadata\":{\"required_modules\":[\"//p:parse\",\"//q:lib\"],\"targets\":{\"//p:fz\":{\"corpus_files\":2,\"phase\":\"budget\",\"replayed\":2,\"runs_done\":200000}}},\"status\":\"FAIL\"}\n",
+ "stdout": "fuzz FAIL (1 findings)\n"
+}

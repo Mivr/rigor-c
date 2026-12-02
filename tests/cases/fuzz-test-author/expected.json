@@ -1,0 +1,6 @@
+{
+ "exit": 0,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"role\":\"test-author\",\"rule\":\"not-applicable\",\"severity\":\"info\"}],\"gate\":\"fuzz\",\"metadata\":{\"role\":\"test-author\",\"targets\":{}},\"status\":\"PASS\"}\n",
+ "stdout": "fuzz PASS (1 findings)\n"
+}

@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: @CASE@/facts/000.json: facts file must be an object with exactly the keys ['deps', 'kind', 'label', 'schema', 'units']",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"fuzz\",\"metadata\":{\"error\":\"InternalError: @CASE@/facts/000.json: facts file must be an object with exactly the keys ['deps', 'kind', 'label', 'schema', 'units']\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

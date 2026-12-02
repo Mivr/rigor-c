@@ -1,0 +1,18 @@
+[module."//core:core"]
+allow = ["memcpy"]
+[module."//core:core".perf.walk]
+class = "O(n)"
+sizes = [200, 800]
+seed = 1
+[module."//core:core".perf.walk.srcs]
+"walk.c" = '''
+int main(void) { return 0; }
+'''
+[module."//b:b".perf.aaa]
+class = "O(1)"
+sizes = [200, 800]
+seed = 1
+[module."//b:b".perf.aaa.srcs]
+"walk.c" = '''
+int main(void) { return 0; }
+'''

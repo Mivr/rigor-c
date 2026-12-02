@@ -1,0 +1,7 @@
+[module."//core:core"]
+impl = ["core/core.c"]
+allow = []
+[module."//util:util"]
+impl = ["util/*.c"]
+[module."//gate-perf:x_perf"]
+impl = ["gate-perf/x.c"]

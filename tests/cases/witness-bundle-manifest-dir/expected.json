@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: witness bundle: not a regular file: @CASE@/witness/witness.toml",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"witness-tests\",\"metadata\":{\"error\":\"InternalError: witness bundle: not a regular file: @CASE@/witness/witness.toml\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

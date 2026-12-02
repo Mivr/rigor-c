@@ -1,0 +1,6 @@
+[module."//p:parse"]
+fuzz = true
+fuzz_runs = 100
+[module."//q:lib"]
+fuzz = true
+fuzz_runs = 300

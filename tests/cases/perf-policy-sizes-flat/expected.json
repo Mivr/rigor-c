@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: policy: module //core:core perf walk: sizes must be 2 to 8 increasing positive integers",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"perf\",\"metadata\":{\"error\":\"InternalError: policy: module //core:core perf walk: sizes must be 2 to 8 increasing positive integers\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

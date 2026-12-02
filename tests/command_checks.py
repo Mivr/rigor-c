@@ -7,6 +7,7 @@ import hashlib
 import command_approvals as approvals
 import command_baselines as baselines
 import command_gitfacts as gitfacts
+import command_judged
 import differential_applicability
 import differential_buckfiles
 import differential_facts as facts
@@ -413,5 +414,5 @@ CASES = {
     "check-profiles-floors": profiles('[module."//core:core"]\nprofile = ["pure"]\n[module."//app:app"]\n',
                                       [facts.fact(units=[facts.unit(undefined=["read", "pthread_create", "lv_x"])]), facts.fact("//app:app", "c_binary", units=[])]),
     **SUPPRESSIONS,
-    **of_the_judges(),
+    **command_judged.kept("checks", of_the_judges()),
 }

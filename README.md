@@ -46,13 +46,15 @@ file (a stale one is removed): judge it with the Python gate.
 - Commands (`command/`): the other commands of `rigor`, each with the output files, stdout, stderr and exit code of the
   Python one: `approve`, `countersign`, `approvals resolve`, `baseline seed`, `baseline digest`, `ratchet`, `verdict`,
   `verify`, `gitfacts`, and the checks that run alone: `facts`, `buckfiles`, `structure`, `suppressions`, `policy-check`,
-  `guards`, `fuzz`, `mutants`, `sim`. They start `git` and `ssh-keygen` with the same arguments, environment and input; nothing
-  here implements cryptography. `tests/command_cases/` holds cases recorded from the Python gate in scratch worlds
-  (throwaway keys, a small git repository: `tests/command_world.py`), replayed by `tests/command_cases.py` with a stand-in `ssh-keygen` that writes down its calls and, where it runs, with the real one
+  `guards`, `fuzz`, `mutants`, `sim`, `oracle`. They start `git` and `ssh-keygen` with the same arguments, environment and input,
+  apart from the differences below; nothing here implements cryptography. `tests/command_cases/` holds cases recorded from the
+  Python gate in scratch worlds (throwaway keys, a small git repository: `tests/command_world.py`), replayed by
+  `tests/command_cases.py` with a stand-in `ssh-keygen` that writes down its calls and, where it runs, with the real one
   (`buck2 build //tests:command_approvals`, and so on). Functions for the grade driver that have no command line yet (the
-  snapshots of the baselines, of the grade's inputs and of its witness and perf bundles, the baseline step over a gate result, the grade's verdict and its
-  signature) are called by `tests/command/probe.c`.
-  `tests/command_fuzz.py` compares the two programs in random worlds.
+  snapshots of the baselines, of the grade's inputs and of its witness, perf and oracle bundles, the baseline step over a gate
+  result, the grade's verdict and its signature) are called by `tests/command/probe.c`. The commands that repeat a judge's check
+  replay some of the judge's own cases, enough to reach every branch, message and finding that all of them reach
+  (`tests/command_judged.py`). `tests/command_fuzz.py` compares the two programs in random worlds.
 - Grade driver (`grade/`, `driver/rules/`, `gate/`): `rigor grade` without Python. The C program runs git and at most three `buck2 bxl` commands and
   writes the verdict (docs/driver.md). `tests/grade_faults.py` grades a small product with a stand-in for Buck2 that plays one fault at a time
   (a judge that did not run, a cut event log, a lost farm): none may end as PASS.
@@ -100,6 +102,16 @@ file (a stale one is removed): judge it with the Python gate.
   - stdout is encoded as in the C locale (UTF-8 with `surrogateescape`), whatever the locale is.
   - When the caller left `SIGCHLD` ignored, Python cannot learn how `ssh-keygen` ended and takes that for success: a signature
     over other bytes counts, also in `verify`. The C programs restore the signal first, and a lost exit code is a failure.
+  - `git` and `ssh-keygen` are searched in the absolute directories of `PATH` only, in `/usr/bin:/bin` when it names none, and
+    get that `PATH`. Python also runs a program of the current directory or below it when `PATH` is unset, is empty or has an empty
+    or a relative entry, and whoever controls that directory then decides which signatures are valid.
+  - `gitfacts` passes `--no-relative` to `git diff`. With `core.worktree` and `diff.relative` in its configuration, a repository
+    can hide its changes from Python.
+  - `git` gets `GIT_NO_LAZY_FETCH=1`, so a missing object is an error. In Python, a repository that says it is a partial clone has
+    git run a command of the repository's own configuration to fetch the object.
+  - Git does not check an object against its name when it reads it. So the `--repo` of a grade is the grade's own clone, as in
+    Python, and never the product's repository.
+  - `gitfacts` takes a line number of more than 18 digits in a hunk header, which git cannot print, as an unparseable header.
   - stdout that cannot be written is exit 120, as in Python, without Python's `Exception ignored in` on stderr.
 - Known divergences from the Python gate (3.12.14):
   - TOML dates and times, and hex, octal or binary integers beyond 64 bits, are refused with `NotImplementedError`.

@@ -155,6 +155,9 @@ def main():
     stage = sys.argv[-1].rpartition(":")[2]
     with open(os.path.join(TREE, "grade", "inputs", "plan.bzl")) as plan:
         plan = json.loads(json.loads(plan.read().partition(" = ")[2]))
+    if plan["inputs"] != sorted(os.listdir(os.path.join(TREE, "grade", "inputs"))):
+        print("the plan names other inputs", file=sys.stderr)
+        return 1
     counter = os.path.join(TREE, "tries-" + stage)
     tries = os.path.getsize(counter) + 1 if os.path.exists(counter) else 1
     with open(counter, "a") as file:

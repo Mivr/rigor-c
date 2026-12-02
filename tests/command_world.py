@@ -13,6 +13,7 @@ import json
 import os
 import re
 import resource
+import shlex
 import shutil
 import signal
 import stat
@@ -24,6 +25,9 @@ PROBE = "@probe"
 PROBE_PROGRAM = None   # `command-probe` beside `rigor` by default
 # The environment of a farm action has no PATH.
 SYSTEM_PATH = os.environ.get("PATH", "/usr/bin:/bin")
+# PATHs that lead only to planted programs: rigor-c searches the default instead.
+DEFAULT_PATH = "/usr/bin:/bin"
+NO_PATHS = (None, "", ":", ".", "near", "::near/:.")
 
 STAND_IN = r'''#!%(python)s -IS
 import base64, hashlib, json, os, sys
@@ -107,6 +111,23 @@ def ssh_keygen_works(scratch):
     return subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", key], capture_output=True).returncode == 0
 
 
+# What rigor-c gives git beyond the Python gate, on purpose: with `diff.relative` and `core.worktree` a repository hides changes,
+# and one that says it is a partial clone has git run the command of its configuration to fetch what is missing.
+OWN_WORDS = ("--no-relative",)
+OWN_SETTINGS = (["GIT_NO_LAZY_FETCH", "1"],)
+
+# How every call of git starts.
+GIT_START = ("GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_GRAFT_FILE=/dev/null GIT_NO_REPLACE_OBJECTS=1 GIT_TERMINAL_PROMPT=0 LC_ALL=C "
+             "git --literal-pathspecs -c core.fsmonitor=false -c core.hooksPath=/dev/null -C ")
+
+
+def shown_call(words, settings, *data):
+    """A recorded call as one line of a shell, with the sha256 of its standard input."""
+    settings = [name + "=" + shlex.quote(value) for name, value in settings if [name, value] not in OWN_SETTINGS]
+    line = " ".join(settings + [shlex.join(word for word in words if word not in OWN_WORDS)] + ["< " + digest for digest in data])
+    return "@GIT@ " + line[len(GIT_START):] if line.startswith(GIT_START) else line
+
+
 class World:
     """One scratch directory. Paths are relative to it."""
 
@@ -121,6 +142,7 @@ class World:
         self.hidden = ["bin", "keys", "calls.log", "gate/rigor", "gate/rigor_lib", "gate/programs"]
         self.path = SYSTEM_PATH
         self.environment = {}
+        self.worsen = None   # what only rigor-c meets (a function of its environment): it must answer as Python does without it
         self.file_limit = None
         os.makedirs(self.at("bin"))
         os.makedirs(self.at("keys"))
@@ -265,9 +287,25 @@ class World:
         command = self.install(program) if self.installed else program
         path = self.at("bin") + ":" + self.path if self.path is not None else None
         environment = {"LC_ALL": "C", "COLUMNS": "80", **({"PATH": path} if path is not None else {}), **self.environment}
+        if self.worsen is not None and len(program) == 1:
+            self.worsen(environment)
+        environment = {name: value for name, value in environment.items() if value is not None}
         done = subprocess.run(command + [os.fsencode(str(item)) for item in argv], cwd=cwd or self.root, env=environment,
                               capture_output=True, stdin=subprocess.DEVNULL, preexec_fn=lambda: self.prepare(program))
         return {"exit": done.returncode, "stdout": self.clean(done.stdout), "stderr": OWN_USAGE.sub("@USAGE@\n", self.clean(done.stderr))}
+
+    def planted(self, argv, unsafe):
+        """ARGV once for each PATH in `unsafe`, with programs of the names rigor starts in the current directory and below it.
+        Only rigor-c gets that PATH (None: none at all), and must answer as Python does with the PATH of this world."""
+        for directory in ("", "near/"):
+            for name in ("git", "ssh-keygen"):
+                self.write(directory + name, "#!/bin/sh\necho %s >> '%s'\necho x\n" % (name, self.at("planted.log")))
+                os.chmod(self.at(directory + name), 0o755)
+
+        def run_with(path):
+            self.worsen = lambda environment: environment.update(PATH=path)
+            return argv
+        return [lambda path=path: run_with(path) for path in unsafe]
 
     def prepare(self, program):
         """What the started process does first. A caller may leave SIGCHLD ignored: then nobody learns the exit code of
@@ -289,7 +327,7 @@ class World:
         if not os.path.exists(self.at("calls.log")):
             return []
         with open(self.at("calls.log"), encoding="utf-8") as handle:
-            return [json.loads(line.replace(self.root, "@WORK@")) for line in handle]
+            return [shown_call(*json.loads(line.replace(self.root, "@WORK@"))) for line in handle]
 
     def files(self):
         """{relative path: what is there} of everything the commands could have written."""

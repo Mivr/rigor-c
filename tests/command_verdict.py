@@ -7,6 +7,7 @@ import os
 
 import command_approvals as approvals
 import command_baselines as baselines
+from command_world import DEFAULT_PATH
 
 ORDER = "clone\nassemble\nbuild\n"
 BUCK = 'fetched_tree(\n    name = "llvm",\n    urls = ["x"],\n    sha256 = "%s",\n)\nfetched_tree(name = "sysroot", sha256 = "%s")\n' % ("1" * 64, "2" * 64)
@@ -243,6 +244,18 @@ def scripted_signing(script):
     return case
 
 
+def signing_path(world):
+    """The signer gets the PATH it was found with."""
+    world.write("verdict.json", "{}\n")
+    world.path = DEFAULT_PATH
+    world.program("ssh-keygen", "#!/bin/sh\necho \"$PATH\" >&2\nexit 3\n")
+    safe = world.at("bin") + ":" + world.path
+    return world.planted(world.probe("verdict-sign", {"path": world.at("verdict.json"), "key": "k"}), (".:" + safe, ":near:%s:" % safe))
+
+
+signing_path.stand_in_only = True
+
+
 def no_tool(world):
     world.write("verdict.json", "{}\n")
     world.environment = {"PATH": world.at("nobin")}
@@ -409,6 +422,7 @@ CASES = {
     "salt-hidden-directory": snapshot(sim_salt=lambda world: world.at("approvals")),
     "sign-verdict": signing,
     "sign-no-tool": no_tool,
+    "sign-path": signing_path,
     "sign-tool-fails": scripted_signing('printf " bad \\377 key\\n\\n" >&2\nexit 3\n'),
     "sign-tool-writes-nothing": scripted_signing("exit 0\n"),
     "sign-tool-fails-after-writing": scripted_signing('echo x > "$7.sig"\nexit 1\n'),

@@ -234,13 +234,28 @@ def manifest_bytes(case):
     return json.dumps({"gate": case["gate"], "inputs": case["inputs"], "schema": 1}, sort_keys=True).encode()
 
 
+def raw_files(case):
+    """The files whose names are not UTF-8, as {hex of the name: hex of the bytes}: Buck2 reads no directory that holds
+    one, so case.json carries them and `observe` makes them for the run."""
+    return {os.fsencode(name).hex(): data.hex() for name, data in case["files"].items()
+            if any("\udc80" <= letter <= "\udcff" for letter in name)}
+
+
+def raw_paths(directory, spec):
+    return [(os.path.join(os.fsencode(directory), bytes.fromhex(name)), bytes.fromhex(data))
+            for name, data in (spec.get("raw_files") or {}).items()]
+
+
 def write_case(directory, case):
     for name in case.get("dirs", []):
         os.makedirs(os.path.join(directory, name), exist_ok=True)
     for name, target in case.get("links", {}).items():
         os.makedirs(os.path.dirname(os.path.join(directory, name)), exist_ok=True)
         os.symlink(target, os.path.join(directory, name))
+    raw = raw_files(case)
     for name, data in case["files"].items():
+        if os.fsencode(name).hex() in raw:
+            continue
         path = os.path.join(directory, name)
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "wb") as handle:
@@ -249,7 +264,8 @@ def write_case(directory, case):
         handle.write(manifest_bytes(case))
     with open(os.path.join(directory, "case.json"), "w", encoding="utf-8") as handle:
         spec = {key: case.get(key) for key in ("gate", "inputs_path", "out", "extra")} | {"root": case.get("root", "@CASE@")}
-        json.dump(spec | ({"dirs": case["dirs"]} if case.get("dirs") else {}), handle, sort_keys=True)
+        json.dump(spec | ({"dirs": case["dirs"]} if case.get("dirs") else {}) | ({"raw_files": raw} if raw else {}), handle,
+                  sort_keys=True)
 
 
 def command(directory, work):
@@ -257,6 +273,9 @@ def command(directory, work):
         spec = json.load(handle)
     for name in spec.get("dirs", []):
         os.makedirs(os.path.join(directory, name), exist_ok=True)
+    for path, data in raw_paths(directory, spec):
+        with open(path, "wb") as handle:
+            handle.write(data)
     inputs = os.path.join(directory, spec.get("inputs_path") or "manifest.json")
     if os.path.exists(inputs) and b"@CASE@" in open(inputs, "rb").read():
         rendered = os.path.join(work, "manifest.json")
@@ -291,6 +310,9 @@ def observe(rigor, directory):
                 "internal_error": clean(internal[0]) if internal else None, "result": clean(result)}
     finally:
         shutil.rmtree(work, ignore_errors=True)
+        with open(os.path.join(directory, "case.json"), encoding="utf-8") as handle:
+            for path, _ in raw_paths(directory, json.load(handle)):
+                os.unlink(path)
 
 
 def record(gate_dir, cases_dir, prefixes=()):

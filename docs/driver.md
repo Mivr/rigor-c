@@ -62,8 +62,26 @@ judgements, the daemon within one grade. `witness-tests` takes the head's result
 - **Out:** one JSON document: the plan's `id`, per gate the output directory of its judge and the driver's metadata, the packages that do not load,
   the modes that built clean, and the mutants layout.
 - **File watcher:** `fs_hash_crawler`. Buck2's default, `notify`, missed a file in a directory made between two commands (seen with `gate-mutants`).
-- **Odd names:** the crawler refuses a path with a backslash. Such a product file stays in the manifest and in the tar the judges read,
-  but not in the directory Buck2 reads. The C assembly must do the same (canary `odd-file-names`).
+- **Odd names:** the crawler refuses a path with a backslash. See the next section.
+
+## Product files that Buck2 does not see
+Code that is not in the tree is code that no gate grades. Every way a file of the commit can stay out of it, and why nothing hides there:
+
+| File | What happens |
+|---|---|
+| In a directory with a backslash in its name | exit 2, as under Python, also in a witness. The directory could hold a whole package |
+| With a backslash in its own name | it is in the manifest and in the tar the judges read, but Buck2 does not get it. No target can use it: the package that names it does not load, and `buckfiles` refuses a `glob`. A build file `BUCK.x\y` is `forbidden-file` |
+| Not in `layout.include` | `ungraded-path` |
+| Taken out by the product, or always | `excluded-code`, `ignored-code` |
+| Not UTF-8, or an unsafe path | `bad-path` |
+| A symlink or a submodule | `unsupported-entry` or `ungraded-path` |
+
+Twenty-seven other odd directory names (a dot, a space, a line break, `...`, 250 letters, `cache`) with a BUCK file that does not parse all end with `query-failed`,
+so Buck2 reads them. `TARGETS`, `PACKAGE`, `BUCK.v2` and `buck` are `forbidden-file`.
+
+## The caller's repository
+The driver reads the product's repository once, with `git clone --no-local --no-hardlinks` and without alternates. Git hashes every object again on this way, so
+an object that is not what its name says ends the grade with exit 2. All that follows reads the clone.
 
 ## Exit codes and farm failures
 0 is PASS, 1 is FAIL, 2 is an internal error, as today. The driver reads a command's answer only when all of these hold:
@@ -99,7 +117,7 @@ writes the code, not at the end.
 | 10 | A product package that does not load | it is in `broken`, and `build` fails with `query-failed` | in the canaries |
 | 11 | A generated package that is broken, empty, or for other modules | it does not load: exit 2. The `mutants` judge plans again and refuses a difference | tested |
 | 12 | An unknown gate in the plan | the script fails | tested |
-| 13 | A product target named like a generated one (`x_structure`) | the names are reserved in `buckfiles`, and a duplicate does not load | to write |
+| 13 | A product target named like a generated one (`x_structure`) | `buckfiles` reserves the name, which the Python does not. The package does not load either: `build` fails with `query-failed` | tested |
 | 14 | A product file changed after assembly | hash, inode and ctime are compared at the end: exit 2, and nothing is signed | tested |
 | 15 | A verdict or result of an earlier run | removed before anything starts | tested |
 | 16 | A baseline or approval that is not signed | the C commands verify signatures over the snapshot the judges read | in #29, #30 |

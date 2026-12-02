@@ -192,6 +192,8 @@ def main():
             return int(twist.partition(":")[2])
     gates = [gate for gate in (FIRST if stage == "first" else plan["gates"]) if "not-judged:" + gate not in TWIST]
     answer = {"broken": {}, "driver": {"structure": {"exit_code": 0}}, "judged": {gate: judged(gate) for gate in gates}, "plan": plan["id"]}
+    if "odd-driver" in TWIST:
+        answer["driver"]["structure"] = "x"
     if "stale-plan" in TWIST:
         answer["plan"] = "0" * 64
     if stage == "first":

@@ -138,6 +138,9 @@ file (a stale one is removed): judge it with the Python gate.
     A file near the limit of 6000 rule frames above, in an argument this judge does not read, may stop one side only;
     `buckfiles` fails it on both.
   - `buckfiles`: a TOML date as the product name is refused.
+  - `buckfiles` reserves the name `<target>_structure` of every target of the same BUCK file, whatever its macro, because the gate's macros make a
+    target of that name beside a module. It is a `bad-argument` with the reason `value`, the Python's finding for a value that a macro does not take.
+    Python has no such rule, and its gate tree no such target.
   - `suppressions`: an added line whose number is a float, a boolean or an integer beyond 64 bits stops the judge with an
     internal error; Python judges it. The gate's own git facts hold only small integers.
   - `structure`: whether a call through a value may reach an address-taken function is decided over a Python set of

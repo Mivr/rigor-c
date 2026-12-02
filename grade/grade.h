@@ -38,6 +38,7 @@ struct grade {
     struct json_value *layout;
     struct witness_choice witness;
     struct text mutants_package;
+    bool is_loaded;
     bool has_perf_targets;
     bool has_table;
     bool is_later_done;

@@ -1,8 +1,6 @@
 #include "macro_facts.h"
 
-#include "layout_text.h"
 #include "macro_shape.h"
-#include "paths.h"
 #include "pytext.h"
 
 struct macro_walk {
@@ -20,15 +18,15 @@ static const struct product_macro *current_macro(const struct macro_walk *walk)
     return &walk->macros[walk->index];
 }
 
-static bool is_own_header(const struct macro_walk *walk, const struct gate_header *header, const struct product_macro *macro)
+static bool is_own_header(const struct gate_header *header, const struct product_macro *macro)
 {
-    return macro->gate || gate_header_is_at(header, layout_normpath(walk->collector->work.arena, macro->file->path));
+    return macro->gate || gate_header_is_at(header, macro->file->normal);
 }
 
 static bool is_foreign_guard(const struct macro_walk *walk, const struct product_macro *macro)
 {
     const struct gate_header *header = gate_headers_find(walk->rules->gate_headers, macro->name);
-    return header != NULL && !is_own_header(walk, header, macro);
+    return header != NULL && !is_own_header(header, macro);
 }
 
 static void find_headers_read(struct macro_walk *walk)
@@ -88,7 +86,7 @@ static bool is_shadowing(const struct macro_walk *walk)
         if (!uses_name(walk, i)) {
             continue;
         }
-        if (is_own_header(walk, &headers[i], macro)) {
+        if (is_own_header(&headers[i], macro)) {
             return false;
         }
         used = true;
@@ -120,16 +118,17 @@ static bool renames_header(const struct macro_walk *walk, bool *renames)
 {
     const struct product_macro *macro = current_macro(walk);
     const struct entered_header *entered = walk->collector->entered.items;
-    struct text name = names_spelling(walk->collector->names, macro->name);
+    unsigned name = names_add(walk->rules->entered->names, names_spelling(walk->collector->names, macro->name));
     *renames = false;
     for (size_t i = 0; i < walk->collector->entered.count && !macro->gate && !macro->undefines && !*renames; i++) {
         if (entered[i].macro_count <= walk->index || entered[i].macro_count > walk->undefined_at[walk->index]) {
             continue;
         }
-        if (!entered_names_have(walk->rules->entered, entered[i].file->path, name, renames)) {
+        const struct id_map *spelled = entered_names_of(walk->rules->entered, entered[i].file);
+        if (spelled == NULL) {
             return false;
         }
-        *renames = *renames || is_produced(walk, entered[i].file);
+        *renames = id_map_has(spelled, name) || is_produced(walk, entered[i].file);
     }
     return true;
 }

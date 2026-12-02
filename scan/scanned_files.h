@@ -26,6 +26,8 @@ struct scanned_file {
     bool vendor;
     bool gate;
     struct id_map spelled;
+    bool has_header_place;
+    size_t header_place;
 };
 
 struct scanned_files {

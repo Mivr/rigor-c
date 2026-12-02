@@ -1,8 +1,7 @@
 #ifndef RIGOR_SCAN_ENTERED_NAMES_H
 #define RIGOR_SCAN_ENTERED_NAMES_H
 
-#include "id_map.h"
-#include "names.h"
+#include "scanned_files.h"
 
 struct entered_names {
     struct work work;
@@ -11,6 +10,6 @@ struct entered_names {
     struct list headers;
 };
 
-bool entered_names_have(struct entered_names *entered, struct text path, struct text name, bool *found);
+const struct id_map *entered_names_of(struct entered_names *entered, struct scanned_file *file);
 
 #endif

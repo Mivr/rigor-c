@@ -1,6 +1,8 @@
 #include "arguments.h"
 
 #include "pytext.h"
+#include "unicode_normal.h"
+#include "utf8.h"
 
 #include <string.h>
 
@@ -36,7 +38,9 @@ static struct option *find_option(const struct argument_parser *parser, struct t
 
 static size_t digit_length(struct text value, size_t offset)
 {
-    return offset < value.length && value.bytes[offset] >= '0' && value.bytes[offset] <= '9' ? 1 : 0;
+    size_t length = 1;
+    bool digit = offset < value.length && unicode_decimal_digit(utf8_decode(value, offset, &length)) >= 0;
+    return digit ? length : 0;
 }
 
 static size_t digits_end(struct text value, size_t offset)
@@ -197,7 +201,7 @@ bool arguments_parse(struct work work, struct argument_parser *parser, int argum
             read_positionals(&walk);
         } else if (strcmp(walk.arguments[walk.index], "--") == 0) {
             walk.only_positionals = true;
-            walk.index++;
+            list_add_text(work.arena, &walk.unrecognized, text_of(walk.arguments[walk.index++]));
         } else if (!read_option(&walk)) {
             return false;
         }

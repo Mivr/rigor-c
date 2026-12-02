@@ -255,6 +255,27 @@ unset GIT_DIR GIT_INDEX_FILE
 forget own
 forget history
 
+# the edits of the canaries: a change of the product whose text is not there exactly once stops the canary, or it would be graded without its fault
+change=$here/../gate/files/canaries/_edit/change
+edit() { # edit TEXT PATCH: the file f with the text is changed and printed
+  rm -rf -- "${scratch:?}/edit"
+  mkdir "$scratch/edit"
+  printf %b "$1" > "$scratch/edit/f"
+  (cd "$scratch/edit" && bash "$change" <<< "$2" && cat f)
+}
+hunk=$'--- a/f\n+++ b/f\n@@ -1,3 +1,3 @@\n a\n-old\n+new\n'
+check 'a change' 0 $'a\nnew\n\nz' edit 'a\nold\n\nz\n' "$hunk"
+check 'a change of lines that moved' 0 $'1\n2\na\nnew\n\nz' edit '1\n2\na\nold\n\nz\n' "${hunk/-1,3 +1,3/-2,3 +2,3}"
+check 'a change of a text that is gone' 1 'f has no longer these lines' edit 'a\nolder\n\nz\n' "$hunk"
+check 'a change where a line beside it is another' 1 'f has no longer these lines' edit 'b\nold\n\nz\n' "$hunk"
+check 'a change of a text that is there twice' 1 'f has these lines more than once' edit 'a\nold\n\nz\na\nold\n\n' "$hunk"
+check 'the second change of a file does not fit' 1 'f has no longer these lines' edit 'a\nold\n\nz\n' "$hunk"$'\n@@ -4 +4 @@\n-y\n+x'
+check 'the second change is there twice' 1 'f has these lines more than once' edit 'a\nold\n\nz\nz\n' "$hunk"$'\n@@ -4 +4 @@\n-z\n+x'
+check 'a change of a file that is gone' 1 "there is no file 'g'" edit 'a\nold\n\nz\n' "${hunk//\/f//g}"
+check 'a change that is cut off' 128 'corrupt patch' edit 'a\nold\n\nz\n' "${hunk%$'\n'}"
+check 'no change' 1 "there is no file ''" edit 'a\nold\n\nz\n' ''
+check 'something else than a change' 1 "what is 'old=new'?" edit 'a\nold\n\nz\n' "$hunk"$'\nold=new'
+
 # historical canaries: a.c has two defects, b.c a missing line end, gone.c was deleted and new.c added by the fix
 history=$scratch/history
 write() { # write FILE LINE...: 40 lines, with a defect in the given ones

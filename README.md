@@ -44,6 +44,8 @@ file (a stale one is removed): judge it with the Python gate.
   `oracle/refresh.sh GATE_CHECKOUT [COMMIT]`). `python3 -I oracle/run.py --rigor BIN --report FILE` (or `buck2 build
   //oracle:report`) runs every case: implemented gates must match byte for byte and by exit code, the rest must
   refuse, and every gate listed in `oracle/IMPLEMENTED` must be judged. The report lists implemented and pending gates.
+- Known divergence of every program that reads JSON: a syntax error within a few brackets of the nesting limit (9,997 levels)
+  is reported as the `JSONDecodeError`, where Python runs out of frames while raising it and reports `RecursionError`.
 - Known divergences of the generators and mutation tools:
   - `--help` prints the usage lines only. The usage is the one of an 80-column terminal, whatever `COLUMNS` says.
   - After an uncaught Python exception, stderr is the last line of the traceback, without the stack.
@@ -51,8 +53,6 @@ file (a stale one is removed): judge it with the Python gate.
     order of their first use. Python sorts a set there, whose order differs from run to run.
   - `sim_merge`: 64 or more failures whose `index` is a `NaN` or of mixed types may be ordered, or refused, by other
     comparisons than those of Python's merges.
-  - A JSON syntax error within a few brackets of the nesting limit (9,997 levels) is reported as the `JSONDecodeError`, where
-    Python runs out of frames while raising it and reports `RecursionError`.
   - `po2c`: `--cscan` is accepted and not read: the path helper it names is in C (`scan/product_root.c`).
 - Known divergences from the Python gate (3.12.14):
   - TOML dates and times, and hex, octal or binary integers beyond 64 bits, are refused with `NotImplementedError`.

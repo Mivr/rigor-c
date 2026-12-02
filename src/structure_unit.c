@@ -54,7 +54,7 @@ static bool parse_call(const struct facts_reader *reader, const struct json_valu
     size_t extra = 0;
     if (!structure_optional(reader, entry, &spec) || !structure_text(reader, json_get_literal(entry, "to"), "call target", &call->target) ||
         !structure_boolean(reader, json_get_literal(entry, "fp_args"), "fp_args", &call->fp_args) ||
-        !structure_natural(reader, json_get_literal(entry, "line"), "call line", &vendor->line) || !vendor_extra(reader, entry, &extra)) {
+        !facts_natural(reader, json_get_literal(entry, "line"), "call line", &vendor->line) || !vendor_extra(reader, entry, &extra)) {
         return false;
     }
     parsed->call_count++;
@@ -99,7 +99,7 @@ static bool body_lines(const struct facts_reader *reader, const struct json_valu
         return true;
     }
     struct json_value *number = NULL;
-    if (!structure_natural(reader, body, "body_lines", &number)) {
+    if (!facts_natural(reader, body, "body_lines", &number)) {
         return false;
     }
     return !json_number_equals(number, 0) || facts_fail(reader, "body_lines must be null exactly when the body is split");
@@ -110,13 +110,13 @@ static bool function_numbers(const struct facts_reader *reader, const struct jso
     return structure_text(reader, json_get_literal(entry, "name"), "function name", &parsed->name) &&
            structure_text(reader, json_get_literal(entry, "key"), "function key", &parsed->key) &&
            structure_text(reader, json_get_literal(entry, "file"), "function file", &parsed->file) &&
-           structure_natural(reader, json_get_literal(entry, "line"), "line", &parsed->line) &&
-           structure_natural(reader, json_get_literal(entry, "end_line"), "end_line", &parsed->end_line) &&
+           facts_natural(reader, json_get_literal(entry, "line"), "line", &parsed->line) &&
+           facts_natural(reader, json_get_literal(entry, "end_line"), "end_line", &parsed->end_line) &&
            structure_boolean(reader, json_get_literal(entry, "macro"), "macro", &parsed->macro) &&
-           structure_natural(reader, json_get_literal(entry, "params"), "params", &parsed->params) &&
-           structure_natural(reader, json_get_literal(entry, "nesting"), "nesting", &parsed->nesting) &&
-           structure_natural(reader, json_get_literal(entry, "cyclomatic"), "cyclomatic", &parsed->cyclomatic) &&
-           structure_natural(reader, json_get_literal(entry, "statements"), "statements", &parsed->statements);
+           facts_natural(reader, json_get_literal(entry, "params"), "params", &parsed->params) &&
+           facts_natural(reader, json_get_literal(entry, "nesting"), "nesting", &parsed->nesting) &&
+           facts_natural(reader, json_get_literal(entry, "cyclomatic"), "cyclomatic", &parsed->cyclomatic) &&
+           facts_natural(reader, json_get_literal(entry, "statements"), "statements", &parsed->statements);
 }
 
 static bool function_facts(const struct facts_reader *reader, const struct json_value *entry, struct structure_function *parsed)

@@ -1,8 +1,7 @@
 #include "structure_model.h"
 
 #include "buffer.h"
-
-#include <stdlib.h>
+#include "text_set.h"
 
 static void site_fallbacks(struct structure_model *model, size_t node)
 {
@@ -93,11 +92,6 @@ static struct json_value *module_counts(struct structure_model *model)
     return modules;
 }
 
-static int compare_texts(const void *left, const void *right)
-{
-    return text_compare(*(const struct text *)left, *(const struct text *)right);
-}
-
 static struct json_value *converted(struct structure_model *model)
 {
     const struct structure_typing *typing = &model->typing;
@@ -111,7 +105,7 @@ static struct json_value *converted(struct structure_model *model)
         buffer_add_byte(&text, ')');
         texts[i] = buffer_text(&text);
     }
-    qsort(texts, typing->involved_count, sizeof *texts, compare_texts);
+    text_sort(texts, typing->involved_count);
     struct json_value *list = json_new(model->arena, JSON_ARRAY);
     for (size_t i = 0; i < typing->involved_count; i++) {
         if (i == 0 || !text_equal(texts[i], texts[i - 1])) {

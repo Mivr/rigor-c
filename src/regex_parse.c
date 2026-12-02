@@ -368,18 +368,63 @@ static void first_of(const struct regex_node *node, struct regex_first *set)
     }
 }
 
+static const struct regex_first *known_first(struct arena *arena, const struct regex_first *set)
+{
+    if (set->nullable) {
+        return NULL;
+    }
+    struct regex_first *kept = arena_allocate(arena, sizeof *kept);
+    *kept = *set;
+    return kept;
+}
+
+static void link_after(struct arena *arena, const struct regex_node *sequence)
+{
+    struct regex_first rest;
+    memset(&rest, 0, sizeof rest);
+    rest.nullable = true;
+    for (size_t i = sequence->child_count; i > 0; i--) {
+        struct regex_first part;
+        memset(&part, 0, sizeof part);
+        sequence->children[i - 1]->after = known_first(arena, &rest);
+        first_of(sequence->children[i - 1], &part);
+        if (part.nullable) {
+            merge_first(&part, &rest);
+            part.nullable = rest.nullable;
+        }
+        rest = part;
+    }
+}
+
+static void link_first(struct arena *arena, struct regex_node *node)
+{
+    if (node->kind == REGEX_SEQUENCE) {
+        link_after(arena, node);
+    }
+    if (node->kind == REGEX_CLASS) {
+        struct regex_first set;
+        memset(&set, 0, sizeof set);
+        class_first(node, &set);
+        node->first = known_first(arena, &set);
+    }
+    for (size_t i = 0; i < node->child_count; i++) {
+        link_first(arena, node->children[i]);
+    }
+}
+
 bool regex_compile(struct arena *arena, const char *pattern, struct regex *regex)
 {
     struct regex_parser parser = {arena, text_of(pattern), 0, false, {NULL, NULL, 0, 0}, 0};
     buffer_start(&parser.names, arena);
     struct regex_node *root = parse_choice(&parser);
-    struct regex_first *first = arena_allocate(arena, sizeof *first);
-    memset(first, 0, sizeof *first);
+    struct regex_first first;
+    memset(&first, 0, sizeof first);
     if (!parser.broken) {
-        first_of(root, first);
+        first_of(root, &first);
+        link_first(arena, root);
     }
-    root->first = first->nullable || parser.broken ? NULL : first;
     regex->root = root;
+    regex->first = parser.broken ? NULL : known_first(arena, &first);
     regex->group_count = parser.groups;
     regex->group_names = (const char *const *)(const void *)parser.names.bytes;
     return !parser.broken && parser.offset == parser.pattern.length;

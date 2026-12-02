@@ -1,5 +1,7 @@
 #include "buffer.h"
 
+#include "utf8.h"
+
 #include <string.h>
 
 enum { BUFFER_FIRST_CAPACITY = 64, DECIMAL_DIGITS_CAPACITY = 24 };
@@ -81,6 +83,12 @@ void buffer_add_hex(struct buffer *buffer, unsigned long number, int digits)
     for (int shift = (digits - 1) * 4; shift >= 0; shift -= 4) {
         buffer_add_byte(buffer, hex_digits[(number >> shift) & 0xFu]);
     }
+}
+
+void buffer_add_code_point(struct buffer *buffer, unsigned long code_point)
+{
+    char encoded[4];
+    buffer_add(buffer, encoded, utf8_encode(code_point, encoded));
 }
 
 char *buffer_reserve(struct buffer *buffer, size_t extra)

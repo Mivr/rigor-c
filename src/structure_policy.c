@@ -59,33 +59,14 @@ static bool module_labels(struct judge_context *context, const struct json_value
     return true;
 }
 
-static bool no_get(struct judge_context *context, const struct json_value *value)
-{
-    struct buffer message;
-    buffer_start(&message, context->arena);
-    buffer_add_byte(&message, '\'');
-    buffer_add_string(&message, json_type_name(value));
-    buffer_add_string(&message, "' object has no attribute 'get'");
-    return failure_raise(context->failure, "AttributeError", buffer_text(&message));
-}
-
-static bool all_strings(const struct json_value *listed)
-{
-    bool strings = listed == NULL || listed->kind == JSON_ARRAY;
-    for (size_t i = 0; strings && listed != NULL && i < listed->count; i++) {
-        strings = listed->items[i]->kind == JSON_STRING;
-    }
-    return strings;
-}
-
 static bool union_labels(struct judge_context *context, const struct json_value *document, struct text_set *allow)
 {
     const struct json_value *global = json_get_literal(document, "global");
     if (global != NULL && global->kind != JSON_OBJECT) {
-        return no_get(context, global);
+        return pyaccess_no_attribute(judge_access(context), global, "get");
     }
     const struct json_value *listed = global == NULL ? NULL : json_get_literal(global, "allow_unions");
-    if (!all_strings(listed)) {
+    if (listed != NULL && !json_is_string_list(listed)) {
         return judge_internal_error(context, text_of("policy: [global] allow_unions must be a list of module labels"));
     }
     size_t count = listed == NULL ? 0 : listed->count;

@@ -2,6 +2,7 @@
 #include "structure_types.h"
 
 #include "buffer.h"
+#include "text_set.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -41,7 +42,7 @@ struct json_value *structure_site_texts(struct structure_model *model, size_t no
 static bool may_reach(struct structure_model *model, const struct structure_site_entry *site, const struct structure_taken *taken, bool *reach)
 {
     *reach = true;
-    if (!model->typing.enabled || !site->pointer || site->reason != NULL) {
+    if (!model->typing.enabled || !site->pointer || site->reason != NULL || taken->types[0] == NULL) {
         return true;
     }
     *reach = false;
@@ -255,11 +256,6 @@ void structure_library_findings(struct structure_model *model)
     }
 }
 
-static int compare_names(const void *left, const void *right)
-{
-    return text_compare(*(const struct text *)left, *(const struct text *)right);
-}
-
 static struct json_value *callback_names(struct structure_model *model, const struct vendor_record *items, size_t count)
 {
     struct text *names = arena_allocate(model->arena, (count + 1) * sizeof *names);
@@ -269,7 +265,7 @@ static struct json_value *callback_names(struct structure_model *model, const st
             names[unique++] = model->nodes[items[i].node].func->name;
         }
     }
-    qsort(names, unique, sizeof *names, compare_names);
+    text_sort(names, unique);
     struct json_value *list = json_new(model->arena, JSON_ARRAY);
     for (size_t i = 0; i < unique; i++) {
         json_append(model->arena, list, json_string(model->arena, names[i]));

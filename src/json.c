@@ -1,5 +1,6 @@
 #include "json.h"
 
+#include <stdlib.h>
 #include <string.h>
 
 enum { JSON_FIRST_CAPACITY = 4 };
@@ -152,8 +153,36 @@ bool json_is_integer(const struct json_value *value)
     return value->kind == JSON_INTEGER;
 }
 
+bool json_is_string_list(const struct json_value *value)
+{
+    if (value->kind != JSON_ARRAY) {
+        return false;
+    }
+    for (size_t i = 0; i < value->count; i++) {
+        if (value->items[i]->kind != JSON_STRING) {
+            return false;
+        }
+    }
+    return true;
+}
+
 const char *json_type_name(const struct json_value *value)
 {
     static const char *const names[] = {"NoneType", "bool", "bool", "int", "float", "str", "list", "dict"};
     return names[value->kind];
+}
+
+int json_member_compare(const void *left, const void *right)
+{
+    return text_compare(((const struct json_member *)left)->key, ((const struct json_member *)right)->key);
+}
+
+struct json_member *json_sorted_members(struct arena *arena, const struct json_value *object)
+{
+    struct json_member *sorted = arena_allocate(arena, (object->count + 1) * sizeof *sorted);
+    if (object->count > 0) {
+        memcpy(sorted, object->members, object->count * sizeof *sorted);
+    }
+    qsort(sorted, object->count, sizeof *sorted, json_member_compare);
+    return sorted;
 }

@@ -23,7 +23,7 @@ compile() {
   shift
   export cc flags sealed here out prefix
   printf '%s\n' "$@" | xargs -P "${JOBS:-6}" -I '{}' sh -c \
-    '"$cc" $flags $sealed -I"$here/src" -I"$here/generate" -I"$here/mutate" -c "$1" -o "$out/obj/$prefix$(basename "$1" .c).o"' sh '{}' ||
+    '"$cc" $flags $sealed -I"$here/src" -I"$here/scan" -I"$here/generate" -I"$here/mutate" -c "$1" -o "$out/obj/$prefix$(basename "$1" .c).o"' sh '{}' ||
     { echo "cc_build.sh: compilation failed" >&2; exit 1; }
 }
 compile "" "$here"/src/*.c
@@ -36,13 +36,17 @@ done
 library_objects="$(echo "$objects" | tr ' ' '\n' | grep -v '/main\.o$' | tr '\n' ' ')"
 tool_objects=""
 tool_mains=""
-for directory in generate mutate; do
-  [ -d "$here/$directory" ] || continue
-  compile "$directory-" "$here/$directory"/*.c
+for directory in scan generate mutate; do
+  sources=""
   for source in "$here/$directory"/*.c; do
+    case "$source" in */scan/main.c) continue ;; esac
+    [ -e "$source" ] || continue
+    sources="$sources $source"
     object="$out/obj/$directory-$(basename "$source" .c).o"
     case "$source" in *_main.c) tool_mains="$tool_mains $object" ;; *) tool_objects="$tool_objects $object" ;; esac
   done
+  # shellcheck disable=SC2086
+  [ -z "$sources" ] || compile "$directory-" $sources
 done
 for main_object in $tool_mains; do
   name="$(basename "$main_object" _main.o)"

@@ -5,5 +5,6 @@
 #include "arena.h"
 
 bool output_file_write(struct arena *arena, const char *path, struct text contents, struct failure *failure);
+bool output_file_write_ascii(struct arena *arena, const char *path, struct text contents, struct failure *failure);
 
 #endif

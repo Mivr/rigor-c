@@ -3,6 +3,7 @@ gate's test_verdict, test_verdict_inputs and test_grade_verdict, and malformed i
 
 import hashlib
 import json
+import os
 
 import command_approvals as approvals
 import command_baselines as baselines
@@ -192,6 +193,18 @@ def salt(text, hidden=False):
     return snapshot(also, **({"sim_salt": lambda world: world.at("salt")} if hidden else {}))
 
 
+def unreadable_approvals(world):
+    """The errors about the approvals bundle show its names as bytes."""
+    sources(world, ())
+    world.mkdir("closed")
+    for name in ("approvals/b.json", "closed"):
+        os.chmod(world.at(name), 0)
+    return [inputs(world), inputs(world, work=world.at("second"), approvals=world.at("closed"))]
+
+
+unreadable_approvals.never_as_root = True
+
+
 def missing_sources(world):
     sources(world)
     world.link("link", "task")
@@ -376,6 +389,7 @@ CASES = {
     "snapshot-odd-approvals": snapshot(odd_bundle),
     "snapshot-linked-files": snapshot(lambda world: world.link("products/demo/extra", "x") and world.link("products/demo/policy.toml", "product.toml"), names=()),
     "snapshot-approvals-empty": snapshot(lambda world: world.mkdir("none-there"), approvals=lambda world: world.at("none-there")),
+    "snapshot-unreadable-approvals": unreadable_approvals,
     "snapshot-missing-sources": missing_sources,
     "snapshot-twice": snapshot_twice,
     "snapshot-baselines": snapshot_baselines,

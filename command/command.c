@@ -1,11 +1,15 @@
+#define _POSIX_C_SOURCE 200809L
+
 #include "command.h"
 
 #include "cli.h"
 #include "file_io.h"
 #include "native_text.h"
 
+#include <fcntl.h>
 #include <stdio.h>
 #include <string.h>
+#include <unistd.h>
 
 enum { EXIT_STDOUT_LOST = 120 };
 
@@ -108,6 +112,9 @@ static int fail(struct command *command)
 
 static int flush_output(const struct command *command, int exit_code)
 {
+    if (fcntl(STDOUT_FILENO, F_GETFD) < 0) {
+        return exit_code;
+    }
     struct text out = buffer_text(&command->out);
     bool written = fwrite(out.bytes, 1, out.length, stdout) == out.length;
     return fflush(stdout) == 0 && written ? exit_code : EXIT_STDOUT_LOST;

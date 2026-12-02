@@ -176,6 +176,13 @@ bool toml_parse(struct arena *arena, struct text input, struct json_value **resu
 
 bool toml_parse_deeper(struct arena *arena, struct toml_input input, struct json_value **result, struct failure *failure)
 {
+    enum { JUDGE_FRAMES = 2 };
+    struct toml_input judged = {input.bytes, JUDGE_FRAMES + input.extra_frames};
+    return toml_parse_command(arena, judged, result, failure);
+}
+
+bool toml_parse_command(struct arena *arena, struct toml_input input, struct json_value **result, struct failure *failure)
+{
     if (!utf8_require_valid(arena, input.bytes, failure)) {
         return false;
     }

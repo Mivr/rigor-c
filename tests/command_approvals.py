@@ -196,6 +196,23 @@ def scripted_tool(text):
     return case
 
 
+def unreadable(name):
+    """The file or directory `name` (a function of the world) may not be read."""
+    def case(world):
+        start(world)
+        os.chmod(world.at(name(world)), 0)
+        return [resolve(world)]
+    case.never_as_root = True
+    return case
+
+
+def file_limit(world):
+    """A write past the limit on file sizes is an error like a full disk, and leaves nothing."""
+    start(world)
+    world.file_limit = 10
+    return [resolve(world), ["approve"] + approve(world)]
+
+
 def countersign_other_files(world):
     start(world)
     name = put(world, canonical(approval(world)), human=None)
@@ -442,6 +459,9 @@ CASES = {
     "resolve-directory-approval": case_put(lambda world: world.mkdir("approvals/" + "ab" * 32 + ".json")),
     "resolve-directory-signature": case_put(directory_signatures(".sig")),
     "resolve-directory-human-signature": case_put(directory_signatures(".human.sig")),
+    "resolve-unreadable-approval": unreadable(lambda world: put(world, canonical(approval(world)))),
+    "resolve-unreadable-directory": unreadable(lambda world: "approvals"),
+    "resolve-file-limit": file_limit,
     "resolve-linked-approval": case_put(linked_approval),
     "resolve-linked-signatures": case_put(linked_signatures),
     "resolve-dangling-signature": case_put(dangling_signature),

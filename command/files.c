@@ -4,6 +4,8 @@
 
 #include "buffer.h"
 #include "directory.h"
+#include "native_text.h"
+#include "pyrepr.h"
 
 #include <errno.h>
 #include <fcntl.h>
@@ -104,6 +106,21 @@ bool files_create(struct arena *arena, const char *path, struct text contents, s
 bool files_make_read_only(struct arena *arena, const char *path, struct failure *failure)
 {
     return chmod(path, READ_ONLY_MODE) == 0 || file_os_error(arena, errno, path, failure);
+}
+
+bool files_failed_as_bytes(struct arena *arena, const char *path, struct failure *failure)
+{
+    struct buffer shown;
+    buffer_start(&shown, arena);
+    pyrepr_text(&shown, native_text_decode(arena, path));
+    if (text_ends_with(failure->message, buffer_text(&shown))) {
+        struct buffer message;
+        buffer_start(&message, arena);
+        buffer_add(&message, failure->message.bytes, failure->message.length - shown.length);
+        pyrepr_bytes(&message, text_of(path));
+        failure->message = buffer_text(&message);
+    }
+    return false;
 }
 
 char *files_with_suffix(struct arena *arena, const char *path, const char *suffix)

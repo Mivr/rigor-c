@@ -77,6 +77,7 @@ void json_put(struct arena *arena, struct json_value *object, struct text key, s
     object->members[object->count].key = key;
     object->members[object->count].value = value;
     object->count++;
+    json_index_member(arena, object);
 }
 
 void json_put_literal(struct arena *arena, struct json_value *object, const char *key, struct json_value *value)
@@ -88,6 +89,9 @@ struct json_value *json_get(const struct json_value *object, struct text key)
 {
     if (object == NULL || object->kind != JSON_OBJECT) {
         return NULL;
+    }
+    if (object->slots != NULL && object->indexed == object->count) {
+        return json_index_find(object, key);
     }
     for (size_t i = 0; i < object->count; i++) {
         if (text_equal(object->members[i].key, key)) {

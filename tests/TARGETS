@@ -31,3 +31,13 @@ python_check(
     args = ["run", "--rigor", "$(location //src:rigor)", "tests/cases"],
     data = ["cases", "differential_facts.py", "differential_modes.py", "differential_tests.py"],
 )
+
+[
+    python_check(
+        name = tool + "_cases",
+        script = "tool_cases.py",
+        args = ["run", "{}=$(location //generate:{})".format(tool, tool)],
+        data = ["tool_cases/{}.json".format(tool)],
+    )
+    for tool in ["bin2c", "enum2c"]
+]

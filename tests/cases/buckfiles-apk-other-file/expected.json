@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"line\":2,\"path\":\"app/BUCK\",\"rule\":\"bad-argument\",\"severity\":\"error\",\"why\":\"so\"},{\"line\":3,\"path\":\"app/BUCK\",\"rule\":\"bad-argument\",\"severity\":\"error\",\"why\":\"so\"},{\"line\":3,\"path\":\"app/BUCK\",\"rule\":\"bad-argument\",\"severity\":\"error\",\"why\":\"value\"}],\"gate\":\"buckfiles\",\"metadata\":{\"files\":2},\"status\":\"FAIL\"}\n",
+ "stdout": "buckfiles FAIL (3 findings)\n"
+}

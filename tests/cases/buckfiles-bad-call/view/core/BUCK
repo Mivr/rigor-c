@@ -1,0 +1,4 @@
+foo(name = "x")
+native.cc_library(name = "y")
+f()()
+(c_library)(name = "z")

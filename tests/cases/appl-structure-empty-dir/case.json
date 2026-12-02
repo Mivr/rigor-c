@@ -1,0 +1,1 @@
+{"dirs": ["structure"], "extra": ["--output", "table=@WORK@/table.json"], "gate": "applicability", "inputs_path": null, "out": null, "root": "@CASE@"}

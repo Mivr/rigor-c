@@ -54,11 +54,11 @@ def change_one(document, rng):
 def changed_json(data, rng):
     try:
         document = json.loads(data)
-    except ValueError:
+        for _ in range(rng.choice((1, 1, 1, 2))):
+            change_one(document, rng)
+        return common.text_of(document).encode("utf-8", "surrogatepass")
+    except (ValueError, RecursionError):   # not JSON, or nested too deep for this program
         return common.mutate(data, rng)
-    for _ in range(rng.choice((1, 1, 1, 2))):
-        change_one(document, rng)
-    return common.text_of(document).encode("utf-8", "surrogatepass")
 
 
 def changed_policy(data, rng):
@@ -106,6 +106,8 @@ def random_bundle(world, rng):
     inside = [made.directory + "/", made.directory + ("/files/" if made.directory == "witness" else "/gen/")]
     for _ in range(rng.choice((0, 0, 1, 2))):
         name = rng.choice(inside) + rng.choice(("a", "b/c", "\udcff", "é", "core", "core/x.c", "z/y/x"))
+        if os.path.lexists(world.at(name)):
+            continue   # to write to a pipe would wait for its reader
         kind = rng.random()
         try:
             if kind < 0.5:

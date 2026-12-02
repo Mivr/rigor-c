@@ -16,6 +16,7 @@ bool text_set_is_subset(const struct text_set *part, const struct text_set *whol
 struct text_set text_set_minus(struct arena *arena, const struct text_set *left, const struct text_set *right);
 struct text_set text_set_join(struct arena *arena, const struct text_set *left, const struct text_set *right);
 struct text_set text_set_meet(struct arena *arena, const struct text_set *left, const struct text_set *right);
+size_t text_first_repeat(struct arena *arena, const struct text *items, size_t count);
 struct text_set text_set_of_literals(struct arena *arena, const char *const *literals, size_t count);
 
 #endif

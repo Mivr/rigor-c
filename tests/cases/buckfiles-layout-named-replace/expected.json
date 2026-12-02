@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"path\":\"app/**\",\"reason\":\"no file at the product head matches this include\",\"rule\":\"stale-include\",\"severity\":\"error\"},{\"path\":\"core/BUCK\",\"rule\":\"parse-error\",\"severity\":\"error\"}],\"gate\":\"buckfiles\",\"metadata\":{\"files\":2},\"status\":\"FAIL\"}\n",
+ "stdout": "buckfiles FAIL (2 findings)\n"
+}

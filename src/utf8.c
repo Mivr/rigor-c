@@ -85,6 +85,13 @@ size_t utf8_valid_length(struct text input, size_t offset)
     return check_sequence(input, offset, &ignored);
 }
 
+size_t utf8_invalid_length(struct text input, size_t offset)
+{
+    struct utf8_problem problem;
+    check_sequence(input, offset, &problem);
+    return problem.end - offset;
+}
+
 unsigned long utf8_decode(struct text input, size_t offset, size_t *length)
 {
     unsigned char lead = byte_at(input, offset);
@@ -158,4 +165,15 @@ bool utf8_require_valid(struct arena *arena, struct text input, struct failure *
     buffer_add_string(&message, ": ");
     buffer_add_string(&message, problem.reason);
     return failure_raise(failure, "UnicodeDecodeError", buffer_text(&message));
+}
+
+bool utf8_is_python_space(unsigned long code_point)
+{
+    static const unsigned long singles[] = {0x85, 0xA0, 0x1680, 0x2028, 0x2029, 0x202F, 0x205F, 0x3000};
+    bool space = (code_point >= 0x09 && code_point <= 0x0D) || (code_point >= 0x1C && code_point <= 0x20) ||
+                 (code_point >= 0x2000 && code_point <= 0x200A);
+    for (size_t i = 0; i < sizeof singles / sizeof singles[0]; i++) {
+        space = space || singles[i] == code_point;
+    }
+    return space;
 }

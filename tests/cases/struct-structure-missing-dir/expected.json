@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: structure facts path is not a directory: @CASE@/nowhere",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"structure\",\"metadata\":{\"error\":\"InternalError: structure facts path is not a directory: @CASE@/nowhere\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

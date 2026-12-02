@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"kind\":\"Assign\",\"line\":1,\"path\":\"core/caf\\u00e9/BUCK\",\"rule\":\"bad-statement\",\"severity\":\"error\"},{\"kind\":\"Assign\",\"line\":1,\"path\":\"core/sp ace/BUCK\",\"rule\":\"bad-statement\",\"severity\":\"error\"},{\"path\":\"app/**\",\"reason\":\"no file at the product head matches this include\",\"rule\":\"stale-include\",\"severity\":\"error\"},{\"path\":\"core/\\ud83d\\ude00.bzl\",\"rule\":\"forbidden-file\",\"severity\":\"error\"}],\"gate\":\"buckfiles\",\"metadata\":{\"files\":4},\"status\":\"FAIL\"}\n",
+ "stdout": "buckfiles FAIL (4 findings)\n"
+}

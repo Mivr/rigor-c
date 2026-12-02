@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: @CASE@/structure/000.json: bad kind ['c_library']",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"applicability\",\"metadata\":{\"error\":\"InternalError: @CASE@/structure/000.json: bad kind ['c_library']\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

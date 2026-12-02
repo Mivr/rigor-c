@@ -1,3 +1,4 @@
 /buck-out
 /out
-.buckconfig.local
+/.buckconfig.local
+__pycache__/

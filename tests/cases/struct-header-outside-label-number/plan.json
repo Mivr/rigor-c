@@ -1,0 +1,1 @@
+{"every": ["//core:core"], "header_only": [{"label": [1, "a"], "headers": [[{"n": null}, "/etc/hostname"]]}], "modules": ["//core:core"], "built": ["//core:core"]}

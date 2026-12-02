@@ -68,7 +68,25 @@ bool facts_label_strings(const struct facts_reader *reader, const struct json_va
     return names_of(reader, value, rule, set);
 }
 
-static bool fail_repr(const struct facts_reader *reader, const char *why, const struct json_value *value)
+bool facts_fail_with(const struct facts_reader *reader, const char *what, const char *why)
+{
+    struct buffer message;
+    buffer_start(&message, reader->arena);
+    buffer_add_string(&message, what);
+    buffer_add_string(&message, why);
+    return facts_fail_text(reader, buffer_text(&message));
+}
+
+bool facts_natural(const struct facts_reader *reader, struct json_value *value, const char *what, struct json_value **number)
+{
+    if (!json_is_natural(value)) {
+        return facts_fail_with(reader, what, " must be a non-negative integer");
+    }
+    *number = value;
+    return true;
+}
+
+bool facts_fail_repr(const struct facts_reader *reader, const char *why, const struct json_value *value)
 {
     struct buffer message;
     buffer_start(&message, reader->arena);
@@ -120,10 +138,10 @@ static bool identity(const struct facts_reader *reader, const struct json_value 
         return facts_fail(reader, "unsupported schema");
     }
     if (label->kind != JSON_STRING || !regex_fullmatch(&reader->patterns.label, label->string)) {
-        return fail_repr(reader, "bad label ", label);
+        return facts_fail_repr(reader, "bad label ", label);
     }
     if (kind->kind != JSON_STRING || !pycheck_name_in(kind->string, kind_names)) {
-        return fail_repr(reader, "bad kind ", kind);
+        return facts_fail_repr(reader, "bad kind ", kind);
     }
     facts->label = label->string;
     facts->kind = kind->string;
@@ -196,7 +214,7 @@ bool facts_parse_bytes(const struct facts_reader *reader, struct text bytes, str
     return system_libs(reader, document, facts) && units_of(reader, units, facts);
 }
 
-static bool fail_path(const struct facts_reader *reader, const char *before, const char *after)
+bool facts_fail_path(const struct facts_reader *reader, const char *before, const char *after)
 {
     struct buffer message;
     buffer_start(&message, reader->arena);
@@ -204,11 +222,6 @@ static bool fail_path(const struct facts_reader *reader, const char *before, con
     buffer_add_string(&message, reader->path);
     buffer_add_string(&message, after);
     return failure_raise(reader->failure, "InternalError", buffer_text(&message));
-}
-
-static bool is_facts_name(struct text name)
-{
-    return name.length >= 5 && memcmp(name.bytes + name.length - 5, ".json", 5) == 0;
 }
 
 static int compare_facts(const void *left, const void *right)
@@ -223,40 +236,69 @@ static bool load_file(struct facts_reader *reader, struct facts_set *set)
     if (!file_read(reader->arena, reader->path, &bytes, reader->failure) || !facts_parse_bytes(reader, bytes, facts)) {
         return false;
     }
-    for (size_t i = 0; i < set->count; i++) {
-        if (text_equal(set->items[i].label, facts->label)) {
-            struct buffer why;
-            buffer_start(&why, reader->arena);
-            buffer_add_string(&why, "second facts file for ");
-            buffer_add_text(&why, facts->label);
-            return facts_fail_text(reader, buffer_text(&why));
-        }
-    }
     set->count++;
     return true;
 }
 
-static bool load_entries(struct facts_reader *reader, const char *directory, const struct directory_listing *listing,
-                         struct facts_set *set)
+static bool second_file(struct facts_reader *reader, const struct facts_set *set, const char **paths)
 {
-    for (size_t i = 0; i < listing->count; i++) {
-        reader->path = directory_join(reader->arena, directory, listing->names[i]);
-        if (!is_facts_name(listing->names[i]) || !file_is_regular(reader->path) || path_is_link(reader->path)) {
-            return fail_path(reader, "", ": not a facts file (only regular *.json files belong here)");
+    struct text *labels = arena_allocate(reader->arena, (set->count + 1) * sizeof *labels);
+    for (size_t i = 0; i < set->count; i++) {
+        labels[i] = set->items[i].label;
+    }
+    size_t repeat = text_first_repeat(reader->arena, labels, set->count);
+    if (repeat == set->count) {
+        return false;
+    }
+    failure_clear(reader->failure);
+    reader->path = paths[repeat];
+    struct buffer why;
+    buffer_start(&why, reader->arena);
+    buffer_add_string(&why, "second facts file for ");
+    buffer_add_text(&why, labels[repeat]);
+    facts_fail_text(reader, buffer_text(&why));
+    return true;
+}
+
+struct facts_walk {
+    const char *directory;
+    const struct directory_listing *listing;
+    struct facts_set *set;
+    const char **paths;
+};
+
+static bool load_each(struct facts_reader *reader, const struct facts_walk *walk)
+{
+    for (size_t i = 0; i < walk->listing->count; i++) {
+        reader->path = directory_join(reader->arena, walk->directory, walk->listing->names[i]);
+        walk->paths[i] = reader->path;
+        if (!text_ends_with(walk->listing->names[i], text_of(".json")) || !file_is_regular(reader->path) || path_is_link(reader->path)) {
+            return facts_fail_path(reader, "", ": not a facts file (only regular *.json files belong here)");
         }
-        if (!load_file(reader, set)) {
+        if (!load_file(reader, walk->set)) {
             return false;
         }
     }
     return true;
 }
 
+static bool load_entries(struct facts_reader *reader, const char *directory, const struct directory_listing *listing,
+                         struct facts_set *set)
+{
+    struct facts_walk walk = {directory, listing, set, arena_allocate(reader->arena, (listing->count + 1) * sizeof *walk.paths)};
+    bool loaded = load_each(reader, &walk);
+    if (second_file(reader, set, walk.paths)) {
+        return false;
+    }
+    return loaded;
+}
+
 bool facts_load_directory(struct arena *arena, const char *directory, struct facts_set *set, struct failure *failure)
 {
-    struct facts_reader reader = {arena, failure, directory, {{NULL}, {NULL}, {NULL}, {NULL}}};
+    struct facts_reader reader = {.arena = arena, .failure = failure, .path = directory};
     struct directory_listing listing;
     if (!directory_exists(directory)) {
-        return fail_path(&reader, "facts path is not a directory: ", "");
+        return facts_fail_path(&reader, "facts path is not a directory: ", "");
     }
     if (!facts_patterns_compile(arena, &reader.patterns) || !directory_list(arena, directory, &listing, failure)) {
         return false;
@@ -268,7 +310,7 @@ bool facts_load_directory(struct arena *arena, const char *directory, struct fac
     }
     if (set->count == 0) {
         reader.path = directory;
-        return fail_path(&reader, "no facts in ", "");
+        return facts_fail_path(&reader, "no facts in ", "");
     }
     qsort(set->items, set->count, sizeof *set->items, compare_facts);
     return true;
@@ -312,7 +354,7 @@ bool facts_load_symbol_list(struct arena *arena, const char *path, struct text_s
         return false;
     }
     struct facts_reader reader = {arena, failure, path, patterns};
-    return symbol_lines(arena, bytes, &patterns.symbol, symbols) || fail_path(&reader, "", ": expected one symbol per line, at least one");
+    return symbol_lines(arena, bytes, &patterns.symbol, symbols) || facts_fail_path(&reader, "", ": expected one symbol per line, at least one");
 }
 
 int fact_site_compare(const struct fact_site *left, const struct fact_site *right)

@@ -1,0 +1,6 @@
+{
+ "exit": 0,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"declared\":[],\"facts\":[[\"adapter\",\"F-adapter\",\"gate//third_party/lvgl:lvgl\"],[\"adapter\",\"F-adapter\",\"gate//third_party/peer:peer\"],[\"ui\",\"F-ui\",\"gate//third_party/lvgl:lvgl\"]],\"kind\":\"c_library\",\"module\":\"//core:core\",\"profiles\":[\"adapter\",\"ui\"],\"rule\":\"applies\",\"severity\":\"info\",\"techniques\":[\"catalogue_and_layout\",\"fault_injection_sweep\",\"msan\",\"mutation_zero_survivors\",\"oracle_trace_replay\",\"perf_class\",\"pseudo_tested_zero\",\"real_os_tests\",\"structure_caps\",\"tests_release_san\",\"whole_app_simulation\"]},{\"modules\":1,\"rule\":\"applicability-table\",\"severity\":\"info\",\"sha256\":\"cec0e954c5e9c855cb1bbe2beca6a6100ae58f70b53a6bc03c8f738a4ad03ffa\"}],\"gate\":\"applicability\",\"metadata\":{\"modules\":1},\"status\":\"PASS\"}\n",
+ "stdout": "applicability PASS (2 findings)\n"
+}

@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: //k:k: a header outside the tree: '../x.h'",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"structure\",\"metadata\":{\"error\":\"InternalError: //k:k: a header outside the tree: '../x.h'\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

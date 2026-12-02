@@ -13,6 +13,9 @@ LAYOUT = {"apart": [], "binaries": [], "deps": {}, "external": [], "libs": [], "
 MODULE = {"apart": [], "binaries": [], "deps": {"//core:core": [], "//core:core_test": ["//core:core"]}, "external": ["gate//ctest:ctest"],
           "libs": ["//core:core"], "links": {"//core:core": [], "//core:core_test": ["//core:core", "gate//ctest:ctest"], "gate//ctest:ctest": []},
           "sourceless": [], "tests": ["//core:core_test"]}
+SECOND = {"//lib:lib": [], "//lib:lib_test": ["//lib:lib"]}
+MODULES = {**MODULE, "deps": {**MODULE["deps"], **SECOND}, "libs": ["//core:core", "//lib:lib"], "tests": ["//core:core_test", "//lib:lib_test"],
+           "links": {**MODULE["links"], "//lib:lib": [], "//lib:lib_test": ["//lib:lib", "gate//ctest:ctest"]}}
 with open(os.path.join(HERE, "TWIST")) as given:
     TWIST = given.read().split()
 
@@ -83,6 +86,8 @@ def judged(gate):
         document["metadata"] = {"exit_code": 0}
     directory = os.path.join("buck-out", "judged", gate)
     os.makedirs(os.path.join(TREE, directory), exist_ok=True)
+    if "mutants-summary" in TWIST and gate == "mutants":
+        document["metadata"] = {"approvals_used": [], "modules": {"//core:core": {"total": 1}, "//lib:lib": {"total": 1}}}
     if "no-result-file:" + gate in TWIST:
         return directory
     with open(os.path.join(TREE, directory, "result.json"), "w") as result:
@@ -167,6 +172,8 @@ def main():
     if plan["inputs"] != sorted(os.listdir(os.path.join(TREE, "grade", "inputs"))):
         print("the plan names other inputs", file=sys.stderr)
         return 1
+    with open(os.path.join(TREE, "plan-%s.json" % stage), "w") as kept:
+        json.dump(plan, kept)
     counter = os.path.join(TREE, "tries-" + stage)
     tries = os.path.getsize(counter) + 1 if os.path.exists(counter) else 1
     with open(counter, "a") as file:
@@ -184,9 +191,9 @@ def main():
     if "stale-plan" in TWIST:
         answer["plan"] = "0" * 64
     if stage == "first":
-        answer.update(clean=["release", "san"], layout="odd" if "odd-layout" in TWIST else LAYOUT)
+        answer.update(clean=["release"] if "one-mode-built" in TWIST else ["release", "san"], layout="odd" if "odd-layout" in TWIST else LAYOUT)
     if "with-module" in TWIST and stage == "first":
-        answer["layout"] = MODULE
+        answer["layout"] = MODULES if "two-modules" in TWIST else MODULE
     if "odd-layout" in TWIST:
         answer["layout"] = {"tests": [1]}
     if "no-layout" in TWIST:

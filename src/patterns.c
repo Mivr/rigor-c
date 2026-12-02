@@ -203,7 +203,7 @@ static bool pattern_hits(struct arena *arena, const struct regex *regex, const s
         if (match_hits(regex, spec, &found)) {
             return true;
         }
-        found.end += found.end == found.start ? 1 : 0;
+        regex_pass_empty_match(&found);
     }
     return false;
 }

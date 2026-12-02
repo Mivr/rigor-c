@@ -68,8 +68,9 @@ struct json_value *json_index_find(const struct json_value *object, struct text 
     return NULL;
 }
 
-void json_index_forget(struct json_value *object)
+void json_clear(struct json_value *object)
 {
+    object->count = 0;
     object->slots = NULL;
     object->slot_capacity = 0;
     object->indexed = 0;

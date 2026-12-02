@@ -11,11 +11,35 @@ struct technique {
     unsigned profiles;
 };
 
+enum profile_bits {
+    PROFILE_PURE = 1,
+    PROFILE_PARSER = 2,
+    PROFILE_ADAPTER = 4,
+    PROFILE_CONCURRENT = 8,
+    PROFILE_WIRING = 16,
+    PROFILE_UI = 32,
+    PROFILE_SAFETY = 64,
+    PROFILE_EVERY = PROFILE_PURE | PROFILE_PARSER | PROFILE_ADAPTER | PROFILE_CONCURRENT | PROFILE_WIRING | PROFILE_UI | PROFILE_SAFETY
+};
+
 static const struct technique techniques_by_name[TECHNIQUE_COUNT] = {
-    {"catalogue_and_layout", 32}, {"cproof_no_ub", 66}, {"cproof_safety_properties", 64}, {"fault_injection_sweep", 68},
-    {"fuzz", 2}, {"mcdc", 64}, {"model_or_property", 67}, {"msan", 79}, {"mutation_zero_survivors", 79},
-    {"oracle_trace_replay", 48}, {"perf_class", 71}, {"pseudo_tested_zero", 127}, {"real_os_tests", 12},
-    {"structure_caps", 127}, {"tests_release_san", 127}, {"tsan", 24}, {"whole_app_simulation", 112},
+    {"catalogue_and_layout", PROFILE_UI},
+    {"cproof_no_ub", PROFILE_PARSER | PROFILE_SAFETY},
+    {"cproof_safety_properties", PROFILE_SAFETY},
+    {"fault_injection_sweep", PROFILE_ADAPTER | PROFILE_SAFETY},
+    {"fuzz", PROFILE_PARSER},
+    {"mcdc", PROFILE_SAFETY},
+    {"model_or_property", PROFILE_PURE | PROFILE_PARSER | PROFILE_SAFETY},
+    {"msan", PROFILE_PURE | PROFILE_PARSER | PROFILE_ADAPTER | PROFILE_CONCURRENT | PROFILE_SAFETY},
+    {"mutation_zero_survivors", PROFILE_PURE | PROFILE_PARSER | PROFILE_ADAPTER | PROFILE_CONCURRENT | PROFILE_SAFETY},
+    {"oracle_trace_replay", PROFILE_WIRING | PROFILE_UI},
+    {"perf_class", PROFILE_PURE | PROFILE_PARSER | PROFILE_ADAPTER | PROFILE_SAFETY},
+    {"pseudo_tested_zero", PROFILE_EVERY},
+    {"real_os_tests", PROFILE_ADAPTER | PROFILE_CONCURRENT},
+    {"structure_caps", PROFILE_EVERY},
+    {"tests_release_san", PROFILE_EVERY},
+    {"tsan", PROFILE_CONCURRENT | PROFILE_WIRING},
+    {"whole_app_simulation", PROFILE_WIRING | PROFILE_UI | PROFILE_SAFETY},
 };
 
 bool profile_is_known(struct text name)

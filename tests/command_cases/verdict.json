@@ -3335,6 +3335,38 @@
    }
   ]
  },
+ "snapshot-unreadable-approvals": {
+  "calls": [],
+  "files": {
+   "allowed_signers": "644 the allowed_signers\n",
+   "approvals/a.txt": "644 \\xff",
+   "approvals/b.json": "0 unreadable",
+   "human_signers": "644 the human_signers\n",
+   "order_file": "644 the order_file\n",
+   "products/demo/product.toml": "644 name = \"demo\"\n[layout]\ninclude = [\"util/**\"]\n",
+   "request-1.json": "644 {\"task\": \"@WORK@/task\", \"approvals\": \"@WORK@/approvals\", \"allowed_signers\": \"@WORK@/allowed_signers\", \"human_signers\": \"@WORK@/human_signers\", \"order_file\": \"@WORK@/order_file\", \"work\": \"@WORK@/work\", \"product\": \"@WORK@/products/demo/product.toml\", \"sim_salt\": null}",
+   "request-2.json": "644 {\"task\": \"@WORK@/task\", \"approvals\": \"@WORK@/closed\", \"allowed_signers\": \"@WORK@/allowed_signers\", \"human_signers\": \"@WORK@/human_signers\", \"order_file\": \"@WORK@/order_file\", \"work\": \"@WORK@/second\", \"product\": \"@WORK@/products/demo/product.toml\", \"sim_salt\": null}",
+   "second/inputs/TASK.toml": "644 the task\n",
+   "second/inputs/approvals/": "empty",
+   "second/inputs/product/product.toml": "644 name = \"demo\"\n[layout]\ninclude = [\"util/**\"]\n",
+   "task": "644 the task\n",
+   "work/inputs/TASK.toml": "644 the task\n",
+   "work/inputs/approvals/a.txt": "644 \\xff",
+   "work/inputs/product/product.toml": "644 name = \"demo\"\n[layout]\ninclude = [\"util/**\"]\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: PermissionError: [Errno 13] Permission denied: b'@WORK@/approvals/b.json'\n",
+    "stdout": ""
+   },
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: PermissionError: [Errno 13] Permission denied: b'@WORK@/closed'\n",
+    "stdout": ""
+   }
+  ]
+ },
  "unused-error": {
   "calls": [],
   "files": {

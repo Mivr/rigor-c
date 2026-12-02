@@ -43,7 +43,8 @@ static bool copy_link(struct pyaccess access, struct copied_file file, struct js
     char *target = arena_allocate(access.arena, LINK_CAPACITY);
     ssize_t length = readlink(file.source, target, LINK_CAPACITY);
     if (length < 0 || length == LINK_CAPACITY) {
-        return file_os_error(access.arena, length < 0 ? errno : ENAMETOOLONG, file.source, access.failure);
+        file_os_error(access.arena, length < 0 ? errno : ENAMETOOLONG, file.source, access.failure);
+        return files_failed_as_bytes(access.arena, file.source, access.failure);
     }
     target[length] = '\0';
     if (symlink(target, file.destination) != 0) {
@@ -62,9 +63,12 @@ static bool copy_entry(struct pyaccess access, struct copied_file file, struct j
     }
     bool regular = file_is_regular(file.source);
     json_append(access.arena, entry, json_literal(access.arena, regular ? "file" : "other"));
-    if (regular ? !file_read(access.arena, file.source, &bytes, access.failure) || !files_create(access.arena, file.destination, bytes, access.failure)
+    if (regular && !file_read(access.arena, file.source, &bytes, access.failure)) {
+        return files_failed_as_bytes(access.arena, file.source, access.failure);
+    }
+    if (regular ? !files_create(access.arena, file.destination, bytes, access.failure)
                 : !files_make_directory(access.arena, file.destination, access.failure)) {
-        return false;
+        return files_failed_as_bytes(access.arena, file.destination, access.failure);
     }
     json_append(access.arena, entry, digest_of(access.arena, bytes));
     return true;
@@ -74,7 +78,7 @@ static bool copy_entries(struct pyaccess access, struct copied_file directory, s
 {
     struct directory_listing listing;
     if (!directory_list(access.arena, directory.source, &listing, access.failure)) {
-        return false;
+        return files_failed_as_bytes(access.arena, directory.source, access.failure);
     }
     for (size_t i = 0; i < listing.count; i++) {
         const char *name = arena_copy(access.arena, listing.names[i].bytes, listing.names[i].length);

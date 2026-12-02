@@ -261,16 +261,19 @@ def raw_paths(directory, spec):
 
 
 def raw_links(case):
-    """The links that lead back to themselves: Buck2 overflows its stack on one. case.json carries them too."""
+    """The links Buck2 cannot take as part of a source directory: one that leads back to itself (it overflows its stack)
+    and one to nowhere (file not found). case.json carries them too."""
     links = case.get("links", {})
+    made = set(case["files"]) | set(links) | set(case.get("dirs", []))
 
-    def loops(name):
+    def leads_nowhere(name):
         seen = set()
         while name in links and name not in seen:
             seen.add(name)
             name = os.path.normpath(os.path.join(os.path.dirname(name), links[name]))
-        return name in seen
-    return {name: target for name, target in links.items() if loops(name)}
+        held = name == "." or name.startswith(("/", "..")) or any(path == name or path.startswith(name + "/") for path in made)
+        return name in seen or not held
+    return {name: target for name, target in links.items() if leads_nowhere(name)}
 
 
 def write_case(directory, case):

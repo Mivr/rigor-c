@@ -448,3 +448,8 @@ CASES.update({"oracle-walk-nested-%s" % name: nested_state(988, leaf) for name, 
     ("empty", "{}"), ("dropped", '{"n":1}'), ("kept", '{"a":1}'), ("string", '"n"'))})
 CASES.update({"oracle-trace-nested-%d" % depth: oracle_case(trace(step(), head=compact(CFG).replace(
     b'"inventory":{}', b'"inventory":' + b"[" * depth + b"]" * depth))) for depth in (9996, 9997)})
+# The reader of a trace calls a Python function for every object, which leaves objects two levels less than lists.
+CASES.update({"oracle-trace-objects-%d" % depth: oracle_case(trace(step(), head=compact(CFG).replace(
+    b'"inventory":{}', b'"inventory":' + b'{"a":' * depth + b"1" + b"}" * depth))) for depth in (9994, 9995)})
+CASES.update({"oracle-trace-view-objects-%d" % depth: oracle_case(trace([entry(), b'{"k":"vw","t":0,"s":' + b'{"a":' * depth + b"{}" + b"}" * depth + b"}"]))
+              for depth in (9994, 9995)})

@@ -1,0 +1,6 @@
+{
+ "exit": 0,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"judged_by\":\"mutants\",\"module\":\"//core:core\",\"rule\":\"witness-module-equals-head\",\"severity\":\"info\"},{\"judged_by\":\"mutants\",\"module\":\"//util:util\",\"rule\":\"witness-module-equals-head\",\"severity\":\"info\"},{\"modules\":[\"//core:core\",\"//util:util\"],\"rule\":\"witness-scope\",\"severity\":\"info\"}],\"gate\":\"mutants-witness\",\"metadata\":{\"approvals_used\":[],\"equal_to_head\":[\"//core:core\",\"//util:util\"],\"equals_head\":false,\"modules\":{},\"scope\":[\"//core:core\",\"//util:util\"],\"tier\":\"full\"},\"status\":\"PASS\"}\n",
+ "stdout": "mutants-witness PASS (3 findings)\n"
+}

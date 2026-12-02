@@ -1,0 +1,1 @@
+{"gate": "mutants", "inputs": {"approvals": "approvals.resolved.json", "head": null, "perf": null, "perf_results": "perf", "plan": "plan.json", "policy": "policy.toml", "reports": "nowhere", "task": "TASK.toml"}, "schema": 1}

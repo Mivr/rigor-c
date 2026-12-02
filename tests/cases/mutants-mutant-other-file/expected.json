@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: @CASE@/reports/000.json: a mutant names a file that is not a source",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"mutants\",\"metadata\":{\"error\":\"InternalError: @CASE@/reports/000.json: a mutant names a file that is not a source\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

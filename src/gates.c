@@ -7,6 +7,8 @@
 #include "fuzz_judge.h"
 #include "layering_judge.h"
 #include "modes_judge.h"
+#include "mutants_judge.h"
+#include "mutants_witness.h"
 #include "perf_targets_judge.h"
 #include "semantic_judge.h"
 #include "structure_judge.h"
@@ -54,8 +56,26 @@ static const struct gate_spec all_gates[] = {
       {"release_san", ROLE_OPTIONAL},
       {"release_msan", ROLE_OPTIONAL},
       {"release_tsan", ROLE_OPTIONAL}}},
-    {"mutants", NULL, {{NULL, ROLE_REQUIRED}}},
-    {"mutants-witness", NULL, {{NULL, ROLE_REQUIRED}}},
+    {"mutants",
+     mutants_judge,
+     {{"task", ROLE_REQUIRED},
+      {"policy", ROLE_REQUIRED},
+      {"perf", ROLE_OPTIONAL},
+      {"plan", ROLE_OPTIONAL},
+      {"reports", ROLE_OPTIONAL},
+      {"perf_results", ROLE_OPTIONAL},
+      {"approvals", ROLE_OPTIONAL},
+      {"head", ROLE_OPTIONAL}}},
+    {"mutants-witness",
+     mutants_witness_judge,
+     {{"task", ROLE_REQUIRED},
+      {"policy", ROLE_REQUIRED},
+      {"perf", ROLE_OPTIONAL},
+      {"plan", ROLE_OPTIONAL},
+      {"reports", ROLE_OPTIONAL},
+      {"perf_results", ROLE_OPTIONAL},
+      {"approvals", ROLE_OPTIONAL},
+      {"head", ROLE_OPTIONAL}}},
     {"oracle", NULL, {{NULL, ROLE_REQUIRED}}},
     {"perf",
      perf_targets_judge,

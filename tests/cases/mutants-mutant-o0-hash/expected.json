@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: @CASE@/reports/000.json: mutant 0000000000000001 o0: hash does not match status",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"mutants\",\"metadata\":{\"error\":\"InternalError: @CASE@/reports/000.json: mutant 0000000000000001 o0: hash does not match status\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

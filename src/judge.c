@@ -76,3 +76,13 @@ bool judge_module_error(struct judge_context *context, struct text label, const 
     buffer_add_string(&message, why);
     return judge_internal_error(context, buffer_text(&message));
 }
+
+bool judge_error_joined(struct judge_context *context, const char *first, const char *second, struct text third)
+{
+    struct buffer message;
+    buffer_start(&message, context->arena);
+    buffer_add_string(&message, first);
+    buffer_add_string(&message, second);
+    buffer_add_text(&message, third);
+    return judge_internal_error(context, buffer_text(&message));
+}

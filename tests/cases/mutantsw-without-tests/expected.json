@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"foreign_tests\":0,\"module\":\"//core:core\",\"rule\":\"module-without-tests\",\"severity\":\"error\"},{\"foreign_tests\":0,\"module\":\"//util:util\",\"rule\":\"module-without-tests\",\"severity\":\"error\"},{\"modules\":[\"//core:core\",\"//util:util\"],\"rule\":\"witness-scope\",\"severity\":\"info\"}],\"gate\":\"mutants-witness\",\"metadata\":{\"approvals_used\":[],\"modules\":{},\"scope\":[\"//core:core\",\"//util:util\"],\"tier\":\"full\"},\"status\":\"FAIL\"}\n",
+ "stdout": "mutants-witness FAIL (3 findings)\n"
+}

@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: @CASE@/reports/000.json: bad label '//gate-mutants:m_core_core_e8c011ea\\n'",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"mutants\",\"metadata\":{\"error\":\"InternalError: @CASE@/reports/000.json: bad label '//gate-mutants:m_core_core_e8c011ea\\\\n'\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

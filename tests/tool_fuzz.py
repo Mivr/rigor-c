@@ -32,6 +32,8 @@ import tool_cases  # noqa: E402  (a sibling module: python3 -I leaves the script
 import tool_fuzz_inputs  # noqa: E402
 
 C_TIMEOUT = 120
+# clang never prints such an AST, so the C generator refuses it before it looks at anything else (README, divergences).
+MALFORMED = (1, b"", "TypeError: a value of the AST has the wrong type\n")
 # Python sorts a set of mixed types in hash order (random for strings), so its TypeError names any two of the types.
 MIXED_ORDER = re.compile(rb"('<' not supported between instances of) '\w+' and '\w+'")
 
@@ -41,6 +43,8 @@ def load(gate, tool):
     spec = importlib.util.spec_from_file_location("fuzzed_" + tool, path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
+    if tool == "mutate_tool":
+        module.main = lambda args: module.COMMANDS[args[0]](args[1:])
     return module
 
 
@@ -81,6 +85,11 @@ def run_c(binary, args, work):
     return done.returncode, done.stdout, done.stderr
 
 
+def comparable(stderr):
+    """STDERR without what no two runs have in common."""
+    return tool_cases.SCRATCH_NAME.sub("@SCRATCH@/mutant-@", MIXED_ORDER.sub(rb"\1", stderr).decode("utf-8", "surrogateescape"))
+
+
 def compare(module, binary, args, files):
     """What the Python program and the C one did with one input."""
     seen = []
@@ -90,7 +99,7 @@ def compare(module, binary, args, files):
         os.makedirs(work)
         tool_cases.populate(work, files)
         code, stdout, stderr = runner(program, args, work)
-        seen.append((code, stdout, MIXED_ORDER.sub(rb"\1", stderr), tool_cases.snapshot(work)))
+        seen.append((code, stdout, comparable(stderr), tool_cases.snapshot(work)))
         os.chdir(HERE)
     return seen
 
@@ -103,10 +112,13 @@ def work_on(job):
     binary = os.path.join(directory, tool)
     different, exits = {}, collections.Counter()
     for number in range(seed, seed + count):
-        args, files = tool_fuzz_inputs.make(tool, random.Random(number))
+        args, files = tool_fuzz_inputs.make(tool, random.Random(number), gate)
         found = compare(module, binary, tool_cases.with_cscan(args, os.path.join(gate, "gate/rigor_lib/cscan.py")), files)
         exits[found[0][0]] += 1
         if found[0] == found[1]:
+            continue
+        if found[1][:3] == MALFORMED:
+            exits["malformed for C"] += 1
             continue
         different[number] = [(side[0], side[2][-300:], sorted(side[3])) for side in found]
         if keep:
@@ -141,7 +153,7 @@ def main(argv):
             for number, sides in sorted(different.items())[:3]:
                 print("%s seed %d\n  python %.500r\n  c      %.500r" % (args.tool, number, sides[0], sides[1]))
     print("%s: %d inputs, %d differ (seeds %d to %d; exit codes of Python: %s)" % (
-        args.tool, sum(exits.values()), differ, args.seed, args.seed + args.count - 1, dict(sorted(exits.items()))))
+        args.tool, args.count, differ, args.seed, args.seed + args.count - 1, dict(sorted(exits.items(), key=str))))
     return 1 if differ else 0
 
 

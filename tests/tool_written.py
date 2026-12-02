@@ -4,6 +4,7 @@ import base64
 import json
 import zlib
 
+import tool_written_mutate
 from tool_cases import CSCAN
 
 ENUM = ["--symbol", "cmd", "--header", "proto/cmd.h", "--out-h", "o.h", "--out-c", "o.c"]
@@ -269,7 +270,7 @@ def po_cases():
     return shared + po_text_cases() + po_translation_cases() + po_command_cases()
 
 
-WRITTEN = {"bin2c": embed_cases, "enum2c": enum_cases, "po2c": po_cases, "sim_merge": sim_cases}
+WRITTEN = {"bin2c": embed_cases, "enum2c": enum_cases, "po2c": po_cases, "sim_merge": sim_cases, **tool_written_mutate.WRITTEN}
 
 
 def cases(tool):

@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: decoupling: [contract] may only contain ['allow', 'may_use']",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"decoupling\",\"metadata\":{\"error\":\"InternalError: decoupling: [contract] may only contain ['allow', 'may_use']\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

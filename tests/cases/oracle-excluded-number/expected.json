@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: oracle: exclude entry 0: needs exactly trace_id, reason and decision",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: exclude entry 0: needs exactly trace_id, reason and decision\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

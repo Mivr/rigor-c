@@ -1,0 +1,6 @@
+[[row]]
+id = "r1"
+kind = "drop-fx"
+decision = "D1"
+reason = "why"
+port = "x"

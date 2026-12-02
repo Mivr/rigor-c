@@ -1,0 +1,1 @@
+{"deps": [], "kind": "c_binary", "label": "//main:shop", "schema": 1, "system_libs": [], "units": [{"attributes": [], "data": [], "defined": ["main"], "guards": [], "identifiers": [], "line_directives": [], "mutable": [], "name": "shop.c.o", "pragmas": [], "system_includes": [], "undefined": ["cart_total"], "weak": []}]}

@@ -1,13 +1,13 @@
 #include "layering.h"
 
 #include "buffer.h"
-#include "file_io.h"
 #include "pycheck.h"
-#include "toml_read.h"
-#include "utf8.h"
+#include "toml_file.h"
 
 #include <string.h>
 
+const char layering_module_pattern[] =
+    "(//[A-Za-z0-9_./+-]*:[A-Za-z0-9_.+-]+|//[A-Za-z0-9_./+-]*:\\*|//[A-Za-z0-9_./+-]*/\\*\\*)";
 static const char *const top_keys[] = {"layers", "layer", "testkit", "composition", "edge"};
 static const char *const modules_key[] = {"modules"};
 static const char *const order_key[] = {"order"};
@@ -153,53 +153,21 @@ static bool parse_document(const struct layering_reader *reader, const struct js
 
 static bool compile(struct layering_reader *reader)
 {
-    return regex_compile(reader->arena, "(//[A-Za-z0-9_./+-]*:[A-Za-z0-9_.+-]+|//[A-Za-z0-9_./+-]*:\\*|//[A-Za-z0-9_./+-]*/\\*\\*)",
-                         &reader->pattern) &&
+    return regex_compile(reader->arena, layering_module_pattern, &reader->pattern) &&
            regex_compile(reader->arena, "[A-Za-z0-9_.-]+", &reader->layer_name) &&
            regex_compile(reader->arena, "[A-Za-z0-9_.-]*//[A-Za-z0-9_./+-]*:[A-Za-z0-9_.+-]+", &reader->label) &&
            regex_compile(reader->arena, "[A-Za-z0-9_.$@]+", &reader->symbol);
 }
 
-static bool not_utf8(const struct layering_reader *reader, const char *path)
-{
-    struct buffer message;
-    buffer_start(&message, reader->arena);
-    buffer_add_string(&message, path);
-    buffer_add_string(&message, ": not UTF-8");
-    return failure_raise(reader->failure, "InternalError", buffer_text(&message));
-}
-
-static bool parse_toml(struct layering_reader *reader, const char *path, struct text bytes, struct json_value **document)
-{
-    struct failure inner;
-    failure_clear(&inner);
-    struct toml_input input = {bytes, 1};
-    if (!utf8_require_valid(reader->arena, bytes, &inner)) {
-        return not_utf8(reader, path);
-    }
-    if (toml_parse_deeper(reader->arena, input, document, &inner)) {
-        return true;
-    }
-    if (!failure_is_value_error(&inner)) {
-        return failure_raise(reader->failure, inner.kind, inner.message);
-    }
-    struct buffer message;
-    buffer_start(&message, reader->arena);
-    buffer_add_string(&message, "architecture is not valid TOML: ");
-    buffer_add_text(&message, inner.message);
-    return failure_raise(reader->failure, "InternalError", buffer_text(&message));
-}
-
-bool layering_load(struct arena *arena, const char *path, struct architecture *architecture, struct failure *failure)
+bool layering_load(struct arena *arena, struct layering_file file, struct architecture *architecture, struct failure *failure)
 {
     struct layering_reader reader;
+    struct toml_file source = {file.path, "architecture", file.extra_frames};
+    struct json_value *document = NULL;
     memset(&reader, 0, sizeof reader);
+    memset(architecture, 0, sizeof *architecture);
     reader.arena = arena;
     reader.failure = failure;
     reader.architecture = architecture;
-    memset(architecture, 0, sizeof *architecture);
-    struct text bytes;
-    struct json_value *document = NULL;
-    return compile(&reader) && file_read(arena, path, &bytes, failure) && parse_toml(&reader, path, bytes, &document) &&
-           parse_document(&reader, document);
+    return compile(&reader) && toml_file_load(arena, &source, &document, failure) && parse_document(&reader, document);
 }

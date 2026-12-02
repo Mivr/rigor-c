@@ -123,3 +123,13 @@ struct text buffer_text(const struct buffer *buffer)
     struct text value = {buffer->bytes == NULL ? "" : buffer->bytes, buffer->length};
     return value;
 }
+
+struct text buffer_wrapped(struct arena *arena, const char *before, struct text middle, const char *after)
+{
+    struct buffer joined;
+    buffer_start(&joined, arena);
+    buffer_add_string(&joined, before);
+    buffer_add_text(&joined, middle);
+    buffer_add_string(&joined, after);
+    return buffer_text(&joined);
+}

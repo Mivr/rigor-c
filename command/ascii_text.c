@@ -1,7 +1,7 @@
 #include "ascii_text.h"
 
 #include "buffer.h"
-#include "encode_error.h"
+#include "encode_problem.h"
 
 bool ascii_require(struct pyaccess access, struct text bytes)
 {
@@ -43,5 +43,5 @@ bool ascii_encodable(struct pyaccess access, struct text value)
         end++;
     }
     struct encode_problem problem = {"ascii", "ordinal not in range(128)", start, end};
-    return start == value.length || encode_error_raise(access.arena, value, problem, access.failure);
+    return start == value.length || encode_problem_raise(access.arena, value, problem, access.failure);
 }

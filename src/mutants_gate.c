@@ -71,7 +71,9 @@ static bool use_approval(struct gate_state *state, const struct approval *approv
         struct approval_stems grown;
         state->used_capacity = state->used_capacity * 2 + 16;
         approvals_stems_start(state->context->arena, &grown, state->used_capacity);
-        memcpy(grown.items, state->used.items, state->used.count * sizeof *grown.items);
+        if (state->used.count > 0) {
+            memcpy(grown.items, state->used.items, state->used.count * sizeof *grown.items);
+        }
         grown.count = state->used.count;
         state->used = grown;
     }

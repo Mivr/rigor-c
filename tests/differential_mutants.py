@@ -856,3 +856,9 @@ for _kind, _task, _policy, _bundle in (("arrays", 493, 491, 492), ("tables", 328
 for _length in (988, 989):
     CASES["mutants-links-chain-%d" % _length] = case(plan(layout=chain(_length)))
     CASES["mutantsw-links-chain-%d" % _length] = witness(witness_plan(layout=chain(_length)))
+for _depth in (9992, 9993):
+    CASES["mutantsw-judged-nested-%d" % _depth] = witness(json.dumps(witness_plan(judged="@", layout=layout(libs=[]))).replace(
+        '"@"', "[" * _depth + "]" * _depth).encode())
+    _found = equal(head(findings=[dict(HEAD_SURVIVOR, nested="@")]))
+    _found["files"]["head.json"] = _found["files"]["head.json"].replace(b'"@"', b"[" * _depth + b"]" * _depth)
+    CASES["mutantsw-equals-finding-nested-%d" % _depth] = _found

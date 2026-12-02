@@ -6,6 +6,10 @@
 #include <math.h>
 #include <stdlib.h>
 
+enum { ENCODER_DEPTH = 9997, SORT_KEY_DEPTH = 4 };
+
+static bool write_value(struct buffer *out, const struct json_value *value, size_t depth, struct failure *failure);
+
 static void add_code_point(struct buffer *out, unsigned long code_point)
 {
     if (code_point >= 0x10000) {
@@ -60,14 +64,14 @@ static bool add_float(struct buffer *out, double number, struct failure *failure
     return failure_raise(failure, "ValueError", buffer_text(&message));
 }
 
-static bool add_items(struct buffer *out, const struct json_value *array, struct failure *failure)
+static bool add_items(struct buffer *out, const struct json_value *array, size_t depth, struct failure *failure)
 {
     buffer_add_byte(out, '[');
     for (size_t i = 0; i < array->count; i++) {
         if (i > 0) {
             buffer_add_byte(out, ',');
         }
-        if (!json_write_canonical(out, array->items[i], failure)) {
+        if (!write_value(out, array->items[i], depth, failure)) {
             return false;
         }
     }
@@ -82,7 +86,7 @@ static int compare_members(const void *left, const void *right)
     return text_compare((*first)->key, (*second)->key);
 }
 
-static bool add_members(struct buffer *out, const struct json_value *object, struct failure *failure)
+static bool add_members(struct buffer *out, const struct json_value *object, size_t depth, struct failure *failure)
 {
     const struct json_member **sorted = arena_allocate(out->arena, (object->count + 1) * sizeof *sorted);
     for (size_t i = 0; i < object->count; i++) {
@@ -94,7 +98,7 @@ static bool add_members(struct buffer *out, const struct json_value *object, str
         buffer_add_string(out, i > 0 ? "," : "");
         add_string(out, sorted[i]->key);
         buffer_add_byte(out, ':');
-        if (!json_write_canonical(out, sorted[i]->value, failure)) {
+        if (!write_value(out, sorted[i]->value, depth, failure)) {
             return false;
         }
     }
@@ -111,7 +115,15 @@ static void add_integer(struct buffer *out, const struct json_value *value)
     }
 }
 
-bool json_write_canonical(struct buffer *out, const struct json_value *value, struct failure *failure)
+static bool add_container(struct buffer *out, const struct json_value *container, size_t depth, struct failure *failure)
+{
+    if (depth >= ENCODER_DEPTH) {
+        return failure_raise(failure, "RecursionError", text_of("maximum recursion depth exceeded while encoding a JSON object"));
+    }
+    return container->kind == JSON_ARRAY ? add_items(out, container, depth + 1, failure) : add_members(out, container, depth + 1, failure);
+}
+
+static bool write_value(struct buffer *out, const struct json_value *value, size_t depth, struct failure *failure)
 {
     static const char *const constant_spellings[] = {"null", "false", "true"};
     if (value->kind <= JSON_TRUE) {
@@ -122,22 +134,38 @@ bool json_write_canonical(struct buffer *out, const struct json_value *value, st
         return add_float(out, value->real, failure);
     } else if (value->kind == JSON_STRING) {
         add_string(out, value->string);
-    } else if (value->kind == JSON_ARRAY) {
-        return add_items(out, value, failure);
     } else {
-        return add_members(out, value, failure);
+        return add_container(out, value, depth, failure);
     }
     return true;
+}
+
+bool json_write_canonical(struct buffer *out, const struct json_value *value, struct failure *failure)
+{
+    return write_value(out, value, 0, failure);
+}
+
+static bool canonical_bytes(struct buffer *out, const struct json_value *value, size_t depth, struct failure *failure)
+{
+    bool written = write_value(out, value, depth, failure);
+    buffer_add_byte(out, '\n');
+    return written;
 }
 
 bool json_canonical_bytes(struct arena *arena, const struct json_value *value, struct text *bytes, struct failure *failure)
 {
     struct buffer out;
     buffer_start(&out, arena);
-    if (!json_write_canonical(&out, value, failure)) {
-        return false;
-    }
-    buffer_add_byte(&out, '\n');
+    bool written = canonical_bytes(&out, value, 0, failure);
     *bytes = buffer_text(&out);
-    return true;
+    return written;
+}
+
+bool json_canonical_sort_key(struct arena *arena, const struct json_value *value, struct text *bytes, struct failure *failure)
+{
+    struct buffer out;
+    buffer_start(&out, arena);
+    bool written = canonical_bytes(&out, value, SORT_KEY_DEPTH, failure);
+    *bytes = buffer_text(&out);
+    return written;
 }

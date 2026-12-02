@@ -27,9 +27,10 @@ file (a stale one is removed): judge it with the Python gate.
   (`tests/differential_perf.py`), the layouts, scopes, witness bundles and results of `witness-tests`
   (`tests/differential_witness.py`), the plans, policies, applicability tables, results directories, crash frames and
   regressions of `fuzz` (`tests/differential_fuzz.py`), the layouts, build plans, reports, verdicts, perf evidence,
-  approvals and reused head results of `mutants` and `mutants-witness` (`tests/differential_mutants.py`), and internal
-  errors from the Python gate (`tests/cases/`), and replays them against rigor-c: exit code, stdout, the internal-error
-  line and the result file must match (`buck2 build //tests:differential`).
+  approvals and reused head results of `mutants` and `mutants-witness` (`tests/differential_mutants.py`), the plans,
+  policies, specs, salts, stats, seed hashes and soaks of `sim` (`tests/differential_sim.py`), and internal errors from
+  the Python gate (`tests/cases/`), and replays them against rigor-c: exit code, stdout, the internal-error line and the
+  result file must match (`buck2 build //tests:differential`).
 - Generators and mutation tools (`generate/`, `mutate/`): programs that the gate's Buck2 rules run as build actions, each
   with the arguments, output bytes, exit code and messages of its Python original. `bin2c`, `enum2c`, `sim_merge` and `po2c` are done.
   `tests/tool_cases/` holds cases recorded from the Python programs: every call the gate's own unit tests make
@@ -88,3 +89,7 @@ file (a stale one is removed): judge it with the Python gate.
     sorted order in rigor-c; with mixed types in one set the `TypeError` names the two types in hash order, in rigor-c in the
     order of the document. A list the judge sorts (a chunk plan, the links of a library, the keys of a tier given as pairs) of
     64 or more mixed items: as for the sanitizer plans above, a `TypeError` may name a different pair of types.
+  - `sim`: a stats file that claims a huge `seeds_run` (some hundred million) with fewer seeds in the hashes file: Python builds
+    the set of the claimed seeds and runs out of memory, rigor-c reports the mismatch Python would. `invariants` of the stats
+    given as a list of mixed types: Python sorts a set, so its `TypeError` names the two types in hash order, rigor-c in the
+    order of the document.

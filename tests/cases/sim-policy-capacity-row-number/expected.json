@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: sim: [soak.capacity.pool]: may only contain ['bound', 'event', 'rate_per_day']",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"sim\",\"metadata\":{\"error\":\"InternalError: sim: [soak.capacity.pool]: may only contain ['bound', 'event', 'rate_per_day']\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

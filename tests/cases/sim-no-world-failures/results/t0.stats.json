@@ -1,0 +1,1 @@
+{"count": 12, "distinct_hashes": 12, "failures": [{"index": 3, "rule": "sim-crash", "seed": 1234567890123456}, {"index": 3, "rule": "sim-timeout", "seed": "7b201fa107828495", "invariant": [1]}, {"index": 1180591620717411303424, "rule": "sim-crash", "seed": "0000000000000000"}], "schema": "sim-stats/1", "seeds_run": 12, "shards": 2, "soak": 1, "invariants": 1}

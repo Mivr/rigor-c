@@ -1,9 +1,9 @@
 #include "approval_commands.h"
 
+#include "approval_options.h"
 #include "approval_sign.h"
 #include "approvals_resolve.h"
 #include "cli.h"
-#include "gate_files.h"
 #include "git_run.h"
 #include "native_text.h"
 
@@ -81,27 +81,22 @@ static bool report_resolved(struct command *command, const struct json_value *do
     return command_print(command, &line);
 }
 
-static bool signers_of(const struct command *command, struct approval_sources *sources)
-{
-    struct signing signing = signing_of(command);
-    sources->allowed_signers = command_option(command, RESOLVE_ALLOWED);
-    sources->human_signers = command_option(command, RESOLVE_HUMANS);
-    bool no_humans = sources->human_signers == NULL || sources->human_signers[0] == '\0';
-    return (sources->allowed_signers != NULL || gate_files_path(signing, "allowed_signers", &sources->allowed_signers)) &&
-           (!no_humans || gate_files_path(signing, "human_signers", &sources->human_signers));
-}
-
 static bool run_resolve(struct command *command, int *exit_code)
 {
     struct signing signing = signing_of(command);
     struct git git = {signing.arena, signing.failure, command_option(command, RESOLVE_REPOSITORY)};
-    struct approval_sources sources = {.directory = command_option(command, RESOLVE_APPROVALS),
-                                       .repository = git.repository};
+    struct approval_options options = {.allowed_signers = command_option(command, RESOLVE_ALLOWED),
+                                       .human_signers = command_option(command, RESOLVE_HUMANS)};
+    struct approval_sources sources = {.directory = command_option(command, RESOLVE_APPROVALS), .repository = git.repository};
     struct json_value *document = NULL;
     const char *out = command_option(command, RESOLVE_OUT);
     *exit_code = EXIT_PASS;
-    return signers_of(command, &sources) &&
-           git_resolve_commit(&git, command_option(command, RESOLVE_HEAD), &sources.head) &&
+    if (!approval_options_signers(signing, &options)) {
+        return false;
+    }
+    sources.allowed_signers = options.allowed_signers;
+    sources.human_signers = options.human_signers;
+    return git_resolve_commit(&git, command_option(command, RESOLVE_HEAD), &sources.head) &&
            approvals_resolve(signing, &sources, &document) && approvals_resolve_write(signing, out, document) &&
            report_resolved(command, document, out);
 }

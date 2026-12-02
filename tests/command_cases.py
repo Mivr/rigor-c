@@ -2,9 +2,10 @@
 """Cases of the commands of `rigor` other than `judge`, recorded from the Python gate and replayed against rigor-c.
 
     python3 -I tests/command_cases.py record GATE_DIR [NAME...]    # run the Python gate, write tests/command_cases/
-    python3 -I tests/command_cases.py run --rigor BIN [NAME...]    # replay against rigor-c
+    python3 -I tests/command_cases.py run --rigor BIN [--probe BIN] [NAME...]    # replay against rigor-c
 
-NAME is a group of cases, or the start of a case's name.
+NAME is a group of cases, or the start of a case's name. The probe (tests/command/probe.c, `command-probe` beside BIN by
+default) calls the functions that have no command line of their own.
 
 A case is a function that makes a scratch world (`tests/command_world.py`: files, throwaway keys, a git repository) and
 returns the command lines to run in it. Compared are the exit codes, stdout, stderr (the usage of the top command
@@ -24,11 +25,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.dont_write_bytecode = True
 sys.path.insert(0, HERE)
 import command_approvals  # noqa: E402  (a sibling module: python3 -I leaves the script's directory off sys.path)
+import command_baselines  # noqa: E402
+import command_ratchet  # noqa: E402
+import command_world  # noqa: E402
 from command_world import World, python_program, ssh_keygen_works  # noqa: E402
 
 WORKERS = min(4, os.cpu_count() or 1)
 RECORDED = os.path.join(HERE, "command_cases")
-GROUPS = {"approvals": command_approvals.CASES}
+GROUPS = {"approvals": command_approvals.CASES, "baselines": command_baselines.CASES, "ratchet": command_ratchet.CASES}
 
 
 def observe(program, case, signer):
@@ -152,6 +156,9 @@ def main(argv):
     if argv[:1] == ["record"] and len(argv) > 1:
         return record(argv[1], argv[2:])
     if argv[:2] == ["run", "--rigor"] and len(argv) > 2:
+        if argv[3:4] == ["--probe"] and len(argv) > 4:
+            command_world.PROBE_PROGRAM = os.path.abspath(argv.pop(4))
+            argv.pop(3)
         return replay(os.path.abspath(argv[2]), argv[3:])
     print(__doc__)
     return 2

@@ -44,11 +44,13 @@ file (a stale one is removed): judge it with the Python gate.
   them (`buck2 build //tests:sim_merge_cases`, and so on), `tests/tool_fuzz.py` compares the two programs on random
   inputs.
 - Commands (`command/`): the other commands of `rigor`, each with the output files, stdout, stderr and exit code of the
-  Python one: `approve`, `countersign`, `approvals resolve`. They start `git` and `ssh-keygen` with the same arguments,
+  Python one: `approve`, `countersign`, `approvals resolve`, `baseline seed`, `baseline digest`, `ratchet`. They start `git` and `ssh-keygen` with the same arguments,
   environment and input; nothing here implements cryptography. `tests/command_cases/` holds cases recorded from the Python
   gate in scratch worlds (throwaway keys, a small git repository: `tests/command_world.py`), replayed by
   `tests/command_cases.py` with a stand-in `ssh-keygen` that writes down its calls and, where it runs, with the real one
-  (`buck2 build //tests:command_approvals`). `tests/command_fuzz.py` compares the two programs in random worlds.
+  (`buck2 build //tests:command_approvals`, and so on). Functions for the grade driver that have no command line yet (the
+  snapshot of the baselines, the baseline step over a gate result) are called by `tests/command/probe.c`.
+  `tests/command_fuzz.py` compares the two programs in random worlds.
 - Style: `python3 -I tools/style_check.py` (no comments, no macros, functions of at most 20 lines, ...).
 - Oracle: `oracle/judges` are the golden judge cases of c-rigor-gate at `oracle/GATE_COMMIT` (refresh with
   `oracle/refresh.sh GATE_CHECKOUT [COMMIT]`). `python3 -I oracle/run.py --rigor BIN --report FILE` (or `buck2 build
@@ -77,7 +79,7 @@ file (a stale one is removed): judge it with the Python gate.
   - A `linkrun` whose scratch directory cannot be removed fails as in Python, but leaves no record.
 - Known divergences of the commands:
   - `--help` prints the usage lines only, at 80 columns; `rigor` alone lists the commands that exist here.
-  - `approvals resolve` has no `--signer-roles` and no `--ledger`: no gate passes them (`docs/parity.md`).
+  - `approvals resolve` and `ratchet` have no `--signer-roles` and no `--ledger`: no gate passes them (`docs/parity.md`).
   - stdout is encoded as in the C locale (UTF-8 with `surrogateescape`), whatever the locale is.
   - When the caller left `SIGCHLD` ignored, Python cannot learn how `ssh-keygen` ended and takes that for success: a signature
     over other bytes counts, also in `verify`. The C programs restore the signal first, and a lost exit code is a failure.

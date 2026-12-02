@@ -70,6 +70,7 @@ check 'a result file that says otherwise' 1 'the verdict and the result files di
 check 'a leaked daemon' 1 'MISS weak-test: grade: a process is still running in the grading tree: /proc/' fault weak-test daemon
 check 'code ran that must not run' 1 'proof exists: code that must never run did run' fault not-built ran
 check 'a verdict of the wrong tier is accepted' 1 'verify --require-tier nightly: exit 0, expected 1' fault forged-tier lax-verify
+check 'a verdict of the right tier is refused' 1 'verify --require-tier merge: exit 1, expected 0' fault forged-tier strict-verify
 canary elsewhere '{"fail": {"tests": ["weak"]}, "contains": {"tests": "line 7 of core.c"}}'
 check 'the right rule in the wrong place' 1 'results/tests.json lacks "line 7 of core.c"' "$pack"
 forget elsewhere

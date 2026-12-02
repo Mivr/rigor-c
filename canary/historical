@@ -42,8 +42,7 @@ git apply --index "$canary/regress.patch" || refuse "stale: regress.patch does n
 git commit -q -m "${canary##*/}" || refuse "regress.patch changes nothing"
 head=$(git rev-parse HEAD)
 
-changes() { # changes REPO FROM TO: one sorted line for each added, deleted or changed file and for each run of changed lines
-  git -C "$1" diff --no-renames --no-ext-diff --name-status "$2" "$3"
+changes() { # changes REPO FROM TO: one line for each file that is added, deleted or gets another mode, and for each run of changed lines
   git -C "$1" diff --no-renames --no-ext-diff --summary "$2" "$3"
   git -C "$1" diff --no-renames --no-ext-diff --no-textconv --text -U0 "$2" "$3" | awk '
     /^diff / { flush(); file = $0; next }

@@ -19,7 +19,7 @@ while [ "$#" -gt 0 ]; do
 done
 if [ "$command" = verify ]; then
   graded=$("$REAL_JQ" -r .tier "$verdict")
-  if [ "$graded" = "$tier" ] || [ "$FAULT" = lax-verify ]; then echo "verdict ok, tier $graded"; exit 0; fi
+  if { [ "$graded" = "$tier" ] && [ "$FAULT" != strict-verify ]; } || [ "$FAULT" = lax-verify ]; then echo "verdict ok, tier $graded"; exit 0; fi
   echo "tier is $graded, expected $tier"
   exit 1
 fi

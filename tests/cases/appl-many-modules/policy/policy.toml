@@ -1,0 +1,120 @@
+[module."//m0:m"]
+profile = ["pure"]
+level = 0
+[module."//m1:m"]
+profile = ["pure"]
+level = 1
+[module."//m2:m"]
+profile = ["pure"]
+level = 2
+[module."//m3:m"]
+profile = ["pure"]
+level = 3
+[module."//m4:m"]
+profile = ["pure"]
+level = 4
+[module."//m5:m"]
+profile = ["pure"]
+level = 5
+[module."//m6:m"]
+profile = ["pure"]
+level = 6
+[module."//m7:m"]
+profile = ["pure"]
+level = 7
+[module."//m8:m"]
+profile = ["pure"]
+level = 8
+[module."//m9:m"]
+profile = ["pure"]
+level = 9
+[module."//m10:m"]
+profile = ["pure"]
+level = 10
+[module."//m11:m"]
+profile = ["pure"]
+level = 11
+[module."//m12:m"]
+profile = ["pure"]
+level = 12
+[module."//m13:m"]
+profile = ["pure"]
+level = 13
+[module."//m14:m"]
+profile = ["pure"]
+level = 14
+[module."//m15:m"]
+profile = ["pure"]
+level = 15
+[module."//m16:m"]
+profile = ["pure"]
+level = 16
+[module."//m17:m"]
+profile = ["pure"]
+level = 17
+[module."//m18:m"]
+profile = ["pure"]
+level = 18
+[module."//m19:m"]
+profile = ["pure"]
+level = 19
+[module."//m20:m"]
+profile = ["pure"]
+level = 20
+[module."//m21:m"]
+profile = ["pure"]
+level = 21
+[module."//m22:m"]
+profile = ["pure"]
+level = 22
+[module."//m23:m"]
+profile = ["pure"]
+level = 23
+[module."//m24:m"]
+profile = ["pure"]
+level = 24
+[module."//m25:m"]
+profile = ["pure"]
+level = 25
+[module."//m26:m"]
+profile = ["pure"]
+level = 26
+[module."//m27:m"]
+profile = ["pure"]
+level = 27
+[module."//m28:m"]
+profile = ["pure"]
+level = 28
+[module."//m29:m"]
+profile = ["pure"]
+level = 29
+[module."//m30:m"]
+profile = ["pure"]
+level = 30
+[module."//m31:m"]
+profile = ["pure"]
+level = 31
+[module."//m32:m"]
+profile = ["pure"]
+level = 32
+[module."//m33:m"]
+profile = ["pure"]
+level = 33
+[module."//m34:m"]
+profile = ["pure"]
+level = 34
+[module."//m35:m"]
+profile = ["pure"]
+level = 35
+[module."//m36:m"]
+profile = ["pure"]
+level = 36
+[module."//m37:m"]
+profile = ["pure"]
+level = 37
+[module."//m38:m"]
+profile = ["pure"]
+level = 38
+[module."//m39:m"]
+profile = ["pure"]
+level = 39

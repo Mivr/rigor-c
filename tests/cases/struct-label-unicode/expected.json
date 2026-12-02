@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: policy: bad module '//\u00e9:x'",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"structure\",\"metadata\":{\"error\":\"InternalError: policy: bad module '//\\u00e9:x'\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

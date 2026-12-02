@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: ValueError: Out of range float values are not JSON compliant: inf",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"structure\",\"metadata\":{\"error\":\"ValueError: Out of range float values are not JSON compliant: inf\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

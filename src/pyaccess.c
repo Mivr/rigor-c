@@ -140,3 +140,15 @@ bool pyaccess_index(struct pyaccess access, const struct json_value *container, 
     }
     return pyaccess_raise_typed(access, "'", container, "' object is not subscriptable");
 }
+
+bool pyaccess_no_attribute(struct pyaccess access, const struct json_value *value, const char *name)
+{
+    struct buffer message;
+    buffer_start(&message, access.arena);
+    buffer_add_byte(&message, '\'');
+    buffer_add_string(&message, json_type_name(value));
+    buffer_add_string(&message, "' object has no attribute '");
+    buffer_add_string(&message, name);
+    buffer_add_byte(&message, '\'');
+    return pyaccess_raise(access, "AttributeError", buffer_text(&message));
+}

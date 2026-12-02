@@ -6,6 +6,7 @@
 #include "json.h"
 
 bool json_write_canonical(struct buffer *out, const struct json_value *value, struct failure *failure);
+void json_add_integer(struct buffer *out, const struct json_value *value);
 bool json_canonical_bytes(struct arena *arena, const struct json_value *value, struct text *bytes, struct failure *failure);
 
 #endif

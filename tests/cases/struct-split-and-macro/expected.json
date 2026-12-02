@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"file\":\"core/core.c\",\"function\":\"f\",\"limit\":4,\"line\":3,\"module\":\"//core:core\",\"rule\":\"parameter-count\",\"severity\":\"error\",\"value\":9},{\"file\":\"core/core.c\",\"function\":\"f\",\"line\":3,\"module\":\"//core:core\",\"rule\":\"macro-defined-function\",\"severity\":\"error\"},{\"file\":\"core/core.c\",\"function\":\"f\",\"line\":3,\"module\":\"//core:core\",\"rule\":\"split-function-body\",\"severity\":\"error\"},{\"file\":\"core/core.c\",\"function\":\"g\",\"line\":3,\"module\":\"//core:core\",\"rule\":\"macro-defined-function\",\"severity\":\"error\"}],\"gate\":\"structure\",\"metadata\":{\"address_taken\":[],\"calls\":0,\"functions\":2,\"indirect_sites\":{},\"library_callbacks\":{},\"limits\":{\"cyclomatic\":10,\"file_lines\":500,\"function_lines\":20,\"line_length\":160,\"nesting\":3,\"params\":4,\"statements\":20},\"modules\":{\"//core:core\":{\"functions\":2}},\"typing\":{\"converted\":[],\"enabled\":false,\"untyped\":null}},\"status\":\"FAIL\"}\n",
+ "stdout": "structure FAIL (4 findings)\n"
+}

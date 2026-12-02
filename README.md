@@ -4,8 +4,8 @@ A C rewrite of the judges of [c-rigor-gate](https://github.com/Mivr/c-rigor-gate
 MANIFEST --out RESULT`), one gate at a time, byte for byte against the Python gate's golden cases (`oracle/`).
 Implemented: `build`, `contract`, `semantic-suppressions`, `symbols`, `layering`, `tests-stub`, `tests-release`,
 `tests-san`, `tests-msan`, `tests-tsan`, `mode-divergence`, `applicability`, `buckfiles`,
-`suppressions`. A gate that is not implemented yet exits 3 and leaves no result file (a stale one is removed): judge it
-with the Python gate.
+`suppressions`, `structure`. A gate that is not implemented yet exits 3 and leaves no result file (a stale one is
+removed): judge it with the Python gate.
 
 - Build on the RE farm with the pinned LLVM 19 and sysroot: `buck2 build //src:rigor` (`--target-platforms
   toolchains//:linux_san` for ASan/UBSan). Without the farm: `buck2 build --config-file .buckconfig.local-exec ...`,
@@ -24,7 +24,8 @@ with the Python gate.
   lists, resolved approvals and sanitizer plans (`tests/differential_tests.py`), mode plans, facts and calls
   directories (`tests/differential_modes.py`), structure facts, profiles and the applicability table
   (`tests/differential_applicability.py`, `tests/differential_structure_data.py`), BUCK files, product views and layouts
-  (`tests/differential_buckfiles.py`), and internal errors
+  (`tests/differential_buckfiles.py`), every rule of `structure`, its plans, policies and the lexed headers of
+  header-only modules (`tests/differential_structure.py`), and internal errors
   from the Python gate (`tests/cases/`), and replays them against rigor-c: exit code, stdout, the internal-error line
   and the result file must match (`buck2 build //tests:differential`).
 - Generators and mutation tools (`generate/`, `mutate/`): programs that the gate's Buck2 rules run as build actions, each
@@ -67,3 +68,9 @@ with the Python gate.
   - `buckfiles`: a TOML date as the product name is refused; a read error in the middle of a directory is not emulated.
   - `suppressions`: an added line whose number is a float, a boolean or an integer beyond 64 bits stops the judge with an
     internal error; Python judges it. The gate's own git facts hold only small integers.
+  - `structure`: whether a call through a value may reach an address-taken function is decided over a Python set of
+    types, in hash order, stopping at the first compatible one. When that set also holds a malformed type (no `(` token)
+    and no unknown type, Python raises its `ValueError` or not depending on the hash seed; rigor-c always raises it. With
+    an unknown type, which Python nearly always meets first, the function is reachable on both sides.
+  - `structure`: a header path behind a chain of symbolic links deeper than Python's recursion limit resolves in rigor-c,
+    where `os.path.realpath` raises `RecursionError`.

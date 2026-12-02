@@ -1,0 +1,5 @@
+[module."//core:core"]
+[module."//z:z"]
+x = 1
+[module."weird"]
+[module."//a:a"]

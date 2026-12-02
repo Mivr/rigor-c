@@ -1508,7 +1508,7 @@ index 7bc51d1..5b8a415 100755
  echo "[c] a module that is not mutated"
  bash tools/mutants //core:nothing --product "$product" --repo "$repo" --work "$work/lane2" > "$work/c.out" 2> "$work/c.err"
 diff --git a/selftest/mutate.sh b/selftest/mutate.sh
-index 80eafbd..67b4681 100755
+index 80eafbd..dbde0a4 100755
 --- a/selftest/mutate.sh
 +++ b/selftest/mutate.sh
 @@ -1,7 +1,7 @@
@@ -1964,7 +1964,7 @@ index 80eafbd..67b4681 100755
 -[ "$(json '[f["id"] for f in r["findings"] if f["rule"] == "survived-mutant" and f["original"] == "<=" and f["replacement"] == "<"] != []')" = True ] || fail "$CUR: the untested <= -> < mutant is not a survivor" "$out/gate.log"
 -[ "$(json '[f for f in r["findings"] if f.get("id") == "'"$id"'"]')" = "[]" ] || fail "$CUR: the old id still names a mutant of the edited function" "$out/gate.log"
 -[ "$(json 'r["metadata"]["approvals_used"]')" = "[]" ] || fail "$CUR: the old approval was used" "$out/gate.log"
-+[ "$(json 'any(.findings[]; .rule == "survived-mutant" and .original == "<=" and .replacement == "<")')" = true ] || fail "$CUR: the untested <= -> < mutant is not a survivor" "$out/gate.log"
++[ "$(json '[.findings[] | select(need("rule") == "survived-mutant" and need("original") == "<=" and need("replacement") == "<") | need("id")] != []')" = true ] || fail "$CUR: the untested <= -> < mutant is not a survivor" "$out/gate.log"
 +[ "$(json '[.findings[] | select(type != "object" or .id == "'"$id"'")]')" = "[]" ] || fail "$CUR: the old id still names a mutant of the edited function" "$out/gate.log"
 +[ "$(json '.metadata.approvals_used')" = "[]" ] || fail "$CUR: the old approval was used" "$out/gate.log"
  echo "    old id $id names nothing now; no approval used; the same-ordinal <= -> < survives"

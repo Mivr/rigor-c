@@ -236,6 +236,16 @@ def odd_witnesses(make):
         assert world.tries("first") == 0, "Buck2 was asked before the witness was checked"
 
 
+def witness_that_is_not_copied(make):
+    """The layout of the product says what is graded, also for the files of the witness."""
+    world = make("with-module")
+    world.write_tree(".", {"given/TASK.toml": PRODUCT["TASK.toml"] + 'role = "audit"\n',
+                           "given/product.toml": PRODUCT["product.toml"].replace("exclude = []", 'exclude = ["core/hidden.c"]'),
+                           "given/policy.toml": PRODUCT["policy.toml"] + '\n[module."//core:core"]\nimpl = ["core/*.c"]\nallow = []\nexports = []\n',
+                           **witness_of(["//core:core"], ["core/core.c", "core/hidden.c"])})
+    expect(world, world.grade("--witness", world.at("given/witness")), *STOP, "a witness file the layout does not copy: core/hidden.c")
+
+
 def without_contract(make):
     """The checks of `contract` are those of that gate: `--only` can leave them out, as under Python."""
     author = PRODUCT["TASK.toml"] + 'role = "test-author"\n'
@@ -251,6 +261,7 @@ CASES.update({"a signal that the caller ignores": ignored, "a grade after one th
               "links in the work directory": links_in_the_work_directory, "few descriptors": limited(resource.RLIMIT_NOFILE, [*range(3, 20), 32]),
               "small files": limited(resource.RLIMIT_FSIZE, [0, 1, 100, 700, 2000, 4000, 8000, 16000, 64000, 300000, 100000000])})
 CASES.update({"beside product.toml, every file": all_copied, "odd witnesses": odd_witnesses,
+              "a witness that the layout leaves out": witness_that_is_not_copied,
               "an oracle without a replayer": oracle_without_a_replayer})
 CASES.update({"beside product.toml, %s" % kind: not_copied(kind) for kind in ("link", "directory", "unreadable")})
 CASES.update({"what the planner of %s cannot read" % gate: unread(gate, *given) for gate, given in UNREAD.items()})

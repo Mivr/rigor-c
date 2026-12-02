@@ -12,6 +12,9 @@ TREE = os.path.dirname(os.path.dirname(HERE))
 FIRST = ["contract", "suppressions", "buckfiles", "semantic-suppressions", "symbols", "layering", "decoupling", "build", "structure",
          "mode-divergence", "applicability", "tests-release", "tests-san", "tests-msan", "tests-tsan", "tests-stub"]
 LAYOUT = {"apart": [], "binaries": [], "deps": {}, "external": [], "libs": [], "links": {}, "sourceless": [], "tests": []}
+MODULE = {"apart": [], "binaries": [], "deps": {"//core:core": [], "//core:core_test": ["//core:core"]}, "external": ["gate//ctest:ctest"],
+          "libs": ["//core:core"], "links": {"//core:core": [], "//core:core_test": ["//core:core", "gate//ctest:ctest"], "gate//ctest:ctest": []},
+          "sourceless": [], "tests": ["//core:core_test"]}
 with open(os.path.join(HERE, "TWIST")) as given:
     TWIST = given.read().split()
 
@@ -119,6 +122,11 @@ def touch_product(stage):
     if "product-grew" in TWIST and stage == "first":
         with open(os.path.join(product, "core", "new.c"), "w") as file:
             file.write("int added;\n")
+    if "product-directory" in TWIST and stage == "first":
+        os.mkdir(os.path.join(product, "core", "empty"))
+    if "product-moved" in TWIST and stage == "first":   # the files stay what they are
+        os.rename(os.path.join(product, "core"), os.path.join(TREE, "moved"))
+        os.symlink(os.path.join(TREE, "moved"), os.path.join(product, "core"))
     if "product-shrank" in TWIST and stage == "first":
         os.unlink(os.path.join(product, "core", "core.c"))
 
@@ -188,6 +196,8 @@ def main():
         answer["plan"] = "0" * 64
     if stage == "first":
         answer.update(clean=["release", "san"], layout="odd" if "odd-layout" in TWIST else LAYOUT)
+    if "with-module" in TWIST and stage == "first":
+        answer["layout"] = MODULE
     if "odd-layout" in TWIST:
         answer["layout"] = {"tests": [1]}
     if "short-layout" in TWIST:

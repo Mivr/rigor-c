@@ -1,0 +1,1 @@
+{"deps": ["//q:lib"], "kind": "c_sim", "label": "//q:sim", "schema": 1, "system_libs": [], "units": [{"attributes": [], "data": [], "defined": ["world_init"], "guards": [], "identifiers": [], "line_directives": [], "mutable": [], "name": "sim.c.o", "pragmas": [], "system_includes": [], "undefined": ["lib_go"], "weak": []}]}

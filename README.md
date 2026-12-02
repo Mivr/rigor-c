@@ -45,9 +45,9 @@ file (a stale one is removed): judge it with the Python gate.
   inputs.
 - Commands (`command/`): the other commands of `rigor`, each with the output files, stdout, stderr and exit code of the
   Python one: `approve`, `countersign`, `approvals resolve`, `baseline seed`, `baseline digest`, `ratchet`, `verdict`,
-  `verify`, `gitfacts`. They start `git` and `ssh-keygen` with the same arguments, environment and input; nothing here implements
-  cryptography. `tests/command_cases/` holds cases recorded from the Python
-  gate in scratch worlds (throwaway keys, a small git repository: `tests/command_world.py`), replayed by
+  `verify`, `gitfacts`, and the checks that run alone: `facts`, `buckfiles`, `structure`, `suppressions`, `policy-check`,
+  `guards`. They start `git` and `ssh-keygen` with the same arguments, environment and input; nothing here implements
+  cryptography. `tests/command_cases/` holds cases recorded from the Python gate in scratch worlds (throwaway keys, a small git repository: `tests/command_world.py`), replayed by
   `tests/command_cases.py` with a stand-in `ssh-keygen` that writes down its calls and, where it runs, with the real one
   (`buck2 build //tests:command_approvals`, and so on). Functions for the grade driver that have no command line yet (the
   snapshots of the baselines and of the grade's inputs, the baseline step over a gate result, the grade's verdict and its
@@ -81,9 +81,14 @@ file (a stale one is removed): judge it with the Python gate.
   - A `linkrun` whose scratch directory cannot be removed fails as in Python, but leaves no record.
 - Known divergences of the commands:
   - `--help` prints the usage lines only, at 80 columns; `rigor` alone lists the commands that exist here.
-  - `approvals resolve` and `ratchet` have no `--signer-roles` and no `--ledger`: no gate passes them (`docs/parity.md`).
+  - `approvals resolve`, `ratchet` and `suppressions` have no `--signer-roles` and no `--ledger`: no gate passes them (`docs/parity.md`).
   - `gitfacts --product P` refuses a product with a `decoupling.toml` beside `product.toml` (`NotImplementedError`, exit
     2), until the decoupling judge and its model are in C.
+  - `facts`, `structure`, `policy-check` and `guards` count Python's stack frames as their judges do. Python starts these
+    commands a frame or two higher, so it still reads a policy that is nested one level deeper than the last one that is
+    read here (`RecursionError`, exit 2).
+  - `buckfiles` does not print the `SyntaxWarning`s of CPython's parser (`1if`) on stderr; the result is the same.
+  - `guards` refuses a line total beyond 64 bits with `NotImplementedError`.
   - stdout is encoded as in the C locale (UTF-8 with `surrogateescape`), whatever the locale is.
   - When the caller left `SIGCHLD` ignored, Python cannot learn how `ssh-keygen` ended and takes that for success: a signature
     over other bytes counts, also in `verify`. The C programs restore the signal first, and a lost exit code is a failure.

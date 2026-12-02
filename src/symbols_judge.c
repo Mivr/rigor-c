@@ -8,40 +8,12 @@
 #include <string.h>
 
 struct symbols_inputs {
-    struct facts_set facts;
-    struct policy policy;
-    struct text_set libc;
-    struct text_set android;
-    bool has_android;
-    struct third_party third;
+    const struct facts_inputs *given;
+    const struct symbol_lists *lists;
     struct facts_split split;
     struct text_set reserved;
     struct text_set reserved_android;
-    const char *paths[6];
 };
-
-static bool load_android(struct judge_context *context, struct symbols_inputs *inputs)
-{
-    const struct json_value *android = json_get_literal(context->manifest->inputs, "libc_android");
-    inputs->has_android = android != NULL && android->kind == JSON_STRING;
-    if (!inputs->has_android) {
-        return true;
-    }
-    return judge_path(context, "libc_android", &inputs->paths[3]) &&
-           facts_load_symbol_list(context->arena, inputs->paths[3], &inputs->android, context->failure);
-}
-
-static bool load_inputs(struct judge_context *context, struct symbols_inputs *inputs)
-{
-    struct arena *arena = context->arena;
-    return judge_path(context, "facts", &inputs->paths[0]) &&
-           facts_load_directory(arena, inputs->paths[0], &inputs->facts, context->failure) &&
-           judge_path(context, "policy", &inputs->paths[1]) &&
-           policy_load(arena, inputs->paths[1], &inputs->policy, context->failure) && judge_path(context, "libc", &inputs->paths[2]) &&
-           facts_load_symbol_list(arena, inputs->paths[2], &inputs->libc, context->failure) && load_android(context, inputs) &&
-           judge_path(context, "third_party", &inputs->paths[4]) &&
-           third_party_load(arena, inputs->paths[4], &inputs->third, context->failure);
-}
 
 static bool policy_problem(struct judge_context *context, struct text label, const char *why, const struct text_set *outside)
 {
@@ -56,7 +28,7 @@ static bool policy_problem(struct judge_context *context, struct text label, con
     return judge_internal_error(context, buffer_text(&message));
 }
 
-static bool check_policy(struct judge_context *context, const struct symbols_inputs *inputs)
+bool symbols_check_policy(struct judge_context *context, const struct facts_inputs *inputs)
 {
     for (size_t i = 0; i < inputs->policy.module_count; i++) {
         const struct policy_module *module = &inputs->policy.modules[i];
@@ -76,18 +48,18 @@ static void coverage_findings(struct judge_context *context, const struct symbol
     const struct facts_list *products = &inputs->split.products;
     for (size_t i = 0; i < products->count; i++) {
         struct text label = products->items[i]->label;
-        if (!text_set_has(&inputs->policy.trusted, label) && policy_module_find(&inputs->policy, label) == NULL) {
+        if (!text_set_has(&inputs->given->policy.trusted, label) && policy_module_find(&inputs->given->policy, label) == NULL) {
             symbols_finding(context, "module-not-in-policy", label);
         }
     }
-    for (size_t i = 0; i < inputs->policy.module_count; i++) {
-        if (facts_list_find(products, inputs->policy.modules[i].label) == NULL) {
-            symbols_finding(context, "policy-module-without-facts", inputs->policy.modules[i].label);
+    for (size_t i = 0; i < inputs->given->policy.module_count; i++) {
+        if (facts_list_find(products, inputs->given->policy.modules[i].label) == NULL) {
+            symbols_finding(context, "policy-module-without-facts", inputs->given->policy.modules[i].label);
         }
     }
-    for (size_t i = 0; i < inputs->policy.trusted.count; i++) {
-        if (facts_list_find(products, inputs->policy.trusted.items[i]) == NULL) {
-            symbols_finding(context, "trusted-module-without-facts", inputs->policy.trusted.items[i]);
+    for (size_t i = 0; i < inputs->given->policy.trusted.count; i++) {
+        if (facts_list_find(products, inputs->given->policy.trusted.items[i]) == NULL) {
+            symbols_finding(context, "trusted-module-without-facts", inputs->given->policy.trusted.items[i]);
         }
     }
 }
@@ -126,7 +98,7 @@ static struct label_walk start_walk(struct arena *arena, const struct symbols_in
         total += inputs->split.products.items[i]->deps.count;
     }
     struct label_walk walk = {arena_allocate(arena, total * sizeof *walk.stack), 0,
-                              arena_allocate(arena, (inputs->facts.count + 1) * sizeof *walk.expanded),
+                              arena_allocate(arena, (inputs->given->facts.count + 1) * sizeof *walk.expanded),
                               arena_allocate(arena, total * sizeof *walk.hits), 0};
     return walk;
 }
@@ -134,17 +106,17 @@ static struct label_walk start_walk(struct arena *arena, const struct symbols_in
 static struct text_set test_only_hits(struct arena *arena, const struct symbols_inputs *inputs, const struct facts *item,
                                       struct label_walk *walk)
 {
-    memset(walk->expanded, 0, (inputs->facts.count + 1) * sizeof *walk->expanded);
+    memset(walk->expanded, 0, (inputs->given->facts.count + 1) * sizeof *walk->expanded);
     walk->hit_count = 0;
-    walk->expanded[item - inputs->facts.items] = true;
+    walk->expanded[item - inputs->given->facts.items] = true;
     push_deps(walk, &item->deps);
     while (walk->depth > 0) {
         struct text dep = walk->stack[--walk->depth];
         const struct facts *next = facts_list_find(&inputs->split.products, dep);
-        if (text_set_has(&inputs->third.test_allowed, dep)) {
+        if (text_set_has(&inputs->given->third.test_allowed, dep)) {
             walk->hits[walk->hit_count++] = dep;
-        } else if (next != NULL && !walk->expanded[next - inputs->facts.items]) {
-            walk->expanded[next - inputs->facts.items] = true;
+        } else if (next != NULL && !walk->expanded[next - inputs->given->facts.items]) {
+            walk->expanded[next - inputs->given->facts.items] = true;
             push_deps(walk, &next->deps);
         }
     }
@@ -174,7 +146,7 @@ static void reserve(struct arena *arena, struct symbols_inputs *inputs)
     struct text_set reserved = {NULL, 0};
     for (size_t i = 0; i < inputs->split.products.count; i++) {
         const struct facts *item = inputs->split.products.items[i];
-        if (text_set_has(&inputs->policy.trusted, item->label)) {
+        if (text_set_has(&inputs->given->policy.trusted, item->label)) {
             struct text_set exports = facts_exports(arena, item);
             reserved = text_set_join(arena, &reserved, &exports);
         }
@@ -183,8 +155,8 @@ static void reserve(struct arena *arena, struct symbols_inputs *inputs)
         struct text_set exports = facts_exports(arena, inputs->split.libraries.items[i]);
         reserved = text_set_join(arena, &reserved, &exports);
     }
-    inputs->reserved_android = text_set_join(arena, &reserved, inputs->has_android ? &inputs->android : &inputs->libc);
-    inputs->reserved = text_set_join(arena, &reserved, &inputs->libc);
+    inputs->reserved_android = text_set_join(arena, &reserved, inputs->lists->has_android ? &inputs->lists->android : &inputs->lists->libc);
+    inputs->reserved = text_set_join(arena, &reserved, &inputs->lists->libc);
 }
 
 static const struct facts *dep_owner(struct judge_context *context, const struct symbols_inputs *inputs,
@@ -240,10 +212,10 @@ static void dep_exports(struct judge_context *context, const struct symbols_inpu
 static long long target_rules(struct judge_context *context, const struct symbols_inputs *inputs, const struct facts *item)
 {
     static const struct policy_module unlisted;
-    const struct policy_module *module = policy_module_find(&inputs->policy, item->label);
+    const struct policy_module *module = policy_module_find(&inputs->given->policy, item->label);
     bool android = text_is(item->kind, "c_android_so");
     struct symbols_target *target = arena_allocate(context->arena, sizeof *target);
-    struct symbols_target first = {context, item, module != NULL ? module : &unlisted, &inputs->policy, &inputs->third,
+    struct symbols_target first = {context, item, module != NULL ? module : &unlisted, &inputs->given->policy, &inputs->given->third,
                                    {NULL, 0}, facts_exports(context->arena, item),
                                    android ? &inputs->reserved_android : &inputs->reserved};
     *target = first;
@@ -261,19 +233,19 @@ static bool judge_products(struct judge_context *context, struct symbols_inputs 
 {
     long long units = 0;
     coverage_findings(context, inputs);
-    obsolete_findings(context, &inputs->policy);
+    obsolete_findings(context, &inputs->given->policy);
     test_only_findings(context, inputs);
     reserve(context->arena, inputs);
     for (size_t i = 0; i < inputs->split.products.count; i++) {
         const struct facts *item = inputs->split.products.items[i];
-        if (!text_set_has(&inputs->policy.trusted, item->label)) {
+        if (!text_set_has(&inputs->given->policy.trusted, item->label)) {
             units += target_rules(context, inputs, item);
         }
     }
     put_count(context, "targets", (long long)inputs->split.products.count);
     put_count(context, "libraries", (long long)inputs->split.libraries.count);
     put_count(context, "units", units);
-    return symbols_ram_findings(context, &inputs->split, &inputs->policy);
+    return symbols_ram_findings(context, &inputs->split, &inputs->given->policy);
 }
 
 static bool has_test(const struct facts_set *facts)
@@ -286,22 +258,49 @@ static bool has_test(const struct facts_set *facts)
     return false;
 }
 
-static bool thread_findings(struct judge_context *context, struct symbols_inputs *inputs)
+static bool thread_findings(struct judge_context *context, const struct facts_set *facts)
 {
     struct json_value *threads = NULL;
-    if (!has_test(&inputs->facts)) {
-        return true;
+    const char *path = NULL;
+    return !has_test(facts) ||
+           (judge_path(context, "threads", &path) && judge_read_json(context, path, &threads) && symbols_thread_findings(context, facts, threads));
+}
+
+static bool load_android(struct judge_context *context, struct symbol_lists *lists)
+{
+    const struct json_value *android = json_get_literal(context->manifest->inputs, "libc_android");
+    const char *path = NULL;
+    lists->has_android = android != NULL && android->kind == JSON_STRING;
+    return !lists->has_android || (judge_path(context, "libc_android", &path) &&
+                                   facts_load_symbol_list(context->arena, path, &lists->android, context->failure));
+}
+
+static bool load_inputs(struct judge_context *context, struct facts_inputs *inputs, struct symbol_lists *lists)
+{
+    struct arena *arena = context->arena;
+    const char *paths[4];
+    return judge_path(context, "facts", &paths[0]) && facts_load_directory(arena, paths[0], &inputs->facts, context->failure) &&
+           judge_path(context, "policy", &paths[1]) && policy_load(arena, paths[1], &inputs->policy, context->failure) &&
+           judge_path(context, "libc", &paths[2]) && facts_load_symbol_list(arena, paths[2], &lists->libc, context->failure) &&
+           load_android(context, lists) && judge_path(context, "third_party", &paths[3]) &&
+           third_party_load(arena, paths[3], &inputs->third, context->failure);
+}
+
+bool symbols_decide(struct judge_context *context, const struct facts_inputs *given, const struct symbol_lists *lists)
+{
+    struct symbols_inputs *inputs = arena_allocate(context->arena, sizeof *inputs);
+    inputs->given = given;
+    inputs->lists = lists;
+    if (!symbols_check_policy(context, given)) {
+        return false;
     }
-    return judge_path(context, "threads", &inputs->paths[5]) && judge_read_json(context, inputs->paths[5], &threads) &&
-           symbols_thread_findings(context, &inputs->facts, threads);
+    third_party_split(context, &given->facts, &given->third, &inputs->split);
+    return judge_products(context, inputs);
 }
 
 bool symbols_judge(struct judge_context *context)
 {
-    struct symbols_inputs *inputs = arena_allocate(context->arena, sizeof *inputs);
-    if (!load_inputs(context, inputs) || !check_policy(context, inputs)) {
-        return false;
-    }
-    third_party_split(context, &inputs->facts, &inputs->third, &inputs->split);
-    return judge_products(context, inputs) && thread_findings(context, inputs);
+    struct facts_inputs *inputs = arena_allocate(context->arena, sizeof *inputs);
+    struct symbol_lists *lists = arena_allocate(context->arena, sizeof *lists);
+    return load_inputs(context, inputs, lists) && symbols_decide(context, inputs, lists) && thread_findings(context, &inputs->facts);
 }

@@ -157,9 +157,13 @@ bool gitfacts_load(struct arena *arena, const char *directory, struct gitfacts *
     buffer_add_string(&path, "gitfacts.json");
     struct text bytes;
     facts->directory = directory;
-    if (!file_read(arena, path.bytes, &bytes, failure) || !json_parse(arena, bytes, &facts->document, failure)) {
-        return false;
-    }
+    facts->blobs = NULL;
+    return file_read(arena, path.bytes, &bytes, failure) && json_parse(arena, bytes, &facts->document, failure) &&
+           gitfacts_from_document(arena, facts, failure);
+}
+
+bool gitfacts_from_document(struct arena *arena, struct gitfacts *facts, struct failure *failure)
+{
     if (!is_version_document(facts->document)) {
         return raise_internal(failure, "gitfacts.json: not a version 1 document");
     }
@@ -198,6 +202,25 @@ static bool not_a_string(struct arena *arena, const struct json_value *blob, str
     return failure_raise(failure, "TypeError", buffer_text(&message));
 }
 
+static bool held_blob(struct pyaccess access, const struct gitfacts_blobs *blobs, struct text blob, struct text *bytes)
+{
+    size_t low = 0;
+    size_t high = blobs->names.count;
+    while (low < high) {
+        size_t middle = low + (high - low) / 2;
+        if (text_compare(blobs->names.items[middle], blob) < 0) {
+            low = middle + 1;
+        } else {
+            high = middle;
+        }
+    }
+    if (low == blobs->names.count || !text_equal(blobs->names.items[low], blob)) {
+        return no_blob(access.arena, blob, access.failure);
+    }
+    *bytes = blobs->contents[low];
+    return true;
+}
+
 bool gitfacts_blob(struct pyaccess access, const struct gitfacts *facts, const struct json_value *blob, struct text *bytes)
 {
     struct arena *arena = access.arena;
@@ -207,6 +230,9 @@ bool gitfacts_blob(struct pyaccess access, const struct gitfacts *facts, const s
     }
     if (!blob_id_shape(blob->string)) {
         return no_blob(arena, blob->string, failure);
+    }
+    if (facts->blobs != NULL) {
+        return held_blob(access, facts->blobs, blob->string, bytes);
     }
     const char *path = directory_join(arena, directory_join(arena, facts->directory, text_of("blobs")), blob->string);
     if (file_read(arena, path, bytes, failure)) {

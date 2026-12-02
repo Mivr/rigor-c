@@ -355,13 +355,12 @@ static bool compare_target(struct judge_context *context, const struct mode_targ
     return true;
 }
 
-static bool compare_dirs(struct judge_context *context, const char *release_path, size_t mode, size_t *units)
+bool modes_compare(struct judge_context *context, const struct modes_sides *sides, struct modes_counts *counts)
 {
     struct mode_dir release;
     struct mode_dir other;
-    const char *other_path = NULL;
-    if (!judge_path(context, modes[mode], &other_path) || !modes_load_dir(context->arena, release_path, &release, context->failure) ||
-        !modes_load_dir(context->arena, other_path, &other, context->failure)) {
+    if (!modes_load_dir(context->arena, sides->release, &release, context->failure) ||
+        !modes_load_dir(context->arena, sides->other, &other, context->failure)) {
         return false;
     }
     struct text_set left = target_names(context->arena, &release);
@@ -370,11 +369,11 @@ static bool compare_dirs(struct judge_context *context, const char *release_path
         return false;
     }
     for (size_t i = 0; i < release.count; i++) {
-        if (!compare_target(context, &release.targets[i], &other.targets[i], modes[mode])) {
+        if (!compare_target(context, &release.targets[i], &other.targets[i], sides->other_mode)) {
             return false;
         }
     }
-    *units = release.units;
+    *counts = (struct modes_counts){release.count, release.units};
     return true;
 }
 
@@ -396,20 +395,20 @@ static bool compare_modes(struct judge_context *context, const struct modes_plan
     struct arena *arena = context->arena;
     size_t san_units = 0;
     for (size_t mode = 0; mode < MODE_COUNT; mode++) {
-        const char *path = NULL;
-        size_t units = 0;
+        struct modes_sides sides = {NULL, NULL, modes[mode]};
+        struct modes_counts counts = {0, 0};
         if (plan->twins[mode]->count == 0) {
             continue;
         }
-        if (!release_side(context, mode, &path) || !compare_dirs(context, path, mode, &units)) {
+        if (!release_side(context, mode, &sides.release) || !judge_path(context, modes[mode], &sides.other) || !modes_compare(context, &sides, &counts)) {
             return false;
         }
         struct buffer key;
         buffer_start(&key, arena);
         buffer_add_string(&key, modes[mode]);
         buffer_add_string(&key, "_units");
-        json_put(arena, context->result->metadata, buffer_text(&key), json_integer(arena, (long long)units));
-        san_units = mode == MODE_SAN ? units : san_units;
+        json_put(arena, context->result->metadata, buffer_text(&key), json_integer(arena, (long long)counts.units));
+        san_units = mode == MODE_SAN ? counts.units : san_units;
     }
     json_put_literal(arena, context->result->metadata, "units", json_integer(arena, (long long)san_units));
     return true;

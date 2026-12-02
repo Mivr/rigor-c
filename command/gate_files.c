@@ -10,7 +10,7 @@
 
 static const char program_link[] = "/proc/self/exe";
 
-bool gate_files_path(struct signing signing, const char *name, const char **path)
+static bool gate_directory(struct signing signing, const char **directory)
 {
     enum { PROGRAM_CAPACITY = 4096 };
     char *program = arena_allocate(signing.arena, PROGRAM_CAPACITY);
@@ -19,6 +19,26 @@ bool gate_files_path(struct signing signing, const char *name, const char **path
         return file_os_error(signing.arena, length < 0 ? errno : ENAMETOOLONG, program_link, signing.failure);
     }
     program[length] = '\0';
-    *path = directory_join(signing.arena, path_parent(signing.arena, program), text_of(name));
+    *directory = path_parent(signing.arena, program);
+    return true;
+}
+
+bool gate_files_path(struct signing signing, const char *name, const char **path)
+{
+    const char *directory = NULL;
+    if (!gate_directory(signing, &directory)) {
+        return false;
+    }
+    *path = directory_join(signing.arena, directory, text_of(name));
+    return true;
+}
+
+bool gate_files_third_party(struct signing signing, const char **directory)
+{
+    const char *gate = NULL;
+    if (!gate_directory(signing, &gate)) {
+        return false;
+    }
+    *directory = directory_join(signing.arena, path_parent(signing.arena, gate), text_of("third_party"));
     return true;
 }

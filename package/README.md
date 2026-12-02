@@ -74,7 +74,7 @@ versions, an object that names an interpreter, and one with so many sections (65
   checks, run on 130,000 random declarations, accept none that `apk_manifest.py` refuses.
 - The export section of a wasm module, on 6,000 modules (copies of the real one, and synthetic ones with odd names, kinds and custom sections): none is accepted that
   `wasm_exports.py` refuses. A module that exports no memory, or where LLVM finds another section broken, is refused only now.
-- 2,100 APKs with changes in the dex, the object, the manifest, the names or the zip structure, with the signature left out: none is accepted that `apk_check.py`
+- 4,400 APKs with changes in the dex, the object, the manifest, the names or the zip structure, with the signature left out: none is accepted that `apk_check.py`
   refuses, except by the two flag bits above.
 - 201 hostile archives, zip and tar: nothing is written outside the tree, and no tree is accepted that is not the manifest's. Three zips with a name like `../x` among
   the members that are not asked for give exactly the right tree, and `unzip_members.py` refused the whole archive; its sha256 is pinned.

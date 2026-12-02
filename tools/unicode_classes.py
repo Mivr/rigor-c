@@ -3,8 +3,8 @@
 
     python3 -I tools/unicode_classes.py > scan/unicode_classes.c
 
-Run it with the CPython of the gate (3.12, Unicode 15.0.0): isalpha() given isalnum(), islower(), isupper() or
-istitle(), and the decimal digits int() reads.
+Run it with the CPython of the gate (3.12, Unicode 15.0.0): isalpha() given isalnum(), islower(), and isupper() or
+istitle().
 """
 
 import sys
@@ -57,12 +57,6 @@ bool unicode_is_uppercase(unsigned long code_point)
 {
     return find_run(uppercase_runs, sizeof uppercase_runs / sizeof uppercase_runs[0], code_point) != NULL;
 }
-
-int unicode_decimal_digit(unsigned long code_point)
-{
-    const struct code_point_run *run = find_run(decimal_runs, sizeof decimal_runs / sizeof decimal_runs[0], code_point);
-    return run == NULL ? -1 : (int)((code_point - run->first) % 10);
-}
 """
 
 
@@ -79,21 +73,13 @@ def runs_of(members):
     return rows
 
 
-def decimal_rows():
-    digits = [c for c in range(0x110000) if chr(c).isdecimal()]
-    rows = [[c, c + 9, 1] for c in digits if int(chr(c)) == 0]
-    assert sorted(c for first, last, _ in rows for c in range(first, last + 1)) == digits
-    return rows
-
-
 def main():
     if sys.version_info[:2] != (3, 12):
         sys.exit("unicode_classes.py: run it with CPython 3.12, the gate's Python")
     every = [chr(c) for c in range(0x110000)]
     tables = [("number", runs_of(ord(c) for c in every if c.isalnum() and not c.isalpha())),
               ("lowercase", runs_of(ord(c) for c in every if c.islower())),
-              ("uppercase", runs_of(ord(c) for c in every if c.isupper() or c.istitle())),
-              ("decimal", decimal_rows())]
+              ("uppercase", runs_of(ord(c) for c in every if c.isupper() or c.istitle()))]
     out = sys.stdout
     out.write(HEAD)
     for name, rows in tables:

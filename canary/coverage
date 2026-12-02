@@ -1,5 +1,0 @@
-#!/bin/bash
-# canary/coverage PACK_DIR ORDER_FILE: every gate is the expected failure of some canary. `toolchain` judges the grader: no product can fail it.
-jq -n -r --rawfile order "$2" '($order | split("\n") | map(select(. != ""))) - ["toolchain"]
-  - ([inputs | select(.pending == null and .control != true) | .fail // {} | keys[]] | unique)
-  | if length == 0 then "every gate has a canary" else "no live canary expects these gates to fail: \(.)" | halt_error(1) end' "$1"/*/expect.json

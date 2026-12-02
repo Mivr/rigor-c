@@ -1,18 +1,36 @@
 #!/bin/bash
-# canary/compare OLD NEW: every result file and verdict of two kept packs (directories with one directory per canary) is equal, apart
-# from times, action counts, Buck2's stderr, the gate's own files, the scratch directory and the commit ids of the generated repositories
+# canary/compare OLD NEW: every result file and verdict of two packs kept by `canary/pack --keep` is equal, apart from what results.jq
+# names. Run both with the same TMPDIR. Exit 0 when they are, 1 with the differences, 2 or more when they cannot be compared.
 set -euo pipefail
-here=$(dirname "$(realpath "$0")") work=$(mktemp -d); trap 'rm -rf -- "$work"' EXIT
-settle() { # settle PACK OUT: one file per grade, OUT/<canary>.<grade>.json
-  local results grade name verdict
+shopt -s inherit_errexit nullglob
+here=$(dirname "$(realpath "$0")")
+work=$(mktemp -d)
+trap 'rm -rf -- "$work"' EXIT
+
+settle() { # settle PACK OUT: one file for each grade, OUT/<canary>.<grade>
+  local canary verdict grade files count=0 pack=${1%/}
   mkdir "$2"
-  for results in "$1"/*/*/results; do
-    grade=${results%/results} name=${grade#"$1"/} verdict=$grade.json
-    [ -f "$verdict" ] || verdict=${grade%/*}/verdict.json
-    jq -S -n -f "$here/results.jq" "$results"/*.json "$verdict" > "$2/${name/\//.}.json"
+  for canary in "$pack"/*/; do
+    canary=${canary%/}
+    [ "${canary##*/}" != outcomes ] || continue
+    [ -f "$canary/verdict.json" ] || { echo "compare: $canary has no verdict" >&2; return 2; }
+    for grade in grade control; do
+      verdict=$canary/verdict.json
+      [ "$grade" = grade ] || verdict=$canary/control.json
+      [ -e "$verdict" ] || [ -e "$canary/$grade" ] || continue
+      files=("$canary/$grade/results"/*.json)
+      [ "${#files[@]}" -gt 0 ] || { echo "compare: $canary/$grade has no results" >&2; return 2; }
+      jq -S -n -f "$here/results.jq" --argjson files "$((${#files[@]} + 1))" "${files[@]}" "$verdict" < /dev/null > "$2/${canary##*/}.$grade"
+      count=$((count + ${#files[@]} + 1))
+    done
   done
-  [ -n "$(ls "$2")" ] && (cd "$1" && ls -d -- */) > "$2/canaries"
+  [ "$count" -gt 0 ] || { echo "compare: $pack holds no canary" >&2; return 2; }
+  echo "$count"
 }
-settle "$1" "$work/old"; settle "$2" "$work/new"
-diff -r -U2 -F '"file"' "$work/old" "$work/new"
-echo "equal: $(cat "$work"/old/*.json | grep -c '^  "file"') files of $(wc -l < "$work/old/canaries") canaries"
+
+old=$(settle "$1" "$work/old")
+new=$(settle "$2" "$work/new")
+diff -r -U2 -F '"file"' "$work/old" "$work/new" || { status=$?; echo "compare: the packs differ" >&2; exit "$status"; }
+[ "$old" = "$new" ]
+listed=("$work/old"/*)
+echo "equal: $old files of ${#listed[@]} grades"

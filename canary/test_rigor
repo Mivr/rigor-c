@@ -1,0 +1,80 @@
+#!/bin/bash
+# The stand-in for `rigor` in canary/test: it grades every canary exactly as its expect.json wants, except the canary $FAULTY, which it
+# grades with the fault $FAULT. It also keeps the command line of each grade in $GRADES.
+# shellcheck disable=SC2016 # the programs of jq in single quotes have their own $
+set -euo pipefail
+: "${GATE:?}" "${GRADES:?}" "${REAL_JQ:?}" "${FAULT?}" "${FAULTY?}"
+command=$1
+shift
+options=" $* " uncached=no product='' work='' verdict='' tier=nightly
+while [ "$#" -gt 0 ]; do
+  case $1 in
+    --product) product=$2; shift 2 ;;
+    --work) work=$2; shift 2 ;;
+    --out | --verdict) verdict=$2; shift 2 ;;
+    --tier | --require-tier) tier=$2; shift 2 ;;
+    --uncached) uncached=yes; shift ;;
+    *) shift ;;
+  esac
+done
+if [ "$command" = verify ]; then
+  graded=$("$REAL_JQ" -r .tier "$verdict")
+  if [ "$graded" = "$tier" ] || [ "$FAULT" = lax-verify ]; then echo "verdict ok, tier $graded"; exit 0; fi
+  echo "tier is $graded, expected $tier"
+  exit 1
+fi
+
+canary=$(dirname "$product")
+id=$(basename "$canary")
+echo "$id ${work##*/} uncached=$uncached$options" >> "$GRADES"
+fault=none expect=$canary/expect.json
+if [ "$id" = "$FAULTY" ]; then fault=$FAULT; fi
+if [[ "$work" = */control ]]; then
+  expect=/dev/null
+elif [[ "$fault" = base-* ]]; then
+  fault=none
+fi
+mkdir -p "$work/results"
+case $fault in
+  no-verdict) echo "the grade gave up"; exit 2 ;;
+  kill-script) kill -KILL "$PPID"; exit 0 ;;
+  daemon) (cd "$work" && exec setsid sleep 20 > /dev/null 2>&1) & ;;
+  ran) touch "$work/../proof" ;;
+esac
+
+"$REAL_JQ" -n --rawfile order "$GATE/gate/order.txt" --slurpfile expect "$expect" --arg fault "$fault" --arg tier "$tier" --arg head "$RANDOM$RANDOM" '
+  ($expect[0] // {control: true}) as $want | ($order | split("\n") | map(select(. != ""))) as $gates | ($want.not_run // []) as $not_run
+  | ($want.fail // {}
+     | if $fault == "extra-gate" then .clone = ["broken"]
+       elif $fault == "missing-gate" then {}
+       elif $fault == "extra-finding" then map_values(. + ["surprise"])
+       elif $fault == "missing-finding" then map_values(.[1:])
+       elif $fault == "red" or $fault == "base-red" then {build: ["broken"]}
+       else . end) as $fail
+  | {tier: $tier, core_sha256: $head, metadata: {seconds: now, gate_metadata: {}}, core: {
+      inputs: {head: $head},
+      overall: (if $fail == {} or $fault == "forged" then "PASS" else "FAIL" end),
+      gates: ($gates | map({id: ., status: (
+        if $fault == "forged" then "PASS" elif $fail[.] then "FAIL" elif IN($not_run[]) then "NOT_RUN" else "PASS" end)}))}}
+  | if $fault == "short-verdict" then .core.gates |= .[:1]
+    elif $fault == "odd-status" then .core.gates[0].status = "SKIPPED"
+    elif $fault == "no-core" then del(.core)
+    else . end
+  | {verdict: ., results: [.core.gates[]? | select(.status != "NOT_RUN")
+      | {gate: .id, status, metadata: {seconds: now, head: $head}, findings: ($fail[.id] // [] | map({rule: ., severity: "error", text: "here"}))}]}
+  ' > "$work/all.json"
+"$REAL_JQ" .verdict "$work/all.json" > "$verdict"
+gates=$("$REAL_JQ" -r '.results[].gate' "$work/all.json")
+for gate in $gates; do
+  "$REAL_JQ" --arg gate "$gate" '.results[] | select(.gate == $gate)' "$work/all.json" > "$work/results/$gate.json"
+done
+case $fault in
+  wrong-code) exit 2 ;;
+  forged) exit 0 ;;
+  green-code) exit 1 ;;
+  torn) head -c 100 "$work/all.json" > "$verdict" ;;
+  lost-result) mv "$work/results/build.json" "$work/build.json" ;;
+  other-result) "$REAL_JQ" '.results[] | select(.gate == "tests") | .status = "PASS"' "$work/all.json" > "$work/results/tests.json" ;;
+esac
+overall=$("$REAL_JQ" -r .verdict.core.overall "$work/all.json")
+[ "$overall" = PASS ]

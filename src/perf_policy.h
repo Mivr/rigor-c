@@ -8,6 +8,8 @@ struct perf_target {
     struct text module;
     struct text cost_class;
     struct text label;
+    const struct json_value *declared;
+    const struct perf_bundle_target *bundled;
 };
 
 struct perf_targets {

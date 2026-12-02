@@ -23,7 +23,7 @@ compile() {
   shift
   export cc flags sealed here out prefix
   printf '%s\n' "$@" | xargs -P "${JOBS:-6}" -I '{}' sh -c \
-    '"$cc" $flags $sealed -I"$here/src" -I"$here/scan" -I"$here/command" -I"$here/generate" -I"$here/mutate" -c "$1" -o "$out/obj/$prefix$(basename "$1" .c).o"' sh '{}' ||
+    '"$cc" $flags $sealed -I"$here/src" -I"$here/scan" -I"$here/command" -I"$here/grade" -I"$here/generate" -I"$here/mutate" -c "$1" -o "$out/obj/$prefix$(basename "$1" .c).o"' sh '{}' ||
     { echo "cc_build.sh: compilation failed" >&2; exit 1; }
 }
 compile "" "$here"/src/*.c
@@ -43,8 +43,13 @@ for source in "$here"/command/*.c; do
 done
 library_objects="$(echo "$objects" | tr ' ' '\n' | grep -v '/main\.o$' | tr '\n' ' ')"
 scan_library_objects="$(echo "$scan_objects" | tr ' ' '\n' | grep -v '/scan-main\.o$' | tr '\n' ' ')"
+compile "grade-" "$here"/grade/*.c
+grade_objects=""
+for source in "$here"/grade/*.c; do
+  grade_objects="$grade_objects $out/obj/grade-$(basename "$source" .c).o"
+done
 # shellcheck disable=SC2086
-"$cc" $link -o "$out/rigor" $objects $command_objects $scan_library_objects -lm
+"$cc" $link -o "$out/rigor" $objects $grade_objects $command_objects $scan_library_objects -lm
 # shellcheck disable=SC2086
 "$cc" $flags $sealed $link -I"$here/src" -I"$here/command" -o "$out/command-probe" "$here/tests/command/probe.c" $command_objects $scan_library_objects \
   $library_objects -lm

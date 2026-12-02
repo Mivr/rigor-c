@@ -41,6 +41,10 @@ def load_product(ctx, cell, packages):
         generated = generated,
     )
 
+def no_product(cell):
+    """Where the driver wants no build: the tree is not whole, or the toolchain is not the pinned one."""
+    return struct(cell = cell, kinds = {}, broken = {}, generated = {})
+
 def labels_of(product, kind):
     return sorted(product.kinds.get(kind, {}).keys())
 

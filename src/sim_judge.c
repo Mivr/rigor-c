@@ -160,7 +160,7 @@ static bool judge_plan(struct sim_run *run, const struct json_value *plan)
     return done || judge_targets(run, plan);
 }
 
-static struct sim_run *start_run(struct judge_context *context)
+struct sim_run *sim_start(struct judge_context *context)
 {
     struct sim_run *run = arena_allocate(context->arena, sizeof *run);
     memset(run, 0, sizeof *run);
@@ -170,7 +170,7 @@ static struct sim_run *start_run(struct judge_context *context)
 
 bool sim_report(struct judge_context *context, const struct sim_inputs *inputs)
 {
-    struct sim_run *run = start_run(context);
+    struct sim_run *run = sim_start(context);
     struct sim_depth depth = {0, 0};
     return run != NULL && run_gate(run, inputs, depth);
 }
@@ -193,6 +193,6 @@ bool sim_judge(struct judge_context *context)
         judge_finding(context, "query-failed", SEVERITY_ERROR);
         return true;
     }
-    struct sim_run *run = start_run(context);
+    struct sim_run *run = sim_start(context);
     return run != NULL && judge_plan(run, plan);
 }

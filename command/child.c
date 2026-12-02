@@ -5,6 +5,7 @@
 #include "child_path.h"
 #include "child_process.h"
 #include "file_io.h"
+#include "interrupts.h"
 #include "native_text.h"
 #include "pyrepr.h"
 
@@ -19,7 +20,7 @@
 #include <unistd.h>
 
 enum { READ_CHUNK = 1 << 16, MILLISECONDS = 1000, NANOSECONDS_PER_MILLISECOND = 1000000, FIRST_PAUSE = 100000, LONGEST_PAUSE = 50000000 };
-enum { STATUS_LOST = SIGKILL };
+enum { STATUS_LOST = SIGKILL, INTERRUPT_MILLISECONDS = 200 };
 
 struct exchange {
     struct child_process child;
@@ -130,7 +131,7 @@ static bool is_open(const struct exchange *exchange)
 static int exchange_streams(struct exchange *exchange)
 {
     int problem = 0;
-    while (problem == 0 && is_open(exchange)) {
+    while (problem == 0 && !interrupts_came() && is_open(exchange)) {
         long long left = exchange->deadline - now();
         exchange->late = left <= 0;
         if (exchange->late) {
@@ -139,7 +140,7 @@ static int exchange_streams(struct exchange *exchange)
         struct pollfd polls[CHILD_STREAM_COUNT] = {{exchange->child.streams[0], POLLOUT, 0},
                                                    {exchange->child.streams[1], POLLIN, 0},
                                                    {exchange->child.streams[2], POLLIN, 0}};
-        int ready = poll(polls, CHILD_STREAM_COUNT, (int)left);
+        int ready = poll(polls, CHILD_STREAM_COUNT, left < INTERRUPT_MILLISECONDS ? (int)left : INTERRUPT_MILLISECONDS);
         if (ready > 0) {
             problem = serve(exchange, polls);
         } else if (ready < 0 && errno != EINTR) {
@@ -154,7 +155,7 @@ static int wait_for_end(struct exchange *exchange)
     int status = STATUS_LOST;
     long pause = FIRST_PAUSE;
     while (waitpid(exchange->child.process, &status, WNOHANG) == 0) {
-        exchange->late = exchange->late || now() >= exchange->deadline;
+        exchange->late = exchange->late || interrupts_came() || now() >= exchange->deadline;
         if (exchange->late) {
             kill(exchange->child.process, SIGKILL);
             waitpid(exchange->child.process, &status, 0);
@@ -231,8 +232,8 @@ static bool child_run(struct arena *arena, const struct child_call *call, struct
     }
     prepare(&exchange, arena, call);
     problem = converse(&exchange, result);
-    if (problem != 0) {
-        return file_os_error(arena, problem, NULL, failure);
+    if (problem != 0 || interrupts_came()) {
+        return file_os_error(arena, problem != 0 ? problem : EINTR, NULL, failure);
     }
     return !exchange.late || refuse_late(arena, call, failure);
 }

@@ -260,8 +260,9 @@ def manifest_bytes(case):
 
 
 def refused_by_buck2(name):
-    """Buck2 lists no directory that holds a name that is not UTF-8, and a build file in one makes it a package of ours."""
-    return any("\udc80" <= letter <= "\udcff" for letter in name) or os.path.basename(name) in ("TARGETS", "TARGETS.v2")
+    """Buck2 lists no directory that holds a name that is not UTF-8 or has a line break, and a build file in one makes it a
+    package of ours."""
+    return any(letter < " " or "\udc80" <= letter <= "\udcff" for letter in name) or os.path.basename(name) in ("TARGETS", "TARGETS.v2")
 
 
 def raw_files(case):

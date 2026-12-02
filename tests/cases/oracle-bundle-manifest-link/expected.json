@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: oracle bundle: cannot open @CASE@/bundle/oracle.toml: [Errno 40] Too many levels of symbolic links: '@CASE@/bundle/oracle.toml'",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle bundle: cannot open @CASE@/bundle/oracle.toml: [Errno 40] Too many levels of symbolic links: '@CASE@/bundle/oracle.toml'\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

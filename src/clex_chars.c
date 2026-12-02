@@ -121,3 +121,13 @@ bool clex_is_hex(uint32_t point)
 {
     return (point >= '0' && point <= '9') || (point >= 'a' && point <= 'f') || (point >= 'A' && point <= 'F');
 }
+
+bool clex_is_name_start(uint32_t point)
+{
+    return (point >= 'a' && point <= 'z') || (point >= 'A' && point <= 'Z') || point == '_';
+}
+
+bool clex_is_name(uint32_t point)
+{
+    return clex_is_name_start(point) || (point >= '0' && point <= '9');
+}

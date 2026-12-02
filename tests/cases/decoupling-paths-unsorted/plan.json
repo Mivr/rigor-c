@@ -1,0 +1,1 @@
+{"product_paths": ["parts/cart/src/inner.h", "parts/cart/src/cart.c", "parts/cart/cart_test.c", "parts/cart/cart.h", "parts/cart/BUCK", "main/main.c", "main/BUCK", "lib/base/base.h", "lib/base/base.c", "lib/base/BUCK", "itest/all.c", "itest/BUCK", "contracts/clock/fake.h", "contracts/clock/fake.c", "contracts/clock/clock.h", "contracts/clock/BUCK"]}

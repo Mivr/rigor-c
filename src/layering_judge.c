@@ -17,7 +17,8 @@ struct layering_inputs {
 static bool load_inputs(struct judge_context *context, struct layering_inputs *inputs)
 {
     struct arena *arena = context->arena;
-    return layering_load(arena, inputs->paths[0], &inputs->architecture, context->failure) &&
+    struct layering_file contract = {inputs->paths[0], 1};
+    return layering_load(arena, contract, &inputs->architecture, context->failure) &&
            judge_path(context, "facts", &inputs->paths[1]) &&
            facts_load_directory(arena, inputs->paths[1], &inputs->facts, context->failure) &&
            judge_path(context, "policy", &inputs->paths[2]) &&

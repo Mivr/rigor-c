@@ -16,7 +16,8 @@ file (a stale one is removed): judge it with the Python gate.
   anything outside that subset (`\A`, `\Z`, a repeated assertion, a repeated capturing group, lookarounds other than a
   one-character `(?<!...)`, flags, ...).
 - The parser of BUCK files (`src/pytoken*.c`, `src/pyparse*.c`) is checked against CPython 3.12's `ast.parse`
-  (`tests/pyparse_vectors.py`), the Unicode tables against `unicodedata` and `str` (`tests/unicode_vectors.py`).
+  (`tests/pyparse_vectors.py`), the Unicode tables against `unicodedata` and `str` (`tests/unicode_vectors.py`),
+  the arithmetic on integers of any size (`src/pyint.c`) against Python's `int` (`tests/pyint_vectors.py`).
 - Edge cases: `tests/differential.py` records malformed manifests, refused roles and outputs, odd statuses, contracts
   and git facts, malformed facts, policies and third-party lists (`tests/differential_facts.py`), test results, id
   lists, resolved approvals and sanitizer plans (`tests/differential_tests.py`), mode plans, facts and calls directories
@@ -28,9 +29,11 @@ file (a stale one is removed): judge it with the Python gate.
   (`tests/differential_witness.py`), the plans, policies, applicability tables, results directories, crash frames and
   regressions of `fuzz` (`tests/differential_fuzz.py`), the layouts, build plans, reports, verdicts, perf evidence,
   approvals and reused head results of `mutants` and `mutants-witness` (`tests/differential_mutants.py`), the plans,
-  policies, specs, salts, stats, seed hashes and soaks of `sim` (`tests/differential_sim.py`), and internal errors from
-  the Python gate (`tests/cases/`), and replays them against rigor-c: exit code, stdout, the internal-error line and the
-  result file must match (`buck2 build //tests:differential`).
+  policies, specs, salts, stats, seed hashes and soaks of `sim` (`tests/differential_sim.py`), the policies, bundles,
+  `vm-trace/1` records, normalisation tables, exclusions and replays of `oracle` (`tests/differential_oracle.py`), the
+  configs, baselines, BUCK values, includes and frozen headers of `decoupling` (`tests/differential_decoupling.py`), and
+  internal errors from the Python gate (`tests/cases/`), and replays them against rigor-c: exit code, stdout, the
+  internal-error line and the result file must match (`buck2 build //tests:differential`).
 - Generators and mutation tools (`generate/`, `mutate/`): programs that the gate's Buck2 rules run as build actions, each
   with the arguments, output bytes, exit code and messages of its Python original. `generate/` holds `bin2c`,
   `enum2c`, `sim_merge` and `po2c`; `mutate/` holds `mutate_gen` (the gate's `mutate/gen.py`) and `mutate_tool`
@@ -55,6 +58,8 @@ file (a stale one is removed): judge it with the Python gate.
   `oracle/refresh.sh GATE_CHECKOUT [COMMIT]`). `python3 -I oracle/run.py --rigor BIN --report FILE` (or `buck2 build
   //oracle:report`) runs every case: implemented gates must match byte for byte and by exit code, the rest must
   refuse, and every gate listed in `oracle/IMPLEMENTED` must be judged. The report lists implemented and pending gates.
+- Known divergence of every program that reads JSON: a syntax error within a few brackets of the nesting limit (9,997 levels)
+  is reported as the `JSONDecodeError`, where Python runs out of frames while raising it and reports `RecursionError`.
 - Known divergences of the generators and mutation tools:
   - `--help` prints the usage lines only. The usage is the one of an 80-column terminal, whatever `COLUMNS` says.
   - After an uncaught Python exception, stderr is the last line of the traceback, without the stack.
@@ -62,8 +67,6 @@ file (a stale one is removed): judge it with the Python gate.
     order of their first use. Python sorts a set there, whose order differs from run to run.
   - `sim_merge`: 64 or more failures whose `index` is a `NaN` or of mixed types may be ordered, or refused, by other
     comparisons than those of Python's merges.
-  - A JSON syntax error within a few brackets of the nesting limit (9,997 levels) is reported as the `JSONDecodeError`, where
-    Python runs out of frames while raising it and reports `RecursionError`.
   - `po2c` and `mutate_gen`: `--cscan` is accepted and not read: the path helper it names is in C (`scan/product_root.c`).
   - `mutate_gen` refuses an AST that clang never prints before it looks at anything else (`TypeError: a value of the AST
     has the wrong type`): a member of another type, a child that is no object, a negative offset. Python may fail later
@@ -91,9 +94,9 @@ file (a stale one is removed): judge it with the Python gate.
 - Known divergences from the Python gate (3.12.14):
   - TOML dates and times, and hex, octal or binary integers beyond 64 bits, are refused with `NotImplementedError`.
   - TOML nesting: the reader counts tomllib's Python frames from the depth each file is parsed at (`TASK.toml` and the
-    policy at the `contract` judge's, `architecture.toml` one frame deeper, `ram-budget.toml` two). A syntax error
-    within a frame or two of that limit is reported as the `TOMLDecodeError`, where Python runs out of frames while
-    raising it and reports `RecursionError`.
+    policy at the `contract` judge's, `architecture.toml` one frame deeper, `ram-budget.toml` two, the files of
+    `oracle` one, ...). A syntax error within a frame or two of that limit is reported as the `TOMLDecodeError`, where
+    Python runs out of frames while raising it and reports `RecursionError`.
   - File names that are not UTF-8 (a facts or results directory entry, `--root`) and lone surrogates or NUL in manifest
     paths: Python's `surrogateescape` names, their sort order and the `backslashreplace` of stderr are not reproduced.
   - `approvals.resolved.json` whose used stems mix types (a string and a number, `null` and a number): Python sorts a
@@ -108,6 +111,11 @@ file (a stale one is removed): judge it with the Python gate.
     a dozen for a chain of one operator, but up to 5 frames per level differently for some brackets and clauses (a keyword
     argument, a comprehension's condition, a nested format specification), so a file with thousands of nested operators
     inside them may be a `parse-error` on one side only. Nothing such a file holds is allowed: it fails either way.
+  - `decoupling`: a `srcs` or `headers` value that joins more than 979 lists with `+`, a glob among the innermost, is a
+    `RecursionError` (978 in the merge base). In Python that limit is a few lists higher when the pattern was compiled for an
+    earlier glob, so C refuses a little more.
+    A file near the limit of 6000 rule frames above, in an argument this judge does not read, may stop one side only;
+    `buckfiles` fails it on both.
   - `buckfiles`: a TOML date as the product name is refused.
   - `suppressions`: an added line whose number is a float, a boolean or an integer beyond 64 bits stops the judge with an
     internal error; Python judges it. The gate's own git facts hold only small integers.

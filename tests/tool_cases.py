@@ -132,7 +132,9 @@ def real_cases(tool):
 
 
 def key_of(case):
-    return json.dumps([case["args"], case["files"]], sort_keys=True)
+    """What makes two cases the same: not their packed text, which depends on the version of zlib."""
+    files = {name: value if isinstance(value, dict) and "link" in value else unpack(value) for name, value in case["files"].items()}
+    return repr((case["args"], sorted(files.items())))
 
 
 def unrecorded(tool, cases):

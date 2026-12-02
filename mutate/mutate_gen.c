@@ -37,7 +37,7 @@ struct generation {
     struct list system_roots;
     struct file_names names;
     struct text data;
-    struct json_value *ast;
+    const struct json_value *ast;
 };
 
 static struct text option_text(const struct generation *generation, enum option_index option)
@@ -90,10 +90,10 @@ static bool read_ast(struct generation *generation)
     struct text output;
     bool read = path != NULL && *path != '\0' ? file_read(work.arena, path, &output, work.failure)
                                               : run_clang(work, &generation->command, &output);
-    if (read && text_starts(output, text_of("\xEF\xBB\xBF"))) {
+    if (read && text_starts_with(output, text_of("\xEF\xBB\xBF"))) {
         output = text_from(output, 3);
     }
-    return read && json_parse_loose(work.arena, output, &generation->ast, work.failure);
+    return read && json_parse_shared(work.arena, output, &generation->ast, work.failure);
 }
 
 static bool generate(struct generation *generation, struct text *contents)

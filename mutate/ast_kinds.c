@@ -42,7 +42,7 @@ bool ast_is_inert(const struct ast_node *node)
 
 bool ast_is_attribute(const struct ast_node *node)
 {
-    return text_ends(node->kind, text_of("Attr"));
+    return text_ends_with(node->kind, text_of("Attr"));
 }
 
 bool ast_is_unmutated(const struct ast_node *node)

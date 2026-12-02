@@ -6,5 +6,6 @@
 
 bool json_parse(struct arena *arena, struct text input, struct json_value **result, struct failure *failure);
 bool json_parse_loose(struct arena *arena, struct text input, struct json_value **result, struct failure *failure);
+bool json_parse_shared(struct arena *arena, struct text input, const struct json_value **result, struct failure *failure);
 
 #endif

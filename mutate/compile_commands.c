@@ -2,8 +2,10 @@
 
 #include "compile_mutant.h"
 #include "file_io.h"
+#include "item_work.h"
 #include "json_files.h"
 #include "native_text.h"
+#include "pyvalue.h"
 #include "report.h"
 #include "scratch.h"
 #include "tool_error.h"
@@ -88,11 +90,13 @@ static bool read_specs(struct batch *batch, const char *path)
     }
     struct json_value *specs = json_new(work.arena, JSON_OBJECT);
     for (size_t i = 0; i < items->count; i++) {
-        struct text identity;
-        if (!json_text_at(work, items->items[i], "id", &identity)) {
+        struct json_value *identity = NULL;
+        if (!pyaccess_key(json_access(work), items->items[i], "id", &identity) || !pyvalue_hashable(json_access(work), identity)) {
             return false;
         }
-        json_replace(work.arena, specs, identity, items->items[i]);
+        if (identity->kind == JSON_STRING) {
+            json_set(work.arena, specs, identity->string, items->items[i]);
+        }
     }
     batch->specs = specs;
     return true;
@@ -108,9 +112,8 @@ static bool refuse_unknown(struct work work, struct text identity)
     return tool_exit(work, &message);
 }
 
-static bool compile_item(struct batch *batch, char **values)
+static bool compile_item(struct work work, const struct batch *batch, char **values)
 {
-    struct work work = batch->work;
     struct text identity = native_text_decode(work.arena, values[ITEM_ID]);
     const struct json_value *spec = json_get(batch->specs, identity);
     if (spec == NULL) {
@@ -130,6 +133,14 @@ static bool compile_item(struct batch *batch, char **values)
     return compiled && closed;
 }
 
+static bool compile_own_item(const struct batch *batch, char **values)
+{
+    struct arena arena;
+    bool done = compile_item(item_work_open(batch->work, &arena), batch, values);
+    item_work_close(batch->work, &arena);
+    return done;
+}
+
 int compile_batch_run(struct work work, struct arguments arguments, const struct list *command)
 {
     struct options options = {.arena = work.arena};
@@ -141,7 +152,7 @@ int compile_batch_run(struct work work, struct arguments arguments, const struct
     batch.compilation.strict = is_strict(&options, BATCH_STRICT, BATCH_LENIENT);
     bool done = read_specs(&batch, options_last(&options, BATCH_SPECS));
     for (size_t i = 0; done && i < options.count; i++) {
-        done = options.uses[i].option != BATCH_ITEM || compile_item(&batch, options.uses[i].values);
+        done = options.uses[i].option != BATCH_ITEM || compile_own_item(&batch, options.uses[i].values);
     }
     return finish(work);
 }

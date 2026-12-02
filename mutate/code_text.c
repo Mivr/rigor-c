@@ -21,7 +21,7 @@ size_t code_skip_literal(struct text code, size_t offset)
 
 static bool opens(struct text code, size_t offset, const char *opening)
 {
-    return text_starts(text_from(code, offset), text_of(opening));
+    return text_starts_with(text_from(code, offset), text_of(opening));
 }
 
 static bool skip_block_comment(struct text code, size_t *offset)

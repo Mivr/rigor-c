@@ -85,20 +85,38 @@ void json_put_literal(struct arena *arena, struct json_value *object, const char
     json_put(arena, object, text_of(key), value);
 }
 
-struct json_value *json_get(const struct json_value *object, struct text key)
+static struct json_member *find_member(const struct json_value *object, struct text key)
 {
-    if (object == NULL || object->kind != JSON_OBJECT) {
-        return NULL;
-    }
     if (object->slots != NULL && object->indexed == object->count) {
         return json_index_find(object, key);
     }
     for (size_t i = 0; i < object->count; i++) {
         if (text_equal(object->members[i].key, key)) {
-            return object->members[i].value;
+            return &object->members[i];
         }
     }
     return NULL;
+}
+
+void json_set(struct arena *arena, struct json_value *object, struct text key, struct json_value *value)
+{
+    struct json_member *member = find_member(object, key);
+    if (member == NULL) {
+        json_put(arena, object, key, value);
+        return;
+    }
+    member->value = value;
+}
+
+void json_set_literal(struct arena *arena, struct json_value *object, const char *key, struct json_value *value)
+{
+    json_set(arena, object, text_of(key), value);
+}
+
+struct json_value *json_get(const struct json_value *object, struct text key)
+{
+    const struct json_member *member = object != NULL && object->kind == JSON_OBJECT ? find_member(object, key) : NULL;
+    return member != NULL ? member->value : NULL;
 }
 
 struct json_value *json_get_literal(const struct json_value *object, const char *key)

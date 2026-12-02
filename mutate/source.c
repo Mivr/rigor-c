@@ -39,7 +39,7 @@ struct text source_slice(const struct source *source, struct span span)
 
 bool source_has(const struct source *source, size_t offset, struct text token)
 {
-    return offset <= source->data.length && text_starts(text_from(source->data, offset), token);
+    return offset <= source->data.length && text_starts_with(text_from(source->data, offset), token);
 }
 
 static size_t skip_comment(const struct source *source, size_t offset, size_t stop)

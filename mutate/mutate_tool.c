@@ -67,10 +67,9 @@ static int run_linkrun(struct work work, struct arguments arguments, const struc
     if (outcome != OPTIONS_PARSED) {
         return usage_exit(outcome);
     }
-    struct test_run run = {.command = command, .limit = test_run_longest};
-    struct json_value *record = NULL;
-    if (test_run(work, &run, &record)) {
-        json_file_write(work, options_last(&options, FIRST_OPTION), record);
+    struct test_run run = {.command = command, .limit = test_run_longest, .kept = work.arena};
+    if (test_run(work, &run)) {
+        json_file_write(work, options_last(&options, FIRST_OPTION), test_run_record(&run));
     }
     return tool_error_report(work.arena, work.failure);
 }

@@ -24,7 +24,7 @@ static size_t count_of(struct text value, const char *set)
 
 static bool split_literal(struct text value, struct integer_literal *literal)
 {
-    bool prefixed = text_starts(value, text_of("0x")) || text_starts(value, text_of("0X"));
+    bool prefixed = text_starts_with(value, text_of("0x")) || text_starts_with(value, text_of("0X"));
     literal->hexadecimal = prefixed && count_of(text_from(value, 2), "0123456789abcdefABCDEF") > 0;
     struct text rest = literal->hexadecimal ? text_from(value, 2) : value;
     size_t digits = count_of(rest, literal->hexadecimal ? "0123456789abcdefABCDEF" : "0123456789");
@@ -113,7 +113,7 @@ void literals_character(struct generator *generator, const struct function_scope
 {
     struct arena *arena = generator->work.arena;
     struct text value = source_slice(&generator->source, span);
-    if (!text_ends(value, text_of("'")) || !text_contains(text_slice(value, 0, value.length - 1), "'")) {
+    if (!text_ends_with(value, text_of("'")) || !text_contains(text_slice(value, 0, value.length - 1), "'")) {
         return;
     }
     struct text opened = text_concat(arena, text_of("("), latin1_decode(arena, value));

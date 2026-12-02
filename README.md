@@ -54,7 +54,9 @@ removed): judge it with the Python gate.
   - `po2c` and `mutate_gen`: `--cscan` is accepted and not read: the path helper it names is in C (`scan/product_root.c`).
   - `mutate_gen` refuses an AST that clang never prints before it looks at anything else (`TypeError: a value of the AST
     has the wrong type`): a member of another type, a child that is no object, a negative offset. Python may fail later
-    with another exception, or not look at that member. A mutant list that `mutate_tool` reads is as strict about offsets.
+    with another exception, or not look at that member.
+  - `mutate_tool`: a list of pairs where a JSON object belongs (`dict.update` takes both) and a number as a file name (a
+    descriptor to `open`) are refused with a `TypeError`.
   - JSON files are UTF-8. Python's `json.loads` also reads UTF-16 and UTF-32.
   - The scratch directories of `mutate_tool` have names of another length (`mutant-` and 6 characters); only the messages of
     a compiler or linker that failed the action show them.

@@ -90,13 +90,13 @@ static bool is_fuzzy(struct text flags)
 
 static bool read_comment(struct po_reader *reader, struct text line)
 {
-    bool fuzzy = text_starts(line, text_of("#,")) && is_fuzzy(text_from(line, 2));
+    bool fuzzy = text_starts_with(line, text_of("#,")) && is_fuzzy(text_from(line, 2));
     return !fuzzy || po_fail_literal(reader->work, place_of(reader, NULL), "fuzzy entries are not supported");
 }
 
 static bool is_unsupported(struct text line)
 {
-    return text_starts(line, text_of("msgctxt")) || text_starts(line, text_of("msgid_plural")) || text_starts(line, text_of("msgstr["));
+    return text_starts_with(line, text_of("msgctxt")) || text_starts_with(line, text_of("msgid_plural")) || text_starts_with(line, text_of("msgstr["));
 }
 
 static bool refuse_unsupported(struct po_reader *reader, struct text line)

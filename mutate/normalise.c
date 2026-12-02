@@ -1,5 +1,6 @@
 #include "normalise.h"
 
+#include "item_work.h"
 #include "json_files.h"
 #include "json_write.h"
 #include "pytext.h"
@@ -31,7 +32,7 @@ static size_t skip_digits(struct text value, size_t offset)
 
 static bool take(struct text value, size_t *offset, const char *wanted)
 {
-    if (!text_starts(text_from(value, *offset), text_of(wanted))) {
+    if (!text_starts_with(text_from(value, *offset), text_of(wanted))) {
         return false;
     }
     *offset += text_of(wanted).length;
@@ -118,26 +119,17 @@ static bool normalise_line(struct work work, struct text line, struct buffer *ou
     return written;
 }
 
-static void keep_message(struct work work)
-{
-    struct text message = work.failure->message;
-    work.failure->message.bytes = arena_copy(work.arena, message.bytes, message.length);
-}
-
 static bool normalise_lines(struct work work, struct text *rest, struct buffer *out)
 {
     struct arena scratch;
-    arena_open(&scratch);
+    struct work inner = item_work_open(work, &scratch);
     bool parsed = true;
     for (size_t line = 0; parsed && line < LINES_PER_ARENA && rest->length > 0; line++) {
         size_t length = text_find(*rest, text_of("\n"), 0);
-        parsed = length == 0 || normalise_line((struct work){&scratch, work.failure}, text_slice(*rest, 0, length), out);
+        parsed = length == 0 || normalise_line(inner, text_slice(*rest, 0, length), out);
         *rest = text_from(*rest, length < rest->length ? length + 1 : length);
     }
-    if (!parsed) {
-        keep_message(work);
-    }
-    arena_close(&scratch);
+    item_work_close(work, &scratch);
     return parsed;
 }
 

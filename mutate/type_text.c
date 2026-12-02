@@ -1,6 +1,7 @@
 #include "type_text.h"
 
 #include "pytext.h"
+#include "regex_node.h"
 #include "unicode_normal.h"
 #include "utf8.h"
 
@@ -10,7 +11,7 @@ static const char *const qualifiers[] = {"static", "inline", "extern", "const", 
 
 bool type_is_aggregate(struct text type)
 {
-    return text_starts(type, text_of("struct ")) || text_starts(type, text_of("union "));
+    return text_starts_with(type, text_of("struct ")) || text_starts_with(type, text_of("union "));
 }
 
 bool type_names_complex(struct text type)
@@ -31,8 +32,7 @@ bool type_names_complex(struct text type)
 static bool is_word_at(struct text value, size_t offset)
 {
     size_t length = 1;
-    unsigned long code_point = offset < value.length ? utf8_decode(value, offset, &length) : ' ';
-    return code_point == '_' || unicode_is_alnum(code_point);
+    return offset < value.length && regex_is_word(utf8_decode(value, offset, &length));
 }
 
 static bool is_word_before(struct text value, size_t offset)
@@ -87,7 +87,7 @@ static bool cut_parameters(struct text *type)
 bool type_return(struct arena *arena, struct text function_type, struct text *returned)
 {
     struct text type = pytext_strip(function_type);
-    if (!text_ends(type, text_of(")")) || !cut_parameters(&type)) {
+    if (!text_ends_with(type, text_of(")")) || !cut_parameters(&type)) {
         return false;
     }
     for (size_t i = 0; i < sizeof qualifiers / sizeof qualifiers[0]; i++) {
@@ -158,7 +158,7 @@ static size_t skip_spaces(struct text value, size_t offset)
 
 static bool take(struct text value, size_t *offset, struct text wanted)
 {
-    if (!text_starts(text_from(value, *offset), wanted)) {
+    if (!text_starts_with(text_from(value, *offset), wanted)) {
         return false;
     }
     *offset = skip_spaces(value, *offset + wanted.length);

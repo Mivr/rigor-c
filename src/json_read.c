@@ -4,6 +4,7 @@
 #include "json_read_number.h"
 #include "json_read_string.h"
 #include "json_reader.h"
+#include "json_recent.h"
 #include "pyrepr.h"
 #include "utf8.h"
 
@@ -69,9 +70,8 @@ static bool expect_value(struct json_reader *reader, struct json_value **value)
 
 static void put_member(struct json_reader *reader, struct json_value *object, struct text key, struct json_value *value)
 {
-    struct json_value *earlier = reader->loose ? json_get(object, key) : NULL;
-    if (earlier != NULL) {
-        *earlier = *value;
+    if (reader->loose) {
+        json_set(reader->arena, object, key, value);
     } else {
         json_put(reader->arena, object, key, value);
     }
@@ -185,7 +185,7 @@ static enum read_outcome read_string_value(struct json_reader *reader, struct js
     return READ_DONE;
 }
 
-static enum read_outcome read_value(struct json_reader *reader, struct json_value **value)
+static enum read_outcome read_any(struct json_reader *reader, struct json_value **value)
 {
     if (json_reader_at_end(reader)) {
         return READ_NOTHING;
@@ -198,6 +198,15 @@ static enum read_outcome read_value(struct json_reader *reader, struct json_valu
         return read_container(reader, value);
     }
     return json_read_scalar(reader, value);
+}
+
+static enum read_outcome read_value(struct json_reader *reader, struct json_value **value)
+{
+    enum read_outcome outcome = read_any(reader, value);
+    if (outcome == READ_DONE && reader->recent != NULL) {
+        *value = json_recent_value(reader->arena, reader->recent, *value);
+    }
+    return outcome;
 }
 
 static bool parse_document(struct json_reader *reader, struct json_value **result)
@@ -218,12 +227,21 @@ static bool parse_document(struct json_reader *reader, struct json_value **resul
 
 bool json_parse(struct arena *arena, struct text input, struct json_value **result, struct failure *failure)
 {
-    struct json_reader reader = {arena, input, 0, 0, failure, false};
+    struct json_reader reader = {arena, input, 0, 0, failure, false, NULL};
     return parse_document(&reader, result);
 }
 
 bool json_parse_loose(struct arena *arena, struct text input, struct json_value **result, struct failure *failure)
 {
-    struct json_reader reader = {arena, input, 0, 0, failure, true};
+    struct json_reader reader = {arena, input, 0, 0, failure, true, NULL};
     return parse_document(&reader, result);
+}
+
+bool json_parse_shared(struct arena *arena, struct text input, const struct json_value **result, struct failure *failure)
+{
+    struct json_reader reader = {arena, input, 0, 0, failure, true, json_recent_open(arena)};
+    struct json_value *value = NULL;
+    bool parsed = parse_document(&reader, &value);
+    *result = value;
+    return parsed;
 }

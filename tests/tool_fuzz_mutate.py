@@ -21,6 +21,8 @@ NAMES = ["a", "f", "", "é", "ж", "it's", "T", "record", "complex", "other"]
 TOKENS = [b"/*", b"*/", b"//", b"\n", b"\\\n", b'"', b"'", b"\\", b"(", b")", b"[", b"]", b"{", b"}", b";", b" ", b"\t", b"\0", b"\xe9", b"+", b"<", b"0x", b"1", b"a", b"!"]
 WORDS = {"opcode": OPCODES, "qualType": TYPES, "desugaredQualType": TYPES, "file": FILES, "name": NAMES, "kind": KINDS, "value": ["0", "1"]}
 LOADED = {}
+ODD = [None, True, False, 0, 1, -1, 1.0, 1.5, 10 ** 30, -10 ** 30, 2 ** 63, "", "x", "killed_by", [], {}, ["killed_by"]]
+COUNTS = ["0", "1", "2", "-1", "x", "1_0", "\u0661", "\uff10", " 1", "\u20031\u00a0", "\x1c1", "\u00b2", "9" * 25]
 
 
 def load(gate, name):
@@ -115,8 +117,11 @@ def results_text(rng):
 
 def run_input(rng):
     script = "#!/bin/sh\ncp results \"$4\"\nexit %d\n" % rng.choice([0, 1, 1, 2, 77])
-    files = {"ld": LINKER, "bin": script, "results": pack(results_text(rng)), "m": "", "prior": pack(json.dumps(
-        {"runs": {name: {"rc": rng.choice([0, 1]), "timed_out": rng.random() < 0.1, "results": results_text(rng).decode("utf-8", "replace")} for name in "ab"}}).encode())}
+    prior = {"runs": {name: {"rc": rng.choice([0, 1]), "timed_out": rng.random() < 0.1, "results": results_text(rng).decode("utf-8", "replace")} for name in "ab"}}
+    if rng.random() < 0.3:
+        holder = rng.choice([prior["runs"], prior["runs"]["a"], prior["runs"]["b"]])
+        holder[rng.choice(list(holder) + ["killed_by"])] = rng.choice(ODD)
+    files = {"ld": LINKER, "bin": script, "results": pack(results_text(rng)), "m": "", "prior": pack(json.dumps(prior).encode())}
     if rng.random() < 0.5:
         return ["linkrun", "--out", "o.json", "--", "./ld", "bin"], files
     args = ["--stop-on", rng.choice(["assert", "assert", "never"])] if rng.random() < 0.5 else []
@@ -126,7 +131,7 @@ def run_input(rng):
         args += ["--item", "1", "%d.json" % number, "m"] + rng.choice([[], ["--prior", "prior"]])
     if rng.random() < 0.3:
         place = rng.randrange(len(args))
-        args[place:place + rng.randrange(2)] = [rng.choice(["--test", "--item", "--prior", "0", "1", "2", "-1", "x", "--baseline", "1_0"])]
+        args[place:place + rng.randrange(2)] = [rng.choice(["--test", "--item", "--prior", "--baseline"] + COUNTS)]
     return ["linkrun-batch"] + args + ["--", "./ld", "@TEST_OBJECTS@", "@MUTANT_OBJECTS@"], files
 
 
@@ -134,11 +139,13 @@ def compile_input(rng):
     data = bytes(rng.choice(b"ab(){};+ \n\xe9") for _ in range(rng.randrange(40)))
     begin = rng.randrange(len(data) + 2)
     end = rng.choice([begin, begin + 1, begin + 5, 0])
+    if rng.random() < 0.2:
+        begin, end = rng.choice([begin, -begin]), rng.choice([end, end - len(data), None, True, 2 ** 64, -2 ** 64])
     spec = {"begin": begin, "end": end, "original": data[begin:end].decode("latin-1"), "replacement": rng.choice(["", "x", "BAD", "é", "ж", "BADж"])}
     if rng.random() < 0.15:
         change = rng.choice(list(spec))
-        spec[change] = rng.choice(["q", spec[change]])
-        if isinstance(spec[change], str) and change in ("begin", "end"):
+        spec[change] = rng.choice(ODD)
+        if rng.random() < 0.2:
             del spec[change]
     noise = bytes(rng.choice(b"\x1b[0;1m/mf.c: \n\xe9\xff") for _ in range(rng.choice([5, 50, 700])))
     files = {"f.c": pack(data), "spec.json": json.dumps(spec), "m/": None, "noise": pack(noise), "cc": COMPILER.replace("exit 1", "cat noise >&2; exit %d" % rng.choice([1, 1, 1, 2]))}
@@ -153,6 +160,8 @@ def collect_input(rng):
         key = rng.choice(list(holder))
         if rng.random() < 0.5:
             del holder[key]
+        elif rng.random() < 0.3 and key not in ("gen", "baseline", "baseline_o0", "original", "info", "o0", "t"):
+            holder[key] = rng.choice([value for value in ODD if value not in ("x", "killed_by", ["killed_by"])])
         elif isinstance(holder[key], str):
             holder[key] = rng.choice(["info.json", "gen.json", "none", "m1", "é"])
         elif isinstance(holder[key], list):

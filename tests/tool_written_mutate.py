@@ -212,7 +212,12 @@ def compile_cases():
              ("at-the-end", spec_of(begin=15, end=15, original="", replacement=";\n")), ("backwards", spec_of(begin=13, end=8, original="")),
              ("latin-1", spec_of(replacement="\xe9")), ("beyond-latin-1", spec_of(replacement="a\u0436\u0436b")), ("original-beyond", spec_of(original="\u0436")),
              ("no-begin", without(spec_of(), "begin")), ("no-original", without(spec_of(), "original")), ("no-replacement", without(spec_of(), "replacement")),
-             ("list", [])]
+             ("list", []), ("from-the-end", spec_of(begin=-7, end=-2)), ("negative-beyond", spec_of(begin=-99, end=0, original="")),
+             ("huge-offsets", spec_of(begin=10 ** 30, end=2 ** 63, original="", replacement="\n")), ("huge-negative", spec_of(begin=-10 ** 30, end=-2 ** 63, original="")),
+             ("huge-stale", spec_of(begin=-10 ** 30, end=10 ** 30)), ("boolean-offsets", spec_of(begin=False, end=True, original="i", replacement="I")),
+             ("boolean-stale", spec_of(begin=False, end=True)), ("null-offsets", spec_of(begin=None, end=None, original="int f = 1 + 1;\n", replacement="/**/")),
+             ("null-stale", spec_of(begin=None)), ("null-end-stale", spec_of(end=None)), ("float-offset", spec_of(begin=8.0)), ("text-offset", spec_of(end="9")),
+             ("original-number", spec_of(original=1)), ("original-null", spec_of(original=None)), ("replacement-list", spec_of(replacement=[]))]
     run = COMPILE + ["--", "./cc"]
     found = [case("compile-" + name, run, compile_files(spec)) for name, spec in specs]
     scripts = [("crash", "kill -9 $$"), ("status-2", "echo no >&2; exit 2"), ("no-object", "exit 0"), ("removes-nothing", "echo '/a/b/m/f.c m/ / mm/' >&2; exit 1")]
@@ -235,6 +240,8 @@ def batch_cases():
     first, second = spec_of(id="m1"), spec_of(id="m2", replacement="BAD")
     return [make("two", [first, second]), make("strict", [first, second], ["--strict"]), make("unknown", [first]), make("twice", [first, second, spec_of(id="m1", replacement="3")]),
             make("no-id", [first, spec_of()]), make("no-mutants", [], text="{}"), make("not-json", [], text="{"), make("stale", [first, spec_of(id="m2", original="x")]),
+            make("ids-of-other-types", [first, spec_of(id=1), spec_of(id=None), spec_of(id=1.5), second]), make("id-list", [first, spec_of(id=[]), second]),
+            make("id-object", [first, spec_of(id={}), second]),
             case("batch-no-items", ["compile-batch", "--specs", "specs.json", "--", "./cc"], {"specs.json": '{"mutants":[]}'}),
             case("batch-short-item", ["compile-batch", "--specs", "specs.json", "--item", "a", "b", "c", "--", "./cc"], {})]
 
@@ -270,6 +277,8 @@ def run_cases():
     return found + [linkrun("exit-%d" % status, 'echo "{}" > "$4"\nexit %d\n' % status) for status in (0, 1, 2, 139, 255)] + [linkrun("signal", "ulimit -c 0; kill -SEGV $$\n")]
 
 
+COUNTS = ["\u0661", "\uff11", "\u2003\u0661\u00a0", "\x1c1", "1\x1c", "\u2003 1\n", "1_0", "0_1", "+\u0661", "\u00b2", "\u2160", "01", "1.0", "0x1", "", " ", "9" * 30, "-" + "9" * 30, "9" * 4301,
+          "1\udcff"]
 GROUP = ["./ld", "@TEST_OBJECTS@", "@MUTANT_OBJECTS@"]
 
 
@@ -283,12 +292,21 @@ def group_cases():
              ("prior-twice", good + ["--prior", "prior", "--prior", "prior"]), ("prior-never", ["--stop-on", "never"] + good + ["--prior", "prior"]), ("prior-missing", good + ["--prior", "none"]),
              ("baseline-twice", ["--baseline", "1", "m", "--baseline", "1", "m"] + good), ("baseline-none", ["--baseline", "0"] + good), ("baseline", ["--baseline", "1", "m"] + good)]
     found = [case("group-" + name, ["linkrun-batch"] + args + ["--"] + GROUP, files) for name, args in lines]
+    for number, count in enumerate(COUNTS):
+        for flag, args in (("test", ["--test", "t", count, "bin"] + good[4:]), ("item", good[:4] + ["--item", count, "o.json", "m"]), ("baseline", ["--baseline", count, "m"] + good)):
+            found.append(case("group-%s-count-%d" % (flag, number), ["linkrun-batch"] + args + ["--"] + GROUP, files))
     commands = [("no-slots", GROUP[:1]), ("no-object-slot", GROUP[:2]), ("no-test-slot", [GROUP[0], GROUP[2]]), ("slot-twice", GROUP + GROUP[1:2])]
     found += [case("group-" + name, ["linkrun-batch"] + good + ["--"] + command, files) for name, command in commands]
     priors = ['{"runs":{}}', "{}", '{"runs":[]}', '{"runs":{"a":{}}}', '{"runs":{"a":{"rc":1}}}', '{"runs":{"a":{"rc":1,"timed_out":true,"results":"x"}}}',
               '{"runs":{"a":{"rc":1,"timed_out":false,"results":null}}}', '{"runs":{"a":{"killed_by":null},"b":{"killed_by":"b"}}}',
               '{"runs":{"a":{"rc":1,"timed_out":false,"results":"!\\n{\\"reason\\":\\"1 of 1 checks failed; first: \\"}\\n"}}}',
               '{"runs":{"a":{"rc":1,"timed_out":false,"results":"{\\"status\\":\\"pass\\",\\"reason\\":\\"1 of 1 checks failed; first: \\"}\\n"}}}', "{"]
+    failed = '"{\\"reason\\":\\"1 of 1 checks failed; first: \\"}"'
+    priors += ['{"runs":{"a":{"rc":%s,"timed_out":%s,"results":%s}}}' % each for each in (
+        ("1.0", "false", failed), ("true", "false", failed), ("1.5", "0", failed), ("1" + "0" * 30, "0", failed), ("1e400", "0", failed), ("NaN", "0", failed), ('"1"', "0", failed),
+        ("null", "0", failed), ("1", "[]", failed), ("1", "0.0", failed), ("1", "-0.0", failed), ("1", "1e-300", failed), ("1", '""', failed), ("1", "0", "1"), ("1", "0", "0"), ("1", "0", '["x"]'),
+        ("1", "0", "{}"))]
+    priors += ['{"runs":{"a":%s}}' % text for text in ('"killed_by"', '"x"', '["killed_by"]', "[]", "1", "null", "true", "1.5", '{"killed_by":[1.0,10000000000000000000000]}', '{"killed_by":0}')]
     found += [case("group-prior-%d" % index, ["linkrun-batch"] + good + ["--prior", "prior", "--"] + GROUP, dict(files, prior=text)) for index, text in enumerate(priors)]
     hangs = run_files("if grep -q '^hang$' \"$0\"; then sleep 60 & sleep 60; fi\necho '{}' > \"$4\"\n")
     joined = "#!/bin/sh\ncat \"$1\" \"$2\" > \"$4\"; chmod +x \"$4\"\n"
@@ -321,6 +339,14 @@ def collect_cases():
 
     found = [make("good", lambda files: None), make("no-file", lambda files: files.pop("g1.json")), make("entry-unknown", lambda files: files["manifest"]["sources"][0].update(rel="b.c")),
              make("path-with-nul", lambda files: files["manifest"]["sources"][0].update(gen="a\0b"))]
+    odd = [None, True, 1, 1.5, 10 ** 30, [], ["x"], {}, "x", ""]
+    for number, value in enumerate(odd):
+        found += [make("rel-%d" % number, lambda files: files["manifest"]["sources"][0].update(rel=value)), make("id-%d" % number, lambda files: files["gen.json"]["mutants"][1].update(id=value)),
+                  make("all-mutants-%d" % number, lambda files: files["manifest"].update(mutants=value)), make("source-mutants-%d" % number, lambda files: files["manifest"]["mutants"].update({"a.c": value})),
+                  make("baseline-runs-%d" % number, lambda files: files["manifest"].update(baseline_runs=value)), make("low-%d" % number, lambda files: files.update({"low.json": value}))]
+        if value not in (["x"], "x"):
+            found += [make("records-%d" % number, lambda files: files["g0.json"].update(runs=value)), make("mutant-%d" % number, lambda files: files["gen.json"]["mutants"].insert(0, value))]
+    found += [make("compiled-%d" % number, lambda files: files.update({"info.json": value})) for number, value in enumerate(odd)]
     found += [make("no-" + "-".join(map(str, keys)), drop("manifest", *keys)) for keys in (
         ("label",), ("tests",), ("sources",), ("mutants",), ("baseline_runs",), ("sources", 0, "gen"), ("sources", 0, "baseline_o0"), ("sources", 0, "rel"),
         ("mutants", "a.c", "m2"), ("mutants", "a.c", "m1", "info"), ("mutants", "a.c", "m1", "runs"))]

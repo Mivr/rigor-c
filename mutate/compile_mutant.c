@@ -9,79 +9,115 @@
 #include "tool_error.h"
 #include "utf8.h"
 
+#include <limits.h>
 #include <stdio.h>
 
 enum { DETAIL_CHARACTERS = 600 };
 
 struct replaced {
-    size_t begin;
-    size_t end;
     struct text original;
     struct text replacement;
+    struct text before;
+    struct text after;
 };
 
-static bool read_offset(struct work work, const struct json_value *spec, const char *key)
+static long long offset_of(const struct json_value *value)
+{
+    if (value->digits.length > 0) {
+        return value->digits.bytes[0] == '-' ? LLONG_MIN : LLONG_MAX;
+    }
+    return value->kind == JSON_TRUE ? 1 : value->integer;
+}
+
+static bool slice_bound(struct work work, const struct json_value *value, size_t length, size_t *bound)
+{
+    if (value->kind == JSON_NULL) {
+        return true;
+    }
+    if (value->kind != JSON_INTEGER && value->kind != JSON_TRUE && value->kind != JSON_FALSE) {
+        return work_fail_literal(work, "TypeError", "slice indices must be integers or None or have an __index__ method");
+    }
+    long long offset = offset_of(value);
+    offset += offset < 0 ? (long long)length : 0;
+    *bound = offset < 0 ? 0 : (size_t)offset < length ? (size_t)offset : length;
+    return true;
+}
+
+static bool add_offset(struct work work, struct buffer *message, const struct json_value *value)
+{
+    if (value->kind == JSON_NULL) {
+        return pyaccess_raise_typed(json_access(work), "%d format: a real number is required, not ", value, "");
+    }
+    if (value->digits.length > 0) {
+        buffer_add_text(message, value->digits);
+    } else {
+        buffer_add_signed(message, offset_of(value));
+    }
+    return true;
+}
+
+static bool refuse_stale(struct work work, const struct json_value *begin, const struct json_value *end)
+{
+    struct buffer message;
+    buffer_start(&message, work.arena);
+    buffer_add_string(&message, "tool.py: the source no longer matches the mutant list at [");
+    if (!add_offset(work, &message, begin)) {
+        return false;
+    }
+    buffer_add_string(&message, ", ");
+    if (!add_offset(work, &message, end)) {
+        return false;
+    }
+    buffer_add_byte(&message, ')');
+    return tool_exit(work, &message);
+}
+
+static bool read_bytes(struct work work, const struct json_value *spec, const char *key, struct text *bytes)
 {
     struct json_value *value = NULL;
     if (!pyaccess_key(json_access(work), spec, key, &value)) {
         return false;
     }
-    bool plain = value->kind == JSON_INTEGER && value->digits.length == 0 && value->integer >= 0;
-    return plain || work_fail_literal(work, "TypeError", "the offsets of a mutant are no slice of the source");
-}
-
-static size_t offset_at(const struct json_value *spec, const char *key)
-{
-    return (size_t)json_get_literal(spec, key)->integer;
-}
-
-static bool refuse_stale(struct work work, const struct json_value *spec)
-{
-    struct buffer message;
-    buffer_start(&message, work.arena);
-    buffer_add_string(&message, "tool.py: the source no longer matches the mutant list at [");
-    buffer_add_unsigned(&message, offset_at(spec, "begin"));
-    buffer_add_string(&message, ", ");
-    buffer_add_unsigned(&message, offset_at(spec, "end"));
-    buffer_add_byte(&message, ')');
-    return tool_exit(work, &message);
-}
-
-static size_t clip(size_t offset, size_t length)
-{
-    return offset < length ? offset : length;
+    if (value->kind != JSON_STRING) {
+        return pyaccess_no_attribute(json_access(work), value, "encode");
+    }
+    return latin1_encode(work, value->string, bytes);
 }
 
 static bool read_replaced(struct work work, const struct json_value *spec, struct text data, struct replaced *replaced)
 {
-    struct text original;
-    struct text replacement;
-    if (!read_offset(work, spec, "begin") || !read_offset(work, spec, "end") || !json_text_at(work, spec, "original", &original) ||
-        !latin1_encode(work, original, &replaced->original)) {
+    struct json_value *begin = NULL;
+    struct json_value *end = NULL;
+    if (!pyaccess_key(json_access(work), spec, "begin", &begin) || !pyaccess_key(json_access(work), spec, "end", &end)) {
         return false;
     }
-    replaced->begin = clip(offset_at(spec, "begin"), data.length);
-    replaced->end = clip(offset_at(spec, "end"), data.length);
-    size_t stop = replaced->end > replaced->begin ? replaced->end : replaced->begin;
-    if (!text_equal(text_slice(data, replaced->begin, stop), replaced->original)) {
-        return refuse_stale(work, spec);
+    size_t first = 0;
+    size_t last = data.length;
+    if (!slice_bound(work, begin, data.length, &first) || !slice_bound(work, end, data.length, &last) ||
+        !read_bytes(work, spec, "original", &replaced->original)) {
+        return false;
     }
-    return json_text_at(work, spec, "replacement", &replacement) && latin1_encode(work, replacement, &replaced->replacement);
+    if (!text_equal(text_slice(data, first, last > first ? last : first), replaced->original)) {
+        return refuse_stale(work, begin, end);
+    }
+    replaced->before = text_slice(data, 0, begin->kind == JSON_NULL ? data.length : first);
+    replaced->after = text_from(data, end->kind == JSON_NULL ? 0 : last);
+    return read_bytes(work, spec, "replacement", &replaced->replacement);
 }
 
 static bool write_mutated(struct work work, const struct compilation *compilation, const struct replaced *replaced)
 {
     struct buffer mutated;
     buffer_start(&mutated, work.arena);
-    buffer_add_text(&mutated, text_slice(compilation->data, 0, replaced->begin));
+    buffer_add_text(&mutated, replaced->before);
     buffer_add_text(&mutated, replaced->replacement);
-    buffer_add_text(&mutated, text_from(compilation->data, replaced->end));
+    buffer_add_text(&mutated, replaced->after);
     return output_file_write(work.arena, compilation->mutated_source, buffer_text(&mutated), work.failure);
 }
 
 static size_t escape_length(struct text value, size_t offset)
 {
-    if (!text_starts(text_from(value, offset), text_of("\x1b["))) {
+    if (!text_starts_with(text_from(value, offset), text_of("\x1b["))) {
         return 0;
     }
     size_t end = offset + 2;

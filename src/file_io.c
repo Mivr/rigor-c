@@ -75,10 +75,18 @@ static bool rename_error(const struct atomic_write *write, int error_number)
 
 enum { READ_CHUNK = 1 << 16 };
 
+static size_t first_chunk(int descriptor)
+{
+    struct stat status;
+    bool sized = fstat(descriptor, &status) == 0 && S_ISREG(status.st_mode);
+    return sized ? (size_t)status.st_size + 1 : READ_CHUNK;
+}
+
 static bool read_all(struct buffer *out, int descriptor)
 {
+    size_t chunk = first_chunk(descriptor);
     for (;;) {
-        ssize_t count = read(descriptor, buffer_reserve(out, READ_CHUNK), READ_CHUNK);
+        ssize_t count = read(descriptor, buffer_reserve(out, chunk), chunk);
         if (count < 0 && errno == EINTR) {
             continue;
         }
@@ -86,6 +94,7 @@ static bool read_all(struct buffer *out, int descriptor)
             return count == 0;
         }
         buffer_commit(out, (size_t)count);
+        chunk = (size_t)count < chunk ? chunk - (size_t)count : READ_CHUNK;
     }
 }
 

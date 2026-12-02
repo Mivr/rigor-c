@@ -16,7 +16,7 @@ bool roots_hold(const struct list *roots, struct text file)
 {
     for (size_t i = 0; i < roots->count; i++) {
         struct text root = list_text(roots, i);
-        if (text_starts(file, root) && (file.length == root.length || file.bytes[root.length] == '/')) {
+        if (text_starts_with(file, root) && (file.length == root.length || file.bytes[root.length] == '/')) {
             return true;
         }
     }

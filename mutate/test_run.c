@@ -44,9 +44,9 @@ static bool link_binary(struct work work, const struct list *command, const char
     return tool_exit_status(work, "tool.py: linking failed with status ", finished.return_code);
 }
 
-static bool read_results(struct work work, const char *path, struct json_value **results)
+static bool read_results(struct work work, const char *path, struct test_run *run)
 {
-    *results = json_new(work.arena, JSON_NULL);
+    run->results = json_new(run->kept, JSON_NULL);
     struct text contents;
     if (!file_is_regular(path)) {
         return true;
@@ -57,34 +57,41 @@ static bool read_results(struct work work, const char *path, struct json_value *
     if (!normalise_results(work, pytext_decode(work.arena, contents), &contents)) {
         return false;
     }
-    *results = json_string(work.arena, contents);
+    struct text kept = {arena_copy(run->kept, contents.bytes, contents.length), contents.length};
+    run->results = json_string(run->kept, kept);
     return true;
 }
 
-static bool run_binary(struct work work, const struct run_files *files, struct test_run *run, struct json_value **record)
+static bool run_binary(struct work work, const struct run_files *files, struct test_run *run)
 {
     const char *const arguments[] = {files->binary, "--seed", "1", "--out", files->results, NULL};
     struct timed_process process = {.limit = run->limit};
-    struct json_value *results = NULL;
-    if (!timed_process_run(work, arguments, &process) || !read_results(work, files->results, &results)) {
+    if (!timed_process_run(work, arguments, &process) || !read_results(work, files->results, run)) {
         return false;
     }
     run->wall = process.wall;
-    *record = json_new(work.arena, JSON_OBJECT);
-    json_put_literal(work.arena, *record, "rc", json_integer(work.arena, normalise_status(process.status, process.timed_out)));
-    json_put_literal(work.arena, *record, "results", results);
-    json_put_literal(work.arena, *record, "timed_out", json_boolean(work.arena, process.timed_out));
+    run->timed_out = process.timed_out;
+    run->status = normalise_status(process.status, process.timed_out);
     return true;
 }
 
-bool test_run(struct work work, struct test_run *run, struct json_value **record)
+struct json_value *test_run_record(const struct test_run *run)
+{
+    struct json_value *record = json_new(run->kept, JSON_OBJECT);
+    json_put_literal(run->kept, record, "rc", json_integer(run->kept, run->status));
+    json_put_literal(run->kept, record, "results", run->results);
+    json_put_literal(run->kept, record, "timed_out", json_boolean(run->kept, run->timed_out));
+    return record;
+}
+
+bool test_run(struct work work, struct test_run *run)
 {
     struct text scratch;
     if (!scratch_open(work, &scratch)) {
         return false;
     }
     struct run_files files = {scratch_path(work.arena, scratch, "bin"), scratch_path(work.arena, scratch, "results.jsonl")};
-    bool done = link_binary(work, run->command, files.binary) && run_binary(work, &files, run, record);
+    bool done = link_binary(work, run->command, files.binary) && run_binary(work, &files, run);
     bool closed = scratch_close(work, scratch);
     return done && closed;
 }

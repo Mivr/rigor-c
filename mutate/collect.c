@@ -1,6 +1,8 @@
 #include "collect.h"
 
 #include "json_files.h"
+#include "pyrepr.h"
+#include "pyvalue.h"
 
 struct collecting {
     struct work work;
@@ -50,6 +52,14 @@ static bool add_source(struct work work, const struct json_value *entry, const s
     return true;
 }
 
+static bool refuse_assignment(struct work work, const struct json_value *compiled)
+{
+    if (compiled->kind == JSON_ARRAY) {
+        return work_fail_literal(work, "TypeError", "list indices must be integers or slices, not str");
+    }
+    return pyaccess_raise_typed(json_access(work), "'", compiled, "' object does not support item assignment");
+}
+
 static bool add_low_level(struct work work, const struct json_value *paths, struct json_value *compiled)
 {
     const struct json_value *path = json_get_literal(paths, "o0");
@@ -62,10 +72,16 @@ static bool add_low_level(struct work work, const struct json_value *paths, stru
         return false;
     }
     if (compiled->kind != JSON_OBJECT) {
-        return pyaccess_raise_typed(json_access(work), "'", compiled, "' object does not support item assignment");
+        return refuse_assignment(work, compiled);
     }
-    json_replace(work.arena, compiled, text_of("o0"), kept);
+    json_set_literal(work.arena, compiled, "o0", kept);
     return true;
+}
+
+static bool check_members(struct work work, const struct json_value *value)
+{
+    bool is_empty = (value->kind == JSON_ARRAY && value->count == 0) || json_is_string(value, "");
+    return value->kind == JSON_OBJECT || is_empty || pyaccess_raise_typed(json_access(work), "'", value, "' object is not iterable");
 }
 
 static bool add_runs(struct work work, const struct json_value *paths, struct json_value *runs)
@@ -81,31 +97,45 @@ static bool add_runs(struct work work, const struct json_value *paths, struct js
         if (!json_file_read_at(work, items->items[i], &group) || !get(work, group, "runs", &records)) {
             return false;
         }
-        if (records->kind != JSON_OBJECT) {
-            return pyaccess_raise_typed(json_access(work), "'", records, "' object is not iterable");
+        if (!check_members(work, records)) {
+            return false;
         }
         for (size_t member = 0; member < records->count; member++) {
-            json_replace(work.arena, runs, records->members[member].key, records->members[member].value);
+            json_set(work.arena, runs, records->members[member].key, records->members[member].value);
         }
     }
     return true;
 }
 
+static bool paths_of(struct work work, const struct json_value *extra, const struct json_value *mutant, struct json_value **paths)
+{
+    struct json_value *identity = NULL;
+    if (!check_members(work, mutant) || !get(work, mutant, "id", &identity)) {
+        return false;
+    }
+    if (identity->kind == JSON_STRING || extra->kind != JSON_OBJECT) {
+        return pyaccess_key_text(json_access(work), extra, identity->string, paths);
+    }
+    struct buffer message;
+    buffer_start(&message, work.arena);
+    pyrepr_value(&message, identity);
+    return pyvalue_hashable(json_access(work), identity) && work_fail(work, "KeyError", &message);
+}
+
 static bool add_mutant(struct collecting *collecting, const struct json_value *extra, struct json_value *mutant)
 {
     struct work work = collecting->work;
-    struct text identity;
     struct json_value *paths = NULL;
     struct json_value *compiled = NULL;
     struct json_value *runs = json_new(work.arena, JSON_OBJECT);
-    if (!json_text_at(work, mutant, "id", &identity) || !pyaccess_key_text(json_access(work), extra, identity, &paths)) {
+    if (!paths_of(work, extra, mutant, &paths)) {
         return false;
     }
     if (!get_file(work, paths, "info", &compiled) || !add_low_level(work, paths, compiled) || !add_runs(work, paths, runs)) {
         return false;
     }
-    json_replace(work.arena, mutant, text_of("compile"), compiled);
-    json_replace(work.arena, mutant, text_of("runs"), runs);
+    json_set_literal(work.arena, mutant, "compile", compiled);
+    json_set_literal(work.arena, mutant, "runs", runs);
     json_append(work.arena, collecting->mutants, mutant);
     return true;
 }
@@ -114,14 +144,17 @@ static bool extra_of(const struct collecting *collecting, const struct json_valu
 {
     struct work work = collecting->work;
     struct json_value *all = NULL;
-    struct text name;
-    if (!get(work, collecting->manifest, "mutants", &all) || !json_text_at(work, entry, "rel", &name)) {
+    struct json_value *name = NULL;
+    if (!get(work, collecting->manifest, "mutants", &all)) {
         return false;
     }
     if (all->kind != JSON_OBJECT) {
-        return json_no_attribute(work, all, "get");
+        return pyaccess_no_attribute(json_access(work), all, "get");
     }
-    *extra = json_get(all, name);
+    if (!get(work, entry, "rel", &name) || !pyvalue_hashable(json_access(work), name)) {
+        return false;
+    }
+    *extra = name->kind == JSON_STRING ? json_get(all, name->string) : NULL;
     *extra = *extra == NULL ? json_new(work.arena, JSON_OBJECT) : *extra;
     return true;
 }
@@ -177,7 +210,7 @@ static bool collect_baseline(const struct collecting *collecting, struct json_va
         }
         json_put(work.arena, baseline, paths->members[i].key, record);
     }
-    return paths->kind == JSON_OBJECT || json_no_attribute(work, paths, "items");
+    return paths->kind == JSON_OBJECT || pyaccess_no_attribute(json_access(work), paths, "items");
 }
 
 bool collect_report(struct work work, const char *manifest_path, const char *out)

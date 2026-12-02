@@ -14,6 +14,9 @@ FARM=host:port python3 -B driver/faults.py CONTROL_GRADE          # break one th
 
 Both write into the kept trees, so a tree must not be used by two runs at once.
 
+The plan (`project//grade/inputs:plan.bzl`) names every file of `grade/inputs` in `inputs`, `plan.bzl` too. Most of them are optional for their
+judge, which passes without them, so the script fails when the directory holds other files.
+
 | File | What it does |
 |---|---|
 | `rules/grade.bxl` | the three commands |
@@ -25,8 +28,19 @@ Both write into the kept trees, so a tree must not be used by two runs at once.
 | `../gate` | the gate these rules belong to: `make_tree.sh`, the patches against c-rigor-gate, and the files it adds |
 | `stand_in.py`, `faults.py` | Python, and go with the Python |
 
+Where the script differs from the Python:
+- A package with a module `x` and a target named `x_structure` does not load, so the product fails. The Python takes it. `buckfiles` has to
+  reserve the name.
+- A `select` where a macro takes a plain value: the product counts as not loading. `buckfiles` refuses it too.
+- A product package `gate-perf`, which the Python leaves out of every query, is graded like any other.
+- A name so long that Buck2 cannot write a file (`File name too long`) ends like a farm failure: the event log has no command for either. The Python
+  fails the product.
+
 What `stand_in.py` does not compare, so it proves nothing about it:
 - A gate without a result in the recorded grade (NOT_RUN). The C driver decides that.
+- An internal error the Python raised before its judge: here the gate must have no judgement or end with exit 2.
+- Which gates `later` and `witness` judge, the scope of the witness, and the text of `gate-perf`, `gate-mutants` and `gate-oracle`: they come
+  from the record. The layout that `gate-mutants` is written from is compared.
 - `seconds`, `executed_actions`, `cached_actions` and `stderr_tail`.
 - The metadata `baseline`, `package_sha256` and `table`, which the C driver adds after the judge.
 - The driver's metadata of a result that says there was nothing to do (`no-fuzz-targets`, `no-sim-targets`, `not-applicable`).

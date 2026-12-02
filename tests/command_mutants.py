@@ -4,6 +4,7 @@ policy of the command's own form, and what only the command does."""
 import command_approvals as approvals
 import command_baselines as baselines
 import command_checks as checks
+import command_judged
 import differential_mutants as judge
 
 PERF_TABLE = '[module."%s".perf."%s"]\nclass = "O(n)"\n' % (judge.CORE, judge.PERF)
@@ -131,5 +132,5 @@ CASES = {
     "mutants-approved-twice": approved({}, {"reason": "again"}),
     "mutants-order": alone(lambda world: [put_reports(world, judge.UTIL_REPORT, judge.report(label="//z:z"), judge.report()), world.write("modules.toml", MODULES + '[module."//a:a"]\n[module."//zz:z"]\n')]
                            and [mutants(world, "modules.toml", "reports", "--out", world.at("out.json"))]),
-    **of_the_judge(),
+    **command_judged.kept("mutants", of_the_judge()),
 }

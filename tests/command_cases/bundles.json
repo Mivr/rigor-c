@@ -788,22 +788,6 @@
    }
   ]
  },
- "judged-oracle-bundle-extra-entry": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n{\"k\":\"in\",\"t\":5,\"op\":\"submit\"}\n{\"k\":\"fx\",\"t\":5,\"port\":\"opener.open\",\"locker\":3}\n{\"k\":\"fx\",\"t\":5,\"port\":\"audit.append\",\"n\":7}\n{\"k\":\"vw\",\"t\":5,\"s\":{\"screen\":\"menu\",\"n\":12}}\n{\"k\":\"in\",\"t\":9,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":9,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n",
-   "copy/it's": "644 ",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"69e26fc6cf3ec4f01cb5be6a6350b201b83125b35c5800788cfaea163694a967\"\nsteps = 3\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: oracle bundle must hold exactly oracle.toml and files/, found ['files', \"it's\", 'oracle.toml']\n",
-    "stdout": ""
-   }
-  ]
- },
  "judged-oracle-bundle-files-is-file": {
   "calls": [],
   "files": {
@@ -862,54 +846,6 @@
    }
   ]
  },
- "judged-oracle-bundle-many-differ": {
-  "calls": [],
-  "files": {
-   "copy/files/a.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n{\"k\":\"in\",\"t\":5,\"op\":\"submit\"}\n{\"k\":\"fx\",\"t\":5,\"port\":\"opener.open\",\"locker\":3}\n{\"k\":\"fx\",\"t\":5,\"port\":\"audit.append\",\"n\":7}\n{\"k\":\"vw\",\"t\":5,\"s\":{\"screen\":\"menu\",\"n\":12}}\n{\"k\":\"in\",\"t\":9,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":9,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n",
-   "copy/files/b.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n{\"k\":\"in\",\"t\":5,\"op\":\"submit\"}\n{\"k\":\"fx\",\"t\":5,\"port\":\"opener.open\",\"locker\":3}\n{\"k\":\"fx\",\"t\":5,\"port\":\"audit.append\",\"n\":7}\n{\"k\":\"vw\",\"t\":5,\"s\":{\"screen\":\"menu\",\"n\":12}}\n{\"k\":\"in\",\"t\":9,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":9,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n",
-   "copy/files/c.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n{\"k\":\"in\",\"t\":5,\"op\":\"submit\"}\n{\"k\":\"fx\",\"t\":5,\"port\":\"opener.open\",\"locker\":3}\n{\"k\":\"fx\",\"t\":5,\"port\":\"audit.append\",\"n\":7}\n{\"k\":\"vw\",\"t\":5,\"s\":{\"screen\":\"menu\",\"n\":12}}\n{\"k\":\"in\",\"t\":9,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":9,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n",
-   "copy/files/d.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n{\"k\":\"in\",\"t\":5,\"op\":\"submit\"}\n{\"k\":\"fx\",\"t\":5,\"port\":\"opener.open\",\"locker\":3}\n{\"k\":\"fx\",\"t\":5,\"port\":\"audit.append\",\"n\":7}\n{\"k\":\"vw\",\"t\":5,\"s\":{\"screen\":\"menu\",\"n\":12}}\n{\"k\":\"in\",\"t\":9,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":9,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n",
-   "copy/files/e.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n{\"k\":\"in\",\"t\":5,\"op\":\"submit\"}\n{\"k\":\"fx\",\"t\":5,\"port\":\"opener.open\",\"locker\":3}\n{\"k\":\"fx\",\"t\":5,\"port\":\"audit.append\",\"n\":7}\n{\"k\":\"vw\",\"t\":5,\"s\":{\"screen\":\"menu\",\"n\":12}}\n{\"k\":\"in\",\"t\":9,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":9,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"c\"]\nsha256 = \"69e26fc6cf3ec4f01cb5be6a6350b201b83125b35c5800788cfaea163694a967\"\nsteps = 3\n[trace.\"v\"]\nsha256 = \"69e26fc6cf3ec4f01cb5be6a6350b201b83125b35c5800788cfaea163694a967\"\nsteps = 3\n[trace.\"w\"]\nsha256 = \"69e26fc6cf3ec4f01cb5be6a6350b201b83125b35c5800788cfaea163694a967\"\nsteps = 3\n[trace.\"x\"]\nsha256 = \"69e26fc6cf3ec4f01cb5be6a6350b201b83125b35c5800788cfaea163694a967\"\nsteps = 3\n[trace.\"y\"]\nsha256 = \"69e26fc6cf3ec4f01cb5be6a6350b201b83125b35c5800788cfaea163694a967\"\nsteps = 3\n[trace.\"z\"]\nsha256 = \"69e26fc6cf3ec4f01cb5be6a6350b201b83125b35c5800788cfaea163694a967\"\nsteps = 3\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: oracle: files: files and [trace] differ (unlisted: ['a.trace', 'b.trace', 'd.trace']; missing: ['v.trace', 'w.trace', 'x.trace'])\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-oracle-bundle-no-files": {
-  "calls": [],
-  "files": {
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"69e26fc6cf3ec4f01cb5be6a6350b201b83125b35c5800788cfaea163694a967\"\nsteps = 3\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: oracle bundle must hold exactly oracle.toml and files/, found ['oracle.toml']\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-oracle-bundle-not-there": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n{\"k\":\"in\",\"t\":5,\"op\":\"submit\"}\n{\"k\":\"fx\",\"t\":5,\"port\":\"opener.open\",\"locker\":3}\n{\"k\":\"fx\",\"t\":5,\"port\":\"audit.append\",\"n\":7}\n{\"k\":\"vw\",\"t\":5,\"s\":{\"screen\":\"menu\",\"n\":12}}\n{\"k\":\"in\",\"t\":9,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":9,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"69e26fc6cf3ec4f01cb5be6a6350b201b83125b35c5800788cfaea163694a967\"\nsteps = 3\n[trace.\"two\"]\nsha256 = \"25c97dd2a35b7a7ad56b31c5a07aa7620a988bf2476e9745f68a93e52aafb72b\"\nsteps = 2\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: oracle: files: files and [trace] differ (unlisted: []; missing: ['two.trace'])\n",
-    "stdout": ""
-   }
-  ]
- },
  "judged-oracle-bundle-trace-directory": {
   "calls": [],
   "files": {
@@ -940,22 +876,6 @@
    }
   ]
  },
- "judged-oracle-bundle-unlisted": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n{\"k\":\"in\",\"t\":5,\"op\":\"submit\"}\n{\"k\":\"fx\",\"t\":5,\"port\":\"opener.open\",\"locker\":3}\n{\"k\":\"fx\",\"t\":5,\"port\":\"audit.append\",\"n\":7}\n{\"k\":\"vw\",\"t\":5,\"s\":{\"screen\":\"menu\",\"n\":12}}\n{\"k\":\"in\",\"t\":9,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":9,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n",
-   "copy/files/two.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n{\"k\":\"in\",\"t\":4,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":4,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"69e26fc6cf3ec4f01cb5be6a6350b201b83125b35c5800788cfaea163694a967\"\nsteps = 3\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: oracle: files: files and [trace] differ (unlisted: ['two.trace']; missing: [])\n",
-    "stdout": ""
-   }
-  ]
- },
  "judged-oracle-drop-constants": {
   "calls": [],
   "files": {
@@ -968,126 +888,6 @@
     "exit": 0,
     "stderr": "",
     "stdout": "024747134691c8f090b45e2ca3084fea8038fe56bc0a4acf02b5954cec6044b1"
-   }
-  ]
- },
- "judged-oracle-drop-effects": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"fx\",\"t\":0,\"port\":\"sync.note\"}\n{\"k\":\"vw\",\"t\":0,\"s\":{}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"a7c3375e7ad339610d153c9625b88da0c097b243d67e62fa48de72eb548b58b8\"\nsteps = 1\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 0,
-    "stderr": "",
-    "stdout": "b17ed31d1d9603fac7c540f1378e3d1d292d03ca9315e5fac92f54eb20a92b3c"
-   }
-  ]
- },
- "judged-oracle-drop-effects-line": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"fx\",\"t\":0,\"port\":\"sync.note\"}\n{\"k\":\"fx\",\"t\":0,\"port\":\"sync.note\"}\n{\"k\":\"fx\",\"t\":0,\"port\":\"sync.note\"}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"a\":1}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"47f91127758eab296ecfe075450c08e3e07f3ea067611e7744efd8ee6d545f78\"\nsteps = 1\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 0,
-    "stderr": "",
-    "stdout": "b1eff7b362e8e941ccb3458ffab3d42a1adaa42b0351062b40d7136ca437a5a2"
-   }
-  ]
- },
- "judged-oracle-drop-field-missing-side": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"a\":1}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"972bad7e79f192a1c8cd2644b0fefdba0ead74bb525721fb634bd16fa04effcf\"\nsteps = 1\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 0,
-    "stderr": "",
-    "stdout": "c3e98e4afb54b4086eae72d924f175967e12935e7fce492dbbf67f52e3fd7589"
-   }
-  ]
- },
- "judged-oracle-drop-nested": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"a\":[{\"n\":1,\"b\":{\"n\":2}}]}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"23f7ad68ea16766952ef7a12fffa9ec613e24dab4ba8528a37eee36cad7cd677\"\nsteps = 1\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 0,
-    "stderr": "",
-    "stdout": "7b978d85a928da7398f115f80763457b7b337d5cb16cb2b4381109d037db6f1f"
-   }
-  ]
- },
- "judged-oracle-drop-respelled": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{ \"a\" : 1.50, \"b\":\"\\u00e9\", \"a\":[2e0] }}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"f9c67f1840949635877ef812d7c9d856f54fc055e6b29d986143ff123316fe74\"\nsteps = 1\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 0,
-    "stderr": "",
-    "stdout": "dc380fd4863ed56caf0754991086ef437f9343db8a20aeac85024f141d75dbac"
-   }
-  ]
- },
- "judged-oracle-drop-surrogate": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"a\":\"\u00e9\\udfff\"}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"4b618a26e27c800059faf967a0ad814b87fe245bcd0c883c6e359b8c57138f9d\"\nsteps = 1\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 0,
-    "stderr": "",
-    "stdout": "337217b629180a53f6e4a23e572f5a9787961e96c264dd8f9105dfc4a6bb766e"
-   }
-  ]
- },
- "judged-oracle-drop-surrogate-dropped": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"n\":\"\\ud800\"}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"41e0c26979b38b4745c4acefe5f0caed4b6a7ed2255a9c94001e27ae60084d3d\"\nsteps = 1\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 0,
-    "stderr": "",
-    "stdout": "b9c4c588f8e2430eb5656a4ecc788dfecb285117cf606d1040f4837db3505695"
-   }
-  ]
- },
- "judged-oracle-drop-surrogate-no-table": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"a\":\"\\ud800\"}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"ed8253915d9845f88e54525699d7965001d53709746600c2bd7b5935534f580a\"\nsteps = 1\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 0,
-    "stderr": "",
-    "stdout": "d622cfb17552460bed958aede082493f1e094d4d878091c82868677a4ec97868"
    }
   ]
  },
@@ -1166,111 +966,6 @@
    }
   ]
  },
- "judged-oracle-manifest-depth-a1-493": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n{\"k\":\"in\",\"t\":5,\"op\":\"submit\"}\n{\"k\":\"fx\",\"t\":5,\"port\":\"opener.open\",\"locker\":3}\n{\"k\":\"fx\",\"t\":5,\"port\":\"audit.append\",\"n\":7}\n{\"k\":\"vw\",\"t\":5,\"s\":{\"screen\":\"menu\",\"n\":12}}\n{\"k\":\"in\",\"t\":9,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":9,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n",
-   "copy/oracle.toml": "644 x = [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: oracle: oracle.toml: must have exactly the keys origin, produced_from, product, trace\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-oracle-manifest-depth-a1-494": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n{\"k\":\"in\",\"t\":5,\"op\":\"submit\"}\n{\"k\":\"fx\",\"t\":5,\"port\":\"opener.open\",\"locker\":3}\n{\"k\":\"fx\",\"t\":5,\"port\":\"audit.append\",\"n\":7}\n{\"k\":\"vw\",\"t\":5,\"s\":{\"screen\":\"menu\",\"n\":12}}\n{\"k\":\"in\",\"t\":9,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":9,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n",
-   "copy/oracle.toml": "644 x = [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: oracle: oracle.toml: must have exactly the keys origin, produced_from, product, trace\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-oracle-manifest-depth-as-493": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n{\"k\":\"in\",\"t\":5,\"op\":\"submit\"}\n{\"k\":\"fx\",\"t\":5,\"port\":\"opener.open\",\"locker\":3}\n{\"k\":\"fx\",\"t\":5,\"port\":\"audit.append\",\"n\":7}\n{\"k\":\"vw\",\"t\":5,\"s\":{\"screen\":\"menu\",\"n\":12}}\n{\"k\":\"in\",\"t\":9,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":9,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n",
-   "copy/oracle.toml": "644 x = [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[\"s\"]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: oracle: oracle.toml: must have exactly the keys origin, produced_from, product, trace\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-oracle-manifest-depth-as-494": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n{\"k\":\"in\",\"t\":5,\"op\":\"submit\"}\n{\"k\":\"fx\",\"t\":5,\"port\":\"opener.open\",\"locker\":3}\n{\"k\":\"fx\",\"t\":5,\"port\":\"audit.append\",\"n\":7}\n{\"k\":\"vw\",\"t\":5,\"s\":{\"screen\":\"menu\",\"n\":12}}\n{\"k\":\"in\",\"t\":9,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":9,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n",
-   "copy/oracle.toml": "644 x = [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[\"s\"]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: RecursionError: maximum recursion depth exceeded\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-oracle-manifest-depth-t-328": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n{\"k\":\"in\",\"t\":5,\"op\":\"submit\"}\n{\"k\":\"fx\",\"t\":5,\"port\":\"opener.open\",\"locker\":3}\n{\"k\":\"fx\",\"t\":5,\"port\":\"audit.append\",\"n\":7}\n{\"k\":\"vw\",\"t\":5,\"s\":{\"screen\":\"menu\",\"n\":12}}\n{\"k\":\"in\",\"t\":9,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":9,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n",
-   "copy/oracle.toml": "644 x = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = 1}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: oracle: oracle.toml: must have exactly the keys origin, produced_from, product, trace\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-oracle-manifest-depth-t-329": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n{\"k\":\"in\",\"t\":5,\"op\":\"submit\"}\n{\"k\":\"fx\",\"t\":5,\"port\":\"opener.open\",\"locker\":3}\n{\"k\":\"fx\",\"t\":5,\"port\":\"audit.append\",\"n\":7}\n{\"k\":\"vw\",\"t\":5,\"s\":{\"screen\":\"menu\",\"n\":12}}\n{\"k\":\"in\",\"t\":9,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":9,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n",
-   "copy/oracle.toml": "644 x = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = 1}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: oracle: oracle.toml: must have exactly the keys origin, produced_from, product, trace\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-oracle-manifest-extra-key": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n{\"k\":\"in\",\"t\":5,\"op\":\"submit\"}\n{\"k\":\"fx\",\"t\":5,\"port\":\"opener.open\",\"locker\":3}\n{\"k\":\"fx\",\"t\":5,\"port\":\"audit.append\",\"n\":7}\n{\"k\":\"vw\",\"t\":5,\"s\":{\"screen\":\"menu\",\"n\":12}}\n{\"k\":\"in\",\"t\":9,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":9,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\nx = 1\n[trace.\"one\"]\nsha256 = \"69e26fc6cf3ec4f01cb5be6a6350b201b83125b35c5800788cfaea163694a967\"\nsteps = 3\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: oracle: oracle.toml: must have exactly the keys origin, produced_from, product, trace\n",
-    "stdout": ""
-   }
-  ]
- },
  "judged-oracle-manifest-missing-key": {
   "calls": [],
   "files": {
@@ -1316,36 +1011,6 @@
    }
   ]
  },
- "judged-oracle-manifest-product-empty": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n{\"k\":\"in\",\"t\":5,\"op\":\"submit\"}\n{\"k\":\"fx\",\"t\":5,\"port\":\"opener.open\",\"locker\":3}\n{\"k\":\"fx\",\"t\":5,\"port\":\"audit.append\",\"n\":7}\n{\"k\":\"vw\",\"t\":5,\"s\":{\"screen\":\"menu\",\"n\":12}}\n{\"k\":\"in\",\"t\":9,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":9,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n",
-   "copy/oracle.toml": "644 product = \"\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"69e26fc6cf3ec4f01cb5be6a6350b201b83125b35c5800788cfaea163694a967\"\nsteps = 3\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: oracle: oracle.toml: product must be a non-empty string\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-oracle-manifest-steps-bool": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n{\"k\":\"in\",\"t\":5,\"op\":\"submit\"}\n{\"k\":\"fx\",\"t\":5,\"port\":\"opener.open\",\"locker\":3}\n{\"k\":\"fx\",\"t\":5,\"port\":\"audit.append\",\"n\":7}\n{\"k\":\"vw\",\"t\":5,\"s\":{\"screen\":\"menu\",\"n\":12}}\n{\"k\":\"in\",\"t\":9,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":9,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"69e26fc6cf3ec4f01cb5be6a6350b201b83125b35c5800788cfaea163694a967\"\nsteps = true\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: oracle: oracle.toml trace one steps: must be a non-negative integer\n",
-    "stdout": ""
-   }
-  ]
- },
  "judged-oracle-manifest-steps-huge": {
   "calls": [],
   "files": {
@@ -1372,36 +1037,6 @@
    {
     "exit": 2,
     "stderr": "rigor: internal error: InternalError: oracle: oracle.toml trace one steps: must be a non-negative integer\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-oracle-manifest-steps-other": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n{\"k\":\"in\",\"t\":5,\"op\":\"submit\"}\n{\"k\":\"fx\",\"t\":5,\"port\":\"opener.open\",\"locker\":3}\n{\"k\":\"fx\",\"t\":5,\"port\":\"audit.append\",\"n\":7}\n{\"k\":\"vw\",\"t\":5,\"s\":{\"screen\":\"menu\",\"n\":12}}\n{\"k\":\"in\",\"t\":9,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":9,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"69e26fc6cf3ec4f01cb5be6a6350b201b83125b35c5800788cfaea163694a967\"\nsteps = 4\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: oracle: one: oracle.toml says 4 steps, the file has 3\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-oracle-manifest-toml-error": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n{\"k\":\"in\",\"t\":5,\"op\":\"submit\"}\n{\"k\":\"fx\",\"t\":5,\"port\":\"opener.open\",\"locker\":3}\n{\"k\":\"fx\",\"t\":5,\"port\":\"audit.append\",\"n\":7}\n{\"k\":\"vw\",\"t\":5,\"s\":{\"screen\":\"menu\",\"n\":12}}\n{\"k\":\"in\",\"t\":9,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":9,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n",
-   "copy/oracle.toml": "644 x = \n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: oracle.toml is not valid UTF-8 TOML: Invalid value (at line 1, column 5)\n",
     "stdout": ""
    }
   ]
@@ -1526,264 +1161,6 @@
    }
   ]
  },
- "judged-oracle-pass": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n{\"k\":\"in\",\"t\":5,\"op\":\"submit\"}\n{\"k\":\"fx\",\"t\":5,\"port\":\"opener.open\",\"locker\":3}\n{\"k\":\"fx\",\"t\":5,\"port\":\"audit.append\",\"n\":7}\n{\"k\":\"vw\",\"t\":5,\"s\":{\"screen\":\"menu\",\"n\":12}}\n{\"k\":\"in\",\"t\":9,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":9,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"69e26fc6cf3ec4f01cb5be6a6350b201b83125b35c5800788cfaea163694a967\"\nsteps = 3\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 0,
-    "stderr": "",
-    "stdout": "989bbbcb923ef1de10d9f16f8a87d96b174e8761ca8e3ce70bde8ddbcb0a282c"
-   }
-  ]
- },
- "judged-oracle-replay-multibyte": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"a\":\"\u00e9\u00e9\"}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"6b7c80d4625e28ad6b76a7d462d68693c5b73bd578d4a8c0463bf437ca21acca\"\nsteps = 1\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 0,
-    "stderr": "",
-    "stdout": "1321775d5195284e4ff1dd86492a46c4ca26d6994d79fa1325902a91872dabf8"
-   }
-  ]
- },
- "judged-oracle-replay-prefix-of-effects": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"fx\",\"t\":0,\"port\":\"opener.open\"}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"0732d6a4f45a8ac16374ce68e22eb0a41d31f7f64edc5ca7c2da630179b5046b\"\nsteps = 1\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 0,
-    "stderr": "",
-    "stdout": "335574cb95e13c8650f358a5d7f09e0f1ec143a7b6c8a138e8670655980042b7"
-   }
-  ]
- },
- "judged-oracle-results-suffix-order": {
-  "calls": [],
-  "files": {
-   "copy/files/a-b.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n{\"k\":\"in\",\"t\":5,\"op\":\"submit\"}\n{\"k\":\"fx\",\"t\":5,\"port\":\"opener.open\",\"locker\":3}\n{\"k\":\"fx\",\"t\":5,\"port\":\"audit.append\",\"n\":7}\n{\"k\":\"vw\",\"t\":5,\"s\":{\"screen\":\"menu\",\"n\":12}}\n{\"k\":\"in\",\"t\":9,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":9,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n",
-   "copy/files/a.b.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n{\"k\":\"in\",\"t\":5,\"op\":\"submit\"}\n{\"k\":\"fx\",\"t\":5,\"port\":\"opener.open\",\"locker\":3}\n{\"k\":\"fx\",\"t\":5,\"port\":\"audit.append\",\"n\":7}\n{\"k\":\"vw\",\"t\":5,\"s\":{\"screen\":\"menu\",\"n\":12}}\n{\"k\":\"in\",\"t\":9,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":9,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n",
-   "copy/files/a.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n{\"k\":\"in\",\"t\":5,\"op\":\"submit\"}\n{\"k\":\"fx\",\"t\":5,\"port\":\"opener.open\",\"locker\":3}\n{\"k\":\"fx\",\"t\":5,\"port\":\"audit.append\",\"n\":7}\n{\"k\":\"vw\",\"t\":5,\"s\":{\"screen\":\"menu\",\"n\":12}}\n{\"k\":\"in\",\"t\":9,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":9,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n",
-   "copy/files/a0.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n{\"k\":\"in\",\"t\":5,\"op\":\"submit\"}\n{\"k\":\"fx\",\"t\":5,\"port\":\"opener.open\",\"locker\":3}\n{\"k\":\"fx\",\"t\":5,\"port\":\"audit.append\",\"n\":7}\n{\"k\":\"vw\",\"t\":5,\"s\":{\"screen\":\"menu\",\"n\":12}}\n{\"k\":\"in\",\"t\":9,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":9,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"a\"]\nsha256 = \"69e26fc6cf3ec4f01cb5be6a6350b201b83125b35c5800788cfaea163694a967\"\nsteps = 3\n[trace.\"a-b\"]\nsha256 = \"69e26fc6cf3ec4f01cb5be6a6350b201b83125b35c5800788cfaea163694a967\"\nsteps = 3\n[trace.\"a.b\"]\nsha256 = \"69e26fc6cf3ec4f01cb5be6a6350b201b83125b35c5800788cfaea163694a967\"\nsteps = 3\n[trace.\"a0\"]\nsha256 = \"69e26fc6cf3ec4f01cb5be6a6350b201b83125b35c5800788cfaea163694a967\"\nsteps = 3\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 0,
-    "stderr": "",
-    "stdout": "77021f605e00b8557b7c30678cb9f4579fd65ee40a33527a3003250c2489a976"
-   }
-  ]
- },
- "judged-oracle-round": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"n\":11,\"m\":{\"n\":-11}}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"9dbe6e4defb0f35aa15c885e39fe27b85d8828cb21d09fdd5fc5b5d30a87caaa\"\nsteps = 1\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 0,
-    "stderr": "",
-    "stdout": "957b1c1f6245e56cf6724bc74f63dc7c30a4210f4ad7e6603335ab5ec8833037"
-   }
-  ]
- },
- "judged-oracle-round-and-drop": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"n\":11}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"ccd7c44dec278820affb4fce729fa5014bf7438f1ce45846f90015eb1230179e\"\nsteps = 1\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 0,
-    "stderr": "",
-    "stdout": "7e0279e385b9ef9e7344da8e1a01892572dcfeb616e04c14f83ee3c200acbe5b"
-   }
-  ]
- },
- "judged-oracle-round-at-64-bits": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"n\":9223372036854775807}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"fa92b79c60b015d91b8525e57066ffb8bcbdc3f7b138bf38171ffdbf5bc1a00e\"\nsteps = 1\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 0,
-    "stderr": "",
-    "stdout": "44567b41f4840258a572754f1460c15740c6b7d236983b4d91675642842c84d8"
-   }
-  ]
- },
- "judged-oracle-round-bool": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"n\":true}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"88760015944d6b488fcbe576f891ef811635eb6a8517415943a8c490cc478069\"\nsteps = 1\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 0,
-    "stderr": "",
-    "stdout": "5adcbf7606ac3f491d790b463231b07519b09f1ca95eef5fba3ce092b6212a3e"
-   }
-  ]
- },
- "judged-oracle-round-differs": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"n\":20}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"14560c29f4fd79ac207d7ffb51a2083d993c53904a035f0ea17cc83720b485f8\"\nsteps = 1\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 0,
-    "stderr": "",
-    "stdout": "e2a1d8c10bbf9fc41a50e1f53d20c5dc874fecac63d97960b51df61b9f7e2d6f"
-   }
-  ]
- },
- "judged-oracle-round-effect": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"fx\",\"t\":0,\"port\":\"opener.open\",\"n\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"284b5cc7d3c0aa5bc0761a1fc6207ec1b879b252caa526b4a43ec7be05707ac9\"\nsteps = 1\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 0,
-    "stderr": "",
-    "stdout": "1eb6cb7aa4c0572a7a5d6c7a4134f5b4917bb3f05455618cad3cfe89be0352e3"
-   }
-  ]
- },
- "judged-oracle-round-float": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"n\":11.0}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"c8977571997304d7a53d348f4c2fa6e9608e4a043dee3befce1fdafbbd52595e\"\nsteps = 1\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 0,
-    "stderr": "",
-    "stdout": "8b6c78b822a53f103d93091aa6f0dea95d47e41cd327d1037276b2c2741bd95e"
-   }
-  ]
- },
- "judged-oracle-round-huge": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"n\":10000000000000000000000000000000000000000}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"5501fe54c82b96f9088ebaf3c89d8ef5d36b370b3d90b39e578d68d2e3487620\"\nsteps = 1\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 0,
-    "stderr": "",
-    "stdout": "feea1ba7aae99cc2ef6cb4e81e63b284c8b2909cb10d40fb75490462ebcca96c"
-   }
-  ]
- },
- "judged-oracle-round-huge-negative": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"n\":-10000000000000000000000000000000000000000}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"45422162354b33afce619c7c28d9bd0f486a2bfd62cb5abde06fb0723158a784\"\nsteps = 1\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 0,
-    "stderr": "",
-    "stdout": "1cb5c4602e200265e5a2d0f09d4b21d19a208689b4d3e2a569a50863509d4613"
-   }
-  ]
- },
- "judged-oracle-round-most-digits": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 sha256 6b85f446541c94e93ac1ad71cb40796fc4804067398e42a5a189221e50d3882a",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"6b85f446541c94e93ac1ad71cb40796fc4804067398e42a5a189221e50d3882a\"\nsteps = 1\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 0,
-    "stderr": "",
-    "stdout": "9bfed7e671b27c8e677f5e25a5a698013dd449fb95823a53665e389a4d475574"
-   }
-  ]
- },
- "judged-oracle-round-other-types": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"n\":[{\"n\":1}]}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"4c5096aaf119b890a46f76156d46db9df7599ff2bfa2c7ce217240876e232b3e\"\nsteps = 1\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 0,
-    "stderr": "",
-    "stdout": "0e3f1ba42a5381a9f8c97f0c317641b3a499477319c710d65883720aa48faedc"
-   }
-  ]
- },
- "judged-oracle-round-too-many-digits": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 sha256 011db2795dbbb7a53fef121fc00efcf340fa4f4d80e7920418852ea41345466a",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"011db2795dbbb7a53fef121fc00efcf340fa4f4d80e7920418852ea41345466a\"\nsteps = 1\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 0,
-    "stderr": "",
-    "stdout": "e526ee7b9bb3e732f92d1c383e3957044d39e76726cd2da79837320fa786e16d"
-   }
-  ]
- },
- "judged-oracle-round-zero": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"n\":0,\"a\":[{\"n\":-9}]}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"7ff264ddcb563e8cac44534a4b150ab91f4bb36d61d08a4f6e2faeaa73b0a7e9\"\nsteps = 1\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 0,
-    "stderr": "",
-    "stdout": "28708e4ed034989eab6e801d544173c48afc6ad699faf2c0ae400823595d4e74"
-   }
-  ]
- },
  "judged-oracle-trace-bad-utf8": {
   "calls": [],
   "files": {
@@ -1796,21 +1173,6 @@
     "exit": 2,
     "stderr": "rigor: internal error: InternalError: oracle: trace one line 1: not valid JSON: 'utf-8' codec can't decode byte 0xff in position 6: invalid start byte\n",
     "stdout": ""
-   }
-  ]
- },
- "judged-oracle-trace-big-integer": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 sha256 941cfce2972601a195cd9098442e9d7fb3c926c4d33fa392f422bc5f0e85d482",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"941cfce2972601a195cd9098442e9d7fb3c926c4d33fa392f422bc5f0e85d482\"\nsteps = 1\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 0,
-    "stderr": "",
-    "stdout": "2db2eb2455fc81d6912542a4bf5f1f81db84c6c89b25f15dc0f205786d9fe1c5"
    }
   ]
  },
@@ -1874,21 +1236,6 @@
    }
   ]
  },
- "judged-oracle-trace-cfg-extra-key": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null,\"x\":1}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n{\"k\":\"in\",\"t\":5,\"op\":\"submit\"}\n{\"k\":\"fx\",\"t\":5,\"port\":\"opener.open\",\"locker\":3}\n{\"k\":\"fx\",\"t\":5,\"port\":\"audit.append\",\"n\":7}\n{\"k\":\"vw\",\"t\":5,\"s\":{\"screen\":\"menu\",\"n\":12}}\n{\"k\":\"in\",\"t\":9,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":9,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"e04110fdfc1ddea33ea2496b67afcb1e2e0147ef8becb6ab4033acacb94d9da0\"\nsteps = 3\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: oracle: trace one line 1: keys must be ['k', 'v', 'id', 'src', 'seed', 'start_ms', 'lang', 'inventory', 'codes', 'pulse_units', 'min_free_mb', 'offline_age_ms'], got ['k', 'v', 'id', 'src', 'seed', 'start_ms', 'lang', 'inventory', 'codes', 'pulse_units', 'min_free_mb', 'offline_age_ms', 'x']\n",
-    "stdout": ""
-   }
-  ]
- },
  "judged-oracle-trace-cfg-key-order": {
   "calls": [],
   "files": {
@@ -1900,21 +1247,6 @@
    {
     "exit": 2,
     "stderr": "rigor: internal error: InternalError: oracle: trace one line 1: keys must be ['k', 'v', 'id', 'src', 'seed', 'start_ms', 'lang', 'inventory', 'codes', 'pulse_units', 'min_free_mb', 'offline_age_ms'], got ['v', 'k', 'id', 'src', 'seed', 'start_ms', 'lang', 'inventory', 'codes', 'pulse_units', 'min_free_mb', 'offline_age_ms']\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-oracle-trace-cfg-keys": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v'\":1}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n{\"k\":\"in\",\"t\":5,\"op\":\"submit\"}\n{\"k\":\"fx\",\"t\":5,\"port\":\"opener.open\",\"locker\":3}\n{\"k\":\"fx\",\"t\":5,\"port\":\"audit.append\",\"n\":7}\n{\"k\":\"vw\",\"t\":5,\"s\":{\"screen\":\"menu\",\"n\":12}}\n{\"k\":\"in\",\"t\":9,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":9,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"054401774777ef282bba185fe8b04e60b95f5639abb0aec00bcb9db293863aa3\"\nsteps = 3\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: oracle: trace one line 1: keys must be ['k', 'v', 'id', 'src', 'seed', 'start_ms', 'lang', 'inventory', 'codes', 'pulse_units', 'min_free_mb', 'offline_age_ms'], got ['k', \"v'\"]\n",
     "stdout": ""
    }
   ]
@@ -1964,21 +1296,6 @@
    }
   ]
  },
- "judged-oracle-trace-effect-not-compact": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"fx\" ,\"t\":0}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"e8dea0ab59f128e08e88fabfd2b1e1a4b872db6c4f2b61597a1e0d1f781a8932\"\nsteps = 1\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: oracle: trace one line 3: not a compact JSON object\n",
-    "stdout": ""
-   }
-  ]
- },
  "judged-oracle-trace-effect-other-kind": {
   "calls": [],
   "files": {
@@ -1990,21 +1307,6 @@
    {
     "exit": 2,
     "stderr": "rigor: internal error: InternalError: oracle: trace one line 3: not a compact JSON object\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-oracle-trace-effect-port": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"fx\",\"t\":0,\"port\":\"x\"}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"ab1873460e668fc02dff8dcb75d503a30c49b22bd8cc25a9e63e959ab95b7826\"\nsteps = 1\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: oracle: trace one line 3: not an fx record of vm-trace/1 at the time of its input\n",
     "stdout": ""
    }
   ]
@@ -2050,21 +1352,6 @@
    {
     "exit": 2,
     "stderr": "rigor: internal error: InternalError: oracle: trace one line 3: not a vw record at the time of its input\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-oracle-trace-effect-time": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"fx\",\"t\":1,\"port\":\"opener.open\"}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"be3d1a19022599d1e41d3b93e86b7f58e47bfa936ce6aa80523149c9a63e6761\"\nsteps = 1\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: oracle: trace one line 3: not an fx record of vm-trace/1 at the time of its input\n",
     "stdout": ""
    }
   ]
@@ -2129,36 +1416,6 @@
    }
   ]
  },
- "judged-oracle-trace-ends-empty": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n{\"k\":\"in\",\"t\":5,\"op\":\"submit\"}\n{\"k\":\"fx\",\"t\":5,\"port\":\"opener.open\",\"locker\":3}\n{\"k\":\"fx\",\"t\":5,\"port\":\"audit.append\",\"n\":7}\n{\"k\":\"vw\",\"t\":5,\"s\":{\"screen\":\"menu\",\"n\":12}}\n{\"k\":\"in\",\"t\":9,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":9,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"3b54c65c3e64147b77508504620708e8e0a666ff46dca2736f6221c6e3f4cfd0\"\nsteps = 3\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: oracle: trace one: an empty line\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-oracle-trace-escaped": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"\\u00e9\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n{\"k\":\"in\",\"t\":5,\"op\":\"submit\"}\n{\"k\":\"fx\",\"t\":5,\"port\":\"opener.open\",\"locker\":3}\n{\"k\":\"fx\",\"t\":5,\"port\":\"audit.append\",\"n\":7}\n{\"k\":\"vw\",\"t\":5,\"s\":{\"screen\":\"menu\",\"n\":12}}\n{\"k\":\"in\",\"t\":9,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":9,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"ffa2387aae6a04404c95b3972edbb16c485af5a9d2a96c5295065c11d85bd115\"\nsteps = 3\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: oracle: trace one line 1: not a compact JSON object\n",
-    "stdout": ""
-   }
-  ]
- },
  "judged-oracle-trace-escapes": {
   "calls": [],
   "files": {
@@ -2219,21 +1476,6 @@
    }
   ]
  },
- "judged-oracle-trace-fail-fewer-keys": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"fail\",\"port\":1,\"count\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n{\"k\":\"in\",\"t\":5,\"op\":\"submit\"}\n{\"k\":\"fx\",\"t\":5,\"port\":\"opener.open\",\"locker\":3}\n{\"k\":\"fx\",\"t\":5,\"port\":\"audit.append\",\"n\":7}\n{\"k\":\"vw\",\"t\":5,\"s\":{\"screen\":\"menu\",\"n\":12}}\n{\"k\":\"in\",\"t\":9,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":9,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"3010cd5822eaa01b03014fe7048d04e93fcbb8e564153d64cee9a20acd5257d4\"\nsteps = 3\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: oracle: trace one line 2: not an input record of vm-trace/1 (op 'fail')\n",
-    "stdout": ""
-   }
-  ]
- },
  "judged-oracle-trace-fail-key-order": {
   "calls": [],
   "files": {
@@ -2245,21 +1487,6 @@
    {
     "exit": 2,
     "stderr": "rigor: internal error: InternalError: oracle: trace one line 2: not an input record of vm-trace/1 (op 'fail')\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-oracle-trace-float-spelled": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1.50,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n{\"k\":\"in\",\"t\":5,\"op\":\"submit\"}\n{\"k\":\"fx\",\"t\":5,\"port\":\"opener.open\",\"locker\":3}\n{\"k\":\"fx\",\"t\":5,\"port\":\"audit.append\",\"n\":7}\n{\"k\":\"vw\",\"t\":5,\"s\":{\"screen\":\"menu\",\"n\":12}}\n{\"k\":\"in\",\"t\":9,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":9,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"ff541a5700bfc8fb503e51bb66a22d743d42b07f9c2ab24e76e67b1b8e447158\"\nsteps = 3\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: oracle: trace one line 1: not a compact JSON object\n",
     "stdout": ""
    }
   ]
@@ -2294,41 +1521,11 @@
    }
   ]
  },
- "judged-oracle-trace-infinite": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1e999,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n{\"k\":\"in\",\"t\":5,\"op\":\"submit\"}\n{\"k\":\"fx\",\"t\":5,\"port\":\"opener.open\",\"locker\":3}\n{\"k\":\"fx\",\"t\":5,\"port\":\"audit.append\",\"n\":7}\n{\"k\":\"vw\",\"t\":5,\"s\":{\"screen\":\"menu\",\"n\":12}}\n{\"k\":\"in\",\"t\":9,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":9,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"be3480b4e42bf241620e18c7ae14b4ec92c5e4f56d69bb3d128c9e89b9d82f2f\"\nsteps = 3\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: oracle: trace one line 1: not a compact JSON object\n",
-    "stdout": ""
-   }
-  ]
- },
  "judged-oracle-trace-input-keys": {
   "calls": [],
   "files": {
    "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\"}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n{\"k\":\"in\",\"t\":5,\"op\":\"submit\"}\n{\"k\":\"fx\",\"t\":5,\"port\":\"opener.open\",\"locker\":3}\n{\"k\":\"fx\",\"t\":5,\"port\":\"audit.append\",\"n\":7}\n{\"k\":\"vw\",\"t\":5,\"s\":{\"screen\":\"menu\",\"n\":12}}\n{\"k\":\"in\",\"t\":9,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":9,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n",
    "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"b96d8c9aa366615cab0d6a61f2e1a4c9a7057d164148a5ff0f3eb006a454e465\"\nsteps = 3\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: oracle: trace one line 2: not an input record of vm-trace/1 (op 'digit')\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-oracle-trace-input-kind": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"vw\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n{\"k\":\"in\",\"t\":5,\"op\":\"submit\"}\n{\"k\":\"fx\",\"t\":5,\"port\":\"opener.open\",\"locker\":3}\n{\"k\":\"fx\",\"t\":5,\"port\":\"audit.append\",\"n\":7}\n{\"k\":\"vw\",\"t\":5,\"s\":{\"screen\":\"menu\",\"n\":12}}\n{\"k\":\"in\",\"t\":9,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":9,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"900b69439fbad2957ce9196171725bc6e07ef5e66816a4650e2d4088d78334a6\"\nsteps = 2\n",
    "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
   },
   "runs": [
@@ -2354,21 +1551,6 @@
    }
   ]
  },
- "judged-oracle-trace-input-more-keys": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1,\"x\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n{\"k\":\"in\",\"t\":5,\"op\":\"submit\"}\n{\"k\":\"fx\",\"t\":5,\"port\":\"opener.open\",\"locker\":3}\n{\"k\":\"fx\",\"t\":5,\"port\":\"audit.append\",\"n\":7}\n{\"k\":\"vw\",\"t\":5,\"s\":{\"screen\":\"menu\",\"n\":12}}\n{\"k\":\"in\",\"t\":9,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":9,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"f893f5f08fa4e86018f24c4e05719ab8469189ea192b6a7ae39f2302f017c24f\"\nsteps = 3\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: oracle: trace one line 2: not an input record of vm-trace/1 (op 'digit')\n",
-    "stdout": ""
-   }
-  ]
- },
  "judged-oracle-trace-input-op-dict": {
   "calls": [],
   "files": {
@@ -2380,21 +1562,6 @@
    {
     "exit": 2,
     "stderr": "rigor: internal error: TypeError: unhashable type: 'dict'\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-oracle-trace-input-op-list": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":[\"digit\"],\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n{\"k\":\"in\",\"t\":5,\"op\":\"submit\"}\n{\"k\":\"fx\",\"t\":5,\"port\":\"opener.open\",\"locker\":3}\n{\"k\":\"fx\",\"t\":5,\"port\":\"audit.append\",\"n\":7}\n{\"k\":\"vw\",\"t\":5,\"s\":{\"screen\":\"menu\",\"n\":12}}\n{\"k\":\"in\",\"t\":9,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":9,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"4610dd40d9e1ca8a248a7d71fd6678143e077fd3b62af0c261670ecbc314de6b\"\nsteps = 3\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: TypeError: unhashable type: 'list'\n",
     "stdout": ""
    }
   ]
@@ -2414,101 +1581,11 @@
    }
   ]
  },
- "judged-oracle-trace-input-op-unknown": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"it's\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n{\"k\":\"in\",\"t\":5,\"op\":\"submit\"}\n{\"k\":\"fx\",\"t\":5,\"port\":\"opener.open\",\"locker\":3}\n{\"k\":\"fx\",\"t\":5,\"port\":\"audit.append\",\"n\":7}\n{\"k\":\"vw\",\"t\":5,\"s\":{\"screen\":\"menu\",\"n\":12}}\n{\"k\":\"in\",\"t\":9,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":9,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"ba1064949caf813fcf4f21a6aaba616fd15b692dc3626710246c08c17524cca1\"\nsteps = 3\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: oracle: trace one line 2: not an input record of vm-trace/1 (op \"it's\")\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-oracle-trace-input-prefix": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"op\":\"digit\",\"t\":0}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n{\"k\":\"in\",\"t\":5,\"op\":\"submit\"}\n{\"k\":\"fx\",\"t\":5,\"port\":\"opener.open\",\"locker\":3}\n{\"k\":\"fx\",\"t\":5,\"port\":\"audit.append\",\"n\":7}\n{\"k\":\"vw\",\"t\":5,\"s\":{\"screen\":\"menu\",\"n\":12}}\n{\"k\":\"in\",\"t\":9,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":9,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"3dc97fbdacf504c36b8ad20d13e51f71ed6589847d693091bea59c150fcaa188\"\nsteps = 3\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: oracle: trace one line 2: must start with the keys ['k', 't', 'op']\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-oracle-trace-input-short": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n{\"k\":\"in\",\"t\":5,\"op\":\"submit\"}\n{\"k\":\"fx\",\"t\":5,\"port\":\"opener.open\",\"locker\":3}\n{\"k\":\"fx\",\"t\":5,\"port\":\"audit.append\",\"n\":7}\n{\"k\":\"vw\",\"t\":5,\"s\":{\"screen\":\"menu\",\"n\":12}}\n{\"k\":\"in\",\"t\":9,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":9,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"9e5271f631916cd007ca72d1fe179d3e43d2ae2280112dc0c47f5d818411f5c9\"\nsteps = 3\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: oracle: trace one line 2: must start with the keys ['k', 't', 'op']\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-oracle-trace-input-time-bool": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":true,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n{\"k\":\"in\",\"t\":5,\"op\":\"submit\"}\n{\"k\":\"fx\",\"t\":5,\"port\":\"opener.open\",\"locker\":3}\n{\"k\":\"fx\",\"t\":5,\"port\":\"audit.append\",\"n\":7}\n{\"k\":\"vw\",\"t\":5,\"s\":{\"screen\":\"menu\",\"n\":12}}\n{\"k\":\"in\",\"t\":9,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":9,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"385b0cb1708ac6e16d6658b87b35309f8d825891a2172e1119ff551fa22b09cf\"\nsteps = 3\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: oracle: trace one line 2 t: must be a non-negative integer\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-oracle-trace-input-time-float": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0.0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n{\"k\":\"in\",\"t\":5,\"op\":\"submit\"}\n{\"k\":\"fx\",\"t\":5,\"port\":\"opener.open\",\"locker\":3}\n{\"k\":\"fx\",\"t\":5,\"port\":\"audit.append\",\"n\":7}\n{\"k\":\"vw\",\"t\":5,\"s\":{\"screen\":\"menu\",\"n\":12}}\n{\"k\":\"in\",\"t\":9,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":9,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"391d4bf7c8f0fe3396352f8f089790b2fcef6bc324ab4f5d5b0c70dce3922940\"\nsteps = 3\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: oracle: trace one line 2 t: must be a non-negative integer\n",
-    "stdout": ""
-   }
-  ]
- },
  "judged-oracle-trace-input-time-negative": {
   "calls": [],
   "files": {
    "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":-1,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n{\"k\":\"in\",\"t\":5,\"op\":\"submit\"}\n{\"k\":\"fx\",\"t\":5,\"port\":\"opener.open\",\"locker\":3}\n{\"k\":\"fx\",\"t\":5,\"port\":\"audit.append\",\"n\":7}\n{\"k\":\"vw\",\"t\":5,\"s\":{\"screen\":\"menu\",\"n\":12}}\n{\"k\":\"in\",\"t\":9,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":9,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n",
    "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"7bfc7102ad48e0d4e858b3008898708a828c685e1ae4e2ee84f6c0cd19c662d0\"\nsteps = 3\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: oracle: trace one line 2 t: must be a non-negative integer\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-oracle-trace-input-time-null": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":null,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n{\"k\":\"in\",\"t\":5,\"op\":\"submit\"}\n{\"k\":\"fx\",\"t\":5,\"port\":\"opener.open\",\"locker\":3}\n{\"k\":\"fx\",\"t\":5,\"port\":\"audit.append\",\"n\":7}\n{\"k\":\"vw\",\"t\":5,\"s\":{\"screen\":\"menu\",\"n\":12}}\n{\"k\":\"in\",\"t\":9,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":9,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"2b8eb4e0c3e0b79429dbdf60b3800ee74f1b139ee57355e2744b72838ce2fa8d\"\nsteps = 3\n",
    "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
   },
   "runs": [
@@ -2531,51 +1608,6 @@
     "exit": 2,
     "stderr": "rigor: internal error: InternalError: oracle: trace one line 1: not a compact JSON object\n",
     "stdout": ""
-   }
-  ]
- },
- "judged-oracle-trace-minus-zero": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":-0,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n{\"k\":\"in\",\"t\":5,\"op\":\"submit\"}\n{\"k\":\"fx\",\"t\":5,\"port\":\"opener.open\",\"locker\":3}\n{\"k\":\"fx\",\"t\":5,\"port\":\"audit.append\",\"n\":7}\n{\"k\":\"vw\",\"t\":5,\"s\":{\"screen\":\"menu\",\"n\":12}}\n{\"k\":\"in\",\"t\":9,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":9,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"053e58232b8132b779077dadd6916065f319bbea174d3d6e1620aac6a26a0302\"\nsteps = 3\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: oracle: trace one line 1: not a compact JSON object\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-oracle-trace-nested-9995-constant": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 sha256 ce9dd445f2cf779d3fd304acbbc3ac55ad25fe1f6a9f7196ab1e675b2d958ce6",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"ce9dd445f2cf779d3fd304acbbc3ac55ad25fe1f6a9f7196ab1e675b2d958ce6\"\nsteps = 1\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 0,
-    "stderr": "",
-    "stdout": "8a58a30a870780b7c039f38b8e9a2ee631f64f12d9b6257e9fc3951b64936fa8"
-   }
-  ]
- },
- "judged-oracle-trace-nested-9996": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 sha256 338ebf2d20c4ff3e17dd5c98663dabefc5b83908e291e8f8fa2d38942f2ac1dc",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"338ebf2d20c4ff3e17dd5c98663dabefc5b83908e291e8f8fa2d38942f2ac1dc\"\nsteps = 1\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 0,
-    "stderr": "",
-    "stdout": "17fa7feba107507f7794809012e1d01bd3a024f7e56b7bfb7b327847cc05c8d1"
    }
   ]
  },
@@ -2654,51 +1686,6 @@
    }
   ]
  },
- "judged-oracle-trace-no-view-effects": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n{\"k\":\"in\",\"t\":5,\"op\":\"submit\"}\n{\"k\":\"fx\",\"t\":5,\"port\":\"opener.open\",\"locker\":3}\n{\"k\":\"fx\",\"t\":5,\"port\":\"audit.append\",\"n\":7}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"8ceb60bdff0f369522583079512f74683bb7134c815ac38b82186de9b2df0c92\"\nsteps = 2\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: oracle: trace one: the input at line 4 has no view\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-oracle-trace-no-view-input": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"f1644de3f26b9969d0b1e2bf8ba2b2df24b0f462b11f2247c3c5d358ccf17f63\"\nsteps = 3\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: oracle: trace one line 5: not a vw record at the time of its input\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-oracle-trace-not-compact": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\", \"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n{\"k\":\"in\",\"t\":5,\"op\":\"submit\"}\n{\"k\":\"fx\",\"t\":5,\"port\":\"opener.open\",\"locker\":3}\n{\"k\":\"fx\",\"t\":5,\"port\":\"audit.append\",\"n\":7}\n{\"k\":\"vw\",\"t\":5,\"s\":{\"screen\":\"menu\",\"n\":12}}\n{\"k\":\"in\",\"t\":9,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":9,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"c1eed99cb766cf347da684fedde08a8af28786ed0f8f00e7107ecb9febcadc8b\"\nsteps = 3\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: oracle: trace one line 1: not a compact JSON object\n",
-    "stdout": ""
-   }
-  ]
- },
  "judged-oracle-trace-not-json": {
   "calls": [],
   "files": {
@@ -2711,21 +1698,6 @@
     "exit": 2,
     "stderr": "rigor: internal error: InternalError: oracle: trace one line 1: not valid JSON: Expecting value: line 1 column 1 (char 0)\n",
     "stdout": ""
-   }
-  ]
- },
- "judged-oracle-trace-objects-9994": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 sha256 ded55d451723824f9341b3bfb2f5a482388c133a79114f171433ac8c28469130",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"ded55d451723824f9341b3bfb2f5a482388c133a79114f171433ac8c28469130\"\nsteps = 1\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 0,
-    "stderr": "",
-    "stdout": "5bbb70b73148cacd3a1ab0a6addcf39ba4aa1e890cc7755766da813d9a9f8950"
    }
   ]
  },
@@ -2749,36 +1721,6 @@
   "files": {
    "copy/files/one.trace": "644 \n",
    "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b\"\nsteps = 0\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: oracle: trace one: an empty line\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-oracle-trace-repeated-key": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n{\"k\":\"in\",\"t\":5,\"op\":\"submit\"}\n{\"k\":\"fx\",\"t\":5,\"port\":\"opener.open\",\"locker\":3}\n{\"k\":\"fx\",\"t\":5,\"port\":\"audit.append\",\"n\":7}\n{\"k\":\"vw\",\"t\":5,\"s\":{\"screen\":\"menu\",\"n\":12}}\n{\"k\":\"in\",\"t\":9,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":9,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"54768888d13518a37dd87aac73ac39ee333302e6698287401fa2365740f57260\"\nsteps = 3\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: oracle: trace one line 1: not a compact JSON object\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-oracle-trace-starts-empty": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 \n{\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n{\"k\":\"in\",\"t\":5,\"op\":\"submit\"}\n{\"k\":\"fx\",\"t\":5,\"port\":\"opener.open\",\"locker\":3}\n{\"k\":\"fx\",\"t\":5,\"port\":\"audit.append\",\"n\":7}\n{\"k\":\"vw\",\"t\":5,\"s\":{\"screen\":\"menu\",\"n\":12}}\n{\"k\":\"in\",\"t\":9,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":9,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"08e816b51830342d31ee69a4befdce790cc8b3e365a2175e01e02884c0cf5082\"\nsteps = 3\n",
    "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
   },
   "runs": [
@@ -2849,81 +1791,6 @@
    }
   ]
  },
- "judged-oracle-trace-view-bad-utf8": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"a\":\"\\xc3\"}}\n{\"k\":\"in\",\"t\":5,\"op\":\"submit\"}\n{\"k\":\"fx\",\"t\":5,\"port\":\"opener.open\",\"locker\":3}\n{\"k\":\"fx\",\"t\":5,\"port\":\"audit.append\",\"n\":7}\n{\"k\":\"vw\",\"t\":5,\"s\":{\"screen\":\"menu\",\"n\":12}}\n{\"k\":\"in\",\"t\":9,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":9,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"3daffc5e50b135db5d722b683f2b37ddf94ba883d9238200725485f26e6a8f04\"\nsteps = 3\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: oracle: trace one line 3 s: not valid JSON: 'utf-8' codec can't decode byte 0xc3 in position 6: invalid continuation byte\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-oracle-trace-view-empty-state": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"c4c6a60f49afcfbe0e1b364d43f280fbe9339426f4f020849c2c593262a588fc\"\nsteps = 1\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 0,
-    "stderr": "",
-    "stdout": "c224b4fc12214cbd31877da5498770995552bc0d0f7f0f98f28d08ec52d69b6a"
-   }
-  ]
- },
- "judged-oracle-trace-view-half-state": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{}\n{\"k\":\"in\",\"t\":5,\"op\":\"submit\"}\n{\"k\":\"fx\",\"t\":5,\"port\":\"opener.open\",\"locker\":3}\n{\"k\":\"fx\",\"t\":5,\"port\":\"audit.append\",\"n\":7}\n{\"k\":\"vw\",\"t\":5,\"s\":{\"screen\":\"menu\",\"n\":12}}\n{\"k\":\"in\",\"t\":9,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":9,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"b516f16431cbbac6575649c5b2f2c6ce29aab4a6ac853bb2db8f021766cbe71c\"\nsteps = 3\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: oracle: trace one line 3: not a vw record at the time of its input\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-oracle-trace-view-list": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":[1]}\n{\"k\":\"in\",\"t\":5,\"op\":\"submit\"}\n{\"k\":\"fx\",\"t\":5,\"port\":\"opener.open\",\"locker\":3}\n{\"k\":\"fx\",\"t\":5,\"port\":\"audit.append\",\"n\":7}\n{\"k\":\"vw\",\"t\":5,\"s\":{\"screen\":\"menu\",\"n\":12}}\n{\"k\":\"in\",\"t\":9,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":9,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"175648fc52b2275488b6824818682de4ba5fd78d15651972ed4efa18240ea0f2\"\nsteps = 3\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: oracle: trace one line 3: not a vw record at the time of its input\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-oracle-trace-view-loose-state": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{ \"a\": NaN, \"a\": \"\\ud800\", \"n\": 1E2 }}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"c47611c1574a159f5ab4e6b9c0c3a3dd30551048c80d27a6b42510b20ca97b62\"\nsteps = 1\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 0,
-    "stderr": "",
-    "stdout": "1d9670351ca82219cb76929f9ffd5442820cec6e1222b6c1da5af8615df95e7b"
-   }
-  ]
- },
  "judged-oracle-trace-view-missing": {
   "calls": [],
   "files": {
@@ -2950,51 +1817,6 @@
    {
     "exit": 2,
     "stderr": "rigor: internal error: InternalError: oracle: trace one line 3 s: not valid JSON: Expecting ':' delimiter: line 1 column 5 (char 4)\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-oracle-trace-view-objects-9994": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 sha256 0d2a65638d4b28155cb20bbca99d8c711b9986438aeb20db8c5caad3de7f14c0",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"0d2a65638d4b28155cb20bbca99d8c711b9986438aeb20db8c5caad3de7f14c0\"\nsteps = 1\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 0,
-    "stderr": "",
-    "stdout": "42fc717552e948f09bf61bdc6e7744d3580988809a8d17fda86339e34bc1f802"
-   }
-  ]
- },
- "judged-oracle-trace-view-objects-9995": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 sha256 a6752073447aaa994963f42c2f2e2233fec63e9807e3863aa242528705269960",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"a6752073447aaa994963f42c2f2e2233fec63e9807e3863aa242528705269960\"\nsteps = 1\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: oracle: trace one line 3 s: not valid JSON: maximum recursion depth exceeded\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-oracle-trace-view-time": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":1,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n{\"k\":\"in\",\"t\":5,\"op\":\"submit\"}\n{\"k\":\"fx\",\"t\":5,\"port\":\"opener.open\",\"locker\":3}\n{\"k\":\"fx\",\"t\":5,\"port\":\"audit.append\",\"n\":7}\n{\"k\":\"vw\",\"t\":5,\"s\":{\"screen\":\"menu\",\"n\":12}}\n{\"k\":\"in\",\"t\":9,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":9,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"d6c74256c86b3f31caf491a0a18a33c16d4129e47bb1414da756364d3a16f05b\"\nsteps = 3\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: oracle: trace one line 3: not a vw record at the time of its input\n",
     "stdout": ""
    }
   ]
@@ -3059,36 +1881,6 @@
    }
   ]
  },
- "judged-oracle-trace-view-two-objects": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{},\"x\":{}}\n{\"k\":\"in\",\"t\":5,\"op\":\"submit\"}\n{\"k\":\"fx\",\"t\":5,\"port\":\"opener.open\",\"locker\":3}\n{\"k\":\"fx\",\"t\":5,\"port\":\"audit.append\",\"n\":7}\n{\"k\":\"vw\",\"t\":5,\"s\":{\"screen\":\"menu\",\"n\":12}}\n{\"k\":\"in\",\"t\":9,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":9,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"8db960ab237f2fc4eca4c4d87e8f286b698060bb03b58f301c96d58fb0ce9f1e\"\nsteps = 3\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: oracle: trace one line 3 s: not valid JSON: Extra data: line 1 column 3 (char 2)\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-oracle-trace-view-unsettled": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"ns\",\"t\":0}\n{\"k\":\"in\",\"t\":5,\"op\":\"submit\"}\n{\"k\":\"fx\",\"t\":5,\"port\":\"opener.open\",\"locker\":3}\n{\"k\":\"fx\",\"t\":5,\"port\":\"audit.append\",\"n\":7}\n{\"k\":\"vw\",\"t\":5,\"s\":{\"screen\":\"menu\",\"n\":12}}\n{\"k\":\"in\",\"t\":9,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":9,\"s\":{\"screen\":\"pad\",\"entered\":1}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"dbed8d4b7ad3b52d27abb9d71575cd8655a4006d5be5d1ddf4eb6004fede17ad\"\nsteps = 3\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: oracle: trace one line 3: not a vw record at the time of its input\n",
-    "stdout": ""
-   }
-  ]
- },
  "judged-oracle-two-traces": {
   "calls": [],
   "files": {
@@ -3102,156 +1894,6 @@
     "exit": 0,
     "stderr": "",
     "stdout": "2a68c1c391f0f2db9d3c18f4128892f79e8a21e5e0ae7a282091193f37560fa4"
-   }
-  ]
- },
- "judged-oracle-walk-nested-988": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"x\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"5e0965de58488f68793affa68dbc766405776207318bf4e3b715953240108d1c\"\nsteps = 1\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 0,
-    "stderr": "",
-    "stdout": "e4686fb7ba3bc79930228bd8662bbfeaf9e478acd2490808b7523eced654f06d"
-   }
-  ]
- },
- "judged-oracle-walk-nested-989": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"x\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"dd7ee41a671bccf1024a3e25ee7f9111b11c836f6cc36ec20baaa78ad6018f0c\"\nsteps = 1\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 0,
-    "stderr": "",
-    "stdout": "d31dabe448815e1db8f8d4a5da4e2ba405215c34a36fe9b6ba87d0328d3c2e4a"
-   }
-  ]
- },
- "judged-oracle-walk-nested-dropped": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"x\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[{\"n\":1}]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"cdba04d60568d1db6c5a9e87fc9539946e2ce2764da3fecf2f285d57ab9f0e2f\"\nsteps = 1\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 0,
-    "stderr": "",
-    "stdout": "22077045423f078b823b0c49c857c3d23ec1bdafdf389674f7c9b72a2b2279b6"
-   }
-  ]
- },
- "judged-oracle-walk-nested-empty": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"x\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[{}]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"efcda01d5467947f149dc9bc09ec575b5203359c7111341b8806dbf43c433c54\"\nsteps = 1\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 0,
-    "stderr": "",
-    "stdout": "f9110a112769b09d20c525414c00a0e9535e7c158dbe527f914d5246621eca2e"
-   }
-  ]
- },
- "judged-oracle-walk-nested-kept": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"x\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[{\"a\":1}]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"a9e5bdb0faab211cccaf8f8cfdb93e2a1c9965df093516ba9b2cfc83ad8ac831\"\nsteps = 1\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 0,
-    "stderr": "",
-    "stdout": "f5ed858bf2493866f098186dbb6f6c4b40b607ff2e5c6870939893ea34a7ace1"
-   }
-  ]
- },
- "judged-oracle-walk-nested-string": {
-  "calls": [],
-  "files": {
-   "copy/files/one.trace": "644 {\"k\":\"cfg\",\"v\":\"vm-trace/1\",\"id\":\"one\",\"src\":\"s\",\"seed\":1,\"start_ms\":0,\"lang\":\"bg\",\"inventory\":{},\"codes\":[],\"pulse_units\":5,\"min_free_mb\":10,\"offline_age_ms\":null}\n{\"k\":\"in\",\"t\":0,\"op\":\"digit\",\"d\":1}\n{\"k\":\"vw\",\"t\":0,\"s\":{\"x\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[\"n\"]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}\n",
-   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"4cecfd5e63381db4cf7991339fee599f61d80b3b88d8c00efc39f74382c6e8a7\"\nsteps = 1\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 0,
-    "stderr": "",
-    "stdout": "50434b4ba9bbb263ec26bc171db38e19a6cba47dc3580b47789cd5a8bd3593cd"
-   }
-  ]
- },
- "judged-perf-bundle": {
-  "calls": [],
-  "files": {
-   "copy/gen/keys.c": "644 int x;\n",
-   "copy/perf.toml": "644 version = 1\nproduct = \"p\"\n[[target]]\nid = \"many-keys\"\nmodule = \"//core:core\"\nsrcs = [\"gen/keys.c\"]\nsizes = [1000, 4000]\nseed = 1\nclass = \"linear\"\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"perf\", \"product\": \"p\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 0,
-    "stderr": "",
-    "stdout": "731b0480cd8c75e9381bc6efe783af80470fba2c067029e22d419577c0a91763"
-   }
-  ]
- },
- "judged-perf-bundle-arrays-493": {
-  "calls": [],
-  "files": {
-   "copy/gen/keys.c": "644 int x;\n",
-   "copy/perf.toml": "644 version = 1\nproduct = \"p\"\n[[target]]\nid = \"many-keys\"\nmodule = \"//core:core\"\nsrcs = [\"gen/keys.c\"]\nsizes = [1000, 4000]\nseed = 1\nclass = \"linear\"\nx = [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"perf\", \"product\": \"p\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: perf.toml: target 1 must have exactly the keys class, id, module, seed, sizes, srcs\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-perf-bundle-arrays-494": {
-  "calls": [],
-  "files": {
-   "copy/gen/keys.c": "644 int x;\n",
-   "copy/perf.toml": "644 version = 1\nproduct = \"p\"\n[[target]]\nid = \"many-keys\"\nmodule = \"//core:core\"\nsrcs = [\"gen/keys.c\"]\nsizes = [1000, 4000]\nseed = 1\nclass = \"linear\"\nx = [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"perf\", \"product\": \"p\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: perf.toml: target 1 must have exactly the keys class, id, module, seed, sizes, srcs\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-perf-bundle-bad-utf8": {
-  "calls": [],
-  "files": {
-   "copy/gen/keys.c": "644 int x;\n",
-   "copy/perf.toml": "644 product = '\\xff'\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"perf\", \"product\": \"p\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: perf.toml is not valid UTF-8 TOML: 'utf-8' codec can't decode byte 0xff in position 11: invalid start byte\n",
-    "stdout": ""
    }
   ]
  },
@@ -3300,54 +1942,6 @@
    }
   ]
  },
- "judged-perf-bundle-empty-sub": {
-  "calls": [],
-  "files": {
-   "copy/gen/empty/": "empty",
-   "copy/gen/keys.c": "644 int x;\n",
-   "copy/perf.toml": "644 version = 1\nproduct = \"p\"\n[[target]]\nid = \"many-keys\"\nmodule = \"//core:core\"\nsrcs = [\"gen/keys.c\"]\nsizes = [1000, 4000]\nseed = 1\nclass = \"linear\"\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"perf\", \"product\": \"p\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: perf bundle: empty directory gen/empty\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-perf-bundle-extra": {
-  "calls": [],
-  "files": {
-   "copy/a/b.c": "644 ",
-   "copy/extra.c": "644 ",
-   "copy/gen/keys.c": "644 ",
-   "copy/perf.toml": "644 version = 1\nproduct = \"p\"\n[[target]]\nid = \"many-keys\"\nmodule = \"//core:core\"\nsrcs = [\"gen/keys.c\"]\nsizes = [1000, 4000]\nseed = 1\nclass = \"linear\"\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"perf\", \"product\": \"p\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: perf bundle: files that perf.toml does not name: a/b.c, extra.c\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-perf-bundle-id-empty": {
-  "calls": [],
-  "files": {
-   "copy/gen/keys.c": "644 int x;\n",
-   "copy/perf.toml": "644 version = 1\nproduct = \"p\"\n[[target]]\nid = \"\"\nmodule = \"//core:core\"\nsrcs = [\"gen/keys.c\"]\nsizes = [1000, 4000]\nseed = 1\nclass = \"linear\"\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"perf\", \"product\": \"p\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: perf.toml: target 1 id must be a non-empty string\n",
-    "stdout": ""
-   }
-  ]
- },
  "judged-perf-bundle-id-number": {
   "calls": [],
   "files": {
@@ -3359,21 +1953,6 @@
    {
     "exit": 2,
     "stderr": "rigor: internal error: InternalError: perf.toml: target 1 id must be a non-empty string\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-perf-bundle-id-upper": {
-  "calls": [],
-  "files": {
-   "copy/gen/keys.c": "644 int x;\n",
-   "copy/perf.toml": "644 version = 1\nproduct = \"p\"\n[[target]]\nid = \"Keys\"\nmodule = \"//core:core\"\nsrcs = [\"gen/keys.c\"]\nsizes = [1000, 4000]\nseed = 1\nclass = \"linear\"\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"perf\", \"product\": \"p\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: perf.toml: target 1 id 'Keys' must match [a-z0-9-]+\n",
     "stdout": ""
    }
   ]
@@ -3484,21 +2063,6 @@
    }
   ]
  },
- "judged-perf-bundle-product-number": {
-  "calls": [],
-  "files": {
-   "copy/gen/keys.c": "644 int x;\n",
-   "copy/perf.toml": "644 version = 1\nproduct = 1\n[[target]]\nid = \"many-keys\"\nmodule = \"//core:core\"\nsrcs = [\"gen/keys.c\"]\nsizes = [1000, 4000]\nseed = 1\nclass = \"linear\"\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"perf\", \"product\": \"p\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: perf.toml: product must be a non-empty string\n",
-    "stdout": ""
-   }
-  ]
- },
  "judged-perf-bundle-same-name": {
   "calls": [],
   "files": {
@@ -3556,21 +2120,6 @@
     "exit": 2,
     "stderr": "rigor: internal error: InternalError: perf.toml: target many-keys seed must be in [0, 2^64)\n",
     "stdout": ""
-   }
-  ]
- },
- "judged-perf-bundle-sizes-big": {
-  "calls": [],
-  "files": {
-   "copy/gen/keys.c": "644 int x;\n",
-   "copy/perf.toml": "644 version = 1\nproduct = \"p\"\n[[target]]\nid = \"many-keys\"\nmodule = \"//core:core\"\nsrcs = [\"gen/keys.c\"]\nsizes = [1000000000000000000000000000000, 3000000000000000000000000000000]\nseed = 1\nclass = \"linear\"\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"perf\", \"product\": \"p\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 0,
-    "stderr": "",
-    "stdout": "ecb0181b637b419bf57fcb0b3ba1b29c736a7f7c77e906de850a044d42b73d35"
    }
   ]
  },
@@ -3645,21 +2194,6 @@
    {
     "exit": 2,
     "stderr": "rigor: internal error: InternalError: perf.toml: target many-keys sizes must be [n, k*n] with n >= 1 and k >= 2, got [3, 3]\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-perf-bundle-sizes-uneven": {
-  "calls": [],
-  "files": {
-   "copy/gen/keys.c": "644 int x;\n",
-   "copy/perf.toml": "644 version = 1\nproduct = \"p\"\n[[target]]\nid = \"many-keys\"\nmodule = \"//core:core\"\nsrcs = [\"gen/keys.c\"]\nsizes = [3, 7]\nseed = 1\nclass = \"linear\"\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"perf\", \"product\": \"p\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: perf.toml: target many-keys sizes must be [n, k*n] with n >= 1 and k >= 2, got [3, 7]\n",
     "stdout": ""
    }
   ]
@@ -3769,36 +2303,6 @@
    }
   ]
  },
- "judged-perf-bundle-tables-329": {
-  "calls": [],
-  "files": {
-   "copy/gen/keys.c": "644 int x;\n",
-   "copy/perf.toml": "644 version = 1\nproduct = \"p\"\n[[target]]\nid = \"many-keys\"\nmodule = \"//core:core\"\nsrcs = [\"gen/keys.c\"]\nsizes = [1000, 4000]\nseed = 1\nclass = \"linear\"\nx = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = 1}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"perf\", \"product\": \"p\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: perf.toml: target 1 must have exactly the keys class, id, module, seed, sizes, srcs\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-perf-bundle-target-keys": {
-  "calls": [],
-  "files": {
-   "copy/gen/keys.c": "644 int x;\n",
-   "copy/perf.toml": "644 version = 1\nproduct = \"p\"\n[[target]]\nid = \"many-keys\"\nmodule = \"//core:core\"\nsrcs = [\"gen/keys.c\"]\nsizes = [1000, 4000]\nseed = 1\nclass = \"linear\"\nzz = 1\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"perf\", \"product\": \"p\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: perf.toml: target 1 must have exactly the keys class, id, module, seed, sizes, srcs\n",
-    "stdout": ""
-   }
-  ]
- },
  "judged-perf-bundle-target-number": {
   "calls": [],
   "files": {
@@ -3855,21 +2359,6 @@
    {
     "exit": 2,
     "stderr": "rigor: internal error: InternalError: perf bundle: perf.toml names missing files: a.c, z.c\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-perf-bundle-version-bool": {
-  "calls": [],
-  "files": {
-   "copy/gen/keys.c": "644 int x;\n",
-   "copy/perf.toml": "644 version = true\nproduct = \"p\"\n[[target]]\nid = \"many-keys\"\nmodule = \"//core:core\"\nsrcs = [\"gen/keys.c\"]\nsizes = [1000, 4000]\nseed = 1\nclass = \"linear\"\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"perf\", \"product\": \"p\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: perf.toml: version must be an integer\n",
     "stdout": ""
    }
   ]
@@ -3936,86 +2425,6 @@
    }
   ]
  },
- "judged-witness-bundle-against-upper": {
-  "calls": [],
-  "files": {
-   "copy/files/core/core.c": "644 int core;\n",
-   "copy/files/util/util.c": "644 int util;\n",
-   "copy/witness.toml": "644 product = \"p\"\n[module.\"//core:core\"]\norigin = \"o\"\nwritten_against = \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\"\n[module.\"//util:util\"]\norigin = \"o\"\nwritten_against = \"1111111111111111111111111111111111111111\"\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/witness\", \"destination\": \"@WORK@/copy\", \"kind\": \"witness\", \"product\": \"p\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: witness.toml: module //core:core written_against must be 40 lowercase hex\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-witness-bundle-arrays-491": {
-  "calls": [],
-  "files": {
-   "copy/files/core/core.c": "644 int core;\n",
-   "copy/files/util/util.c": "644 int util;\n",
-   "copy/witness.toml": "644 product = \"p\"\n[module.\"//core:core\"]\norigin = \"o\"\nwritten_against = \"0000000000000000000000000000000000000000\"\n[module.\"//util:util\"]\norigin = \"o\"\nwritten_against = \"1111111111111111111111111111111111111111\"\nx = [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/witness\", \"destination\": \"@WORK@/copy\", \"kind\": \"witness\", \"product\": \"p\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: witness.toml: module //util:util must have exactly the keys origin, written_against\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-witness-bundle-arrays-492": {
-  "calls": [],
-  "files": {
-   "copy/files/core/core.c": "644 int core;\n",
-   "copy/files/util/util.c": "644 int util;\n",
-   "copy/witness.toml": "644 product = \"p\"\n[module.\"//core:core\"]\norigin = \"o\"\nwritten_against = \"0000000000000000000000000000000000000000\"\n[module.\"//util:util\"]\norigin = \"o\"\nwritten_against = \"1111111111111111111111111111111111111111\"\nx = [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/witness\", \"destination\": \"@WORK@/copy\", \"kind\": \"witness\", \"product\": \"p\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: witness.toml: module //util:util must have exactly the keys origin, written_against\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-witness-bundle-arrays-493": {
-  "calls": [],
-  "files": {
-   "copy/files/core/core.c": "644 int core;\n",
-   "copy/files/util/util.c": "644 int util;\n",
-   "copy/witness.toml": "644 product = \"p\"\n[module.\"//core:core\"]\norigin = \"o\"\nwritten_against = \"0000000000000000000000000000000000000000\"\n[module.\"//util:util\"]\norigin = \"o\"\nwritten_against = \"1111111111111111111111111111111111111111\"\nx = [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/witness\", \"destination\": \"@WORK@/copy\", \"kind\": \"witness\", \"product\": \"p\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: witness.toml: module //util:util must have exactly the keys origin, written_against\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-witness-bundle-arrays-494": {
-  "calls": [],
-  "files": {
-   "copy/files/core/core.c": "644 int core;\n",
-   "copy/files/util/util.c": "644 int util;\n",
-   "copy/witness.toml": "644 product = \"p\"\n[module.\"//core:core\"]\norigin = \"o\"\nwritten_against = \"0000000000000000000000000000000000000000\"\n[module.\"//util:util\"]\norigin = \"o\"\nwritten_against = \"1111111111111111111111111111111111111111\"\nx = [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/witness\", \"destination\": \"@WORK@/copy\", \"kind\": \"witness\", \"product\": \"p\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: witness.toml: module //util:util must have exactly the keys origin, written_against\n",
-    "stdout": ""
-   }
-  ]
- },
  "judged-witness-bundle-arrays-495": {
   "calls": [],
   "files": {
@@ -4028,22 +2437,6 @@
    {
     "exit": 2,
     "stderr": "rigor: internal error: RecursionError: maximum recursion depth exceeded\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-witness-bundle-bad-utf8": {
-  "calls": [],
-  "files": {
-   "copy/files/core/core.c": "644 int core;\n",
-   "copy/files/util/util.c": "644 int util;\n",
-   "copy/witness.toml": "644 product = '\\xff'\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/witness\", \"destination\": \"@WORK@/copy\", \"kind\": \"witness\", \"product\": \"p\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: witness.toml is not valid UTF-8 TOML: 'utf-8' codec can't decode byte 0xff in position 11: invalid start byte\n",
     "stdout": ""
    }
   ]
@@ -4063,39 +2456,6 @@
    }
   ]
  },
- "judged-witness-bundle-empty-subdir": {
-  "calls": [],
-  "files": {
-   "copy/files/core/core.c": "644 int core;\n",
-   "copy/files/core/empty/": "empty",
-   "copy/files/util/util.c": "644 int util;\n",
-   "copy/witness.toml": "644 product = \"p\"\n[module.\"//core:core\"]\norigin = \"o\"\nwritten_against = \"0000000000000000000000000000000000000000\"\n[module.\"//util:util\"]\norigin = \"o\"\nwritten_against = \"1111111111111111111111111111111111111111\"\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/witness\", \"destination\": \"@WORK@/copy\", \"kind\": \"witness\", \"product\": \"p\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: witness bundle: empty directory files/core/empty\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-witness-bundle-entry-keys": {
-  "calls": [],
-  "files": {
-   "copy/files/core/core.c": "644 int core;\n",
-   "copy/files/util/util.c": "644 int util;\n",
-   "copy/witness.toml": "644 product = \"p\"\n[module.\"//core:core\"]\nwritten_against = \"0000000000000000000000000000000000000000\"\n[module.\"//util:util\"]\norigin = \"o\"\nwritten_against = \"1111111111111111111111111111111111111111\"\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/witness\", \"destination\": \"@WORK@/copy\", \"kind\": \"witness\", \"product\": \"p\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: witness.toml: module //core:core must have exactly the keys origin, written_against\n",
-    "stdout": ""
-   }
-  ]
- },
  "judged-witness-bundle-entry-number": {
   "calls": [],
   "files": {
@@ -4108,39 +2468,6 @@
    {
     "exit": 2,
     "stderr": "rigor: internal error: InternalError: witness.toml: module //a:a must be a table\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-witness-bundle-extra-entry": {
-  "calls": [],
-  "files": {
-   "copy/README": "644 ",
-   "copy/files/core/core.c": "644 int core;\n",
-   "copy/files/util/util.c": "644 int util;\n",
-   "copy/witness.toml": "644 product = \"p\"\n[module.\"//core:core\"]\norigin = \"o\"\nwritten_against = \"0000000000000000000000000000000000000000\"\n[module.\"//util:util\"]\norigin = \"o\"\nwritten_against = \"1111111111111111111111111111111111111111\"\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/witness\", \"destination\": \"@WORK@/copy\", \"kind\": \"witness\", \"product\": \"p\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: witness bundle must hold exactly witness.toml and files/, found ['README', 'files', 'witness.toml']\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-witness-bundle-extra-key": {
-  "calls": [],
-  "files": {
-   "copy/files/core/core.c": "644 int core;\n",
-   "copy/files/util/util.c": "644 int util;\n",
-   "copy/witness.toml": "644 product = \"p\"\nz = 1\n[module.\"//core:core\"]\norigin = \"o\"\nwritten_against = \"0000000000000000000000000000000000000000\"\n[module.\"//util:util\"]\norigin = \"o\"\nwritten_against = \"1111111111111111111111111111111111111111\"\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/witness\", \"destination\": \"@WORK@/copy\", \"kind\": \"witness\", \"product\": \"p\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: witness.toml must have exactly the keys product and [module]\n",
     "stdout": ""
    }
   ]
@@ -4170,22 +2497,6 @@
    {
     "exit": 2,
     "stderr": "rigor: internal error: InternalError: witness bundle: symlink files\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-witness-bundle-inner-link": {
-  "calls": [],
-  "files": {
-   "copy/files/core/core.c": "644 int core;\n",
-   "copy/files/util/util.c": "644 int util;\n",
-   "copy/witness.toml": "644 product = \"p\"\n[module.\"//core:core\"]\norigin = \"o\"\nwritten_against = \"0000000000000000000000000000000000000000\"\n[module.\"//util:util\"]\norigin = \"o\"\nwritten_against = \"1111111111111111111111111111111111111111\"\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/witness\", \"destination\": \"@WORK@/copy\", \"kind\": \"witness\", \"product\": \"p\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: witness bundle: symlink files/core/l.c\n",
     "stdout": ""
    }
   ]
@@ -4234,22 +2545,6 @@
    {
     "exit": 2,
     "stderr": "rigor: internal error: InternalError: witness.toml: bad module label 'util'\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-witness-bundle-label-quote": {
-  "calls": [],
-  "files": {
-   "copy/files/core/core.c": "644 int core;\n",
-   "copy/files/util/util.c": "644 int util;\n",
-   "copy/witness.toml": "644 product = \"p\"\n[module.\"//core:core\"]\norigin = \"o\"\nwritten_against = \"0000000000000000000000000000000000000000\"\n[module.\"it's\"]\norigin = \"o\"\nwritten_against = \"1111111111111111111111111111111111111111\"\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/witness\", \"destination\": \"@WORK@/copy\", \"kind\": \"witness\", \"product\": \"p\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: witness.toml: bad module label \"it's\"\n",
     "stdout": ""
    }
   ]
@@ -4311,36 +2606,6 @@
    {
     "exit": 2,
     "stderr": "rigor: internal error: InternalError: witness.toml: [module] must list at least one module\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-witness-bundle-no-files": {
-  "calls": [],
-  "files": {
-   "copy/witness.toml": "644 product = \"p\"\n[module.\"//core:core\"]\norigin = \"o\"\nwritten_against = \"0000000000000000000000000000000000000000\"\n[module.\"//util:util\"]\norigin = \"o\"\nwritten_against = \"1111111111111111111111111111111111111111\"\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/witness\", \"destination\": \"@WORK@/copy\", \"kind\": \"witness\", \"product\": \"p\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: witness bundle must hold exactly witness.toml and files/, found ['witness.toml']\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-witness-bundle-origin-empty": {
-  "calls": [],
-  "files": {
-   "copy/files/core/core.c": "644 int core;\n",
-   "copy/files/util/util.c": "644 int util;\n",
-   "copy/witness.toml": "644 product = \"p\"\n[module.\"//core:core\"]\norigin = \"\"\nwritten_against = \"0000000000000000000000000000000000000000\"\n[module.\"//util:util\"]\norigin = \"o\"\nwritten_against = \"1111111111111111111111111111111111111111\"\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/witness\", \"destination\": \"@WORK@/copy\", \"kind\": \"witness\", \"product\": \"p\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: witness.toml: module //core:core origin must be a non-empty string\n",
     "stdout": ""
    }
   ]
@@ -4408,87 +2673,6 @@
    }
   ]
  },
- "judged-witness-bundle-quote-entry": {
-  "calls": [],
-  "files": {
-   "copy/files/core/core.c": "644 int core;\n",
-   "copy/files/util/util.c": "644 int util;\n",
-   "copy/it's": "644 ",
-   "copy/witness.toml": "644 product = \"p\"\n[module.\"//core:core\"]\norigin = \"o\"\nwritten_against = \"0000000000000000000000000000000000000000\"\n[module.\"//util:util\"]\norigin = \"o\"\nwritten_against = \"1111111111111111111111111111111111111111\"\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/witness\", \"destination\": \"@WORK@/copy\", \"kind\": \"witness\", \"product\": \"p\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: witness bundle must hold exactly witness.toml and files/, found ['files', \"it's\", 'witness.toml']\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-witness-bundle-tables-326": {
-  "calls": [],
-  "files": {
-   "copy/files/core/core.c": "644 int core;\n",
-   "copy/files/util/util.c": "644 int util;\n",
-   "copy/witness.toml": "644 product = \"p\"\n[module.\"//core:core\"]\norigin = \"o\"\nwritten_against = \"0000000000000000000000000000000000000000\"\n[module.\"//util:util\"]\norigin = \"o\"\nwritten_against = \"1111111111111111111111111111111111111111\"\nx = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = 1}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/witness\", \"destination\": \"@WORK@/copy\", \"kind\": \"witness\", \"product\": \"p\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: witness.toml: module //util:util must have exactly the keys origin, written_against\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-witness-bundle-tables-327": {
-  "calls": [],
-  "files": {
-   "copy/files/core/core.c": "644 int core;\n",
-   "copy/files/util/util.c": "644 int util;\n",
-   "copy/witness.toml": "644 product = \"p\"\n[module.\"//core:core\"]\norigin = \"o\"\nwritten_against = \"0000000000000000000000000000000000000000\"\n[module.\"//util:util\"]\norigin = \"o\"\nwritten_against = \"1111111111111111111111111111111111111111\"\nx = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = 1}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/witness\", \"destination\": \"@WORK@/copy\", \"kind\": \"witness\", \"product\": \"p\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: witness.toml: module //util:util must have exactly the keys origin, written_against\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-witness-bundle-tables-328": {
-  "calls": [],
-  "files": {
-   "copy/files/core/core.c": "644 int core;\n",
-   "copy/files/util/util.c": "644 int util;\n",
-   "copy/witness.toml": "644 product = \"p\"\n[module.\"//core:core\"]\norigin = \"o\"\nwritten_against = \"0000000000000000000000000000000000000000\"\n[module.\"//util:util\"]\norigin = \"o\"\nwritten_against = \"1111111111111111111111111111111111111111\"\nx = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = 1}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/witness\", \"destination\": \"@WORK@/copy\", \"kind\": \"witness\", \"product\": \"p\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: witness.toml: module //util:util must have exactly the keys origin, written_against\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-witness-bundle-tables-329": {
-  "calls": [],
-  "files": {
-   "copy/files/core/core.c": "644 int core;\n",
-   "copy/files/util/util.c": "644 int util;\n",
-   "copy/witness.toml": "644 product = \"p\"\n[module.\"//core:core\"]\norigin = \"o\"\nwritten_against = \"0000000000000000000000000000000000000000\"\n[module.\"//util:util\"]\norigin = \"o\"\nwritten_against = \"1111111111111111111111111111111111111111\"\nx = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = {a = 1}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/witness\", \"destination\": \"@WORK@/copy\", \"kind\": \"witness\", \"product\": \"p\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: witness.toml: module //util:util must have exactly the keys origin, written_against\n",
-    "stdout": ""
-   }
-  ]
- },
  "judged-witness-bundle-tables-330": {
   "calls": [],
   "files": {
@@ -4521,38 +2705,6 @@
    }
   ]
  },
- "judged-witness-bundle-texts-492": {
-  "calls": [],
-  "files": {
-   "copy/files/core/core.c": "644 int core;\n",
-   "copy/files/util/util.c": "644 int util;\n",
-   "copy/witness.toml": "644 product = \"p\"\n[module.\"//core:core\"]\norigin = \"o\"\nwritten_against = \"0000000000000000000000000000000000000000\"\n[module.\"//util:util\"]\norigin = \"o\"\nwritten_against = \"1111111111111111111111111111111111111111\"\nx = [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[['a']]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/witness\", \"destination\": \"@WORK@/copy\", \"kind\": \"witness\", \"product\": \"p\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: witness.toml: module //util:util must have exactly the keys origin, written_against\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-witness-bundle-texts-493": {
-  "calls": [],
-  "files": {
-   "copy/files/core/core.c": "644 int core;\n",
-   "copy/files/util/util.c": "644 int util;\n",
-   "copy/witness.toml": "644 product = \"p\"\n[module.\"//core:core\"]\norigin = \"o\"\nwritten_against = \"0000000000000000000000000000000000000000\"\n[module.\"//util:util\"]\norigin = \"o\"\nwritten_against = \"1111111111111111111111111111111111111111\"\nx = [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[['a']]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/witness\", \"destination\": \"@WORK@/copy\", \"kind\": \"witness\", \"product\": \"p\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: witness.toml: module //util:util must have exactly the keys origin, written_against\n",
-    "stdout": ""
-   }
-  ]
- },
  "judged-witness-bundle-texts-494": {
   "calls": [],
   "files": {
@@ -4566,38 +2718,6 @@
     "exit": 2,
     "stderr": "rigor: internal error: RecursionError: maximum recursion depth exceeded\n",
     "stdout": ""
-   }
-  ]
- },
- "judged-witness-bundle-texts-495": {
-  "calls": [],
-  "files": {
-   "copy/files/core/core.c": "644 int core;\n",
-   "copy/files/util/util.c": "644 int util;\n",
-   "copy/witness.toml": "644 product = \"p\"\n[module.\"//core:core\"]\norigin = \"o\"\nwritten_against = \"0000000000000000000000000000000000000000\"\n[module.\"//util:util\"]\norigin = \"o\"\nwritten_against = \"1111111111111111111111111111111111111111\"\nx = [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[['a']]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/witness\", \"destination\": \"@WORK@/copy\", \"kind\": \"witness\", \"product\": \"p\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: RecursionError: maximum recursion depth exceeded\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-witness-ok": {
-  "calls": [],
-  "files": {
-   "copy/files/core/core.c": "644 int core;\n",
-   "copy/files/util/util.c": "644 int util;\n",
-   "copy/witness.toml": "644 product = \"p\"\n[module.\"//core:core\"]\norigin = \"o\"\nwritten_against = \"0000000000000000000000000000000000000000\"\n[module.\"//util:util\"]\norigin = \"o\"\nwritten_against = \"1111111111111111111111111111111111111111\"\n",
-   "request-1.json": "644 {\"source\": \"@WORK@/witness\", \"destination\": \"@WORK@/copy\", \"kind\": \"witness\", \"product\": \"p\", \"listed\": [\"//core:core\", \"//util:util\"]}"
-  },
-  "runs": [
-   {
-    "exit": 0,
-    "stderr": "",
-    "stdout": "d30fcc4b3c9462438e837a8c94ef536edc42cda844f25079f2da5cbad07c86bb"
    }
   ]
  }

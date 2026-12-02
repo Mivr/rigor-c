@@ -170,6 +170,7 @@ def _mutants(grade):
     return wanted, judge
 
 WITNESS = ["witness-tests", "mutants-witness"]
+EVERY_TARGET = ["fuzz", "sim", "oracle", "mutants"]
 GATES = {"fuzz": _fuzz, "sim": _sim, "oracle": _oracle, "perf": _perf, "mutants": _mutants}
 
 def _facts_directory(grade, found, labels):
@@ -212,6 +213,8 @@ def judge_later(grade):
     unknown = [gate for gate in gates if gate not in GATES and gate not in WITNESS]
     if unknown:
         fail("no judge for {}".format(unknown))
+    if product.broken and [gate for gate in gates if gate in EVERY_TARGET]:
+        fail("{} needs every target of a product that does not load".format(gates))
     asked = {gate: GATES[gate](grade) for gate in gates if gate in GATES}
     symbols = labels_of(product, "c_facts") + sorted([label + "_symbols" for label in grade.plan["trusted"]]) + ["gate//ctest:ctest_facts"]
     facts = [(RELEASE, label) for label in symbols] + [("android_release", label) for label in labels_of(product, "c_android_facts")]

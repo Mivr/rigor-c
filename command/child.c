@@ -2,6 +2,7 @@
 
 #include "child.h"
 
+#include "child_path.h"
 #include "child_process.h"
 #include "file_io.h"
 #include "native_text.h"
@@ -44,46 +45,6 @@ void child_seal_descriptors(void)
     signal(SIGPIPE, SIG_IGN);
     signal(SIGXFSZ, SIG_IGN);
     signal(SIGCHLD, SIG_DFL);
-}
-
-bool child_path_setting(struct arena *arena, const char **setting)
-{
-    const char *path = getenv("PATH");
-    struct buffer out;
-    buffer_start(&out, arena);
-    buffer_add_string(&out, "PATH=");
-    buffer_add_string(&out, path == NULL ? "" : path);
-    *setting = buffer_text(&out).bytes;
-    return path != NULL;
-}
-
-static struct text searched_path(const struct child_call *call)
-{
-    const char *path = getenv("PATH");
-    const char *unset = call->environment == NULL ? "/bin:/usr/bin" : "";
-    return text_of(path == NULL ? unset : path);
-}
-
-static char **candidates_of(struct arena *arena, const struct child_call *call)
-{
-    struct text left = searched_path(call);
-    char **candidates = arena_allocate(arena, (left.length + 2) * sizeof *candidates);
-    size_t count = 0;
-    for (bool more = true; more;) {
-        const char *colon = left.length == 0 ? NULL : memchr(left.bytes, ':', left.length);
-        size_t length = colon == NULL ? left.length : (size_t)(colon - left.bytes);
-        struct buffer candidate;
-        buffer_start(&candidate, arena);
-        buffer_add(&candidate, left.bytes, length);
-        buffer_add_string(&candidate, length == 0 || left.bytes[length - 1] == '/' ? "" : "/");
-        buffer_add_text(&candidate, call->arguments[0]);
-        candidates[count++] = candidate.bytes;
-        more = colon != NULL;
-        left.bytes += more ? length + 1 : length;
-        left.length -= more ? length + 1 : length;
-    }
-    candidates[count] = NULL;
-    return candidates;
 }
 
 extern char **environ;
@@ -259,8 +220,10 @@ static bool child_run(struct arena *arena, const struct child_call *call, struct
     if (arguments == NULL) {
         return failure_raise(failure, "ValueError", text_of("embedded null byte"));
     }
-    char **environment = call->environment == NULL ? environ : copied_strings(arena, call->environment);
-    struct child_program program = {candidates_of(arena, call), arguments, environment, call->input != NULL};
+    struct text path = child_path(arena);
+    char **others = call->environment == NULL ? environ : copied_strings(arena, call->environment);
+    struct child_program program = {child_path_candidates(arena, path, call->arguments[0]), arguments, child_path_environment(arena, path, others),
+                                    call->input != NULL};
     struct exchange exchange = {.child = {.process = 0}};
     int problem = child_process_start(&program, &exchange.child);
     if (problem != 0) {

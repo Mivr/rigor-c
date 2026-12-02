@@ -12,6 +12,8 @@
 
 enum { BUCK_SECONDS = 3600, FIXED_WORDS = 14, TAIL_BYTES = 2000, EXIT_INFRASTRUCTURE = 2 };
 
+static const char plan_name[] = "plan.bzl";
+
 struct attempt {
     const struct grading *grading;
     const struct stage *stage;
@@ -20,31 +22,45 @@ struct attempt {
     struct text why;
 };
 
-static struct json_value *packages_of(const struct grading *grading, const char *tree)
+static bool names_in(const struct grading *grading, const char *directory, const char *more, struct json_value **names)
 {
-    struct json_value *packages = json_new(grading->arena, JSON_ARRAY);
-    const char *directory = directory_join(grading->arena, tree_path(grading, tree, "grade"), grading->options.cell);
     struct directory_listing listing = {NULL, 0};
-    struct failure ignored;
-    failure_clear(&ignored);
-    if (directory_exists(directory) && directory_list(grading->arena, directory, &listing, &ignored)) {
-        text_sort(listing.names, listing.count);
+    struct text_set set;
+    if (directory_exists(directory) && !directory_list(grading->arena, directory, &listing, grading->failure)) {
+        return false;
     }
+    struct text *items = arena_allocate(grading->arena, (listing.count + 1) * sizeof *items);
     for (size_t i = 0; i < listing.count; i++) {
-        json_append(grading->arena, packages, json_string(grading->arena, listing.names[i]));
+        items[i] = listing.names[i];
     }
-    return packages;
+    items[listing.count] = text_of(more == NULL ? "" : more);
+    text_set_build(grading->arena, items, listing.count + (more == NULL ? 0 : 1), &set);
+    *names = text_set_json(grading->arena, &set);
+    return true;
+}
+
+static bool put_names(const struct grading *grading, const struct stage *stage)
+{
+    struct json_value *inputs = NULL;
+    struct json_value *packages = NULL;
+    const char *generated = directory_join(grading->arena, tree_path(grading, stage->tree, "grade"), grading->options.cell);
+    if (!names_in(grading, tree_path(grading, stage->tree, "grade/inputs"), plan_name, &inputs) ||
+        !names_in(grading, generated, NULL, &packages)) {
+        return false;
+    }
+    json_put_literal(grading->arena, stage->plan, "inputs", inputs);
+    json_put_literal(grading->arena, stage->plan, "packages", packages);
+    return true;
 }
 
 static bool put_common(const struct grading *grading, const struct stage *stage)
 {
     struct arena *arena = grading->arena;
     struct third_party lists;
-    if (!third_party_load(arena, tree_path(grading, stage->tree, "gate/third_party"), &lists, grading->failure)) {
+    if (!third_party_load(arena, tree_path(grading, stage->tree, "gate/third_party"), &lists, grading->failure) || !put_names(grading, stage)) {
         return false;
     }
     json_put_text(arena, stage->plan, "cell", grading->options.cell);
-    json_put_literal(arena, stage->plan, "packages", packages_of(grading, stage->tree));
     json_put_literal(arena, stage->plan, "test_author", json_boolean(arena, grading->is_test_author));
     json_put_text(arena, stage->plan, "tier", grading->options.tier);
     json_put_literal(arena, stage->plan, "trusted", text_set_json(arena, &lists.trusted));
@@ -82,7 +98,7 @@ static bool write_plan(struct attempt *attempt)
         return false;
     }
     buffer_add_byte(&file, '\n');
-    const struct input_file input = {"plan.bzl", buffer_text(&file)};
+    const struct input_file input = {plan_name, buffer_text(&file)};
     return inputs_replace(grading, stage->tree, &input);
 }
 

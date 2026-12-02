@@ -43,6 +43,7 @@ void json_set_literal(struct arena *arena, struct json_value *object, const char
 struct json_value *json_copy_without(struct arena *arena, const struct json_value *object, const char *const *keys, size_t count);
 struct json_value *json_get(const struct json_value *object, struct text key);
 void json_index_member(struct arena *arena, struct json_value *object);
+size_t json_key_hash(struct text key);
 struct json_member *json_index_find(const struct json_value *object, struct text key);
 void json_clear(struct json_value *object);
 struct json_value *json_get_literal(const struct json_value *object, const char *key);

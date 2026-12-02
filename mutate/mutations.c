@@ -83,10 +83,9 @@ static bool is_scalar(struct text written, struct text deep)
     return written.length > 0 && !type_names_complex(written) && !text_is(deep, "void") && !aggregate;
 }
 
-static void return_scalar(struct generator *generator, const struct function_scope *function, const struct ast_node *value)
+static void return_scalar(struct generator *generator, const struct function_scope *function, const struct ast_node *value, struct text written)
 {
     const struct json_value *type = ast_object(generator->work, value->json, "type");
-    struct text written = ast_text(generator->work, type, "qualType");
     struct span span = hidden_value_span(generator, value);
     if (!is_scalar(written, desugared(generator->work, type, written)) || !span.known) {
         return;
@@ -105,10 +104,12 @@ static void change_return(struct generator *generator, const struct function_sco
     if (node->child_count != 1) {
         return;
     }
+    const struct ast_node *value = &node->children[0];
+    struct text written = ast_text(generator->work, ast_object(generator->work, value->json, "type"), "qualType");
     if (returns_record(generator, function)) {
-        return_record(generator, function, &node->children[0]);
+        return_record(generator, function, value);
     } else {
-        return_scalar(generator, function, &node->children[0]);
+        return_scalar(generator, function, value, written);
     }
 }
 

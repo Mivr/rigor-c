@@ -120,6 +120,7 @@ static int await_execution(struct child_pipes *pipes, pid_t process)
     if (count == 0) {
         return 0;
     }
+    kill(process, SIGKILL);
     waitpid(process, NULL, 0);
     return count == (ssize_t)sizeof problem && problem != 0 ? problem : EIO;
 }

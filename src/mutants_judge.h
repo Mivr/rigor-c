@@ -26,5 +26,6 @@ struct json_value *mutants_target_map(struct arena *arena, const struct planned_
 struct label_filter label_filter_of(struct arena *arena, const struct json_value *container);
 bool label_filter_has(struct pyaccess access, const struct label_filter *filter, struct text label, bool *found);
 bool mutants_judge(struct judge_context *context);
+bool mutants_planned(struct judge_context *context, struct planned_modules *modules);
 
 #endif

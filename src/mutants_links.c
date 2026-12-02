@@ -66,6 +66,7 @@ static void start_buffers(struct link_graph *graph)
     buffer_start(&graph->wanted, graph->context->arena);
     buffer_start(&graph->unresolved, graph->context->arena);
     buffer_start(&graph->visits, graph->context->arena);
+    buffer_start(&graph->finished, graph->context->arena);
 }
 
 void mutants_links_start(struct judge_context *context, const struct layout *layout, struct link_graph *graph)
@@ -265,6 +266,7 @@ static bool step(struct link_graph *graph)
     }
     node->active = 0;
     node->done = graph->generation;
+    buffer_add(&graph->finished, (const char *)&node->label, sizeof node->label);
     graph->visits.length -= sizeof *visit;
     return true;
 }
@@ -295,6 +297,18 @@ static void start_module(struct link_graph *graph, struct text module)
     graph->wanted.length = 0;
     graph->unresolved.length = 0;
     graph->visits.length = 0;
+    graph->finished.length = 0;
+}
+
+struct text_list mutants_links_order(const struct link_graph *graph)
+{
+    const struct text *finished = (const struct text *)(const void *)graph->finished.bytes;
+    size_t count = graph->finished.length / sizeof *finished;
+    struct text_list order = {arena_allocate(graph->context->arena, (count + 1) * sizeof *order.items), count};
+    for (size_t i = 0; i < count; i++) {
+        order.items[i] = finished[count - 1 - i];
+    }
+    return order;
 }
 
 bool mutants_links_unresolved(struct link_graph *graph, const struct link_roots *roots, struct json_value **unresolved)

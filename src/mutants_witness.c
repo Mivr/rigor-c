@@ -157,12 +157,25 @@ static bool read_head(struct judge_context *context, const struct json_value **h
     return true;
 }
 
+static bool open_witness(struct judge_context *context, struct witness_plan *plan)
+{
+    memset(plan, 0, sizeof *plan);
+    return mutants_open_plan(context, &plan->base) && read_head(context, &plan->head) &&
+           mutants_listed(context, LISTED_FRAMES, &plan->listed) && witness_modules(plan);
+}
+
+bool mutants_witness_planned(struct judge_context *context, struct planned_modules *modules)
+{
+    struct witness_plan plan;
+    bool planned = open_witness(context, &plan);
+    *modules = plan.base.modules;
+    return planned;
+}
+
 bool mutants_witness_judge(struct judge_context *context)
 {
     struct witness_plan plan;
-    memset(&plan, 0, sizeof plan);
-    if (!mutants_open_plan(context, &plan.base) || !read_head(context, &plan.head) ||
-        !mutants_listed(context, LISTED_FRAMES, &plan.listed) || !witness_modules(&plan)) {
+    if (!open_witness(context, &plan)) {
         return false;
     }
     return (plan.base.modules.count == 0 || judge_modules(&plan)) && mutants_finish(&plan.base);

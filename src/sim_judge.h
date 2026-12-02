@@ -2,6 +2,7 @@
 #define RIGOR_SIM_JUDGE_H
 
 #include "judge.h"
+#include "sim.h"
 
 struct sim_inputs {
     const char *policy;
@@ -15,6 +16,7 @@ struct sim_inputs {
     const struct json_value *tier;
 };
 
+struct sim_run *sim_start(struct judge_context *context);
 bool sim_report(struct judge_context *context, const struct sim_inputs *inputs);
 bool sim_judge(struct judge_context *context);
 

@@ -76,7 +76,7 @@ static bool read_module(const struct table_reader *reader, const struct json_mem
     const struct json_value *table = member->value;
     struct name_list known = {module_keys, 1};
     bool plain = regex_fullmatch(&reader->label, member->key) && pycheck_only_keys(table, known);
-    *module = (struct planned_module){member->key, member->key, NULL, 0};
+    *module = (struct planned_module){member->key, member->key, NULL, 0, {NULL, 0}, {NULL, 0}};
     return plain ? read_classes(reader, table, module) : refuse_module(reader, member->key, " may only carry perf");
 }
 

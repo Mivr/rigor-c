@@ -1,8 +1,8 @@
 """The gates after `tests-stub`. The driver asks for them once the product built and its tests passed, and has written the
 packages `gate-perf`, `gate-oracle` and `gate-mutants` beside the product."""
 
-load("@gate//rules:grade_evidence.bzl", "build_evidence", "build_status", "index_text", "is_built", "is_clean", "results_files")
-load("@gate//rules:grade_first.bzl", "RELEASE", "judge_build")
+load("@gate//rules:grade_evidence.bzl", "build_evidence", "build_status", "index_text", "is_built", "is_clean", "results_files", "stderr_tail")
+load("@gate//rules:grade_first.bzl", "RELEASE", "build_counts", "judge_build")
 load("@gate//rules:grade_open.bzl", "directory", "document", "given", "required", "unpacked")
 load("@gate//rules:grade_product.bzl", "labels_of", "module_label", "read_layout", "shown_label")
 
@@ -32,11 +32,12 @@ def _targets(grade, kind):
 
 def _fuzz(grade):
     labels = _targets(grade, "fuzz_run")
+    wanted = [(FUZZ, label, sub) for label in labels for sub in FUZZ_OUTPUTS]
 
     def judge(found, facts):
         failed, results = _runs(grade, "fuzz", labels, lambda label: [(found[(FUZZ, label, sub)], suffix) for sub, suffix in FUZZ_OUTPUTS.items()])
         plan = {"failed": failed, "product_cell": grade.product.cell, "query": "ok", "targets": labels}
-        grade.driver["fuzz"] = {"exit_code": 3 if failed else 0}
+        grade.driver["fuzz"] = {"actions": [FUZZ] if labels else [], "exit_code": 3 if failed else 0} | stderr_tail(found, wanted)
         grade.judge(grade, "fuzz", {
             "applicability": given(grade, "applicability.json"),
             "facts": facts,
@@ -46,12 +47,14 @@ def _fuzz(grade):
             "results": results,
             "task": required(grade, "TASK.toml"),
         })
-    return [(FUZZ, label, sub) for label in labels for sub in FUZZ_OUTPUTS], judge
+    return wanted, judge
 
 def _sim(grade):
     labels = _targets(grade, "sim_merge")
     soak = grade.plan["soak"]   # None: no soak in this tier; "": of every target; else of this one
     soaked = [label for label in labels if soak != None and soak in ["", module_label(grade.product, label)]]
+    wanted = [(SAN, label, sub) for label in labels for sub in SIM_OUTPUTS] + [(RELEASE, label, "hashes") for label in labels]
+    wanted += [(SAN, label, "soak") for label in soaked]
 
     def outputs(found, label):
         made = [(found[(SAN, label, sub)], suffix) for sub, suffix in SIM_OUTPUTS.items()]
@@ -59,9 +62,11 @@ def _sim(grade):
         return made + ([(found[(SAN, label, "soak")], ".soak.json")] if label in soaked else [])
 
     def judge(found, facts):
+        if facts == None and (labels or grade.plan.get("sim_needs_facts", False)):
+            return
         failed, results = _runs(grade, "sim", labels, lambda label: outputs(found, label))
         plan = {"failed": failed, "query": "ok", "targets": labels, "tier": grade.plan["tier"]}
-        grade.driver["sim"] = {"exit_code": 3 if failed else 0}
+        grade.driver["sim"] = {"actions": [SAN, RELEASE] if labels else [], "exit_code": 3 if failed else 0} | stderr_tail(found, wanted)
         grade.judge(grade, "sim", {
             "applicability": given(grade, "applicability.json"),
             "facts": facts,
@@ -73,8 +78,7 @@ def _sim(grade):
             "spec": given(grade, "sim.toml"),
             "task": required(grade, "TASK.toml"),
         })
-    wanted = [(SAN, label, sub) for label in labels for sub in SIM_OUTPUTS] + [(RELEASE, label, "hashes") for label in labels]
-    return wanted + [(SAN, label, "soak") for label in soaked], judge
+    return wanted, judge
 
 def _oracle(grade):
     package = grade.product.generated.get("gate-oracle", {})
@@ -85,7 +89,7 @@ def _oracle(grade):
         if labels:
             built = is_built(found, SAN, labels[0])
             replay, results = ("ok", found[(SAN, labels[0], "")]) if built else ("failed", None)
-            grade.driver["oracle"] = {"exit_code": 0 if built else 3}
+            grade.driver["oracle"] = {"actions": [SAN], "exit_code": 0 if built else 3}
         grade.judge(grade, "oracle", {
             "bundle": unpacked(grade, "oracle"),
             "excluded": given(grade, "oracle-excluded.toml"),
@@ -98,13 +102,14 @@ def _oracle(grade):
     return [(SAN, label, "") for label in labels], judge
 
 def _perf(grade):
-    labels = sorted(grade.product.generated.get("gate-perf", {}).get("perf_results", {}).keys())
+    labels = [] if grade.plan["test_author"] else sorted(grade.product.generated.get("gate-perf", {}).get("perf_results", {}).keys())
 
     def judge(found, _facts):
         built = {number: label for number, label in enumerate(labels) if is_built(found, RELEASE, label)}
         outputs = {module_label(grade.product, label): index_text(number) + ".jsonl" if number in built else None for number, label in enumerate(labels)}
         if labels:
-            grade.driver["perf"] = {"exit_code": 0 if len(built) == len(labels) else 3}
+            failure = stderr_tail(found, [(RELEASE, label, "") for label in labels])
+            grade.driver["perf"] = {"actions": [RELEASE], "exit_code": 0 if len(built) == len(labels) else 3} | failure
         grade.judge(grade, "perf", {
             "perf": unpacked(grade, "perf"),
             "plan": document(grade, "perf", {"outputs": outputs}),
@@ -123,6 +128,7 @@ def mutants_evidence(grade, name):
     """(what to build, a function from the evidence to the plan's part about the builds and the two result directories)."""
     modules = _mutated(grade)
     outputs = {label: [""] + (["perf"] if perf else []) for _, label, perf in modules}
+    wanted = [(RELEASE, label, sub) for label, subs in outputs.items() for sub in subs]
 
     def collect(found):
         built = [number for number, (_, label, _) in enumerate(modules) if all([is_built(found, RELEASE, label, sub) for sub in outputs[label]])]
@@ -136,11 +142,13 @@ def mutants_evidence(grade, name):
             "tier": {} if grade.plan["tier"] == "nightly" else {"tier": grade.plan["tier"]},
         }
         if modules:
-            grade.driver[name] = {"chunks": len(plan["chunks"]), "exit_code": 0 if len(built) == len(modules) else 3, "retried": []}
+            code = 0 if len(built) == len(modules) else 3
+            failure = stderr_tail(found, wanted) if name == "mutants" else {}   # never what a compiler says of the witness
+            grade.driver[name] = {"actions": [RELEASE], "chunks": len(plan["chunks"]), "exit_code": code, "retried": []} | failure
         reports = directory(grade, name + "-reports", {index_text(number) + ".json": found[(RELEASE, modules[number][1], "")] for number in built})
         perf_results = directory(grade, name + "-perf", {index_text(number) + ".json": found[(RELEASE, modules[number][1], "perf")] for number in built if number in perf})
         return plan, {"perf_results": perf_results, "reports": reports}
-    return [(RELEASE, label, sub) for label, subs in outputs.items() for sub in subs], collect
+    return wanted, collect
 
 def judge_mutants(grade, gate, plan, results, head):
     grade.judge(grade, gate, results | {
@@ -227,6 +235,10 @@ def judge_later(grade):
         head = grade.judged["mutants"].project("result.json") if "mutants" in grade.judged and grade.plan["witness"]["head"] else None
         judge_witness_mutants(grade, nothing, empty, head)
 
+def _without_compiler_output(counts):
+    """It quotes the witness."""
+    return {name: _without_compiler_output(value) if type(value) == "dict" else value for name, value in counts.items() if name != "stderr_tail"}
+
 def judge_witness(grade):
     """The witness tree: the head with the witness's files in place of its own. The witness gates that need it are judged here."""
     gates = grade.plan["gates"]
@@ -237,6 +249,8 @@ def judge_witness(grade):
     if "witness-tests" in gates:
         status, results = test_results(grade, found, labels)
         judge_witness_tests(grade, judge_build(grade, status, labels), results)
+        build = _without_compiler_output(build_counts(grade, found, labels))
+        grade.driver["witness-tests"] = {"actions": build.get("actions", []), "build": build}
     if "mutants-witness" in gates:
         plan, made = collect(found)
         judge_witness_mutants(grade, plan, made, given(grade, "mutants.json"))

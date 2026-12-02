@@ -55,6 +55,10 @@ file (a stale one is removed): judge it with the Python gate.
   result, the grade's verdict and its signature) are called by `tests/command/probe.c`. The commands that repeat a judge's check
   replay some of the judge's own cases, enough to reach every branch, message and finding that all of them reach
   (`tests/command_judged.py`). `tests/command_fuzz.py` compares the two programs in random worlds.
+- Grade driver (`grade/`, `driver/rules/`, `gate/`): `rigor grade` without Python. The C program runs git and at most three `buck2 bxl` commands and
+  writes the verdict (docs/driver.md). `tests/grade_faults.py` grades a small product with a stand-in for Buck2 that plays one fault at a time
+  (a judge that did not run, a cut event log, a lost farm): none may end as PASS. `tests/grade_runs.py` does the same for what is around a grade:
+  signals, a grade that was killed, two in one work directory, files that cannot be read, few descriptors.
 - Style: `python3 -I tools/style_check.py` (no comments, no macros, functions of at most 20 lines, ...).
 - Oracle: `oracle/judges` are the golden judge cases of c-rigor-gate at `oracle/GATE_COMMIT` (refresh with
   `oracle/refresh.sh GATE_CHECKOUT [COMMIT]`). `python3 -I oracle/run.py --rigor BIN --report FILE` (or `buck2 build
@@ -136,6 +140,9 @@ file (a stale one is removed): judge it with the Python gate.
     A file near the limit of 6000 rule frames above, in an argument this judge does not read, may stop one side only;
     `buckfiles` fails it on both.
   - `buckfiles`: a TOML date as the product name is refused.
+  - `buckfiles` reserves the name `<target>_structure` of every target of the same BUCK file, whatever its macro, because the gate's macros make a
+    target of that name beside a module. It is a `bad-argument` with the reason `value`, the Python's finding for a value that a macro does not take.
+    Python has no such rule, and its gate tree no such target.
   - `suppressions`: an added line whose number is a float, a boolean or an integer beyond 64 bits stops the judge with an
     internal error; Python judges it. The gate's own git facts hold only small integers.
   - `structure`: whether a call through a value may reach an address-taken function is decided over a Python set of

@@ -26,7 +26,8 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, HERE)
 CASES = os.path.join(HERE, "tool_cases")
 SCRIPTS = {"bin2c": "gate/rigor_lib/bin2c.py", "enum2c": "gate/rigor_lib/enum2c.py",
-           "sim_merge": "gate/rigor_lib/sim_merge.py"}
+           "po2c": "gate/rigor_lib/po2c.py", "sim_merge": "gate/rigor_lib/sim_merge.py"}
+CSCAN = "@CSCAN@"   # in a case: the path of the gate's cscan.py, which Python loads and C does not read
 KILLED = (-9, 137)
 PYTHON = "3.12.14"
 
@@ -88,7 +89,11 @@ def last_line(stderr):
     return text
 
 
-def observe(command, case):
+def with_cscan(args, path):
+    return [path if word == CSCAN else word for word in args]
+
+
+def observe(command, case, cscan="no-such-cscan.py"):
     """Run COMMAND + the case's arguments in a fresh directory: what it did, as the case file stores it."""
     work = tempfile.mkdtemp(prefix="tool-case-")
     scratch = tempfile.mkdtemp(prefix="tool-scratch-")
@@ -96,7 +101,7 @@ def observe(command, case):
         populate(work, case["files"])
         before = snapshot(work)
         environment = {"PATH": "/usr/bin:/bin", "LC_ALL": "C.UTF-8", "TMPDIR": scratch, "PWD": work}
-        done = subprocess.run([native(word) for word in command + case["args"]], cwd=work, env=environment,
+        done = subprocess.run([native(word) for word in command + with_cscan(case["args"], cscan)], cwd=work, env=environment,
                               stdin=subprocess.DEVNULL, capture_output=True, timeout=600)
         if done.returncode in KILLED:
             raise SystemExit("%s was killed: a resource limit is no result" % case["name"])
@@ -124,7 +129,7 @@ def record(gate, tools):
                 continue
             seen.add(key)
             script = [sys.executable, "-I", "-B", os.path.join(gate, SCRIPTS[tool])]
-            kept.append(dict(case, expected=observe(script, case)))
+            kept.append(dict(case, expected=observe(script, case, os.path.join(gate, "gate/rigor_lib/cscan.py"))))
         with open(os.path.join(CASES, tool + ".json"), "w", encoding="ascii") as handle:
             handle.write("[\n" + ",\n".join(json.dumps(case, sort_keys=True) for case in kept) + "\n]\n")
         print("%s: %d cases" % (tool, len(kept)))

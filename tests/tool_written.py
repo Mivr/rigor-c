@@ -4,6 +4,8 @@ import base64
 import json
 import zlib
 
+from tool_cases import CSCAN
+
 ENUM = ["--symbol", "cmd", "--header", "proto/cmd.h", "--out-h", "o.h", "--out-c", "o.c"]
 EMBED = ["--symbol", "blob", "--header", "pkg/blob.h", "--src", "in.bin", "--out-h", "o.h", "--out-c", "o.c"]
 
@@ -177,7 +179,81 @@ def sim_cases():
     return sim_stats_cases() + sim_text_cases()
 
 
-WRITTEN = {"bin2c": embed_cases, "enum2c": enum_cases, "sim_merge": sim_cases}
+PO = ["--cscan", CSCAN, "--product-cell", "product", "--product-root", "./product", "--symbol", "lk_cat", "--langs", "bg,en", "--source-lang",
+      "en", "--header", "cat/m.h", "--runtime-header", "i18n/i18n.h", "--out-h", "o.h", "--out-c", "o.c"]
+PO_FILES = {"product/a.pot": 'msgid "Hello {0}"\nmsgstr ""\n', "product/a.bg.po": 'msgid "Hello {0}"\nmsgstr "\u0417\u0434\u0440\u0430\u0432\u0435\u0439 {0}"\n'}
+PO_GOOD = PO + ["--pot", "product/a.pot", "--po", "bg", "product/a.bg.po"]
+
+
+def po_text_cases():
+    """One odd template file each, read as the pot of a catalog of one language."""
+    texts = ["", "\n\n", "x", 'msgid"a"\n', 'msgid  "a"\nmsgstr\t"b"\n', 'msgid "a"\nmsgstr "b"\n"c"\n"d" x\n', 'msgid "a"\r\nmsgstr ""\r\n', '\tmsgid "a"\t\n msgstr "" \n',
+             '\u00a0msgid "a"\nmsgstr ""\n', 'msgid \u2003"a"\u00a0\nmsgstr ""\n', 'msgid "a"\nmsgid "b"\nmsgstr ""\n', 'msgstr "a"\n', '"a"\n', 'msgid ""\n"a"\n"b"\nmsgstr ""\n',
+             'msgid "a"\nmsgstr ""\nmsgstr ""\n', 'msgid "a\nmsgstr ""\n', 'msgid "\nmsgstr ""\n', 'msgid a"\nmsgstr ""\n', 'msgid "a"b"\nmsgstr ""\n', 'msgid "a\\"\nmsgstr ""\n', 'msgid "a\\x\u00e9"\nmsgstr ""\n',
+             'msgid "a\\\u00e9b"\nmsgstr ""\n', 'msgid "a\\\U0001f600"\nmsgstr ""\n', 'msgid "\\\\\\"\\n\\t?"\nmsgstr ""\n', 'msgctxt "x"\n', 'msgctxtual\n', 'msgid_plural "x"\n', 'msgid_plurals[x y\n', 'msgstr[0] "x"\n',
+             '#, fuzzy\n', '#,fuzzy\n', '#, c-format, \u2003fuzzy\u3000 ,x\n', '#, fuzzyx\n', '#,\n', '#fuzzy\n', '# , fuzzy\n', '#~ msgid "a"\n', "x" * 60 + "\n", "\u00e9" * 60 + "\n", 'x\\y"z\tq\n',
+             'msgid "a"\nmsgstr ""\nx "\n', 'msgid ""\nmsgstr ""\n', 'msgid ""\nmsgstr ""\nmsgid ""\nmsgstr ""\n', 'msgid "a"\nmsgstr ""\nmsgid "a"\nmsgstr "c"\n', 'msgid "a\x00b"\nmsgstr ""\n',
+             'msgid "a"\nmsgstr ""\nmsgid "b"\n', 'MSGID "a"\n', 'msgid\n', 'msgid "..."\nmsgstr ""\n', 'msgid "1 a"\nmsgstr ""\n', 'msgid "\u00e9a\u00e9"\nmsgstr ""\n', 'msgid "%s!b"\nmsgstr ""\n' % ("a" * 47),
+             'msgid "%s"\nmsgstr ""\n' % ("1" * 60), 'msgid "a b"\nmsgstr ""\nmsgid "a  b"\nmsgstr ""\n', 'msgid "_count"\nmsgstr ""\n', 'msgid "count"\nmsgstr ""\n']
+    templates = ["{0}{1}{2}", "{1}", "{0}{2}", "{0}{0}", "{{0}}", "{", "}", "{}", "{a}", "{0", "{00}", "{0}}", "{{0}", "a\u00e9{x", "\U0001f600}", "{\u0660}", "{9}{8}{7}{6}{5}{4}{3}{2}{1}{0}", "{{{0}}}"]
+    texts += ['msgid "a%s"\nmsgstr ""\n' % template for template in templates]
+    charsets = ["UTF-8", "utf-8", "Utf-8;x", "latin1", "", ";", " UTF-8", "UTF-8\u2003x", "utf-8x", "\u00e9", "UTF-8\\ncontent-type: charset=x", "\"", "x charset=UTF-8"]
+    texts += ['msgid ""\nmsgstr "A: b\\nContent-Type: text/plain; charset=%s\\n"\nmsgid "a"\nmsgstr ""\n' % charset for charset in charsets]
+    texts += ['msgid ""\nmsgstr "%s"\nmsgid "a"\nmsgstr ""\n' % line for line in
+              ["CONTENT-TYPE: CHARSET=x", " Content-Type: charset=x", "Content-Type: char\u017fet=x", "Content-Type: CHAR\u017fET=utf-8", "Content-Type: charset= charset=x", "Content-Type:charset=charset=y", "X-Content-Type: charset=x"]]
+    args = [word if word != "bg,en" else "en" for word in PO] + ["--pot", "f.pot"]
+    found = [case("text-%d" % number, args, {"f.pot": text}) for number, text in enumerate(texts)]
+    blobs = [b"\xff", b"a\n\n\xc3\nb", b'msgid "a\xed\xa0\x80"\n', b"\n\xf0\x9f\x98", b"x\n\xc3"]
+    return found + [case("not-utf-8-%d" % number, args, {"f.pot": {"zlib": pack_bytes(blob)}}) for number, blob in enumerate(blobs)]
+
+
+def po_translation_cases():
+    pot = 'msgid "a {0}"\nmsgstr ""\nmsgid "b {0} {0} {1}"\nmsgstr ""\n'
+    good = {"a {0}": "x {0}", "b {0} {0} {1}": "{1}{0}"}
+
+    def po(changes):
+        return "".join('msgid "%s"\nmsgstr "%s"\n' % item for item in dict(good, **changes).items() if item[1] is not None)
+    changes = [{}, {"a {0}": ""}, {"a {0}": None}, {"a {0}": "x"}, {"a {0}": "{0}{0}"}, {"a {0}": "{1}"}, {"a {0}": "{0}{1}"}, {"a {0}": "{"}, {"b {0} {0} {1}": "{0}{1}{1}"},
+               {"b {0} {0} {1}": "{0}{0}{0}{1}"}, {"b {0} {0} {1}": "{1}"}, {"c": "d"}, {"": "Content-Type: charset=x"}, {"": "x"}]
+    found = [case("translation-%d" % number, PO_GOOD, {"product/a.pot": pot, "product/a.bg.po": po(change)}) for number, change in enumerate(changes)]
+    second = ["--pot", "product/b.pot", "--po", "bg", "product/b.bg.po"]
+    for number, change in enumerate(changes[:1] + [{"a {0}": "y {0}"}, {"b {0} {0} {1}": "{0}{1}"}]):
+        files = {"product/a.pot": pot, "product/a.bg.po": po({}), "product/b.pot": pot, "product/b.bg.po": po(change)}
+        found.append(case("two-pots-%d" % number, PO_GOOD + second, files))
+    three = [word if word != "bg,en" else "z,en,bg,a" for word in PO_GOOD + second]
+    others = ["--po", "z", "z1", "--po", "a", "a1", "--po", "a", "a2", "--po", "z", "z2"]
+    files = {"product/a.pot": pot, "product/a.bg.po": po({}), "product/b.pot": pot, "product/b.bg.po": po({}), "z1": po({}), "a1": po({}), "a2": po({"a {0}": "1{0}"}), "z2": po({"a {0}": "2{0}"})}
+    return found + [case("four-languages", three + others, files), case("four-languages-same", three + others, dict(files, a2=po({}), z2=po({})))]
+
+
+def po_command_cases():
+    clash = {"product/a.pot": 'msgid "a b"\nmsgstr ""\nmsgid "a-b"\nmsgstr ""\nmsgid "c"\nmsgstr ""\n', "product/a.bg.po": 'msgid "a b"\nmsgstr "1"\nmsgid "a-b"\nmsgstr "2"\nmsgid "c"\nmsgstr "3"\n'}
+    names = [["a b", "X"], ["a b", "A_B"], ["a b", ""], ["a b", "1X"], ["a b", "x"], ["a b", "X" * 48], ["a b", "X" * 49], ["a b", "_COUNT"], ["a b", "C"], ["nope", "X"], ["c", "X"],
+             ["a b", "X\n"], ["a b", "\u00e9"], ["--pot", "X"], ["-x", "X"], ["a \"b\"\n\t\\", "X"], ["a\udcff", "X"]]
+    found = [case("name-%d" % number, PO_GOOD + ["--name"] + name, clash) for number, name in enumerate(names)]
+    found += [case("name-twice", PO_GOOD + ["--name", "a b", "BAD!", "--name", "a b", "GOOD"], clash), case("names-both", PO_GOOD + ["--name", "a b", "P", "--name", "a-b", "Q"], clash),
+              case("names-sorted", PO_GOOD + ["--name", "zz", "P", "--name", "yy", "Q"], clash)]
+    changes = [("--symbol", "1x"), ("--symbol", ""), ("--symbol", "a\n\"b"), ("--langs", "bg"), ("--langs", "bg,en,bg"), ("--langs", ""), ("--langs", "bg,en,"), ("--langs", "en"), ("--langs", "bg,en,fr,\u00e9"),
+               ("--langs", ",".join(["bg", "en"] + ["l%d" % n for n in range(254)])), ("--source-lang", "fr"), ("--source-lang", "bg"), ("--header", "../x"), ("--header", "a \"b\".h"), ("--runtime-header", ""),
+               ("--product-cell", ""), ("--product-cell", "other"), ("--product-root", "."), ("--product-root", "product"), ("--product-root", "./a/product"), ("--product-root", ""), ("--product-root", "/w/product"),
+               ("--out-h", "none/o.h"), ("--out-c", "none/o.c")]
+    found += [case("changed-%d" % number, PO_GOOD + list(change), PO_FILES) for number, change in enumerate(changes)]
+    files = ["no.pot", "product/no.pot", "product", "product/", "product/../product/a.pot", "product/../x", "product/buck-out/x", "./product/no.pot", "/no", "product/no\udcff.pot", "productx/no.pot", "", "product//a.pot"]
+    found += [case("pot-%d" % number, PO_GOOD + ["--pot", name], PO_FILES) for number, name in enumerate(files)]
+    found += [case("po-%d" % number, PO_GOOD + ["--po", "bg", name], PO_FILES) for number, name in enumerate(files)]
+    languages = [("--langs", "b\u00e9,en"), ("--langs", "b\u00e9\U0001f600,en"), ("--langs", "b g,en"), ("--langs", "b\udcff,en")]
+    for number, change in enumerate(languages):
+        name = change[1][:-3]
+        found.append(case("language-%d" % number, PO + list(change) + ["--pot", "product/a.pot", "--po", name, "product/a.bg.po"], PO_FILES))
+    return found + [case("no-pot", PO, PO_FILES), case("no-po", PO + ["--pot", "product/a.pot"], PO_FILES)]
+
+
+def po_cases():
+    shared = [dict(each, files=dict(PO_FILES, **each["files"])) for each in command_lines(PO_GOOD, [])]
+    return shared + po_text_cases() + po_translation_cases() + po_command_cases()
+
+
+WRITTEN = {"bin2c": embed_cases, "enum2c": enum_cases, "po2c": po_cases, "sim_merge": sim_cases}
 
 
 def cases(tool):

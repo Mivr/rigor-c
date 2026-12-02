@@ -89,11 +89,11 @@ static bool read_all(struct buffer *out, int descriptor)
     }
 }
 
-bool file_read(struct arena *arena, const char *path, struct text *contents, struct failure *failure)
+int file_try_read(struct arena *arena, const char *path, struct text *contents)
 {
     int descriptor = open(path, O_RDONLY | O_CLOEXEC);
     if (descriptor < 0) {
-        return file_os_error(arena, errno, path, failure);
+        return errno;
     }
     struct stat status;
     int problem = fstat(descriptor, &status) != 0 ? errno : S_ISDIR(status.st_mode) ? EISDIR : 0;
@@ -104,11 +104,14 @@ bool file_read(struct arena *arena, const char *path, struct text *contents, str
         problem = errno;
     }
     close(descriptor);
-    if (problem != 0) {
-        return file_os_error(arena, problem, path, failure);
-    }
     *contents = buffer_text(&out);
-    return true;
+    return problem;
+}
+
+bool file_read(struct arena *arena, const char *path, struct text *contents, struct failure *failure)
+{
+    int problem = file_try_read(arena, path, contents);
+    return problem == 0 || file_os_error(arena, problem, path, failure);
 }
 
 struct path_parts {

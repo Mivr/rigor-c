@@ -32,5 +32,6 @@ struct json_value *judge_finding(struct judge_context *context, const char *rule
 bool judge_error_value(struct judge_context *context, const char *before, const struct json_value *value);
 bool judge_module_error(struct judge_context *context, struct text label, const char *why);
 bool judge_error_joined(struct judge_context *context, const char *first, const char *second, struct text third);
+struct json_value *judge_target_finding(struct judge_context *context, const char *rule, struct text target);
 
 #endif

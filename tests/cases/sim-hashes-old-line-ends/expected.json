@@ -1,0 +1,6 @@
+{
+ "exit": 0,
+ "internal_error": null,
+ "result": "{\"findings\":[],\"gate\":\"sim\",\"metadata\":{\"required_seeds\":12,\"salt_id\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"seed_digest\":\"7a77d45fd73f2fc6ac07c5c5ec7e378f817930775dd948abf3f5cbf44b64ed00\",\"spec_sha256\":null,\"targets\":{\"//p:sim\":{\"count\":12,\"distinct_hashes\":12,\"failures\":0,\"seeds_run\":12}},\"tier\":\"nightly\"},\"status\":\"PASS\"}\n",
+ "stdout": "sim PASS (0 findings)\n"
+}

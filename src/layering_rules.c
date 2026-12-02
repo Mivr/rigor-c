@@ -163,7 +163,7 @@ static void unit_os_findings(const struct layering_run *run, const struct facts 
         if (!is_os_header(sorted[i].name)) {
             continue;
         }
-        struct json_value *finding = layering_finding(run, "os-header-outside-adapter", module->label);
+        struct json_value *finding = judge_target_finding(run->context, "os-header-outside-adapter", module->label);
         json_put_literal(arena, finding, "unit", json_string(arena, unit->name));
         json_put_literal(arena, finding, "header", json_string(arena, sorted[i].name));
         json_put_literal(arena, finding, "file", json_string(arena, sorted[i].file));

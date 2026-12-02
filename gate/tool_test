@@ -1,6 +1,6 @@
 #!/bin/bash
 # gate/tool_test: what selftest/tool.sh of the gate must refuse. A selftest has no check of its own left when the tool says yes to a missing file, a
-# null or a failing jq. The pack that the gate gets in selftest/canary must be the one of canary/. Needs jq 1.7 and no farm. Prints TAP.
+# null or a failing jq. Needs jq 1.7 and no farm. Prints TAP.
 # shellcheck disable=SC2016 # the filters in single quotes have their own $
 set -euo pipefail
 shopt -s inherit_errexit
@@ -175,13 +175,6 @@ echo 'exit 1' > graded/gate/tools/buck2
 check 'a log that Buck2 cannot read' 1 '' ran graded
 check 'a word that is no command' 1 'what is nonsense?' nonsense
 check 'no command' 1 'what is nothing?'
-
-number=$((number + 1)) copies=0 same=1
-for copy in "$here"/files/selftest/canary/*; do
-  copies=$((copies + 1))
-  [ ! -L "$copy" ] && cmp "$copy" "$here/../canary/${copy##*/}" && [ "$(stat -c %a "$copy")" = "$(stat -c %a "$here/../canary/${copy##*/}")" ] || same=0
-done
-if [ "$same$copies" = 17 ]; then echo "ok $number - selftest/canary is the pack of canary/"; else echo "not ok $number - selftest/canary is the pack of canary/"; failed=$((failed + 1)); fi
 
 echo "1..$number"
 [ "$failed" = 0 ]

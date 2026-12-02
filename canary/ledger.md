@@ -95,8 +95,8 @@ Who uses it: `docs/sim.md`, and a unit test that checks the committed output. It
 The output is the fixture. The converter goes with the Python unless the board is recorded again before that.
 
 ## Where the gate called Python, and what it calls now
-The lines are those of 64b6e93. `gate/patches/4-selftests.patch` changes the scripts. `pack` and what it
-calls are in the gate as `selftest/canary/`, and `gate/tool_test` compares that copy with this directory.
+The lines are those of 64b6e93. `gate/patches/4-selftests.patch` changes the scripts. `gate/make_tree.sh` puts
+`pack` and what it calls into the gate as `selftest/canary/`.
 
 ### The runner and its tools
 | Place | Called | Calls |

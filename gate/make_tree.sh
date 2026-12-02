@@ -1,7 +1,7 @@
 #!/bin/bash -p
 # gate/make_tree.sh CHECKOUT OUT: write the gate with the C programs to OUT, which must not exist. CHECKOUT is a repository of
 # c-rigor-gate that has the frozen commit. OUT becomes a repository whose HEAD is one commit on top of it: package/install, the patches
-# of gate/patches, the files of gate/files and driver/rules, and the C sources below native/. All of them are read from commits: the same
+# of gate/patches, the files of gate/files and driver/rules, the C sources below native/, and the pack of canary/ in selftest/canary/. All of them are read from commits: the same
 # commit of this repository gives the same tree, whatever the files, the configuration and the environment of the machine are.
 # OUT appears when it is complete, or not at all.
 set -euo pipefail
@@ -60,7 +60,7 @@ put_source() {
   esac
 }
 
-changes=$(run_git -C "$source" status --porcelain -- gate package driver/rules rules/c.bzl "${directories[@]}")
+changes=$(run_git -C "$source" status --porcelain -- gate package canary driver/rules rules/c.bzl "${directories[@]}")
 [ -z "$changes" ] || { echo "$changes" >&2; refuse "these files are not committed"; }
 commit=$(run_git -C "$source" rev-parse --verify HEAD)
 take "$checkout" "$frozen" "$tree"
@@ -72,6 +72,7 @@ each driver/rules put_rule
 put rules/c.bzl native/c.bzl
 for directory in "${directories[@]}"; do each "$directory" put_source; done
 each gate/files put_file
+for file in canary/{compare,historical,judge.jq,one,pack,plan.jq,results.jq}; do put "$file" "selftest/$file"; done
 run_git -C "$tree" add --force --all .
 run_git -C "$tree" commit --quiet --message "The gate with the C programs of rigor-c"
 left=$(run_git -C "$tree" status --porcelain --ignored --untracked-files=all)

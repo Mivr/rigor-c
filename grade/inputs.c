@@ -10,6 +10,10 @@
 
 #include <string.h>
 
+static const char *const programs[] = {"bin2c", "enum2c", "mutate_gen", "mutate_tool", "po2c", "rigor", "rigor-scan", "sim_merge"};
+
+enum { PROGRAM_COUNT = sizeof programs / sizeof programs[0] };
+
 static struct tree_writer writer_of(const struct grading *grading, const char *tree, const char *package)
 {
     return (struct tree_writer){grading, tree_path(grading, tree, package), json_new(grading->arena, JSON_OBJECT)};
@@ -100,19 +104,30 @@ static bool add_program(const struct tree_writer *inputs, const struct tree_writ
     return tree_write(tools, &file);
 }
 
-static bool add_programs(const struct tree_writer *inputs, const char *tree)
+static bool check_programs(const struct grading *grading)
 {
-    const struct grading *grading = inputs->grading;
-    const struct tree_writer tools = writer_of(grading, tree, "grade/tools");
-    struct directory_listing programs;
-    struct buffer build_file;
-    buffer_start(&build_file, grading->arena);
-    if (!directory_list(grading->arena, grading->gate.programs, &programs, grading->failure)) {
+    struct directory_listing found;
+    if (!directory_list(grading->arena, grading->gate.programs, &found, grading->failure)) {
         return false;
     }
-    text_sort(programs.names, programs.count);
-    for (size_t i = 0; i < programs.count; i++) {
-        if (!add_program(inputs, &tools, &build_file, programs.names[i])) {
+    text_sort(found.names, found.count);
+    bool is_exact = found.count == PROGRAM_COUNT;
+    for (size_t i = 0; is_exact && i < PROGRAM_COUNT; i++) {
+        is_exact = text_is(found.names[i], programs[i]);
+    }
+    return is_exact || grading_refuse(grading, "not the programs of the gate: ", text_of(grading->gate.programs));
+}
+
+static bool add_programs(const struct tree_writer *inputs, const char *tree)
+{
+    const struct tree_writer tools = writer_of(inputs->grading, tree, "grade/tools");
+    struct buffer build_file;
+    buffer_start(&build_file, inputs->grading->arena);
+    if (!check_programs(inputs->grading)) {
+        return false;
+    }
+    for (size_t i = 0; i < PROGRAM_COUNT; i++) {
+        if (!add_program(inputs, &tools, &build_file, text_of(programs[i]))) {
             return false;
         }
     }

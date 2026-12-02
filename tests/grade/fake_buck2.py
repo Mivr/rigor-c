@@ -32,6 +32,8 @@ def events(tries):
         lines += action({"Failure": {}}, True)
     if "farm-failed" in TWIST or ("farm-failed-once" in TWIST and tries == 1):
         lines += action({"Error": {"stage": "execute"}}, True)
+    if "no-output" in TWIST:
+        lines += action({"Success": {}}, True)
     if "no-command" in TWIST:
         lines += span(3, "ActionExecution", {"name": {}, "failed": True, "commands": []})
     if "not-fetched" in TWIST:

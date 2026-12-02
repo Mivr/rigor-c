@@ -3,8 +3,10 @@ They need no farm: the gate of each case is a small repository whose tools/buck2
 
   grade_faults.py run --rigor RIGOR"""
 import argparse
+import filecmp
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -36,6 +38,8 @@ PRODUCT = {
     "expected-tests.json": '{"ids": ["core/add"]}',
     "TASK.toml": 'id = "task"\nallowed = ["core/**"]\n',
 }
+with open(os.path.join(HERE, "..", "gate", "files", "native", "tools.bzl"), encoding="utf-8") as rules:
+    PROGRAMS = ["rigor", *re.findall(r'^    "([^"]+)": "//native/', rules.read(), re.MULTILINE)]
 IDENTITY = ["-c", "user.name=t", "-c", "user.email=t@localhost", "-c", "commit.gpgsign=false", "-c", "init.defaultBranch=main"]
 PASS, FAIL, STOP = (0, "PASS"), (1, "FAIL"), (2, "FAIL")
 LATE = (2, None)   # found at the end: there is no verdict yet, and none is written
@@ -87,6 +91,7 @@ CASES = {
     "an end without a span": ("end-without-start", STOP, "more spans end than start"),
     "the farm fails": ("farm-failed", STOP, "lost the farm"),
     "an action failed and ran no command": ("no-command", STOP, "lost the farm"),
+    "an action that ended well and left an output out": ("no-output", STOP, "lost the farm"),
     "an output that cannot be fetched": ("not-fetched", STOP, "lost the farm: cannot fetch buck-out/x"),
     "a product file changed": ("product-changed", LATE, "wrote into the product's directory"),
     "a product file written again with its bytes": ("product-rewritten", LATE, "wrote into the product's directory"),
@@ -106,9 +111,10 @@ class World:
         self.write("gate/tools/TWIST", twist)
         self.base = self.head = self.commit("gate")
         os.mkdir(self.at("gate/gate/programs"))
+        for name in PROGRAMS:
+            self.write("gate/gate/programs/" + name, "the program " + name)
         shutil.copy(rigor, self.at("gate/gate/programs/rigor"))
         shutil.copy(rigor, self.at("gate/gate/rigor-bin"))
-        self.write("gate/gate/programs/bin2c", "tool")
         self.write_tree("given", PRODUCT)
         self.write("repo/core/core.c", "int core;\n")
         self.base = self.commit("repo")
@@ -257,10 +263,24 @@ def unknown_gate(make):
     expect(world, world.grade(), *STOP, "unknown gate: nothing")
 
 
-def no_judge_binary(make):
+def tools_of_the_gate(make):
+    """grade/tools has the programs of gate//native:programs but `rigor`, with their bytes, and Buck2 can run them."""
     world = make("")
-    shutil.rmtree(world.at("gate/gate/programs"))
-    expect(world, world.grade(), *STOP, "programs")
+    expect(world, world.grade(), *PASS)
+    tools = world.at("work/tree/grade/tools")
+    assert sorted(os.listdir(tools)) == sorted({*PROGRAMS, "BUCK"} - {"rigor"}), os.listdir(tools)
+    for name in PROGRAMS:
+        path = world.at("work/tree/grade/inputs/rigor") if name == "rigor" else os.path.join(tools, name)
+        assert os.access(path, os.X_OK) and filecmp.cmp(path, world.at("gate/gate/programs/" + name), shallow=False), name
+
+
+def other_programs(make):
+    for change in (lambda place: shutil.rmtree(place), lambda place: os.unlink(place + "/rigor"), lambda place: os.unlink(place + "/rigor-scan"),
+                   lambda place: shutil.copy(place + "/rigor", place + "/more"), lambda place: os.rename(place + "/po2c", place + "/po3c")):
+        world = make("")
+        change(world.at("gate/gate/programs"))
+        expect(world, world.grade(), *STOP, "programs")
+        assert world.tries("first") == 0, "Buck2 was asked with other tools"
 
 
 def stops_there(make):
@@ -337,7 +357,7 @@ def borrowed_objects(make):
 
 
 OTHERS = [retried_once, later_is_repeated, product_failures_are_not_repeated, earlier_verdict, earlier_verdict_without_a_grade, earlier_work, dirty_gate,
-          signed, not_signed, no_key, only_some, unknown_gate, no_judge_binary, stops_there, own_rules, odd_directories, odd_file, forged_objects, borrowed_objects]
+          signed, not_signed, no_key, only_some, unknown_gate, tools_of_the_gate, other_programs, stops_there, own_rules, odd_directories, odd_file, forged_objects, borrowed_objects]
 
 
 def run_one(name, case, rigor):

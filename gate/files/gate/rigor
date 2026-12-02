@@ -1,54 +1,89 @@
-#!/bin/bash
+#!/bin/bash -p
 # gate/rigor COMMAND...: the commands of the gate, in C. The pinned Buck2 builds the programs from the commit of this checkout, in a clone of
 # its own: no untracked file gets in, and no other build's daemon is touched (the pinned Buck2 allows only the isolation directory v2, ADR 0039).
 # A build is kept in gate/programs and used again only when nothing can tell it from a new one: the checkout is clean and at the commit
-# the programs were built from, and each program has the sha256 that was recorded then. A checkout with changes and a grade with --uncached get
-# a build of their own, which goes when the command ends. With --uncached nothing of it comes from the cache.
-set -euo pipefail
+# the programs were built from, and each program has the sha256 that was recorded then. A command holds a lock on it until it ends, so nobody can put another
+# build in its place meanwhile. A checkout with changes and a grade with --uncached get a build of their own, which goes when the command ends.
+# With --uncached nothing of it comes from the cache. (`bash -p` reads no BASH_ENV and takes no functions from the environment.)
+set -Eeuo pipefail
+trap 'exit 2' ERR # 1 would say that the product failed
 shopt -s inherit_errexit
+callers_path=$PATH
+PATH=/usr/local/bin:/usr/bin:/bin
 here=$(dirname "$(realpath "$0")")
 root=$(dirname "$here")
 kept=$here/programs record=$here/programs.sha256 scratch='' own=''
 
 refuse() { echo "gate/rigor: $1" >&2; exit 2; }
 
-remove() {
-  local path
-  for path in "$scratch" "$own"; do
-    [ -n "$path" ] && [ -e "$path" ] || continue
-    chmod -R u+w "$path" && rm -rf -- "$path"
+git_here() { # git without the configuration of the user, the host and the environment
+  env -i PATH="$PATH" HOME=/nonexistent GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_ATTR_NOSYSTEM=1 GIT_NO_REPLACE_OBJECTS=1 GIT_TERMINAL_PROMPT=0 \
+    git -c core.fsmonitor=false -c core.hooksPath=/dev/null "$@"
+}
+
+buck2() {
+  (cd "$scratch/gate" && exec env -i HOME="$scratch/home" TMPDIR="$scratch/tmp" PATH="$PATH" ${BUCK2_BIN:+BUCK2_BIN="$BUCK2_BIN"} tools/buck2 "$@") >> "$scratch/log" 2>&1 9>&-
+}
+
+remove() { # Buck2 writes files and directories without the write permission
+  [ -n "$1" ] && [ -e "$1" ] || return 0
+  chmod -R u+w "$1"
+  rm -rf -- "$1"
+}
+
+close() { # ends the build: its daemon and its clone
+  [ -z "$scratch" ] || [ ! -e "$scratch/gate/buck-out" ] || buck2 kill || true
+  remove "$scratch"
+  scratch=''
+}
+
+outside() { # the programs and their build are in no tree that a grade reads or clears: in no path that its command line names
+  local place word tree
+  [ "${words[0]-}" = grade ] || return 0
+  place=$(realpath -- "$1")/
+  for word in "${words[@]:1}"; do
+    for word in "$word" "${word#*=}"; do
+      [ -n "$word" ] || continue
+      tree=$(realpath -m -- "$word")
+      [[ "$place" != "${tree%/}"/* ]] || refuse "$1 is inside $tree, which the command names"
+    done
   done
 }
 
-git_here() { env "${no_git[@]}" git "$@"; }
-
 build() { # build OUT [FLAG...]
-  local status=0 out=$1 buck
+  local out=$1
   shift
+  outside "${TMPDIR:-/var/tmp}"
   scratch=$(mktemp -d "${TMPDIR:-/var/tmp}/rigor-programs.XXXXXXXX")
   mkdir "$scratch/home" "$scratch/tmp"
-  git_here clone --quiet --shared --no-checkout -- "$root" "$scratch/gate"
-  git_here -C "$scratch/gate" -c core.hooksPath=/dev/null checkout --quiet --detach "$commit"
-  buck=(env -i "HOME=$scratch/home" "TMPDIR=$scratch/tmp" PATH=/usr/local/bin:/usr/bin:/bin ${BUCK2_BIN:+"BUCK2_BIN=$BUCK2_BIN"} tools/buck2)
-  (cd "$scratch/gate" && "${buck[@]}" build "$@" gate//native:programs --out "$out") > "$scratch/log" 2>&1 9>&- || status=$?
-  (cd "$scratch/gate" && "${buck[@]}" kill) >> "$scratch/log" 2>&1 9>&- || true
-  [ "$status" = 0 ] || { tail -n 40 "$scratch/log" >&2; refuse "cannot build the programs"; }
-  remove
-  scratch=''
+  git_here clone --quiet --template= --shared --no-checkout -- "$root" "$scratch/gate"
+  git_here -C "$scratch/gate" checkout --quiet --detach "$commit"
+  [ "$(git_here -C "$scratch/gate" rev-parse --verify HEAD)" = "$commit" ] || refuse "the clone is not at $commit"
+  buck2 build "$@" gate//native:programs --out "$out" || { tail -n 40 "$scratch/log" >&2; refuse "cannot build the programs"; }
+  [ -x "$out/rigor" ] || refuse "the build made no programs"
+  close
 }
 
 sums() { (cd "$1" && sha256sum -- *); }
 
-is_current() { [ -d "$kept" ] && [ -f "$record" ] && [ "$(cat "$record")" = "$commit"$'\n'"$(sums "$kept")" ]; }
+is_current() { [ -x "$kept/rigor" ] && [ -f "$record" ] && [ "$(cat "$record")" = "$commit"$'\n'"$(sums "$kept")" ]; }
 
-no_git=()
-for name in "${!GIT_@}"; do no_git+=(-u "$name"); done
-trap remove EXIT
-flags=()
+renew() {
+  rm -f -- "$record"
+  remove "$kept"
+  build "$kept"
+  printf '%s\n%s\n' "$commit" "$(sums "$kept")" > "$record.new"
+  mv -- "$record.new" "$record"
+}
+
+words=("$@") flags=()
+trap 'close; remove "$own"' EXIT
+trap 'exit 2' HUP INT TERM
 for word in "$@"; do
   [ "$word" != --uncached ] || flags=(--no-remote-cache)
 done
-changes=$(git_here -C "$root" status --porcelain --untracked-files=no)
+outside "$here"
+changes=$(git_here -C "$root" status --porcelain=v1 --untracked-files=no --ignore-submodules=none)
 commit=$(git_here -C "$root" rev-parse --verify HEAD)
 
 if [ -n "$changes" ] || [ "${#flags[@]}" != 0 ]; then
@@ -56,18 +91,13 @@ if [ -n "$changes" ] || [ "${#flags[@]}" != 0 ]; then
   own=$here/programs.$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n')
   build "$own" "${flags[@]}"
   status=0
-  "$own/rigor" "$@" || status=$?
+  PATH=$callers_path "$own/rigor" "$@" || status=$?
   exit "$status"
 fi
 
-exec 9> "$here/programs.lock"
-flock 9
-if ! is_current; then
-  rm -f -- "$record"
-  if [ -e "$kept" ]; then chmod -R u+w "$kept"; rm -rf -- "$kept"; fi
-  build "$kept"
-  printf '%s\n%s\n' "$commit" "$(sums "$kept")" > "$record.new"
-  mv -- "$record.new" "$record"
-fi
-exec 9>&-
-exec "$kept/rigor" "$@"
+exec 9>> "$here/programs.lock"
+until flock -s -w 3600 9 || refuse "another command holds $here/programs.lock"; is_current; do
+  flock -x -w 3600 9 || refuse "another command holds $here/programs.lock"
+  is_current || renew
+done
+PATH=$callers_path exec "$kept/rigor" "$@"

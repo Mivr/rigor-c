@@ -1,0 +1,4 @@
+verdict.core.inputs.buckconfig_sha256 the generated .buckconfig names the tools of the tree and the file watcher
+verdict.metadata.gate_metadata.assemble.manifest[.buckconfig] the same file
+results/assemble.json.metadata.manifest[.buckconfig] the same file
+unassembled 1 a bad commit ends the grade at clone

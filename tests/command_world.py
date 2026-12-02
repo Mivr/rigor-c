@@ -99,7 +99,7 @@ NAMESPACES = ("c-rigor-gate", "c-rigor-gate-human", "c-rigor-gate-verdict", "git
 GIT_HINTS = re.compile(r"(hint:[^\n]*\n)+")
 # The usage texts that differ on purpose: the command lists, and the commands that take approvals without the two options
 # of the mechanisms no gate uses (`--signer-roles`, `--ledger`).
-OWN_USAGE = re.compile(r"usage: rigor ((approvals )?\[-h\](\n +| )\{[a-z,-]+\}(\n +| )\.\.\.|(approvals resolve|ratchet|suppressions) \[-h\].*(\n .*)+)\n")
+OWN_USAGE = re.compile(r"usage: rigor ((approvals )?\[-h\](\n +| )\{[a-z,-]+\}(\n +| )\.\.\.|(approvals resolve|ratchet|suppressions|mutants) \[-h\].*(\n .*)+)\n")
 
 
 def ssh_keygen_works(scratch):

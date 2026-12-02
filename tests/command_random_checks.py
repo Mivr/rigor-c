@@ -1,23 +1,26 @@
-"""Random inputs of the standalone checks: the judges' own cases with a few values changed, and random changes of suppressed
-lines, for `tests/command_fuzz.py`."""
+"""Random inputs of the standalone checks and of the bundle snapshots: the judges' own cases with a few values changed, and
+random changes of suppressed lines, for `tests/command_fuzz.py`."""
 
 import json
 import os
 
 import command_approvals as approvals
+import command_bundles as bundles
 import command_checks as checks
+import command_mutants as mutants
 import command_random as common
 import differential_suppressions as lines
 
-with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "command_cases", "checks.json"), encoding="utf-8") as handle:
-    RECORDED = json.load(handle)
-# {gate: ([a case whose inputs are good], [every case])}
+# {group: ([a case whose inputs are good], [every case])}
 CASES = {}
-for name, made in checks.of_the_judges().items():
-    good, every = CASES.setdefault(made.case["gate"], ([], []))
-    every.append(made.case)
-    if RECORDED[name]["runs"][0]["exit"] != 2:
-        good.append(made.case)
+for group, found in (("checks", checks.of_the_judges()), ("mutants", mutants.of_the_judge()), ("bundles", bundles.of_the_judges())):
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "command_cases", group + ".json"), encoding="utf-8") as handle:
+        recorded = json.load(handle)
+    for name, made in found.items():
+        good, every = CASES.setdefault(made.case["gate"] if group == "checks" else group, ([], []))
+        every.append(made)
+        if recorded[name]["runs"][0]["exit"] != 2:
+            good.append(made)
 LABELS = ("//core:core", "//app:app", "//lib:lib", "gate//ctest:ctest", "gate//third_party/lvgl:lvgl", "//core:core_test", "core/a.c", "a.c", "c_binary", "c_test", "c_library",
           "read", "malloc", "pure", "adapter", "L2", "L3")
 NUMBERS = (0, 1, 2, 7, 39, 40, 41, 400, 2 ** 31, 2 ** 63 - 1, 2 ** 70)
@@ -51,11 +54,11 @@ def change_one(document, rng):
 def changed_json(data, rng):
     try:
         document = json.loads(data)
-    except ValueError:
+        for _ in range(rng.choice((1, 1, 1, 2))):
+            change_one(document, rng)
+        return common.text_of(document).encode("utf-8", "surrogatepass")
+    except (ValueError, RecursionError):   # not JSON, or nested too deep for this program
         return common.mutate(data, rng)
-    for _ in range(rng.choice((1, 1, 1, 2))):
-        change_one(document, rng)
-    return common.text_of(document).encode("utf-8", "surrogatepass")
 
 
 def changed_policy(data, rng):
@@ -76,13 +79,46 @@ def changed(name, data, rng):
 def random_case(gate):
     """A case of GATE's judge with up to three of its files changed."""
     def world_of(world, rng):
-        case = dict(rng.choice(CASES[gate][rng.random() < 0.15]))
-        case["files"] = dict(case["files"])
-        for name in rng.sample(sorted(case["files"]), min(len(case["files"]), rng.choice((0, 1, 1, 1, 2)))):
-            case["files"][name] = changed(name, case["files"][name], rng)
+        case, _ = some_case(gate, rng)
         checks.placed(world, case)
         return checks.COMMANDS[gate](world, case)
     return world_of
+
+
+def some_case(group, rng, of=lambda name: True):
+    """A case of GROUP with up to three of its files whose names are OF the command changed, and what made it."""
+    made = rng.choice(CASES[group][rng.random() < 0.15])
+    case = dict(made.case, files=dict(made.case["files"]))
+    names = sorted(name for name in case["files"] if of(name))
+    for name in rng.sample(names, min(len(names), rng.choice((0, 1, 1, 1, 2)))):
+        case["files"][name] = changed(name, case["files"][name], rng)
+    return case, made
+
+
+def random_mutants(world, rng):
+    return mutants.judged(some_case("mutants", rng, lambda name: name.split("/")[0] in ("reports", "perf"))[0])(world)
+
+
+def random_bundle(world, rng):
+    """A bundle with files changed, added, linked or taken away."""
+    case, made = some_case("bundles", rng, lambda name: name.startswith(("bundle/", "witness/")))
+    runs = bundles.judged(case, made.directory)(world)
+    inside = [made.directory + "/", made.directory + ("/files/" if made.directory == "witness" else "/gen/")]
+    for _ in range(rng.choice((0, 0, 1, 2))):
+        name = rng.choice(inside) + rng.choice(("a", "b/c", "\udcff", "é", "core", "core/x.c", "z/y/x"))
+        if os.path.lexists(world.at(name)):
+            continue   # to write to a pipe would wait for its reader
+        kind = rng.random()
+        try:
+            if kind < 0.5:
+                world.write(name, "x")
+            elif kind < 0.7:
+                world.mkdir(name)
+            else:
+                (world.link(name, "gone") if kind < 0.9 else os.mkfifo(os.fsencode(world.at(name))))
+        except OSError:
+            pass   # the place is taken
+    return runs
 
 
 def random_guards(world, rng):
@@ -117,4 +153,5 @@ def random_suppressions(world, rng):
 
 
 GROUPS = {"facts": random_case("semantic-suppressions"), "symbols": random_case("symbols"), "modes": random_case("mode-divergence"), "structure": random_case("structure"),
-          "buckfiles": random_case("buckfiles"), "policy-check": random_case("applicability"), "guards": random_guards, "suppressions": random_suppressions}
+          "buckfiles": random_case("buckfiles"), "policy-check": random_case("applicability"), "guards": random_guards, "suppressions": random_suppressions, "fuzz": random_case("fuzz"), "sim": random_case("sim"),
+          "mutants": random_mutants, "bundles": random_bundle}

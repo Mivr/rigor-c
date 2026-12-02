@@ -10,23 +10,14 @@
 enum { KEY_FIRST_CAPACITY = 4, MAX_KEY_PARTS = 1000 };
 
 enum python_frames {
-    PYTHON_FRAME_BUDGET = 989,
     SCALAR_FRAMES = 1,
-    STRING_FRAMES = 2,
     EMPTY_TABLE_FRAMES = 2,
     KEY_FRAMES = 2,
+    QUOTED_KEY_FRAMES = 1,
     ARRAY_FRAMES = 3,
     ITEM_FRAMES = 2,
     PAIR_FRAMES = 3,
 };
-
-static bool python_frames_fit(struct toml_reader *reader, size_t needed)
-{
-    if (reader->python_frames + needed <= PYTHON_FRAME_BUDGET) {
-        return true;
-    }
-    return failure_raise(reader->failure, "RecursionError", text_of("maximum recursion depth exceeded"));
-}
 
 static bool refuse_long_key(struct toml_reader *reader)
 {
@@ -37,6 +28,20 @@ static bool is_bare_key_character(int character)
 {
     return (character >= 'a' && character <= 'z') || (character >= 'A' && character <= 'Z') ||
            (character >= '0' && character <= '9') || character == '-' || character == '_';
+}
+
+static bool read_quoted_key(struct toml_reader *reader, bool literal, struct text *part)
+{
+    reader->python_frames += QUOTED_KEY_FRAMES;
+    bool read = toml_frames_fit(reader, TOML_STRING_FRAMES);
+    if (read && literal) {
+        read = toml_read_literal_string(reader, part);
+    } else if (read) {
+        reader->offset++;
+        read = toml_read_basic_string(reader, false, part);
+    }
+    reader->python_frames -= QUOTED_KEY_FRAMES;
+    return read;
 }
 
 static bool read_key_part(struct toml_reader *reader, struct text *part)
@@ -51,12 +56,8 @@ static bool read_key_part(struct toml_reader *reader, struct text *part)
         part->length = reader->offset - start;
         return true;
     }
-    if (character == '\'') {
-        return toml_read_literal_string(reader, part);
-    }
-    if (character == '"') {
-        reader->offset++;
-        return toml_read_basic_string(reader, false, part);
+    if (character == '\'' || character == '"') {
+        return read_quoted_key(reader, character == '\'', part);
     }
     return toml_error_literal(reader, reader->offset, "Invalid initial character for a key part");
 }
@@ -150,7 +151,7 @@ static bool read_array_items(struct toml_reader *reader, struct json_value *arra
 
 static bool read_array(struct toml_reader *reader, struct json_value **value)
 {
-    if (!python_frames_fit(reader, ARRAY_FRAMES)) {
+    if (!toml_frames_fit(reader, ARRAY_FRAMES)) {
         return false;
     }
     *value = json_new(reader->arena, JSON_ARRAY);
@@ -187,7 +188,7 @@ struct inline_pair {
 static bool read_inline_key_value(struct toml_reader *reader, struct inline_pair *pair)
 {
     reader->python_frames += PAIR_FRAMES;
-    bool read = python_frames_fit(reader, KEY_FRAMES) && toml_read_key_value(reader, &pair->key, &pair->value);
+    bool read = toml_frames_fit(reader, KEY_FRAMES) && toml_read_key_value(reader, &pair->key, &pair->value);
     reader->python_frames -= PAIR_FRAMES;
     return read;
 }
@@ -246,7 +247,7 @@ static bool read_inline_table(struct toml_reader *reader, struct json_value **ta
     toml_skip_spaces(reader);
     bool closed = toml_peek(reader, 0) == '}';
     reader->offset += closed ? 1 : 0;
-    if (!python_frames_fit(reader, EMPTY_TABLE_FRAMES)) {
+    if (!toml_frames_fit(reader, EMPTY_TABLE_FRAMES)) {
         return false;
     }
     while (!closed) {
@@ -259,7 +260,7 @@ static bool read_inline_table(struct toml_reader *reader, struct json_value **ta
 
 static bool read_string_value(struct toml_reader *reader, struct json_value **value)
 {
-    if (!python_frames_fit(reader, STRING_FRAMES)) {
+    if (!toml_frames_fit(reader, TOML_STRING_FRAMES)) {
         return false;
     }
     struct text string;
@@ -290,7 +291,7 @@ static bool read_boolean(struct toml_reader *reader, struct json_value **value, 
 
 static bool read_scalar_value(struct toml_reader *reader, struct json_value **value)
 {
-    return python_frames_fit(reader, SCALAR_FRAMES) && toml_read_scalar(reader, value);
+    return toml_frames_fit(reader, SCALAR_FRAMES) && toml_read_scalar(reader, value);
 }
 
 bool toml_read_value(struct toml_reader *reader, struct json_value **value)

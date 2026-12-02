@@ -22,6 +22,9 @@ bool json_reader_looking_at(const struct json_reader *reader, char wanted)
 
 bool json_reader_has_word(const struct json_reader *reader, const char *word)
 {
+    if (!json_reader_looking_at(reader, word[0])) {
+        return false;
+    }
     size_t length = strlen(word);
     return reader->input.length - reader->offset >= length && memcmp(reader->input.bytes + reader->offset, word, length) == 0;
 }

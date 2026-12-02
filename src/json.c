@@ -1,5 +1,6 @@
 #include "json.h"
 
+#include <stdlib.h>
 #include <string.h>
 
 enum { JSON_FIRST_CAPACITY = 4 };
@@ -169,4 +170,24 @@ const char *json_type_name(const struct json_value *value)
 {
     static const char *const names[] = {"NoneType", "bool", "bool", "int", "float", "str", "list", "dict"};
     return names[value->kind];
+}
+
+int json_member_compare(const void *left, const void *right)
+{
+    return text_compare(((const struct json_member *)left)->key, ((const struct json_member *)right)->key);
+}
+
+struct json_member *json_sorted_members(struct arena *arena, const struct json_value *object)
+{
+    struct json_member *sorted = arena_allocate(arena, (object->count + 1) * sizeof *sorted);
+    if (object->count > 0) {
+        memcpy(sorted, object->members, object->count * sizeof *sorted);
+    }
+    qsort(sorted, object->count, sizeof *sorted, json_member_compare);
+    return sorted;
+}
+
+void json_put_text(struct arena *arena, struct json_value *object, const char *key, struct text value)
+{
+    json_put_literal(arena, object, key, json_string(arena, value));
 }

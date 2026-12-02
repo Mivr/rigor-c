@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"module\":\"//p:parse\",\"rule\":\"fuzz-missing\",\"severity\":\"error\"}],\"gate\":\"fuzz\",\"metadata\":{\"required_modules\":[\"//p:parse\"],\"targets\":{}},\"status\":\"FAIL\"}\n",
+ "stdout": "fuzz FAIL (1 findings)\n"
+}

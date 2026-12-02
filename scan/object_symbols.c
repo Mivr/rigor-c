@@ -264,12 +264,3 @@ struct json_value *object_data_read(struct work work, const struct object_file *
     }
     return data_json(work.arena, &found);
 }
-
-struct json_value *text_set_json(struct arena *arena, const struct text_set *set)
-{
-    struct json_value *array = json_new(arena, JSON_ARRAY);
-    for (size_t i = 0; i < set->count; i++) {
-        json_append(arena, array, json_string(arena, set->items[i]));
-    }
-    return array;
-}

@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"id\":\"core/add\",\"mode\":\"release\",\"rule\":\"unexpected-test\",\"severity\":\"info\"},{\"id\":\"core/add\",\"mode\":\"san\",\"rule\":\"unexpected-test\",\"severity\":\"info\"},{\"id\":\"util/sum\",\"mode\":\"release\",\"rule\":\"unexpected-test\",\"severity\":\"info\"},{\"id\":\"util/sum\",\"mode\":\"san\",\"rule\":\"unexpected-test\",\"severity\":\"info\"},{\"judged\":[\"//core:core\"],\"modules\":[\"//core:core\"],\"role\":\"implementer\",\"rule\":\"witness-scope\",\"severity\":\"info\"},{\"mode\":\"release\",\"rule\":\"expected-empty\",\"severity\":\"error\"},{\"mode\":\"san\",\"rule\":\"expected-empty\",\"severity\":\"error\"},{\"rule\":\"witness-manifest\",\"severity\":\"info\",\"sha256\":\"abababababababababababababababababababababababababababababababab\"}],\"gate\":\"witness-tests\",\"metadata\":{\"build\":{\"release\":{\"exit_code\":0},\"san\":{\"exit_code\":0},\"targets\":[\"root//core:core_test_results\",\"root//util:util_test_results\"]},\"equals_head\":false,\"judged\":[\"//core:core\"],\"manifest_sha256\":\"abababababababababababababababababababababababababababababababab\",\"role\":\"implementer\",\"scope\":[\"//core:core\"]},\"status\":\"FAIL\"}\n",
+ "stdout": "witness-tests FAIL (8 findings)\n"
+}

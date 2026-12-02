@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: fuzz: //p:fz: the crash file does not match reproducer_sha256",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"fuzz\",\"metadata\":{\"error\":\"InternalError: fuzz: //p:fz: the crash file does not match reproducer_sha256\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

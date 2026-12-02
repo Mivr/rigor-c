@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: witness.toml: bad module label 'util'",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"witness-tests\",\"metadata\":{\"error\":\"InternalError: witness.toml: bad module label 'util'\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

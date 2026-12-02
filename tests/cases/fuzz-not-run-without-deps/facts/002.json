@@ -1,0 +1,1 @@
+{"deps": [], "kind": "c_fuzz", "label": "//p:fz2", "schema": 1, "system_libs": [], "units": [{"attributes": [], "data": [], "defined": [], "guards": [], "identifiers": [], "line_directives": [], "mutable": [], "name": "z.c.o", "pragmas": [], "system_includes": [], "undefined": [], "weak": []}]}

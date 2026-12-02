@@ -303,6 +303,8 @@ CASES = {
     "buckfiles-product-not-utf8": buck_case(product=b'name = "\xff"\n'),
     "buckfiles-product-keys": buck_case(product=b'name = "demo"\n'),
     "buckfiles-product-extra-key": buck_case(product=PRODUCT + b'[other]\n'),
+    "buckfiles-product-arrays-493": buck_case(product=b"name = " + b"[" * 493 + b"]" * 493 + b"\n"),
+    "buckfiles-product-arrays-494": buck_case(product=b"name = " + b"[" * 494 + b"]" * 494 + b"\n"),
     "buckfiles-product-bad-name": buck_case(product=b'name = "Demo"\n[layout]\ninclude = ["core/**"]\n'),
     "buckfiles-product-int-name": buck_case(product=b'name = 3\n[layout]\ninclude = ["core/**"]\n'),
     "buckfiles-product-list-name": buck_case(product=b'name = ["a", 1.5, true]\n[layout]\ninclude = ["core/**"]\n'),

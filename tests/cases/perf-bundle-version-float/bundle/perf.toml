@@ -1,0 +1,9 @@
+version = 1.0
+product = "p"
+[[target]]
+id = "many-keys"
+module = "//core:core"
+srcs = ["gen/keys.c"]
+sizes = [1000, 4000]
+seed = 1
+class = "linear"

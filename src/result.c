@@ -51,7 +51,7 @@ bool result_sort_findings(struct arena *arena, const struct json_value *findings
     struct sortable_finding *entries = arena_allocate(arena, (count + 1) * sizeof *entries);
     for (size_t i = 0; i < count; i++) {
         entries[i].finding = findings->items[i];
-        if (!json_canonical_bytes(arena, entries[i].finding, &entries[i].bytes, failure)) {
+        if (!json_canonical_sort_key(arena, entries[i].finding, &entries[i].bytes, failure)) {
             return false;
         }
     }

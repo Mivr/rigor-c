@@ -270,7 +270,51 @@ def po_cases():
     return shared + po_text_cases() + po_translation_cases() + po_command_cases()
 
 
-WRITTEN = {"bin2c": embed_cases, "enum2c": enum_cases, "po2c": po_cases, "sim_merge": sim_cases, **tool_written_mutate.WRITTEN}
+def pem(label, *lines, end=None):
+    return "-----BEGIN %s-----\n%s-----END %s-----\n" % (label, "".join(line + "\n" for line in lines), end or label)
+
+
+def pem_cases():
+    """No key is in here: a block is any base64."""
+    cert, key = pem("CERTIFICATE", "QUJD", "REVGRw=="), pem("PRIVATE KEY", "a+/b")
+    texts = {
+        "one-block": cert, "two-blocks": cert + key, "note-first": "# a throwaway key\n" + key, "note-between": cert + "# two\n#\n" + key,
+        "note-without-end": cert + "# last", "note-inside": "-----BEGIN CERTIFICATE-----\n# x\nQUJD\n-----END CERTIFICATE-----\n",
+        "empty": "", "only-a-note": "# x\n", "blank-line": cert + "\n" + key, "words": "hello\n", "words-after": cert + "x\n", "no-line-end": cert[:-1],
+        "other-end": pem("CERTIFICATE", "QUJD", end="PRIVATE KEY"), "no-lines": pem("CERTIFICATE"), "empty-line": pem("CERTIFICATE", "QUJD", ""),
+        "odd-byte": pem("CERTIFICATE", "QU-D"), "windows": cert.replace("\n", "\r\n"), "lower-label": pem("certificate", "QUJD"), "no-label": pem("", "QUJD"),
+        "other-label": pem("PUBLIC KEY", "QUJD"), "other-label-second": cert + pem("RSA PRIVATE KEY", "QUJD"), "space-label": pem(" ", "QUJD"),
+        "other-label-then-words": pem("PUBLIC KEY", "QUJD") + "x\n", "cut": cert[:30], "space-before": " " + cert, "note-with-return": "# a\r" + cert,
+        "note-with-form-feed": "# a\f# b\n" + cert, "note-with-vertical-tab": "# a\v# b\x1c# c\n" + cert, "note-with-both": "# a\r\n" + cert,
+    }
+    cases = [case(name, ["out.h", "x.pem"], {"x.pem": text}) for name, text in texts.items()]
+    for name in ("a.b.pem", "a_1.pem", "A.pem", "a-b.pem", "a..pem", ".pem", "a.PEM", "a.pem.txt", "pem", "a b.pem", "a'.pem"):
+        cases.append(case("name-" + name, ["out.h", name], {name: cert}))
+    return cases + [
+        case("sorted-by-name", ["out.h", "z/a.pem", "b.pem", "a/c.pem", "a_.pem", "a.b.pem"],
+             {"z/a.pem": cert, "b.pem": key, "a/c.pem": cert, "a_.pem": key, "a.b.pem": key}),
+        case("same-name", ["out.h", "z/a.pem", "b/a.pem"], {"z/a.pem": cert, "b/a.pem": key}),
+        case("no-arguments", []), case("no-files", ["out.h"]), case("file-missing", ["out.h", "x.pem"]),
+        case("second-file-bad", ["out.h", "a.pem", "b.pem"], {"a.pem": cert, "b.pem": "x"}),
+        case("out-directory-missing", ["none/out.h", "x.pem"], {"x.pem": cert}), case("out-is-there", ["out.h", "x.pem"], {"x.pem": cert, "out.h": "old"}),
+    ]
+
+
+def rename_cases():
+    def facts(*units, kind="c_third_party"):
+        return json.dumps({"kind": kind, "units": [{"defined": list(unit)} for unit in units]})
+    texts = {
+        "two-units": facts(["b", "a"], ["c", "a"]), "one": facts(["ssl_read"]), "empty-unit": facts([], ["x"]), "order": facts(["a_", "a", "aB", "ab", "B", "_z", "a1"]),
+        "no-units": facts(), "no-symbols": facts([], []), "other-kind": facts(["a"], kind="c_library"), "no-kind": "{}", "torn": '{"kind":', "nothing": "",
+        "other-letters": facts(["a", "caf\u00e9"]), "more-members": '{"kind": "c_third_party", "x": 1, "units": [{"defined": ["a"], "undefined": ["b"]}]}',
+    }
+    cases = [case(name, ["in.json", "out.map", "out.h"], {"in.json": text}) for name, text in texts.items()]
+    good = {"in.json": facts(["a"])}
+    return cases + [case("facts-missing", ["in.json", "out.map", "out.h"]), case("map-directory-missing", ["in.json", "none/out.map", "out.h"], good),
+                    case("header-directory-missing", ["in.json", "out.map", "none/out.h"], good)]
+
+
+WRITTEN = {"bin2c": embed_cases, "enum2c": enum_cases, "pem2c": pem_cases, "po2c": po_cases, "rename_map": rename_cases, "sim_merge": sim_cases, **tool_written_mutate.WRITTEN}
 
 
 def cases(tool):

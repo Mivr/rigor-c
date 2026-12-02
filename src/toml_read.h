@@ -10,6 +10,7 @@ struct toml_input {
 };
 
 bool toml_parse(struct arena *arena, struct text input, struct json_value **result, struct failure *failure);
+bool toml_parse_command(struct arena *arena, struct toml_input input, struct json_value **result, struct failure *failure);
 bool toml_parse_deeper(struct arena *arena, struct toml_input input, struct json_value **result, struct failure *failure);
 
 #endif

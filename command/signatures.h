@@ -19,8 +19,10 @@ bool signatures_have_signer(struct signing signing, const struct signature_check
 bool signatures_made_by_listed_key(struct signing signing, const struct signature_check *check, bool *made);
 bool signatures_sign_text(struct signing signing, const char *key, const struct signature_check *wanted, struct text *signature);
 bool signatures_sign_file(struct signing signing, const char *key, const char *path, bool *signed_file);
+bool signatures_sign_verdict(struct signing signing, const char *key, const char *path);
 
 extern const char signatures_approval_namespace[];
 extern const char signatures_human_namespace[];
+extern const char signatures_verdict_namespace[];
 
 #endif

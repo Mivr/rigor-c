@@ -2,7 +2,11 @@
 #include "baselines_snapshot.h"
 #include "command.h"
 #include "cli.h"
+#include "json_write.h"
 #include "native_text.h"
+#include "signatures.h"
+#include "verdict_grade.h"
+#include "verdict_snapshot.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -61,8 +65,80 @@ static bool run_apply(struct command *command, int *exit_code)
            result_bytes(command_arena(command), &result, &bytes, command_failure(command)) && print_bytes(command, bytes);
 }
 
+static bool is_set(const struct json_value *request, const char *key)
+{
+    const struct json_value *value = json_get_literal(request, key);
+    return value != NULL && value->kind == JSON_TRUE;
+}
+
+static bool run_grade(struct command *command, int *exit_code)
+{
+    struct json_value *request = NULL;
+    if (!read_request(command, &request)) {
+        return false;
+    }
+    struct verdict_grade grade = {
+        .place = {path_of(command, request, "order_file"), path_of(command, request, "results"), path_of(command, request, "out")},
+        .facts = {json_get_literal(request, "inputs"), path_of(command, request, "tree"), text_member(request, "gate_sha"),
+                  text_member(request, "product"), text_member(request, "tier"), is_set(request, "gate_clean"), is_set(request, "uncached")},
+        .order = text_member(request, "order"),
+        .head = text_member(request, "head"),
+        .approvals = path_of(command, request, "approvals"),
+        .resolved = path_of(command, request, "resolved")};
+    return verdict_grade_write(command, &grade, exit_code);
+}
+
+static bool run_sign(struct command *command, int *exit_code)
+{
+    struct json_value *request = NULL;
+    struct signing signing = {command_arena(command), command_failure(command)};
+    *exit_code = EXIT_PASS;
+    return read_request(command, &request) && signatures_sign_verdict(signing, path_of(command, request, "key"), path_of(command, request, "path"));
+}
+
+static void put_path(struct command *command, struct json_value *object, const char *key, const char *path)
+{
+    struct arena *arena = command_arena(command);
+    json_put_literal(arena, object, key, path == NULL ? json_new(arena, JSON_NULL) : json_string(arena, native_text_decode(arena, path)));
+}
+
+static bool print_snapshot(struct command *command, const struct verdict_sources *sources, struct json_value *hashes)
+{
+    struct json_value *answer = json_new(command_arena(command), JSON_OBJECT);
+    struct text bytes;
+    put_path(command, answer, "task", sources->task);
+    put_path(command, answer, "product", sources->product);
+    put_path(command, answer, "approvals", sources->approvals);
+    put_path(command, answer, "allowed_signers", sources->allowed_signers);
+    put_path(command, answer, "human_signers", sources->human_signers);
+    put_path(command, answer, "sim_salt", sources->sim_salt);
+    put_path(command, answer, "order_file", sources->order_file);
+    put_path(command, answer, "baselines", sources->baselines);
+    json_put_literal(command_arena(command), answer, "hashes", hashes);
+    return json_canonical_bytes(command_arena(command), answer, &bytes, command_failure(command)) && print_bytes(command, bytes);
+}
+
+static bool run_inputs(struct command *command, int *exit_code)
+{
+    struct json_value *request = NULL;
+    struct json_value *hashes = NULL;
+    *exit_code = EXIT_PASS;
+    if (!read_request(command, &request)) {
+        return false;
+    }
+    struct verdict_sources sources = {path_of(command, request, "task"), path_of(command, request, "product"),
+                                      path_of(command, request, "approvals"), path_of(command, request, "allowed_signers"),
+                                      path_of(command, request, "human_signers"), path_of(command, request, "sim_salt"),
+                                      path_of(command, request, "order_file"), NULL};
+    return verdict_snapshot(judge_access(&command->context), path_of(command, request, "work"), &sources, &hashes) &&
+           print_snapshot(command, &sources, hashes);
+}
+
 static const struct command_entry probes[] = {{"baselines-snapshot", NULL, &probe_parser, NULL, run_snapshot},
-                                              {"baselines-apply", NULL, &probe_parser, NULL, run_apply}};
+                                              {"baselines-apply", NULL, &probe_parser, NULL, run_apply},
+                                              {"verdict-inputs", NULL, &probe_parser, NULL, run_inputs},
+                                              {"verdict-grade", NULL, &probe_parser, NULL, run_grade},
+                                              {"verdict-sign", NULL, &probe_parser, NULL, run_sign}};
 
 int main(int argument_count, char **arguments)
 {

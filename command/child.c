@@ -77,6 +77,8 @@ static char **candidates_of(struct arena *arena, const char *program)
     return candidates;
 }
 
+extern char **environ;
+
 static char **copied_strings(struct arena *arena, const char *const *strings)
 {
     size_t count = 0;
@@ -248,8 +250,8 @@ static bool child_run(struct arena *arena, const struct child_call *call, struct
     if (arguments == NULL) {
         return failure_raise(failure, "ValueError", text_of("embedded null byte"));
     }
-    struct child_program program = {candidates_of(arena, arguments[0]), arguments, copied_strings(arena, call->environment),
-                                    call->input != NULL};
+    char **environment = call->environment == NULL ? environ : copied_strings(arena, call->environment);
+    struct child_program program = {candidates_of(arena, arguments[0]), arguments, environment, call->input != NULL};
     struct exchange exchange = {.late = false};
     int problem = child_process_start(&program, &exchange.child);
     if (problem != 0) {

@@ -4,6 +4,7 @@
 #include "failure.h"
 #include "json.h"
 #include "pyaccess.h"
+#include "text_set.h"
 
 struct git_added {
     struct json_value *number;
@@ -27,8 +28,14 @@ struct git_tree_entry {
     struct text path;
 };
 
+struct gitfacts_blobs {
+    struct text_set names;
+    struct text *contents;
+};
+
 struct gitfacts {
     const char *directory;
+    const struct gitfacts_blobs *blobs;
     struct json_value *document;
     struct git_change *changed;
     size_t changed_count;
@@ -37,6 +44,7 @@ struct gitfacts {
 };
 
 bool gitfacts_load(struct arena *arena, const char *directory, struct gitfacts *facts, struct failure *failure);
+bool gitfacts_from_document(struct arena *arena, struct gitfacts *facts, struct failure *failure);
 bool gitfacts_blob(struct pyaccess access, const struct gitfacts *facts, const struct json_value *blob, struct text *bytes);
 
 #endif

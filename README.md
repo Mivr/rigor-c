@@ -43,6 +43,16 @@ file (a stale one is removed): judge it with the Python gate.
   actions of the gate's canaries and selftests (the cases named `real-...`). `tests/tool_cases.py` records and replays
   them (`buck2 build //tests:sim_merge_cases`, and so on), `tests/tool_fuzz.py` compares the two programs on random
   inputs.
+- Commands (`command/`): the other commands of `rigor`, each with the output files, stdout, stderr and exit code of the
+  Python one: `approve`, `countersign`, `approvals resolve`, `baseline seed`, `baseline digest`, `ratchet`, `verdict`,
+  `verify`, `gitfacts`, and the checks that run alone: `facts`, `buckfiles`, `structure`, `suppressions`, `policy-check`,
+  `guards`, `fuzz`, `mutants`, `sim`. They start `git` and `ssh-keygen` with the same arguments, environment and input; nothing
+  here implements cryptography. `tests/command_cases/` holds cases recorded from the Python gate in scratch worlds
+  (throwaway keys, a small git repository: `tests/command_world.py`), replayed by `tests/command_cases.py` with a stand-in `ssh-keygen` that writes down its calls and, where it runs, with the real one
+  (`buck2 build //tests:command_approvals`, and so on). Functions for the grade driver that have no command line yet (the
+  snapshots of the baselines, of the grade's inputs and of its witness and perf bundles, the baseline step over a gate result, the grade's verdict and its
+  signature) are called by `tests/command/probe.c`.
+  `tests/command_fuzz.py` compares the two programs in random worlds.
 - Style: `python3 -I tools/style_check.py` (no comments, no macros, functions of at most 20 lines, ...).
 - Oracle: `oracle/judges` are the golden judge cases of c-rigor-gate at `oracle/GATE_COMMIT` (refresh with
   `oracle/refresh.sh GATE_CHECKOUT [COMMIT]`). `python3 -I oracle/run.py --rigor BIN --report FILE` (or `buck2 build
@@ -71,6 +81,19 @@ file (a stale one is removed): judge it with the Python gate.
   - With no locale in its environment, Python sets `LC_CTYPE=C.UTF-8` (PEP 538), and the compilers, linkers and test binaries
     it runs inherit it. The C programs hand on the environment they got, as the `/bin/sh` of the gate's test actions does.
   - A `linkrun` whose scratch directory cannot be removed fails as in Python, but leaves no record.
+- Known divergences of the commands:
+  - `--help` prints the usage lines only, at 80 columns; `rigor` alone lists the commands that exist here.
+  - `approvals resolve`, `ratchet`, `suppressions` and `mutants` have no `--signer-roles` and no `--ledger`: no gate passes
+    them (`docs/parity.md`).
+  - `facts`, `structure`, `policy-check`, `guards`, `oracle`, `gitfacts --product` and, for the spec, `sim` count Python's
+    stack frames as their judges do. Python starts these commands a frame or two higher, so it still reads a file that is
+    nested one or two levels deeper than the last one that is read here (`RecursionError`, exit 2). The same holds for a
+    trace that `oracle` normalises, and for the number of lists that a `srcs` or `headers` value of the merge base joins
+    with `+` (`gitfacts`).
+  - `buckfiles` and `gitfacts --product` (the merge base's BUCK files) do not print the `SyntaxWarning`s of CPython's parser
+    (`1if`, `"\d"`) on stderr; the result is the same.
+  - `guards` refuses a line total beyond 64 bits with `NotImplementedError`.
+  - stdout is encoded as in the C locale (UTF-8 with `surrogateescape`), whatever the locale is.
 - Known divergences from the Python gate (3.12.14):
   - TOML dates and times, and hex, octal or binary integers beyond 64 bits, are refused with `NotImplementedError`.
   - TOML nesting: the reader counts tomllib's Python frames from the depth each file is parsed at (`TASK.toml` and the
@@ -96,7 +119,7 @@ file (a stale one is removed): judge it with the Python gate.
     earlier glob, so C refuses a little more.
     A file near the limit of 6000 rule frames above, in an argument this judge does not read, may stop one side only;
     `buckfiles` fails it on both.
-  - `buckfiles`: a TOML date as the product name is refused; a read error in the middle of a directory is not emulated.
+  - `buckfiles`: a TOML date as the product name is refused.
   - `suppressions`: an added line whose number is a float, a boolean or an integer beyond 64 bits stops the judge with an
     internal error; Python judges it. The gate's own git facts hold only small integers.
   - `structure`: whether a call through a value may reach an address-taken function is decided over a Python set of

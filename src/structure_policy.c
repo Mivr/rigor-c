@@ -2,8 +2,11 @@
 
 #include "buffer.h"
 #include "file_io.h"
+#include "grade_policy.h"
 #include "json_write.h"
+#include "policy_tables.h"
 #include "pyrepr.h"
+#include "pyvalue.h"
 #include "regex.h"
 #include "toml_read.h"
 
@@ -27,36 +30,17 @@ static bool parse_policy(struct judge_context *context, struct text path, struct
     return toml_parse_deeper(context->arena, input, document, &inner) || toml_problem(context, path, &inner);
 }
 
-static bool read_policy(struct judge_context *context, const char *path, struct json_value **document)
-{
-    struct toml_input input = {{"", 0}, 1};
-    if (!file_is_regular(path)) {
-        struct buffer message;
-        buffer_start(&message, context->arena);
-        buffer_add_string(&message, "missing ");
-        buffer_add_string(&message, path);
-        return judge_internal_error(context, buffer_text(&message));
-    }
-    return file_read(context->arena, path, &input.bytes, context->failure) && parse_policy(context, text_of(path), input, document);
-}
-
 static bool module_labels(struct judge_context *context, const struct json_value *document, struct text_set *listed)
 {
-    const struct json_value *tables = json_get_literal(document, "module");
-    bool tabular = tables == NULL || tables->kind == JSON_OBJECT;
-    for (size_t i = 0; tabular && tables != NULL && i < tables->count; i++) {
-        tabular = tables->members[i].value->kind == JSON_OBJECT;
+    struct policy_tables tables;
+    if (!policy_tables_read(context, document, &tables)) {
+        return false;
     }
-    if (!tabular) {
-        return judge_internal_error(context, text_of("policy: [module] must be a table of tables"));
+    struct text *labels = arena_allocate(context->arena, (tables.count + 1) * sizeof *labels);
+    for (size_t i = 0; i < tables.count; i++) {
+        labels[i] = tables.sorted[i].key;
     }
-    size_t count = tables == NULL ? 0 : tables->count;
-    struct text *labels = arena_allocate(context->arena, (count + 1) * sizeof *labels);
-    for (size_t i = 0; i < count; i++) {
-        labels[i] = tables->members[i].key;
-    }
-    text_set_build(context->arena, labels, count, listed);
-    return true;
+    return text_set_build(context->arena, labels, tables.count, listed);
 }
 
 static bool union_labels(struct judge_context *context, const struct json_value *document, struct text_set *allow)
@@ -81,9 +65,9 @@ static bool union_labels(struct judge_context *context, const struct json_value 
 
 bool structure_grade_policy(struct judge_context *context, struct text_set *listed, struct text_set *allow)
 {
-    const char *path = NULL;
+    struct grade_policy_source source = {NULL, 1};
     struct json_value *document = NULL;
-    return judge_path(context, "policy", &path) && read_policy(context, path, &document) && module_labels(context, document, listed) &&
+    return judge_path(context, "policy", &source.path) && grade_policy_load(context, source, &document) && module_labels(context, document, listed) &&
            union_labels(context, document, allow);
 }
 
@@ -167,4 +151,80 @@ bool structure_generated_policy(struct judge_context *context, const struct stru
     struct json_value *document = NULL;
     return policy_text(context, built, allow, &input.bytes) && parse_policy(context, text_of("<structure policy>"), input, &document) &&
            check_modules(context, document, listed);
+}
+
+static bool refuse_key(struct judge_context *context, const char *message)
+{
+    return judge_internal_error(context, text_of(message));
+}
+
+static bool label_set(struct judge_context *context, const struct json_value *labels, struct text_set *set)
+{
+    size_t count = labels == NULL ? 0 : labels->count;
+    struct text *items = arena_allocate(context->arena, (count + 1) * sizeof *items);
+    for (size_t i = 0; i < count; i++) {
+        items[i] = labels->items[i]->string;
+    }
+    text_set_build(context->arena, items, count, set);
+    return true;
+}
+
+static bool read_trusted(struct judge_context *context, const struct json_value *global, struct structure_policy *policy)
+{
+    const struct json_value *trusted = json_get_literal(global, "trusted");
+    if (trusted != NULL && !json_is_string_list(trusted)) {
+        return refuse_key(context, "policy: global.trusted must be a list of labels");
+    }
+    return label_set(context, trusted, &policy->trusted);
+}
+
+static bool read_cast_module(struct judge_context *context, const struct json_value *global, struct structure_policy *policy)
+{
+    const struct json_value *module = json_get_literal(global, "cast_module");
+    policy->cast_module = text_of("");
+    if (module == NULL) {
+        return true;
+    }
+    if (!pyvalue_hashable(judge_access(context), module)) {
+        return false;
+    }
+    if (module->kind != JSON_STRING || !text_set_has(&policy->listed, module->string)) {
+        return refuse_key(context, "policy: global.cast_module must name a module listed in the policy");
+    }
+    policy->cast_module = module->string;
+    return true;
+}
+
+static bool read_unions(struct judge_context *context, const struct json_value *global, struct structure_policy *policy)
+{
+    const struct json_value *unions = json_get_literal(global, "allow_unions");
+    bool good = unions == NULL || json_is_string_list(unions);
+    for (size_t i = 0; good && unions != NULL && i < unions->count; i++) {
+        good = text_set_has(&policy->listed, unions->items[i]->string);
+    }
+    return good ? label_set(context, unions, &policy->allow_unions)
+                : refuse_key(context, "policy: global.allow_unions must be a list of modules listed in the policy");
+}
+
+static bool read_global(struct judge_context *context, const struct json_value *document, struct structure_policy *policy)
+{
+    const struct json_value *global = json_get_literal(document, "global");
+    if (global != NULL && global->kind != JSON_OBJECT) {
+        return pyaccess_no_attribute(judge_access(context), global, "get");
+    }
+    return read_trusted(context, global, policy) && read_cast_module(context, global, policy) && read_unions(context, global, policy);
+}
+
+bool structure_policy_read(struct judge_context *context, const char *path, struct structure_policy *policy)
+{
+    struct toml_input input = {{"", 0}, 0};
+    struct json_value *document = NULL;
+    if (!file_read(context->arena, path, &input.bytes, context->failure) || !parse_policy(context, text_of(path), input, &document)) {
+        return false;
+    }
+    const struct json_value *tables = json_get_literal(document, "module");
+    if (tables != NULL && tables->kind != JSON_OBJECT) {
+        return refuse_key(context, "policy: [module] must be a table of tables");
+    }
+    return check_modules(context, document, &policy->listed) && read_global(context, document, policy);
 }

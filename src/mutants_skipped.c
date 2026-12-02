@@ -5,7 +5,6 @@
 #include <string.h>
 
 static const char header_dir[] = "buck-headers/";
-static const char package_dir[] = "gate-mutants";
 
 struct output_path {
     bool inside;
@@ -37,10 +36,15 @@ static struct output_path output_path_of(struct arena *arena, struct text file)
     return path;
 }
 
-static bool in_package(struct text path)
+static bool in_packages(const struct text_set *packages, struct text path)
 {
-    size_t length = sizeof package_dir - 1;
-    return text_starts_with(path, text_of(package_dir)) && (path.length == length || path.bytes[length] == '/');
+    for (size_t i = 0; i <= path.length; i++) {
+        struct text parent = {path.bytes, i};
+        if ((i == path.length || path.bytes[i] == '/') && text_set_has(packages, parent)) {
+            return true;
+        }
+    }
+    return false;
 }
 
 static bool next_reading(struct text *rest, struct text *reading)
@@ -63,20 +67,20 @@ struct header_readings {
     struct text best;
 };
 
-static struct header_readings readings_of(const struct output_path *path)
+static struct header_readings readings_of(const struct output_path *path, const struct text_set *packages)
 {
     struct header_readings readings = {false, false, {"", 0}};
     struct text rest = path->tail;
     struct text reading;
     while (!readings.owned && next_reading(&rest, &reading)) {
-        readings.owned = in_package(reading);
+        readings.owned = in_packages(packages, reading);
         readings.best = readings.owned || !readings.any ? reading : readings.best;
         readings.any = true;
     }
     return readings;
 }
 
-static bool outside_product(struct text file, const struct output_path *path, const struct json_value *product_cell)
+static bool outside_product(struct text file, const struct output_path *path, const struct product_place *product)
 {
     if (text_starts_with(file, text_of("/"))) {
         return text_starts_with(file, text_of("/usr/"));
@@ -84,35 +88,35 @@ static bool outside_product(struct text file, const struct output_path *path, co
     if (!path->inside) {
         return false;
     }
-    if (product_cell->kind != JSON_STRING || !text_equal(path->cell, product_cell->string)) {
+    if (product->cell->kind != JSON_STRING || !text_equal(path->cell, product->cell->string)) {
         return true;
     }
-    struct header_readings readings = readings_of(path);
+    struct header_readings readings = readings_of(path, &product->packages);
     return readings.any && !readings.owned;
 }
 
-static void skipped_finding(struct module_run *run, const struct json_value *entry, struct text source, const struct json_value *product_cell)
+static void skipped_finding(struct module_run *run, const struct json_value *entry, struct text source, const struct product_place *product)
 {
     struct arena *arena = run->context->arena;
     struct text file = json_get_literal(entry, "file")->string;
     struct json_value *reason = json_get_literal(entry, "reason");
     struct output_path path = output_path_of(arena, file);
-    if (json_is_string(reason, "header") && outside_product(file, &path, product_cell)) {
+    if (json_is_string(reason, "header") && outside_product(file, &path, product)) {
         return;
     }
-    struct header_readings readings = readings_of(&path);
+    struct header_readings readings = readings_of(&path, &product->packages);
     struct json_value *finding = module_file_finding(run, "unmutated-function", readings.any ? readings.best : file);
     json_put_literal(arena, finding, "source", json_string(arena, source));
     json_put_literal(arena, finding, "function", json_get_literal(entry, "name"));
     json_put_literal(arena, finding, "reason", reason);
 }
 
-void module_skipped(struct module_run *run, const struct json_value *product_cell)
+void module_skipped(struct module_run *run, const struct product_place *product)
 {
     for (size_t i = 0; i < run->report->source_count; i++) {
         const struct mutant_source *source = &run->report->sources[i];
         for (size_t j = 0; j < source->skipped->count; j++) {
-            skipped_finding(run, source->skipped->items[j], source->file, product_cell);
+            skipped_finding(run, source->skipped->items[j], source->file, product);
         }
     }
 }

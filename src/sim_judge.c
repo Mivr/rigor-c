@@ -3,6 +3,7 @@
 #include "applicability_table.h"
 #include "json_write.h"
 #include "judge_optional.h"
+#include "native_text.h"
 #include "plan_failed.h"
 #include "role_judge.h"
 #include "sha256.h"
@@ -12,10 +13,9 @@
 
 enum sim_frames { TASK_FRAMES = 1, POLICY_FRAMES = 2, SPEC_FRAMES = 1 };
 
-struct sim_paths {
-    const char *policy;
-    const char *facts;
-    const char *results;
+struct sim_depth {
+    size_t policy;
+    size_t spec;
 };
 
 static bool compile_patterns(struct arena *arena, struct sim_patterns *patterns)
@@ -83,28 +83,44 @@ static bool put_metadata(struct sim_run *run)
     return true;
 }
 
-static bool load_policy(struct sim_run *run, const char *path)
+static bool load_policy(struct sim_run *run, const struct sim_inputs *inputs, size_t frames)
 {
     const struct json_value *table = NULL;
-    const char *table_path = judge_optional_path(run->context, "applicability");
-    return sim_load_policy(run, path, POLICY_FRAMES + 1) &&
-           (table_path == NULL || applicability_table_load(run->context, table_path, &table)) && sim_profile_modules(run, table);
+    return sim_load_policy(run, inputs->policy, frames) &&
+           (inputs->applicability == NULL || applicability_table_load(run->context, inputs->applicability, &table)) &&
+           sim_profile_modules(run, table);
 }
 
-static bool load_regressions(struct sim_run *run)
+static bool load_regressions(struct sim_run *run, const char *path)
 {
     static const struct regression_rules rules = {"sim", "[0-9a-f]{16}", "must be an object of target label -> list of seeds",
                                                   " (a label and a list of distinct 16-digit lowercase hex seeds)"};
-    return regressions_load(run->context, judge_optional_path(run->context, "regressions"), &rules, &run->regressions);
+    return regressions_load(run->context, path, &rules, &run->regressions);
 }
 
-static bool run_gate(struct sim_run *run, const struct sim_paths *paths)
+static bool load_salt(struct sim_run *run, const struct sim_inputs *inputs)
+{
+    if (!sim_load_salt(run, inputs->salt)) {
+        return false;
+    }
+    if (inputs->salt_id == NULL || text_is(run->salt.ident, inputs->salt_id)) {
+        return true;
+    }
+    struct buffer why;
+    buffer_start(&why, run->context->arena);
+    buffer_add_text(&why, native_text_decode(run->context->arena, inputs->salt_id));
+    buffer_add_string(&why, " is not the sha256 of the salt file (");
+    buffer_add_text(&why, run->salt.ident);
+    return sim_fail(run->context, sim_word("--salt-id"), (struct sim_words){"", buffer_text(&why), ")"});
+}
+
+static bool run_gate(struct sim_run *run, const struct sim_inputs *inputs, struct sim_depth depth)
 {
     struct judge_context *context = run->context;
-    return load_policy(run, paths->policy) && sim_load_spec(run, judge_optional_path(context, "spec"), SPEC_FRAMES) &&
-           sim_load_salt(run, judge_optional_path(context, "salt")) &&
-           facts_load_directory(context->arena, paths->facts, &run->facts, context->failure) &&
-           sim_load_results(run, paths->results) && load_regressions(run) && sim_judge_results(run) && put_metadata(run);
+    run->tier_value = inputs->tier;
+    return load_policy(run, inputs, depth.policy) && sim_load_spec(run, inputs->spec, depth.spec) && load_salt(run, inputs) &&
+           facts_load_directory(context->arena, inputs->facts, &run->facts, context->failure) && sim_load_results(run, inputs->results) &&
+           load_regressions(run, inputs->regressions) && sim_judge_results(run) && put_metadata(run);
 }
 
 static bool without_targets(struct sim_run *run, bool *done)
@@ -124,11 +140,13 @@ static bool without_targets(struct sim_run *run, bool *done)
 static bool judge_targets(struct sim_run *run, const struct json_value *plan)
 {
     struct judge_context *context = run->context;
-    struct sim_paths paths = {NULL, NULL, NULL};
+    struct sim_inputs inputs = {.applicability = judge_optional_path(context, "applicability"), .spec = judge_optional_path(context, "spec"),
+                                .salt = judge_optional_path(context, "salt"), .regressions = judge_optional_path(context, "regressions")};
     struct plan_rules rules = {"sim-not-run", "sim-build-failed"};
-    return judge_path(context, "policy", &paths.policy) && judge_path(context, "facts", &paths.facts) &&
-           judge_path(context, "results", &paths.results) && judge_plan_key(context, plan, "tier", &run->tier_value) &&
-           run_gate(run, &paths) && plan_failed_findings(context, plan, &rules);
+    struct sim_depth depth = {POLICY_FRAMES + 1, SPEC_FRAMES};
+    return judge_path(context, "policy", &inputs.policy) && judge_path(context, "facts", &inputs.facts) &&
+           judge_path(context, "results", &inputs.results) && judge_plan_key(context, plan, "tier", &inputs.tier) &&
+           run_gate(run, &inputs, depth) && plan_failed_findings(context, plan, &rules);
 }
 
 static bool judge_plan(struct sim_run *run, const struct json_value *plan)
@@ -140,6 +158,21 @@ static bool judge_plan(struct sim_run *run, const struct json_value *plan)
         return false;
     }
     return done || judge_targets(run, plan);
+}
+
+static struct sim_run *start_run(struct judge_context *context)
+{
+    struct sim_run *run = arena_allocate(context->arena, sizeof *run);
+    memset(run, 0, sizeof *run);
+    run->context = context;
+    return compile_patterns(context->arena, &run->patterns) ? run : NULL;
+}
+
+bool sim_report(struct judge_context *context, const struct sim_inputs *inputs)
+{
+    struct sim_run *run = start_run(context);
+    struct sim_depth depth = {0, 0};
+    return run != NULL && run_gate(run, inputs, depth);
 }
 
 bool sim_judge(struct judge_context *context)
@@ -160,8 +193,6 @@ bool sim_judge(struct judge_context *context)
         judge_finding(context, "query-failed", SEVERITY_ERROR);
         return true;
     }
-    struct sim_run *run = arena_allocate(context->arena, sizeof *run);
-    memset(run, 0, sizeof *run);
-    run->context = context;
-    return compile_patterns(context->arena, &run->patterns) && judge_plan(run, plan);
+    struct sim_run *run = start_run(context);
+    return run != NULL && judge_plan(run, plan);
 }

@@ -34,6 +34,7 @@ struct facts_split {
 };
 
 bool third_party_load(struct arena *arena, const char *directory, struct third_party *third, struct failure *failure);
+bool third_party_labels(struct arena *arena, const char *path, struct text_set *labels, struct failure *failure);
 bool third_party_lines(struct arena *arena, struct failure *failure, const struct list_file *file, struct text_set *lines);
 void third_party_split_quietly(struct arena *arena, const struct facts_set *facts, const struct third_party *third,
                                struct facts_split *split);

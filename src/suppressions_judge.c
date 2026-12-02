@@ -152,17 +152,6 @@ static bool scan_changes(struct suppressions *state)
     return true;
 }
 
-static bool load_inputs(struct suppressions *state, struct product_config *config)
-{
-    struct judge_context *context = state->context;
-    const char *gitfacts = NULL;
-    const char *product = NULL;
-    const char *approvals = NULL;
-    return judge_path(context, "gitfacts", &gitfacts) && gitfacts_load(context->arena, gitfacts, &state->facts, context->failure) &&
-           judge_path(context, "product", &product) && product_load(context, product, config) &&
-           judge_path(context, "approvals", &approvals) && approvals_load_resolved(context, approvals, &state->approvals);
-}
-
 static bool put_metadata(struct suppressions *state)
 {
     struct arena *arena = state->context->arena;
@@ -177,21 +166,32 @@ static bool put_metadata(struct suppressions *state)
     return true;
 }
 
-bool suppressions_judge(struct judge_context *context)
+bool suppressions_decide(struct judge_context *context, const struct gitfacts *facts, const struct approval_set *approvals,
+                         const struct product_config *product)
 {
     struct suppressions *state = arena_allocate(context->arena, sizeof *state);
     memset(state, 0, sizeof *state);
     state->context = context;
-    struct product_config config;
-    if (!load_inputs(state, &config)) {
-        return false;
-    }
+    state->facts = *facts;
+    state->approvals = *approvals;
     patterns_compile(context->arena, &state->patterns);
     state->hits = arena_allocate(context->arena, state->patterns.count * sizeof *state->hits);
     buffer_start(&state->seen, context->arena);
-    if (!scan_changes(state) || !scan_tree(state, &config)) {
+    if (!scan_changes(state) || (product != NULL && !scan_tree(state, product))) {
         return false;
     }
     approval_names_findings(context, state->facts.tree, state->facts.tree_count);
     return put_metadata(state);
+}
+
+bool suppressions_judge(struct judge_context *context)
+{
+    struct gitfacts facts;
+    struct product_config product;
+    struct approval_set approvals;
+    const char *paths[3];
+    return judge_path(context, "gitfacts", &paths[0]) && gitfacts_load(context->arena, paths[0], &facts, context->failure) &&
+           judge_path(context, "product", &paths[1]) && product_load(context, paths[1], &product) &&
+           judge_path(context, "approvals", &paths[2]) && approvals_load_resolved(context, paths[2], &approvals) &&
+           suppressions_decide(context, &facts, &approvals, &product);
 }

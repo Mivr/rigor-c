@@ -47,6 +47,22 @@ static void add_ascii(struct buffer *out, char character, char quote)
     }
 }
 
+void pyrepr_bytes(struct buffer *out, struct text value)
+{
+    char quote = contains_byte(value, '\'') && !contains_byte(value, '"') ? '"' : '\'';
+    buffer_add_byte(out, 'b');
+    buffer_add_byte(out, quote);
+    for (size_t i = 0; i < value.length; i++) {
+        unsigned char byte = (unsigned char)value.bytes[i];
+        if (byte < 0x80) {
+            add_ascii(out, value.bytes[i], quote);
+        } else {
+            add_escaped(out, byte);
+        }
+    }
+    buffer_add_byte(out, quote);
+}
+
 static size_t plain_run(struct text value, size_t offset)
 {
     size_t end = offset;

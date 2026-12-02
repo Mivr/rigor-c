@@ -123,11 +123,11 @@ def parts(value, where=""):
 
 
 def show_difference(name, expected, got):
-    print("FAIL %s" % name)
+    print("FAIL %s" % name, file=sys.stderr)
     wanted, found = dict(parts(expected)), dict(parts(got))
     for where in sorted(set(wanted) | set(found)):
         if wanted.get(where, "absent") != found.get(where, "absent"):
-            print("  %s\n    got      %r\n    expected %r" % (where, found.get(where, "absent"), wanted.get(where, "absent")))
+            print("  %s\n    got      %r\n    expected %r" % (where, found.get(where, "absent"), wanted.get(where, "absent")), file=sys.stderr)
 
 
 def replay(rigor, wanted):
@@ -136,7 +136,7 @@ def replay(rigor, wanted):
     for group, cases in selected(wanted):
         expected = recorded(group)
         for name in sorted(set(cases) ^ {other for other in expected if is_chosen(group, other, wanted)}):
-            print("FAIL %s is not recorded (or no longer defined)" % name)
+            print("FAIL %s is not recorded (or no longer defined)" % name, file=sys.stderr)
             failed += 1
         for (name, signer), outcome in observed([rigor], group, [name for name in cases if name in expected], chosen_signers).items():
             got, right = comparable(outcome, signer), comparable(expected[name], signer)

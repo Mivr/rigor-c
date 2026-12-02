@@ -29,7 +29,7 @@ removed): judge it with the Python gate.
   from the Python gate (`tests/cases/`), and replays them against rigor-c: exit code, stdout, the internal-error line
   and the result file must match (`buck2 build //tests:differential`).
 - Generators and mutation tools (`generate/`, `mutate/`): programs that the gate's Buck2 rules run as build actions, each
-  with the arguments, output bytes, exit code and messages of its Python original. `bin2c`, `enum2c` and `sim_merge` are done.
+  with the arguments, output bytes, exit code and messages of its Python original. `bin2c`, `enum2c`, `sim_merge` and `po2c` are done.
   `tests/tool_cases/` holds cases recorded from the Python programs: every call the gate's own unit tests make
   (`tests/tool_harvest.py`) and the odd command lines and inputs of `tests/tool_written.py`. `tests/tool_cases.py`
   records and replays them (`buck2 build //tests:sim_merge_cases`, and so on), `tests/tool_fuzz.py` compares the two
@@ -54,6 +54,7 @@ removed): judge it with the Python gate.
     comparisons than those of Python's merges.
   - A JSON syntax error within a few brackets of the nesting limit (9,997 levels) is reported as the `JSONDecodeError`, where
     Python runs out of frames while raising it and reports `RecursionError`.
+  - `po2c`: `--cscan` is accepted and not read: the path helper it names is in C (`scan/product_root.c`).
 - Known divergences of the commands:
   - `--help` prints the usage lines only, at 80 columns; `rigor` alone lists the commands that exist here.
   - `approvals resolve` has no `--signer-roles` and no `--ledger`: no gate passes them (`docs/parity.md`).

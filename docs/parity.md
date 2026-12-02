@@ -39,12 +39,21 @@ Lines are code lines at the frozen commit, unit tests excluded. "Own directory" 
 | Judges and the readers they use | `*_judge.py`, `fuzz_gate`, `jsonio`, `facts_*`, `approvals`, `buckfiles`, ... | about 10,500 | `src/` | 15 of 23 gates merged, 5 in review (#15, #16, #17, #21), 3 in progress |
 | Fact scanners, run as build actions | `cscan`, `structure_scan`, `facts_modes`, `facts_inert`, `third_party/tp_facts` | about 4,100 | `scan/` | ported on a branch, no PR yet |
 | Generators and mutation, run as build actions | `bin2c`, `enum2c`, `po2c`, `sim_merge`, `mutate/gen`, `mutate/tool` | about 2,400 | `generate/`, `mutate/` | generators in review (#18 to #20), mutation in progress |
-| Verdict and signing commands | `verdict`, `verdict_inputs`, `baselines`, `approve`, `ratchet`, `ledger`, `verify`, `gitfacts`, ... | about 3,500 | `command/` | not started |
+| Verdict and signing commands | `verdict`, `verdict_inputs`, `baselines`, `approve`, `ratchet`, `ledger`, `verify`, `gitfacts`, ... | about 3,500 | `command/` | `approve`, `countersign`, `approvals resolve` ported; the rest in progress |
 | Grade driver, graph engine only | `grade*`, `graph_*`, `cells`, `product_layout`, `profiles`, `toolchain_verify`, ... | about 6,000 | `driver/` | not started |
 | Agent trajectory check | `trajectory*` | 6,181 | `trajectory/` | not started |
 | Android, toolchain and third-party helpers | `rules/*.py`, `toolchains/*.py`, `third_party/*.py` | about 1,600 | `package/` | not started |
 | Canary runner, witness and perf tools | `canaries/*.py`, `gate/tools/*.py`, `tools/sim`, `tools/lanes` | about 2,500 | `canary/` | not started |
 | Development helpers | `tools/pydeps.py`, `tools/agents`, `tools/backlog_fold.py`, `tools/affected*.py`, ... | about 1,500 | none | decide per file: most exist only to manage the Python |
+
+Commands of the frozen gate that are not ported, because neither the graph engine, the canaries, the selftests nor a
+documented step for people uses them:
+
+| Command | Evidence at `64b6e93` |
+|---|---|
+| `contract` | Only unit tests run it. The grade judges with `judge contract`, the same check, ported. |
+| `tests` | Only unit tests run it. The grade judges with `judge tests-*` and `judge witness-tests`. |
+| `ledger append`, `ledger verify`, `ledger claims`; `--ledger` and `--signer-roles` of the commands that read approvals | `docs/trust.md`: "No existing gate calls them: nothing changes in any grade". `docs/gate.md`: "no gate passes it yet". The repository has no ledger, and the shipped `gate/signer_roles.toml` gives its one signer every kind, which is the rule without the file. Only unit tests run them. |
 
 The graph engine is the only engine ported. The in-process engine exists to check the graph engine against, and goes
 with the Python.

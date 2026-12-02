@@ -19,6 +19,8 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROBE = "@probe"
+# The environment of a farm action has no PATH.
+SYSTEM_PATH = os.environ.get("PATH", "/usr/bin:/bin")
 
 STAND_IN = r'''#!%(python)s -IS
 import base64, hashlib, json, os, sys
@@ -87,6 +89,8 @@ GIT_ENVIRONMENT = {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1", 
                    "GIT_COMMITTER_EMAIL": "test@example.invalid", "GIT_AUTHOR_DATE": "1700000000 +0000",
                    "GIT_COMMITTER_DATE": "1700000000 +0000", "LC_ALL": "C"}
 NAMESPACES = ("c-rigor-gate", "c-rigor-gate-human", "c-rigor-gate-verdict", "git", "other")
+# git's advice, worded differently by each version.
+GIT_HINTS = re.compile(r"(hint:[^\n]*\n)+")
 # The usage texts that differ on purpose: the command lists, and `approvals resolve` without the two options of the
 # mechanisms no gate uses (`--signer-roles`, `--ledger`).
 OWN_USAGE = re.compile(r"usage: rigor( approvals)? (\[-h\]\n +\{[a-z,-]+\}\n +\.\.\.|\[-h\] \{[a-z,]+\} \.\.\.|resolve \[-h\].*(\n .*)+)\n")
@@ -112,7 +116,7 @@ class World:
         self.installed = False
         self.logs_git = False
         self.hidden = ["bin", "keys", "calls.log", "gate/rigor", "gate/rigor_lib"]
-        self.path = os.environ.get("PATH", "/usr/bin:/bin")
+        self.path = SYSTEM_PATH
         self.environment = {}
         self.input_path = None
         os.makedirs(self.at("bin"))
@@ -185,7 +189,7 @@ class World:
         data = self.read(name)
         program = self.at("bin/ssh-keygen") if self.signer == "stand-in" else "ssh-keygen"
         done = subprocess.run([program, "-Y", "sign", "-n", namespace, "-f", path], input=data, capture_output=True, check=True,
-                              env={"PATH": os.environ.get("PATH", "")})
+                              env={"PATH": SYSTEM_PATH})
         return self.write(name + suffix, done.stdout)
 
     def describe_signature(self, path):
@@ -214,7 +218,7 @@ class World:
     # ------------------------------------------------------------------------------------------------- git
 
     def git(self, *args, input_bytes=None, repo="repo"):
-        done = subprocess.run(["git", "-C", self.at(repo)] + list(args), env=dict(GIT_ENVIRONMENT, PATH=os.environ.get("PATH", "")),
+        done = subprocess.run(["git", "-C", self.at(repo)] + list(args), env=dict(GIT_ENVIRONMENT, PATH=SYSTEM_PATH),
                               input=input_bytes, capture_output=True)
         if done.returncode != 0:
             raise AssertionError("git %s: %s" % (args, done.stderr))
@@ -233,13 +237,16 @@ class World:
 
     def install(self, program):
         """Put the program in this world's `gate/`, so its default signers files are the ones beside it."""
+        installed = program[:-1] + [self.at("gate/rigor")]
+        if os.path.exists(installed[-1]):
+            return installed
         os.makedirs(self.at("gate"), exist_ok=True)
         source = program[-1]
-        shutil.copy(source, self.at("gate/rigor"))
+        shutil.copy(source, installed[-1])
         library = os.path.join(os.path.dirname(source), "rigor_lib")
         if len(program) > 1:
             shutil.copytree(library, self.at("gate/rigor_lib"), dirs_exist_ok=True)
-        return program[:-1] + [self.at("gate/rigor")]
+        return installed
 
     def probe(self, name, request):
         """The command line that calls a function without a command of its own (`tests/command/probe.c`)."""
@@ -260,6 +267,7 @@ class World:
         text = raw.decode("utf-8", "backslashreplace").replace(self.root, "@WORK@")
         for name, public in self.keys.items():
             text = text.replace(public.split()[1], "@KEY %s@" % name)
+        text = GIT_HINTS.sub("@HINTS@", text)
         return re.sub(r"\.rigor-[A-Za-z0-9_]{6,8}", ".rigor-XXXXXX", text)
 
     def calls(self):

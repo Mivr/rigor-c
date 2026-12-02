@@ -7,10 +7,10 @@
 
 #include <string.h>
 
-enum { HEX_DIGITS_LIMIT = 3600, DECIMAL_DIGITS_LIMIT = 4300, LIMB = 1000000000, LIMB_DIGITS = 9, LIMB_CAPACITY = 500 };
+enum { HEX_DIGITS_LIMIT = 3600, DECIMAL_DIGITS_LIMIT = 4300, LIMB = 1000000000, LIMB_DIGITS = 9, HEX_DIGITS_PER_LIMB = 7 };
 
 struct decimal_number {
-    unsigned long long limbs[LIMB_CAPACITY];
+    unsigned long long *limbs;
     size_t count;
 };
 
@@ -96,8 +96,8 @@ static void add_limb(struct buffer *out, unsigned long long limb)
 
 static struct text decimal_digits(struct arena *arena, struct text digits)
 {
-    struct decimal_number number;
-    number.count = 0;
+    struct decimal_number number = {NULL, 0};
+    number.limbs = arena_allocate(arena, (digits.length / HEX_DIGITS_PER_LIMB + 1) * sizeof *number.limbs);
     for (size_t i = 0; i < digits.length; i++) {
         multiply_add(&number, (unsigned)digits.bytes[i]);
     }

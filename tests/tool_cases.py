@@ -28,7 +28,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, HERE)
 CASES = os.path.join(HERE, "tool_cases")
 SCRIPTS = {"bin2c": "gate/rigor_lib/bin2c.py", "enum2c": "gate/rigor_lib/enum2c.py",
-           "mutate_gen": "mutate/gen.py", "pem2c": "third_party/tls_peer/embed_pki.py", "rename_map": "third_party/tls_peer/rename.py",
+           "mutate_gen": "mutate/gen.py",
            "mutate_tool": "mutate/tool.py", "po2c": "gate/rigor_lib/po2c.py", "sim_merge": "gate/rigor_lib/sim_merge.py"}
 CSCAN = "@CSCAN@"   # in a case: the path of the gate's cscan.py, which Python loads and C does not read
 KILLED = (-9, 137)

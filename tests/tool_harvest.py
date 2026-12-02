@@ -122,8 +122,8 @@ def cases(tool, gate):
     sys.path.insert(0, os.path.join(gate, "gate"))
     found, undo = [], []
     try:
-        loaded = [importlib.import_module(name) for name in TESTS.get(tool, [])]
-        for module, name, make in WRAPPED.get(tool, []):
+        loaded = [importlib.import_module(name) for name in TESTS[tool]]
+        for module, name, make in WRAPPED[tool]:
             undo.append(wrap(resolve(module), name, make, found))
         suite = unittest.TestSuite(unittest.defaultTestLoader.loadTestsFromModule(module) for module in loaded)
         log = io.StringIO()

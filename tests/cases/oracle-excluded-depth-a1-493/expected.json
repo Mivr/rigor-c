@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: oracle: excluded: may only contain [[exclude]] tables",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: excluded: may only contain [[exclude]] tables\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

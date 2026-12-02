@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: @CASE@/normalise.toml is not valid TOML: Invalid value (at line 1, column 5)",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: @CASE@/normalise.toml is not valid TOML: Invalid value (at line 1, column 5)\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

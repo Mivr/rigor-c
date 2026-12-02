@@ -396,18 +396,23 @@ static void link_after(struct arena *arena, const struct regex_node *sequence)
     }
 }
 
+static void set_first(struct arena *arena, struct regex_node *node)
+{
+    struct regex_first set;
+    memset(&set, 0, sizeof set);
+    first_of(node, &set);
+    node->first = known_first(arena, &set);
+}
+
 static void link_first(struct arena *arena, struct regex_node *node)
 {
     if (node->kind == REGEX_SEQUENCE) {
         link_after(arena, node);
     }
-    if (node->kind == REGEX_CLASS) {
-        struct regex_first set;
-        memset(&set, 0, sizeof set);
-        class_first(node, &set);
-        node->first = known_first(arena, &set);
-    }
     for (size_t i = 0; i < node->child_count; i++) {
+        if (node->kind == REGEX_CHOICE || node->children[i]->kind == REGEX_CLASS) {
+            set_first(arena, node->children[i]);
+        }
         link_first(arena, node->children[i]);
     }
 }
@@ -417,14 +422,12 @@ bool regex_compile(struct arena *arena, const char *pattern, struct regex *regex
     struct regex_parser parser = {arena, text_of(pattern), 0, false, {NULL, NULL, 0, 0}, 0};
     buffer_start(&parser.names, arena);
     struct regex_node *root = parse_choice(&parser);
-    struct regex_first first;
-    memset(&first, 0, sizeof first);
     if (!parser.broken) {
-        first_of(root, &first);
+        set_first(arena, root);
         link_first(arena, root);
     }
     regex->root = root;
-    regex->first = parser.broken ? NULL : known_first(arena, &first);
+    regex->first = root->first;
     regex->group_count = parser.groups;
     regex->group_names = (const char *const *)(const void *)parser.names.bytes;
     return !parser.broken && parser.offset == parser.pattern.length;

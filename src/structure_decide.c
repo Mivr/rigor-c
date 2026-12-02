@@ -65,34 +65,38 @@ void structure_platform_findings(struct structure_model *model)
     }
 }
 
-static void consistency_findings(struct structure_model *model, const struct structure_set *set, const struct text_set *listed)
+static void dep_findings(struct structure_model *model, const struct structure_set *set, const struct structure *structure, const struct text_set *trusted)
 {
-    for (size_t i = 0; i < set->count; i++) {
-        const struct structure *structure = &set->items[i];
-        if (!text_set_has(listed, structure->label)) {
-            structure_put(model, structure_finding(model, "module-not-in-policy", SEVERITY_ERROR), "module", structure->label);
-        }
-        for (size_t j = 0; j < structure->deps.count; j++) {
-            struct text dep = structure->deps.items[j];
-            if (structure_find(set, dep) == NULL && !text_starts_with(dep, text_of("gate//"))) {
-                struct json_value *finding = structure_finding(model, "missing-dep-facts", SEVERITY_ERROR);
-                structure_put(model, finding, "module", structure->label);
-                structure_put(model, finding, "dep", dep);
-            }
-        }
-    }
-    for (size_t i = 0; i < listed->count; i++) {
-        if (structure_find(set, listed->items[i]) == NULL) {
-            structure_put(model, structure_finding(model, "policy-module-without-facts", SEVERITY_ERROR), "module", listed->items[i]);
+    for (size_t i = 0; i < structure->deps.count; i++) {
+        struct text dep = structure->deps.items[i];
+        if (structure_find(set, dep) == NULL && !text_set_has(trusted, dep) && !text_starts_with(dep, text_of("gate//"))) {
+            struct json_value *finding = structure_finding(model, "missing-dep-facts", SEVERITY_ERROR);
+            structure_put(model, finding, "module", structure->label);
+            structure_put(model, finding, "dep", dep);
         }
     }
 }
 
-bool structure_decide(struct structure_model *model, const struct structure_set *set, const struct text_set *listed,
-                      const struct text_set *allow_unions)
+static void consistency_findings(struct structure_model *model, const struct structure_set *set, const struct structure_policy *policy)
+{
+    for (size_t i = 0; i < set->count; i++) {
+        if (!text_set_has(&policy->listed, set->items[i].label)) {
+            structure_put(model, structure_finding(model, "module-not-in-policy", SEVERITY_ERROR), "module", set->items[i].label);
+        }
+        dep_findings(model, set, &set->items[i], &policy->trusted);
+    }
+    for (size_t i = 0; i < policy->listed.count; i++) {
+        struct text label = policy->listed.items[i];
+        if (structure_find(set, label) == NULL && !text_set_has(&policy->trusted, label)) {
+            structure_put(model, structure_finding(model, "policy-module-without-facts", SEVERITY_ERROR), "module", label);
+        }
+    }
+}
+
+bool structure_decide(struct structure_model *model, const struct structure_set *set, const struct structure_policy *policy)
 {
     structure_build_model(model, set);
-    consistency_findings(model, set, listed);
+    consistency_findings(model, set, policy);
     structure_recursion_findings(model);
     if (!structure_function_findings(model)) {
         return false;
@@ -105,7 +109,7 @@ bool structure_decide(struct structure_model *model, const struct structure_set 
     }
     structure_library_findings(model);
     structure_fallback_findings(model);
-    structure_fact_findings(model, allow_unions);
+    structure_fact_findings(model, policy);
     structure_name_findings(model);
     structure_integer_findings(model);
     return true;

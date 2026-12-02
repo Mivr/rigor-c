@@ -7,7 +7,7 @@
 
 static const char file_name[] = "gitfacts.json";
 
-static struct json_value *document_of(struct arena *arena, const struct history *history)
+struct json_value *history_document(struct arena *arena, const struct history *history)
 {
     struct json_value *document = json_new(arena, JSON_OBJECT);
     json_put_literal(arena, document, "version", json_integer(arena, 1));
@@ -31,12 +31,12 @@ static bool refuse_name(struct pyaccess access, struct text name)
 
 static bool write_blobs(struct pyaccess access, const char *directory, const struct history *history)
 {
-    for (size_t i = 0; i < history->blob_names.count; i++) {
-        struct text name = history->blob_names.items[i];
+    for (size_t i = 0; i < history->blobs.names.count; i++) {
+        struct text name = history->blobs.names.items[i];
         if (!git_is_commit_id(name)) {
             return refuse_name(access, name);
         }
-        if (!files_create(access.arena, directory_join(access.arena, directory, name), history->blobs[i], access.failure)) {
+        if (!files_create(access.arena, directory_join(access.arena, directory, name), history->blobs.contents[i], access.failure)) {
             return false;
         }
     }
@@ -45,8 +45,8 @@ static bool write_blobs(struct pyaccess access, const char *directory, const str
 
 static bool seal(struct pyaccess access, const char *directory, const struct history *history)
 {
-    for (size_t i = 0; i < history->blob_names.count; i++) {
-        if (!files_make_read_only(access.arena, directory_join(access.arena, directory, history->blob_names.items[i]), access.failure)) {
+    for (size_t i = 0; i < history->blobs.names.count; i++) {
+        if (!files_make_read_only(access.arena, directory_join(access.arena, directory, history->blobs.names.items[i]), access.failure)) {
             return false;
         }
     }
@@ -59,7 +59,7 @@ bool history_write(struct pyaccess access, const char *directory, const struct h
     const char *path = directory_join(access.arena, directory, text_of(file_name));
     struct text bytes;
     return files_make_directories(access.arena, blobs, false, access.failure) && write_blobs(access, blobs, history) &&
-           json_canonical_bytes(access.arena, document_of(access.arena, history), &bytes, access.failure) &&
+           json_canonical_bytes(access.arena, history_document(access.arena, history), &bytes, access.failure) &&
            file_write_atomic(access.arena, path, bytes, access.failure) && seal(access, blobs, history) &&
            files_make_read_only(access.arena, path, access.failure);
 }

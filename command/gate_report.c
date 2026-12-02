@@ -4,6 +4,8 @@
 #include "file_io.h"
 #include "json_write.h"
 
+#include <stdio.h>
+
 void gate_report_start(struct command *command, const char *gate, const char *out)
 {
     command->result_gate = gate;
@@ -53,4 +55,17 @@ bool gate_report_finish(struct command *command, int *exit_code)
 {
     *exit_code = result_passes(command->context.result) ? EXIT_PASS : EXIT_FAIL;
     return write_result(command) && print_summary(command) && print_findings(command);
+}
+
+bool gate_report_finish_below(struct command *command, struct text output, int *exit_code)
+{
+    if (!gate_report_finish(command, exit_code)) {
+        return false;
+    }
+    struct text summary = buffer_text(&command->out);
+    fwrite(summary.bytes, 1, summary.length, stderr);
+    buffer_start(&command->out, command_arena(command));
+    buffer_add(&command->out, "", 0);
+    buffer_add_text(&command->out, output);
+    return true;
 }

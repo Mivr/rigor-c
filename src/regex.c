@@ -73,7 +73,20 @@ static unsigned long code_point_at(struct text input, size_t position, size_t *l
 {
     unsigned char byte = (unsigned char)input.bytes[position];
     *length = 1;
-    return byte < 128 ? byte : utf8_decode(input, position, length);
+    if (byte < 128) {
+        return byte;
+    }
+    unsigned char next = position + 1 < input.length ? (unsigned char)input.bytes[position + 1] : 0;
+    if ((byte & 0xFE) == 0xC2 && (next & 0xC0) == 0x80) {
+        *length = 2;
+        return ((byte & 3UL) << 6) | (next & 63UL);
+    }
+    return utf8_decode(input, position, length);
+}
+
+static bool starts_with_one(const struct regex_first *first, unsigned long code_point)
+{
+    return code_point < 256 ? in_first(first, code_point) : first->other;
 }
 
 static bool may_start(const struct regex_first *first, struct text input, size_t position)
@@ -85,8 +98,7 @@ static bool may_start(const struct regex_first *first, struct text input, size_t
         return false;
     }
     size_t length = 1;
-    unsigned long code_point = code_point_at(input, position, &length);
-    return code_point < 256 ? in_first(first, code_point) : first->other;
+    return starts_with_one(first, code_point_at(input, position, &length));
 }
 
 static bool class_at(struct regex_run *run, const struct regex_node *node, size_t position, size_t *length)
@@ -133,7 +145,7 @@ static bool run_choice(struct regex_run *run, const struct regex_step *step, siz
 {
     for (size_t i = 0; i < step->node->child_count; i++) {
         struct regex_step child = {step->node->children[i], 0, position, step->next};
-        if (run_step(run, &child, position)) {
+        if (may_start(child.node->first, run->input, position) && run_step(run, &child, position)) {
             return true;
         }
     }
@@ -415,9 +427,19 @@ static size_t after_failed_start(struct regex_run *run, const struct regex_node 
     return position + length;
 }
 
+static size_t next_start(const struct regex_first *first, struct text input, size_t position)
+{
+    size_t length = 1;
+    while (first != NULL && position < input.length && !starts_with_one(first, code_point_at(input, position, &length))) {
+        position += length;
+    }
+    return position;
+}
+
 static bool search_from(struct regex_run *run, const struct regex *regex, struct regex_found *found)
 {
     for (size_t position = found->end; position <= run->input.length; position = after_failed_start(run, regex->root, position)) {
+        position = next_start(regex->first, run->input, position);
         if (may_start(regex->first, run->input, position) && run_from(run, regex, position)) {
             *found = (struct regex_found){run->input, position, run->end, run->starts, run->ends};
             return true;

@@ -179,7 +179,8 @@ class Grade:
         """Run one command of grade.bxl; its answer, or None with the reason in `refused` when the driver could not trust it."""
         root = os.path.join(self.work, tree)
         packages = sorted(os.listdir(root + "/grade/product")) if os.path.isdir(root + "/grade/product") else []
-        whole = {"cell": "product", "packages": packages, "test_author": self.test_author(), "tier": self.tier(), "trusted": sorted(facts_third_party.load(os.path.join(GATE, "third_party")).trusted), **plan}
+        inputs = sorted({"plan.bzl", *os.listdir(root + "/grade/inputs")})
+        whole = {"cell": "product", "inputs": inputs, "packages": packages, "test_author": self.test_author(), "tier": self.tier(), "trusted": sorted(facts_third_party.load(os.path.join(GATE, "third_party")).trusted), **plan}
         whole["id"] = hashlib.sha256(("%s %s" % (stage, json.dumps(whole, sort_keys=True))).encode()).hexdigest()
         text = json.dumps(json.dumps(whole, ensure_ascii=True), ensure_ascii=True)
         write(os.path.join(root, "grade", "inputs", "plan.bzl"), ("PLAN = %s\n" % text).encode())
@@ -284,10 +285,22 @@ class Grade:
                 continue   # NOT_RUN under Python: the C driver decides that from the gates before it
             why = difference(gate, ours, theirs, recorded)
             (different if why else same).append((gate, why))
+        if self.other_layout():
+            different.append(("the layout", self.other_layout()))
         return same, different
+
+    def other_layout(self):
+        """Where the layout of `first` is not the one Python planned from: the C driver writes `gate-mutants` from it."""
+        plan = self.record("mutants.plan") or self.record("witness-tests.plan")
+        if not plan or not self.answers["first"]:
+            return None
+        ours = dict(self.answers["first"]["layout"] or {}, apart=plan["layout"]["apart"])
+        return None if ours == plan["layout"] else "python %s\n   ours   %s" % (json.dumps(plan["layout"])[:900], json.dumps(ours)[:900])
 
 
 def difference(gate, ours, theirs, recorded):
+    if theirs is None and "internal-error" in [item["rule"] for item in recorded["findings"]] and (ours is None or ours[0] == 2):
+        return None   # Python stopped before its judge, and here nothing is judged either
     if theirs is None:
         return "the Python engine stopped before its judge: %s" % json.dumps(recorded)[:200]
     if ours is None:

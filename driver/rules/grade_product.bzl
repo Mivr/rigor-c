@@ -3,6 +3,8 @@
 LIBRARY_KINDS = ["cxx_library", "prebuilt_cxx_library"]
 MODULE_KINDS = ["cxx_library", "cxx_binary", "cxx_test", "mutsrc"]
 LINKS = ["deps", "exported_deps"]
+READ_KINDS = MODULE_KINDS + ["c_android_facts", "c_facts", "ctest_results", "fuzz_run", "sim_run"]
+READ = LINKS + ["binary", "facts_deps", "facts_name", "srcs", "system_libs", "test", "threads"]
 
 def attribute(node, name, default = None):
     value = node.get_attr(name) if node.has_attr(name) else None
@@ -17,14 +19,25 @@ def _by_kind(nodes):
         kinds.setdefault(_kind(node), {})[str(node.label)] = node
     return kinds
 
+def _selects(nodes):
+    """{target: why} where this script would read a `select`. The gate's macros write plain values, and `buckfiles` refuses a `select`
+    in a product, so for the other judges such a product does not load."""
+    found = {}
+    for node in nodes:
+        names = [name for name in READ if type(attribute(node, name)).startswith("bxl.Select")] if _kind(node) in READ_KINDS else []
+        if names:
+            found[str(node.label)] = "a select in " + ", ".join(names)
+    return found
+
 def load_product(ctx, cell, packages):
-    """`kinds`: {rule: {label: node}}; `broken`: {package: why it does not load}; `generated`: the packages the driver wrote."""
+    """`kinds`: {rule: {label: node}}; `broken`: {package or target: why it does not load}; `generated`: the packages the driver wrote."""
     loaded, failed = ctx.lazy.unconfigured_target_nodes_keep_going(cell + "//...").resolve()
+    selects = _selects(loaded)
     generated = {package: _by_kind(ctx.unconfigured_targets("project//grade/{}/{}:".format(cell, package))) for package in packages}
     return struct(
         cell = cell,
-        kinds = _by_kind(loaded),
-        broken = {str(package): error.message for package, error in failed.items()},
+        kinds = _by_kind([node for node in loaded if str(node.label) not in selects]),
+        broken = {str(package): error.message for package, error in failed.items()} | selects,
         generated = generated,
     )
 
@@ -61,13 +74,16 @@ def _external(ctx, links):
     fail("the links of the product's libraries do not end")
 
 def read_layout(ctx, product, apart, with_perf):
-    """The layout of mutants_plan.py: `apart` are the integration and simulation tests, `with_perf` adds the binaries of `gate-perf`."""
+    """The layout of mutants_plan.py: `apart` are the integration and simulation tests, `with_perf` adds the binaries of `gate-perf`.
+    None, which no judge takes, when it would not be whole: a package does not load, or a raw rule gives results of what is no test."""
     nodes = {}
     for kinds in [product.kinds] + ([product.generated["gate-perf"]] if with_perf and "gate-perf" in product.generated else []):
         for kind in MODULE_KINDS:
             nodes.update({module_label(product, label): (kind, node) for label, node in kinds.get(kind, {}).items()})
     behind = {module_label(product, str(node.get_attr("binary"))): True for kind in ["fuzz_run", "sim_run"] for node in product.kinds.get(kind, {}).values()}
     tests = {module_label(product, str(node.get_attr("test"))): True for node in product.kinds.get("ctest_results", {}).values()}
+    if product.broken or [label for label in tests if label not in nodes]:
+        return None
     libraries = [label for label in nodes if label + "_mutsrc" in nodes]
     binaries = [label for label, (kind, _) in nodes.items() if kind == "cxx_binary" and label not in behind]
     ours = {label: _links(product, nodes[label][1]) for label in {label: True for label in libraries + binaries + tests.keys()}}

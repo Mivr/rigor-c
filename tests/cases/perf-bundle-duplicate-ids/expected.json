@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: perf.toml: duplicate target ids",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"perf\",\"metadata\":{\"error\":\"InternalError: perf.toml: duplicate target ids\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

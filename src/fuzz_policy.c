@@ -145,7 +145,7 @@ static bool policy_modules(struct fuzz_run *run, const char *path, size_t extra_
     if (run->table != NULL) {
         run->from_facts = applicability_with_technique(run->context->arena, run->table, "fuzz");
     }
-    if (!grade_policy_load(run->context, path, extra_frames, &document)) {
+    if (!grade_policy_load(run->context, (struct grade_policy_source){path, extra_frames}, &document)) {
         return false;
     }
     *modules = json_get_literal(document, "module");

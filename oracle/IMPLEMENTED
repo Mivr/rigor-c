@@ -13,4 +13,5 @@ applicability
 buckfiles
 suppressions
 structure
+perf
 fuzz

@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: OverflowError: integer division result too large for a float",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"perf\",\"metadata\":{\"error\":\"OverflowError: integer division result too large for a float\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

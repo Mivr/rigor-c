@@ -1,6 +1,5 @@
 #include "plan_failed.h"
 
-#include "buffer.h"
 #include "text_set.h"
 
 #include <string.h>
@@ -10,12 +9,7 @@ static bool facts_labels(struct judge_context *context, const struct json_value 
     for (size_t i = 0; i < items->count; i++) {
         const struct json_value *item = items->items[i];
         if (item->kind != JSON_STRING) {
-            struct buffer message;
-            buffer_start(&message, context->arena);
-            buffer_add_string(&message, "'");
-            buffer_add_string(&message, json_type_name(item));
-            buffer_add_string(&message, "' object has no attribute 'startswith'");
-            return failure_raise(context->failure, "AttributeError", buffer_text(&message));
+            return pyaccess_no_attribute(judge_access(context), item, "startswith");
         }
         labels[i] = item->string;
         if (labels[i].length >= 6 && memcmp(labels[i].bytes, "root//", 6) == 0) {

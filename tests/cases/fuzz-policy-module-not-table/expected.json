@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: fuzz: policy: module //p:parse must be a table",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"fuzz\",\"metadata\":{\"error\":\"InternalError: fuzz: policy: module //p:parse must be a table\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

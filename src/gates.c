@@ -7,6 +7,7 @@
 #include "fuzz_judge.h"
 #include "layering_judge.h"
 #include "modes_judge.h"
+#include "perf_targets_judge.h"
 #include "semantic_judge.h"
 #include "structure_judge.h"
 #include "suppressions_judge.h"
@@ -55,7 +56,9 @@ static const struct gate_spec all_gates[] = {
     {"mutants", NULL, {{NULL, ROLE_REQUIRED}}},
     {"mutants-witness", NULL, {{NULL, ROLE_REQUIRED}}},
     {"oracle", NULL, {{NULL, ROLE_REQUIRED}}},
-    {"perf", NULL, {{NULL, ROLE_REQUIRED}}},
+    {"perf",
+     perf_targets_judge,
+     {{"task", ROLE_REQUIRED}, {"policy", ROLE_REQUIRED}, {"perf", ROLE_OPTIONAL}, {"plan", ROLE_OPTIONAL}, {"results", ROLE_OPTIONAL}}},
     {"semantic-suppressions", semantic_judge, {{"facts", ROLE_REQUIRED}, {"policy", ROLE_REQUIRED}, {"third_party", ROLE_REQUIRED}}},
     {"sim", NULL, {{NULL, ROLE_REQUIRED}}},
     {"structure",

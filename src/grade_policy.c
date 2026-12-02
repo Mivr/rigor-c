@@ -5,21 +5,22 @@
 
 #include <string.h>
 
+static bool problem(struct judge_context *context, const char *first, const char *second, struct text third)
+{
+    struct buffer message;
+    buffer_start(&message, context->arena);
+    buffer_add_string(&message, first);
+    buffer_add_string(&message, second);
+    buffer_add_text(&message, third);
+    return judge_internal_error(context, buffer_text(&message));
+}
+
 static bool caught(const struct toml_wrap *wrap, const struct failure *inner)
 {
     if (!wrap->decode_errors_only) {
         return failure_is_value_error(inner);
     }
     return strcmp(inner->kind, "TOMLDecodeError") == 0 || strcmp(inner->kind, "UnicodeDecodeError") == 0;
-}
-
-struct text grade_policy_prefix(struct arena *arena, const char *where)
-{
-    struct buffer message;
-    buffer_start(&message, arena);
-    buffer_add_string(&message, where);
-    buffer_add_string(&message, " is not valid TOML: ");
-    return buffer_text(&message);
 }
 
 bool grade_policy_toml(struct judge_context *context, const struct toml_wrap *wrap, struct toml_input input,
@@ -33,23 +34,44 @@ bool grade_policy_toml(struct judge_context *context, const struct toml_wrap *wr
     if (!caught(wrap, &inner)) {
         return failure_raise(context->failure, inner.kind, inner.message);
     }
-    struct buffer message;
-    buffer_start(&message, context->arena);
-    buffer_add_text(&message, wrap->prefix);
-    buffer_add_text(&message, inner.message);
-    return judge_internal_error(context, buffer_text(&message));
+    return problem(context, wrap->name, wrap->what, inner.message);
 }
 
-bool grade_policy_load(struct judge_context *context, const char *path, size_t extra_frames, struct json_value **document)
+bool grade_policy_load(struct judge_context *context, struct grade_policy_source source, struct json_value **document)
 {
-    struct toml_input input = {{"", 0}, extra_frames};
-    struct toml_wrap wrap = {grade_policy_prefix(context->arena, path), false};
-    if (!file_is_regular(path)) {
-        struct buffer message;
-        buffer_start(&message, context->arena);
-        buffer_add_string(&message, "missing ");
-        buffer_add_string(&message, path);
-        return judge_internal_error(context, buffer_text(&message));
+    struct toml_input input = {{"", 0}, source.extra_frames};
+    struct toml_wrap wrap = {source.path, " is not valid TOML: ", false};
+    if (!file_is_regular(source.path)) {
+        return problem(context, "missing ", source.path, text_of(""));
     }
-    return file_read(context->arena, path, &input.bytes, context->failure) && grade_policy_toml(context, &wrap, input, document);
+    return file_read(context->arena, source.path, &input.bytes, context->failure) &&
+           grade_policy_toml(context, &wrap, input, document);
+}
+
+bool grade_policy_module_tables(struct judge_context *context, const struct json_value *document, const struct json_value **tables)
+{
+    const struct json_value *modules = json_get_literal(document, "module");
+    bool tabular = modules == NULL || modules->kind == JSON_OBJECT;
+    for (size_t i = 0; tabular && modules != NULL && i < modules->count; i++) {
+        tabular = modules->members[i].value->kind == JSON_OBJECT;
+    }
+    if (!tabular) {
+        return judge_internal_error(context, text_of("policy: [module] must be a table of tables"));
+    }
+    *tables = modules != NULL ? modules : json_new(context->arena, JSON_OBJECT);
+    return true;
+}
+
+bool grade_policy_labels(struct judge_context *context, const struct json_value *document, struct text_set *labels)
+{
+    const struct json_value *tables = NULL;
+    if (!grade_policy_module_tables(context, document, &tables)) {
+        return false;
+    }
+    struct text *names = arena_allocate(context->arena, (tables->count + 1) * sizeof *names);
+    for (size_t i = 0; i < tables->count; i++) {
+        names[i] = tables->members[i].key;
+    }
+    text_set_build(context->arena, names, tables->count, labels);
+    return true;
 }

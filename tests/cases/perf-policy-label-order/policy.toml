@@ -1,0 +1,26 @@
+[module."//core:core"]
+allow = ["memcpy"]
+[module."//core:core".perf.walk]
+class = "O(n)"
+sizes = [200, 800]
+seed = 1
+[module."//core:core".perf.walk.srcs]
+"walk.c" = '''
+int main(void) { return 0; }
+'''
+[module."//core:core".perf.walk_b]
+class = "O(n)"
+sizes = [200, 800]
+seed = 1
+[module."//core:core".perf.walk_b.srcs]
+"walk.c" = '''
+int main(void) { return 0; }
+'''
+[module."//z:z".perf.a]
+class = "O(n)"
+sizes = [200, 800]
+seed = 1
+[module."//z:z".perf.a.srcs]
+"walk.c" = '''
+int main(void) { return 0; }
+'''

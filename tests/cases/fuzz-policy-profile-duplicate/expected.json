@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: policy: module //p:parse: profile has duplicates",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"fuzz\",\"metadata\":{\"error\":\"InternalError: policy: module //p:parse: profile has duplicates\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

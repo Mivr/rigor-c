@@ -64,17 +64,33 @@ class Faults:
         self.check(name, expect(answer, judged), judged or grade.refused)
 
     def cut_short(self):
-        """The daemon dies in the middle of the command. It starts cold, and the stop counts only when the command was still running."""
-        for delay in (1.0, 2.0, 3.0):
+        """The daemon is killed in the middle of the command, which starts cold. (`buck2 kill` is no such fault: it lets the command
+        end, and its answer is whole.)"""
+        for delay in (0.4, 0.7):
             grade = self.grade()
             grade.stop("tree")
-            ended, running = threading.Event(), []
-            stopper = threading.Timer(delay, lambda: (running.append(not ended.is_set()), grade.stop("tree")))
-            stopper.start()
+            ended, killed = threading.Event(), []
+            killer = threading.Timer(delay, lambda: killed.extend(self.kill_daemons() if not ended.is_set() else []))
+            killer.start()
             answer = grade.command("tree", "first", {}, [])
             ended.set()
-            stopper.join()
-            self.check("daemon stopped after %.1f s" % delay, answer is None and running == [True], "%s, running at the stop: %s" % (grade.refused, running))
+            killer.join()
+            self.check("daemon killed after %.1f s" % delay, answer is None and len(killed) > 0, "%s, killed while it ran: %d" % (grade.refused, len(killed)))
+
+    def kill_daemons(self):
+        """SIGKILL for the Buck2 daemon that works in this tree and for its fork server, and for nothing else."""
+        home, killed = os.path.realpath(self.path("tree/buck-out")), []
+        for pid in filter(str.isdigit, os.listdir("/proc")):
+            try:
+                inside = os.readlink("/proc/%s/cwd" % pid).startswith(home)
+                with open("/proc/%s/cmdline" % pid, "rb") as file:
+                    daemon = b"buck2" in file.read().split(b"\0")[0]
+            except OSError:
+                continue
+            if inside and daemon:
+                os.kill(int(pid), signal.SIGKILL)
+                killed.append(pid)
+        return killed
 
     def outage(self):
         """The farm is away for some seconds of a cached grade. Buck2 may end with exit 0 and evidence that failed."""

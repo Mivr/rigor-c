@@ -2,6 +2,7 @@
 
 import json
 
+import tool_fuzz_mutate
 from tool_cases import CSCAN, pack
 
 NAMES = ["a", "cmd", "CMD_PING", "x1", "strx", "str", "E9", "int", "raw", "_x", "9a", "a b", "a-b", "", "é", "\udcff", "a" * 24,
@@ -178,5 +179,8 @@ def po2c_input(rng):
 MAKERS = {"bin2c": bin2c_input, "enum2c": enum2c_input, "po2c": po2c_input, "sim_merge": sim_merge_input}
 
 
-def make(tool, rng):
+def make(tool, rng, gate):
+    """Arguments and files of one input; GATE holds the sources that the ASTs of `mutate_gen` start from."""
+    if tool in tool_fuzz_mutate.MAKERS:
+        return tool_fuzz_mutate.MAKERS[tool](rng, gate)
     return MAKERS[tool](rng)

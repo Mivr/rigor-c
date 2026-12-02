@@ -37,8 +37,8 @@ Lines are code lines at the frozen commit, unit tests excluded. "Own directory" 
 | Area | Python | Lines | Own directory | State |
 |---|---|---|---|---|
 | Judges and the readers they use | `*_judge.py`, `fuzz_gate`, `jsonio`, `facts_*`, `approvals`, `buckfiles`, ... | about 10,500 | `src/` | 15 of 23 gates merged, 5 in review (#15, #16, #17, #21), 3 in progress |
-| Fact scanners, run as build actions | `cscan`, `structure_scan`, `facts_modes`, `facts_inert`, `third_party/tp_facts` | about 4,100 | `scan/` | ported on a branch, no PR yet |
-| Generators and mutation, run as build actions | `bin2c`, `enum2c`, `po2c`, `sim_merge`, `mutate/gen`, `mutate/tool` | about 2,400 | `generate/`, `mutate/` | generators in review (#18 to #20), mutation in progress |
+| Fact scanners, run as build actions | `cscan`, `structure_scan`, `facts_modes`, `facts_inert`, `third_party/tp_facts` | about 4,100 | `scan/` | merged (#24 to #28) |
+| Generators and mutation, run as build actions | `bin2c`, `enum2c`, `po2c`, `sim_merge`, `mutate/gen`, `mutate/tool` | about 2,400 | `generate/`, `mutate/` | merged (#18 to #20, #23) |
 | Verdict and signing commands | `verdict`, `verdict_inputs`, `baselines`, `approve`, `ratchet`, `ledger`, `verify`, `gitfacts`, ... | about 3,500 | `command/` | `approve`, `countersign`, `approvals resolve`, `baseline`, `ratchet`, `verdict`, `verify`, `gitfacts`, and the standalone `facts`, `buckfiles`, `structure`, `suppressions`, `policy-check`, `guards`, `fuzz`, `mutants`, `sim`, `oracle` ported |
 | Grade driver, graph engine only | `grade*`, `graph_*`, `cells`, `product_layout`, `profiles`, `toolchain_verify`, ... | about 6,000 | `driver/` | not started |
 | Agent trajectory check | `trajectory*` | 6,181 | `trajectory/` | not started |

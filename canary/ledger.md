@@ -109,6 +109,11 @@ Nothing here changes the gate. The lines are those of 64b6e93.
 | `tools/validate.sh:44` | no call: `GUARDED_RE` names `canaries/runner.py` | names `canary/*` |
 | `tools/affected.toml`, `tools/affected_canaries.toml` | no call: the rules of the selection | dropped with the selection, see below |
 
+### The edit scripts of the canaries
+Done: `gate/patches/3-canaries.patch`. 29 scripts called `python3` to change the product or to make a secret's text. The 26 changes are now `git apply`, which
+stops when a line that the patch shows is not there. The three `secret-*` scripts use `sha256sum`, `basenc` and `base64`. The comment of one more script named `python3`. The product trees
+are the same, byte for byte and with the modes, for all 227 canaries and tripwires that make their product themselves.
+
 ### The selection
 | Place | Calls | Will call |
 |---|---|---|

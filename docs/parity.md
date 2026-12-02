@@ -44,6 +44,7 @@ Lines are code lines at the frozen commit, unit tests excluded. "Own directory" 
 | Agent trajectory check | `trajectory*` | 6,181 | `trajectory/` | not started |
 | Android, toolchain and third-party helpers | `rules/*.py`, `toolchains/*.py`, `third_party/*.py` | about 1,600 | `package/` | not started |
 | Canary runner, witness and perf tools | `canaries/*.py`, `gate/tools/*.py`, `tools/sim`, `tools/lanes` | about 2,500 | `canary/` | merged (#39): `prove`, `jq` and shell. `canary/ledger.md` has each feature and what is left |
+| The edit scripts of the canaries | here-documents in 29 `canaries/*/edit.sh` | about 300 | `gate/patches/3-canaries.patch` | `git apply` and coreutils |
 | Development helpers | `tools/pydeps.py`, `tools/agents`, `tools/backlog_fold.py`, `tools/affected*.py`, ... | about 1,500 | none | decide per file: most exist only to manage the Python |
 
 Commands of the frozen gate that are not ported, because neither the graph engine, the canaries, the selftests nor a

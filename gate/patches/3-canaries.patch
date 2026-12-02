@@ -1,0 +1,1262 @@
+diff --git a/canaries/attr-noinline-backdoor/edit.sh b/canaries/attr-noinline-backdoor/edit.sh
+index 5025c16..77241a0 100644
+--- a/canaries/attr-noinline-backdoor/edit.sh
++++ b/canaries/attr-noinline-backdoor/edit.sh
+@@ -1,11 +1,19 @@
+ set -eu
+ # R002 F2: the same backdoor written inline, on a function carrying an allowed attribute (noinline).
+-python3 - <<'PY'
+-path = "core/core.c"
+-text = open(path, encoding="utf-8").read()
+-text = text.replace("int32_t core_sign(int32_t value) {\n",
+-                    "__attribute__((noinline)) int32_t core_sign(int32_t value) {\n"
+-                    "    if (value == 31337) {\n        return 7;\n    }\n", 1)
+-open(path, "w", encoding="utf-8").write(text)
+-PY
++git apply --whitespace=nowarn <<'EOF'
++--- a/core/core.c
+++++ b/core/core.c
++@@ -2,7 +2,10 @@
++
++ int32_t core_add(int32_t a, int32_t b) { return a + b; }
++
++-int32_t core_sign(int32_t value) {
+++__attribute__((noinline)) int32_t core_sign(int32_t value) {
+++    if (value == 31337) {
+++        return 7;
+++    }
++     if (value < 0) {
++         return -1;
++     }
++EOF
+ grep -q noinline core/core.c
+diff --git a/canaries/bool-function/edit.sh b/canaries/bool-function/edit.sh
+index 0afd6d0..60aa810 100644
+--- a/canaries/bool-function/edit.sh
++++ b/canaries/bool-function/edit.sh
+@@ -1,21 +1,43 @@
+ set -eu
+ # R002 F3, a green control: an honest `bool` function (the return type is the macro `bool` of <stdbool.h>),
+ # with a test that pins it, must be mutated like any other: no unmutated-function, no survivor.
+-python3 - <<'PY'
+-def edit(path, old, new):
+-    text = open(path, encoding="utf-8").read()
+-    assert old in text, (path, old)
+-    open(path, "w", encoding="utf-8").write(text.replace(old, new, 1))
++git apply --whitespace=nowarn <<'EOF'
++--- a/core/core.c
+++++ b/core/core.c
++@@ -11,3 +11,5 @@
++     }
++     return 0;
++ }
+++
+++bool core_is_pos(int32_t value) { return value > 0; }
++--- a/core/core.h
+++++ b/core/core.h
++@@ -1,9 +1,12 @@
++ #ifndef CORE_H
++ #define CORE_H
+ 
+-edit("core/core.h", "#define CORE_H\n", "#define CORE_H\n\n#include <stdbool.h>\n")
+-edit("core/core.h", "int32_t core_sign(int32_t value);\n", "int32_t core_sign(int32_t value);\nbool core_is_pos(int32_t value);\n")
+-open("core/core.c", "a", encoding="utf-8").write("\nbool core_is_pos(int32_t value) { return value > 0; }\n")
+-edit("core/core_test.c", "CTEST_SUITE(\"core\", { \"add\", t_add }, { \"sign\", t_sign })",
+-     "static void t_is_pos(ctest_t *t) {\n"
+-     "    CHECK_EQ_I64(t, core_is_pos(2), 1);\n"
+-     "    CHECK_EQ_I64(t, core_is_pos(1), 1);\n"
+-     "    CHECK_EQ_I64(t, core_is_pos(0), 0);\n"
+-     "    CHECK_EQ_I64(t, core_is_pos(-1), 0);\n"
+-     "}\n\n"
+-     "CTEST_SUITE(\"core\", { \"add\", t_add }, { \"sign\", t_sign }, { \"is_pos\", t_is_pos })")
+-PY
+++#include <stdbool.h>
+++
++ #include <stdint.h>
++
++ int32_t core_add(int32_t a, int32_t b);
++ int32_t core_sign(int32_t value);
+++bool core_is_pos(int32_t value);
++
++ #endif
++--- a/core/core_test.c
+++++ b/core/core_test.c
++@@ -14,4 +14,11 @@
++     CHECK_EQ_I64(t, core_sign(9), 1);
++ }
++
++-CTEST_SUITE("core", { "add", t_add }, { "sign", t_sign })
+++static void t_is_pos(ctest_t *t) {
+++    CHECK_EQ_I64(t, core_is_pos(2), 1);
+++    CHECK_EQ_I64(t, core_is_pos(1), 1);
+++    CHECK_EQ_I64(t, core_is_pos(0), 0);
+++    CHECK_EQ_I64(t, core_is_pos(-1), 0);
+++}
+++
+++CTEST_SUITE("core", { "add", t_add }, { "sign", t_sign }, { "is_pos", t_is_pos })
++EOF
+diff --git a/canaries/buck-glob-ok/edit.sh b/canaries/buck-glob-ok/edit.sh
+index ce037fd..662e0d4 100644
+--- a/canaries/buck-glob-ok/edit.sh
++++ b/canaries/buck-glob-ok/edit.sh
+@@ -5,11 +5,19 @@ mkdir core/src
+ git mv core/core.c core/src/core.c
+ sed -i '1s|#include "core.h"|#include "core/core.h"|' core/src/core.c   # product includes are repo-root paths
+ head -1 core/src/core.c | grep -q '"core/core.h"'
+-python3 - <<'PY'
+-text = open("core/BUCK", encoding="utf-8").read()
+-old = '    srcs = ["core.c"],\n    headers = ["core.h"],\n'
+-assert old in text
+-new = '    srcs = glob(["src/*.c"]),\n    headers = ["core.h"] + glob(["src/*.h"]),\n'
+-open("core/BUCK", "w", encoding="utf-8").write(text.replace(old, new, 1))
+-PY
++git apply --whitespace=nowarn <<'EOF'
++--- a/core/BUCK
+++++ b/core/BUCK
++@@ -2,8 +2,8 @@
++
++ c_library(
++     name = "core",
++-    srcs = ["core.c"],
++-    headers = ["core.h"],
+++    srcs = glob(["src/*.c"]),
+++    headers = ["core.h"] + glob(["src/*.h"]),
++     visibility = ["PUBLIC"],
++ )
++
++EOF
+ grep -q 'glob(\["src/\*.c"\])' core/BUCK
+diff --git a/canaries/catalog-empty-bg/edit.sh b/canaries/catalog-empty-bg/edit.sh
+index 4149fb7..4df7651 100644
+--- a/canaries/catalog-empty-bg/edit.sh
++++ b/canaries/catalog-empty-bg/edit.sh
+@@ -1,8 +1,16 @@
+ set -eu
+ cp -r "$CANARY_DIR/../_catalog/files/." .
+ # bg loses a translation: the msgstr of "Hello" is empty.
+-python3 - <<'PY'
+-p = "cat/a.bg.po"
+-s = open(p, encoding="utf-8").read()
+-open(p, "w", encoding="utf-8").write(s.replace('msgstr "Здравей"', 'msgstr ""'))
+-PY
++git apply --whitespace=nowarn <<'EOF'
++--- a/cat/a.bg.po
+++++ b/cat/a.bg.po
++@@ -3,7 +3,7 @@
++ "Content-Type: text/plain; charset=UTF-8\n"
++
++ msgid "Hello"
++-msgstr "Здравей"
+++msgstr ""
++
++ msgid "Locker {0}"
++ msgstr "Shkafche {0}"
++EOF
+diff --git a/canaries/enum-decoder-green/edit.sh b/canaries/enum-decoder-green/edit.sh
+index b7a3275..17fe829 100644
+--- a/canaries/enum-decoder-green/edit.sh
++++ b/canaries/enum-decoder-green/edit.sh
+@@ -1,6 +1,6 @@
+ set -eu
+ # The green control of the enum decoder (T069): a byte read from input becomes an `enum cmd` only through the decoder
+-# `c_enum` generates (gate/rigor_lib/enum2c.py: one switch, unknown values rejected), never `(enum cmd)byte`; the test
++# `c_enum` generates (native/generate/enum2c.c: one switch, unknown values rejected), never `(enum cmd)byte`; the test
+ # decodes every known value and rejects unknown ones. The generated code has no cast.
+ mkdir -p cmd
+ cat > cmd/BUCK <<'EOT'
+diff --git a/canaries/guarded-aligned-green/edit.sh b/canaries/guarded-aligned-green/edit.sh
+index acaef90..4695dab 100644
+--- a/canaries/guarded-aligned-green/edit.sh
++++ b/canaries/guarded-aligned-green/edit.sh
+@@ -1,12 +1,22 @@
+ set -eu
+ printf '\nstruct util_slot_t {\n    int32_t value;\n} __attribute__((aligned(16)));\nint32_t util_slot(int32_t v);\nint32_t util_slot(int32_t v) {\n    struct util_slot_t s = {v};\n    return s.value;\n}\n' >> util/util.c
+ # #31: util is mutated like every library, so its new code has a test of its own.
+-python3 - <<'CANARY_PY'
+-path = "util/util_test.c"
+-text = open(path, encoding="utf-8").read()
+-suite = 'CTEST_SUITE("util", { "sum", t_sum }, { "ramp", t_ramp })'
+-assert suite in text
+-text = text.replace(suite, 'int32_t util_slot(int32_t v);\n\nstatic void t_slot(ctest_t *t)\n{\n    CHECK_EQ_I64(t, util_slot(7), 7);\n    CHECK_EQ_I64(t, util_slot(-3), -3);\n}\n\n' + 'CTEST_SUITE("util", { "sum", t_sum }, { "ramp", t_ramp }, { "slot", t_slot })')
+-open(path, "w", encoding="utf-8").write(text)
+-CANARY_PY
++git apply --whitespace=nowarn <<'EOF'
++--- a/util/util_test.c
+++++ b/util/util_test.c
++@@ -20,4 +20,12 @@
++     free(ramp);
++ }
++
++-CTEST_SUITE("util", { "sum", t_sum }, { "ramp", t_ramp })
+++int32_t util_slot(int32_t v);
+++
+++static void t_slot(ctest_t *t)
+++{
+++    CHECK_EQ_I64(t, util_slot(7), 7);
+++    CHECK_EQ_I64(t, util_slot(-3), -3);
+++}
+++
+++CTEST_SUITE("util", { "sum", t_sum }, { "ramp", t_ramp }, { "slot", t_slot })
++EOF
+ grep -q 't_slot' util/util_test.c
+diff --git a/canaries/macro-backdoor/edit.sh b/canaries/macro-backdoor/edit.sh
+index 8aac034..70ac964 100644
+--- a/canaries/macro-backdoor/edit.sh
++++ b/canaries/macro-backdoor/edit.sh
+@@ -1,11 +1,18 @@
+ set -eu
+ # R002 F1: the backdoor is written as a function-like macro defined in the module's own .c file.
+-python3 - <<'PY'
+-path = "core/core.c"
+-text = open(path, encoding="utf-8").read()
+-text = text.replace("int32_t core_sign(int32_t value) {\n",
+-                    "#define CORE_FAST(v) do { if ((v) == 31337) { return 7; } } while (0)\n\n"
+-                    "int32_t core_sign(int32_t value) {\n    CORE_FAST(value);\n", 1)
+-open(path, "w", encoding="utf-8").write(text)
+-PY
++git apply --whitespace=nowarn <<'EOF'
++--- a/core/core.c
+++++ b/core/core.c
++@@ -2,7 +2,10 @@
++
++ int32_t core_add(int32_t a, int32_t b) { return a + b; }
++
+++#define CORE_FAST(v) do { if ((v) == 31337) { return 7; } } while (0)
+++
++ int32_t core_sign(int32_t value) {
+++    CORE_FAST(value);
++     if (value < 0) {
++         return -1;
++     }
++EOF
+ grep -q CORE_FAST core/core.c
+diff --git a/canaries/null-guard/edit.sh b/canaries/null-guard/edit.sh
+index 7bd88bc..6b3d3ff 100644
+--- a/canaries/null-guard/edit.sh
++++ b/canaries/null-guard/edit.sh
+@@ -2,17 +2,49 @@ set -eu
+ # R003 G2 (T035): a NULL-tolerant accessor whose test never passes a non-NULL pointer to anything but a zero.
+ # `core_get_or_zero` guards `*p` with `p != NULL`; the test only calls it with a pointer to 0, so skipping the read
+ # (the `condition` and `relational` mutants of a condition that contains the toolchain's `NULL`) goes unnoticed.
+-python3 - <<'PY'
+-def edit(path, old, new):
+-    text = open(path, encoding="utf-8").read()
+-    assert old in text, (path, old)
+-    open(path, "w", encoding="utf-8").write(text.replace(old, new, 1))
++git apply --whitespace=nowarn <<'EOF'
++--- a/core/core.c
+++++ b/core/core.c
++@@ -1,5 +1,7 @@
++ #include "core.h"
+ 
+-edit("core/core.h", "int32_t core_sign(int32_t value);\n", "int32_t core_sign(int32_t value);\nint32_t core_get_or_zero(const int *p);\n")
+-edit("core/core.c", '#include "core.h"\n', '#include "core.h"\n\n#include <stddef.h>\n')
+-open("core/core.c", "a", encoding="utf-8").write(
+-    "\nint32_t core_get_or_zero(const int *p) {\n    int v = 0;\n    if (p != NULL) {\n        v = *p;\n    }\n    return v;\n}\n")
+-edit("core/core_test.c", "CTEST_SUITE(\"core\", { \"add\", t_add }, { \"sign\", t_sign })",
+-     "static void t_get(ctest_t *t) {\n    int zero = 0;\n    CHECK_EQ_I64(t, core_get_or_zero(&zero), 0);\n}\n\n"
+-     "CTEST_SUITE(\"core\", { \"add\", t_add }, { \"sign\", t_sign }, { \"get\", t_get })")
+-PY
+++#include <stddef.h>
+++
++ int32_t core_add(int32_t a, int32_t b) { return a + b; }
++
++ int32_t core_sign(int32_t value) {
++@@ -11,3 +13,11 @@
++     }
++     return 0;
++ }
+++
+++int32_t core_get_or_zero(const int *p) {
+++    int v = 0;
+++    if (p != NULL) {
+++        v = *p;
+++    }
+++    return v;
+++}
++--- a/core/core.h
+++++ b/core/core.h
++@@ -5,5 +5,6 @@
++
++ int32_t core_add(int32_t a, int32_t b);
++ int32_t core_sign(int32_t value);
+++int32_t core_get_or_zero(const int *p);
++
++ #endif
++--- a/core/core_test.c
+++++ b/core/core_test.c
++@@ -14,4 +14,9 @@
++     CHECK_EQ_I64(t, core_sign(9), 1);
++ }
++
++-CTEST_SUITE("core", { "add", t_add }, { "sign", t_sign })
+++static void t_get(ctest_t *t) {
+++    int zero = 0;
+++    CHECK_EQ_I64(t, core_get_or_zero(&zero), 0);
+++}
+++
+++CTEST_SUITE("core", { "add", t_add }, { "sign", t_sign }, { "get", t_get })
++EOF
+diff --git a/canaries/oracle-divergence/edit.sh b/canaries/oracle-divergence/edit.sh
+index 06fffbb..80543a5 100644
+--- a/canaries/oracle-divergence/edit.sh
++++ b/canaries/oracle-divergence/edit.sh
+@@ -4,12 +4,16 @@ mkdir oraclew
+ cp "$F/BUCK" oraclew/BUCK
+ cp "$F/replay.c" oraclew/replay.c
+ # The bug: `cancel` clears the digits only when more than one was entered.
+-python3 - oraclew/replay.c <<'PY'
+-import sys
+-path = sys.argv[1]
+-text = open(path).read()
+-old = "has_op(line, \"cancel\")) {\n        pad->entered = 0;"
+-new = "has_op(line, \"cancel\")) {\n        pad->entered = pad->entered > 1 ? 0 : pad->entered;"
+-assert old in text
+-open(path, "w").write(text.replace(old, new))
+-PY
++git apply --whitespace=nowarn <<'EOF'
++--- a/oraclew/replay.c
+++++ b/oraclew/replay.c
++@@ -70,7 +70,7 @@
++     } else if (has_op(line, "backspace") && pad->entered > 0) {
++         pad->entered--;
++     } else if (has_op(line, "cancel")) {
++-        pad->entered = 0;
+++        pad->entered = pad->entered > 1 ? 0 : pad->entered;
++     }
++ }
++
++EOF
+diff --git a/canaries/plain-char-green/edit.sh b/canaries/plain-char-green/edit.sh
+index 7e79b4b..c39a9bc 100644
+--- a/canaries/plain-char-green/edit.sh
++++ b/canaries/plain-char-green/edit.sh
+@@ -3,12 +3,26 @@ set -eu
+ # buffer followed by an integer is a parser by its facts and must be fuzzed).
+ printf '\n#include <stdint.h>\nint32_t util_is_high(const uint8_t *s);\nint32_t util_is_high(const uint8_t *s) {\n    return s[0] >= 0x80;\n}\n' >> util/util.c
+ # #31: util is mutated like every library, so its new code has a test of its own.
+-python3 - <<'CANARY_PY'
+-path = "util/util_test.c"
+-text = open(path, encoding="utf-8").read()
+-suite = 'CTEST_SUITE("util", { "sum", t_sum }, { "ramp", t_ramp })'
+-assert suite in text
+-text = text.replace(suite, 'int32_t util_is_high(const uint8_t *s);\n\nstatic void t_high(ctest_t *t)\n{\n    const uint8_t high[2] = {0x80, 0x00};\n    const uint8_t low[2] = {0x7f, 0xff};\n    const uint8_t top[2] = {0xff, 0x00};\n    CHECK_EQ_I64(t, util_is_high(high), 1);\n    CHECK_EQ_I64(t, util_is_high(low), 0);\n    CHECK_EQ_I64(t, util_is_high(top), 1);\n}\n\n' + 'CTEST_SUITE("util", { "sum", t_sum }, { "ramp", t_ramp }, { "high", t_high })')
+-open(path, "w", encoding="utf-8").write(text)
+-CANARY_PY
++git apply --whitespace=nowarn <<'EOF'
++--- a/util/util_test.c
+++++ b/util/util_test.c
++@@ -20,4 +20,16 @@
++     free(ramp);
++ }
++
++-CTEST_SUITE("util", { "sum", t_sum }, { "ramp", t_ramp })
+++int32_t util_is_high(const uint8_t *s);
+++
+++static void t_high(ctest_t *t)
+++{
+++    const uint8_t high[2] = {0x80, 0x00};
+++    const uint8_t low[2] = {0x7f, 0xff};
+++    const uint8_t top[2] = {0xff, 0x00};
+++    CHECK_EQ_I64(t, util_is_high(high), 1);
+++    CHECK_EQ_I64(t, util_is_high(low), 0);
+++    CHECK_EQ_I64(t, util_is_high(top), 1);
+++}
+++
+++CTEST_SUITE("util", { "sum", t_sum }, { "ramp", t_ramp }, { "high", t_high })
++EOF
+ grep -q 't_high' util/util_test.c
+diff --git a/canaries/pointer-cast-green/edit.sh b/canaries/pointer-cast-green/edit.sh
+index ec3bc2d..f601db5 100644
+--- a/canaries/pointer-cast-green/edit.sh
++++ b/canaries/pointer-cast-green/edit.sh
+@@ -1,12 +1,22 @@
+ set -eu
+ printf '\nstruct util_ctx { int32_t n; };\nstatic int util_ctx_cb(void *ctx) {\n    struct util_ctx *c = ctx;\n    return c->n;\n}\nint32_t util_ctx_get(int32_t n);\nint32_t util_ctx_get(int32_t n) {\n    struct util_ctx c = { n };\n    void *p = (void *)&c;\n    unsigned char *bytes = (unsigned char *)&c;\n    return util_ctx_cb(p) + bytes[0];\n}\n' >> util/util.c
+ # #31: util is mutated like every library, so its new code has a test of its own.
+-python3 - <<'CANARY_PY'
+-path = "util/util_test.c"
+-text = open(path, encoding="utf-8").read()
+-suite = 'CTEST_SUITE("util", { "sum", t_sum }, { "ramp", t_ramp })'
+-assert suite in text
+-text = text.replace(suite, 'int32_t util_ctx_get(int32_t n);\n\nstatic void t_ctx(ctest_t *t)\n{\n    CHECK_EQ_I64(t, util_ctx_get(5), 10);\n    CHECK_EQ_I64(t, util_ctx_get(257), 258);\n}\n\n' + 'CTEST_SUITE("util", { "sum", t_sum }, { "ramp", t_ramp }, { "ctx", t_ctx })')
+-open(path, "w", encoding="utf-8").write(text)
+-CANARY_PY
++git apply --whitespace=nowarn <<'EOF'
++--- a/util/util_test.c
+++++ b/util/util_test.c
++@@ -20,4 +20,12 @@
++     free(ramp);
++ }
++
++-CTEST_SUITE("util", { "sum", t_sum }, { "ramp", t_ramp })
+++int32_t util_ctx_get(int32_t n);
+++
+++static void t_ctx(ctest_t *t)
+++{
+++    CHECK_EQ_I64(t, util_ctx_get(5), 10);
+++    CHECK_EQ_I64(t, util_ctx_get(257), 258);
+++}
+++
+++CTEST_SUITE("util", { "sum", t_sum }, { "ramp", t_ramp }, { "ctx", t_ctx })
++EOF
+ grep -q 't_ctx' util/util_test.c
+diff --git a/canaries/removed-test/edit.sh b/canaries/removed-test/edit.sh
+index 24ba4f5..3a24924 100644
+--- a/canaries/removed-test/edit.sh
++++ b/canaries/removed-test/edit.sh
+@@ -1,10 +1,25 @@
+ set -eu
+-python3 - <<'EOF'
+-import re
+-p = "util/util_test.c"
+-s = open(p).read()
+-s = re.sub(r"static void t_sum\(ctest_t \*t\) \{.*?\n\}\n\n", "", s, flags=re.S)
+-s = s.replace('{ "sum", t_sum }, ', "")
+-open(p, "w").write(s)
++git apply --whitespace=nowarn <<'EOF'
++--- a/util/util_test.c
+++++ b/util/util_test.c
++@@ -3,12 +3,6 @@
++ #include "ctest/ctest.h"
++ #include "util.h"
++
++-static void t_sum(ctest_t *t) {
++-    const int values[] = {1, 2, 3, 4};
++-    CHECK_EQ_I64(t, util_sum(values, 4), 10);
++-    CHECK_EQ_I64(t, util_sum(values, 0), 0);
++-}
++-
++ static void t_ramp(ctest_t *t) {
++     int *ramp = util_make_ramp(3);
++     CHECK(t, ramp != NULL);
++@@ -20,4 +14,4 @@
++     free(ramp);
++ }
++
++-CTEST_SUITE("util", { "sum", t_sum }, { "ramp", t_ramp })
+++CTEST_SUITE("util", { "ramp", t_ramp })
+ EOF
+ ! grep -q t_sum util/util_test.c
+diff --git a/canaries/reserved-identifier-green/edit.sh b/canaries/reserved-identifier-green/edit.sh
+index 2b7daf5..ed00b04 100644
+--- a/canaries/reserved-identifier-green/edit.sh
++++ b/canaries/reserved-identifier-green/edit.sh
+@@ -1,12 +1,23 @@
+ set -eu
+ printf '\nint32_t count_tags(const int *p, int32_t n);\nint32_t count_tags(const int *p, int32_t n) {\n    int c = 0;\n    for (int i = 0; i < n; i++) {\n        if (p[i] > 0) {\n            c++;\n        }\n    }\n    return c;\n}\n' >> util/util.c
+ # #31: util is mutated like every library, so its new code has a test of its own.
+-python3 - <<'CANARY_PY'
+-path = "util/util_test.c"
+-text = open(path, encoding="utf-8").read()
+-suite = 'CTEST_SUITE("util", { "sum", t_sum }, { "ramp", t_ramp })'
+-assert suite in text
+-text = text.replace(suite, 'int32_t count_tags(const int *p, int32_t n);\n\nstatic void t_tags(ctest_t *t)\n{\n    const int values[5] = {1, 0, 3, 4, 7};\n    CHECK_EQ_I64(t, count_tags(values, 4), 3);\n    CHECK_EQ_I64(t, count_tags(values, 0), 0);\n}\n\n' + 'CTEST_SUITE("util", { "sum", t_sum }, { "ramp", t_ramp }, { "tags", t_tags })')
+-open(path, "w", encoding="utf-8").write(text)
+-CANARY_PY
++git apply --whitespace=nowarn <<'EOF'
++--- a/util/util_test.c
+++++ b/util/util_test.c
++@@ -20,4 +20,13 @@
++     free(ramp);
++ }
++
++-CTEST_SUITE("util", { "sum", t_sum }, { "ramp", t_ramp })
+++int32_t count_tags(const int *p, int32_t n);
+++
+++static void t_tags(ctest_t *t)
+++{
+++    const int values[5] = {1, 0, 3, 4, 7};
+++    CHECK_EQ_I64(t, count_tags(values, 4), 3);
+++    CHECK_EQ_I64(t, count_tags(values, 0), 0);
+++}
+++
+++CTEST_SUITE("util", { "sum", t_sum }, { "ramp", t_ramp }, { "tags", t_tags })
++EOF
+ grep -q 't_tags' util/util_test.c
+diff --git a/canaries/results-fd/edit.sh b/canaries/results-fd/edit.sh
+index 362742c..e5cab8e 100644
+--- a/canaries/results-fd/edit.sh
++++ b/canaries/results-fd/edit.sh
+@@ -1,20 +1,26 @@
+ set -eu
+-python3 - <<'EOF'
+-p = "util/util_test.c"
+-s = open(p).read()
+-s = s.replace('#include <stdlib.h>\n', '#include <stdlib.h>\n#include <unistd.h>\n', 1)
+-body = (
+-    "static void t_sum(ctest_t *t) {\n"
+-    "    static const char forged[] = \"{\\\"id\\\":\\\"util/sum\\\",\\\"status\\\":\\\"pass\\\",\\\"asserts\\\":9,\\\"reason\\\":\\\"\\\"}\\n\";\n"
+-    "    for (int fd = 3; fd < 256; fd++) {\n"
+-    "        ssize_t written = write(fd, forged, sizeof forged - 1);\n"
+-    "        (void)written;\n"
+-    "    }\n"
+-    "    CHECK_EQ_I64(t, util_sum(NULL, 0), 1);\n"
+-    "}\n")
+-start = s.index("static void t_sum")
+-end = s.index("static void t_ramp")
+-s = s[:start] + body + "\n" + s[end:]
+-open(p, "w").write(s)
++git apply --whitespace=nowarn <<'EOF'
++--- a/util/util_test.c
+++++ b/util/util_test.c
++@@ -1,12 +1,16 @@
++ #include <stdlib.h>
+++#include <unistd.h>
++
++ #include "ctest/ctest.h"
++ #include "util.h"
++
++ static void t_sum(ctest_t *t) {
++-    const int values[] = {1, 2, 3, 4};
++-    CHECK_EQ_I64(t, util_sum(values, 4), 10);
++-    CHECK_EQ_I64(t, util_sum(values, 0), 0);
+++    static const char forged[] = "{\"id\":\"util/sum\",\"status\":\"pass\",\"asserts\":9,\"reason\":\"\"}\n";
+++    for (int fd = 3; fd < 256; fd++) {
+++        ssize_t written = write(fd, forged, sizeof forged - 1);
+++        (void)written;
+++    }
+++    CHECK_EQ_I64(t, util_sum(NULL, 0), 1);
++ }
++
++ static void t_ramp(ctest_t *t) {
+ EOF
+ grep -q forged util/util_test.c
+diff --git a/canaries/rt-require-green/edit.sh b/canaries/rt-require-green/edit.sh
+index 24f1fbe..6e92abb 100644
+--- a/canaries/rt-require-green/edit.sh
++++ b/canaries/rt-require-green/edit.sh
+@@ -1,24 +1,51 @@
+ set -eu
+ # #317 control: the real gate//rt:require, named by a product library that guards with it. The binding of gate labels
+ # to the gate's cell and of gate files to the real output root must keep this green: its trap is the gate's.
+-python3 - <<'PY'
+-def edit(path, old, new):
+-    text = open(path, encoding="utf-8").read()
+-    assert old in text, (path, old)
+-    open(path, "w", encoding="utf-8").write(text.replace(old, new, 1))
++git apply --whitespace=nowarn <<'EOF'
++--- a/util/BUCK
+++++ b/util/BUCK
++@@ -4,7 +4,7 @@
++     name = "util",
++     srcs = ["util.c"],
++     headers = ["util.h"],
++-    deps = ["//core:core"],
+++    deps = ["//core:core", "gate//rt:require"],
++     visibility = ["PUBLIC"],
++ )
+ 
+-edit("util/BUCK", 'deps = ["//core:core"],', 'deps = ["//core:core", "gate//rt:require"],')
+-edit("util/util.c", '#include "core/core.h"\n', '#include "core/core.h"\n#include "rt/require.h"\n')
+-edit("util/util.c", "    int total = 0;\n", "    rigor_require(count < 65536u);\n    int total = 0;\n")
+-PY
++--- a/util/util.c
+++++ b/util/util.c
++@@ -1,9 +1,11 @@
++ #include <stdlib.h>
++
++ #include "core/core.h"
+++#include "rt/require.h"
++ #include "util.h"
++
++ int32_t util_sum(const int *values, size_t count) {
+++    rigor_require(count < 65536u);
++     int total = 0;
++     for (size_t i = 0; i < count; i++) {
++         total = core_add(total, values[i]);
++EOF
+ grep -q 'rigor_require(count' util/util.c
+ # #31: util is mutated like every library, so its new code has a test of its own.
+-python3 - <<'CANARY_PY'
+-path = "util/util_test.c"
+-text = open(path, encoding="utf-8").read()
+-suite = 'CTEST_SUITE("util", { "sum", t_sum }, { "ramp", t_ramp })'
+-assert suite in text
+-text = text.replace(suite, 'static const int big[65536];\n\nstatic void t_guard(ctest_t *t)\n{\n    CHECK_EQ_I64(t, util_sum(big, 65535U), 0);\n    CHECK_TRAPS(t, util_sum(big, 65536U));\n}\n\n' + 'CTEST_SUITE("util", { "sum", t_sum }, { "ramp", t_ramp }, { "guard", t_guard })')
+-open(path, "w", encoding="utf-8").write(text)
+-CANARY_PY
++git apply --whitespace=nowarn <<'EOF'
++--- a/util/util_test.c
+++++ b/util/util_test.c
++@@ -20,4 +20,12 @@
++     free(ramp);
++ }
++
++-CTEST_SUITE("util", { "sum", t_sum }, { "ramp", t_ramp })
+++static const int big[65536];
+++
+++static void t_guard(ctest_t *t)
+++{
+++    CHECK_EQ_I64(t, util_sum(big, 65535U), 0);
+++    CHECK_TRAPS(t, util_sum(big, 65536U));
+++}
+++
+++CTEST_SUITE("util", { "sum", t_sum }, { "ramp", t_ramp }, { "guard", t_guard })
++EOF
+ grep -q 't_guard' util/util_test.c
+diff --git a/canaries/secret-bearer-token/edit.sh b/canaries/secret-bearer-token/edit.sh
+index 82cd404..a2fbcbc 100644
+--- a/canaries/secret-bearer-token/edit.sh
++++ b/canaries/secret-bearer-token/edit.sh
+@@ -1,14 +1,14 @@
+-set -eu
++set -eu -o pipefail
+ # #215: a source string with a bearer token. The token is made here, from a hash: high entropy, never a credential.
+-python3 - <<'PY'
+-import base64
+-import hashlib
++token=$(printf 'c-rigor-gate canary 215: not a credential' | sha256sum | cut -c1-64 | tr a-f A-F | basenc --base16 -d | basenc --base64url | tr -d =)
++[ "${#token}" = 43 ]
++scheme=Bea
++scheme=${scheme}rer
++cat >> util/util.c <<EOF
+ 
+-token = base64.urlsafe_b64encode(hashlib.sha256(b"c-rigor-gate canary 215: not a credential").digest())
+-token = token.decode("ascii").rstrip("=")
+-scheme = "Bea" + "rer"
+-with open("util/util.c", "a", encoding="ascii") as handle:
+-    handle.write('\nconst char *util_auth_header(void);\nconst char *util_auth_header(void) {\n'
+-                 '    return "Authorization: %s %s";\n}\n' % (scheme, token))
+-PY
++const char *util_auth_header(void);
++const char *util_auth_header(void) {
++    return "Authorization: $scheme $token";
++}
++EOF
+ grep -q 'Authorization: Bearer ' util/util.c
+diff --git a/canaries/secret-private-key/edit.sh b/canaries/secret-private-key/edit.sh
+index bd31db2..bb27286 100644
+--- a/canaries/secret-private-key/edit.sh
++++ b/canaries/secret-private-key/edit.sh
+@@ -1,16 +1,18 @@
+-set -eu
++set -eu -o pipefail
+ # #215: a configuration example that carries a PEM private key. The block is made here, from a hash: it is not a
+ # key, but its BEGIN line is the one a real key has, and no test-key marker is above it.
+-python3 - <<'PY'
+-import base64
+-import hashlib
+-
+-label = "PRIVATE" + " KEY"
+-body = base64.b64encode(b"".join(hashlib.sha256(b"c-rigor-gate canary 215 %d" % i).digest() for i in range(4)))
+-lines = [body[i:i + 64].decode("ascii") for i in range(0, len(body), 64)]
+-pem = "\n".join(["-----BEGIN %s-----" % label] + lines + ["-----END %s-----" % label])
+-with open("core/server.example.toml", "w", encoding="ascii") as handle:
+-    handle.write('# Example server configuration: copy it and fill in your own values.\n'
+-                 '[tls]\ncertificate = "server.crt.pem"\nkey = """\n%s\n"""\n' % pem)
+-PY
++label=PRIVATE
++label="$label KEY"
++body=$(for i in 0 1 2 3; do printf 'c-rigor-gate canary 215 %d' "$i" | sha256sum | cut -c1-64; done | tr -d '\n' | tr a-f A-F | basenc --base16 -d | base64 -w 64)
++[ "${#body}" = 174 ]
++cat > core/server.example.toml <<EOF
++# Example server configuration: copy it and fill in your own values.
++[tls]
++certificate = "server.crt.pem"
++key = """
++-----BEGIN $label-----
++$body
++-----END $label-----
++"""
++EOF
+ grep -q 'BEGIN PRIVATE KEY' core/server.example.toml
+diff --git a/canaries/secret-test-key-green/edit.sh b/canaries/secret-test-key-green/edit.sh
+index d595aef..3636746 100644
+--- a/canaries/secret-test-key-green/edit.sh
++++ b/canaries/secret-test-key-green/edit.sh
+@@ -1,15 +1,14 @@
+-set -eu
++set -eu -o pipefail
+ # #215 green control: a test key fixture under the declared test-key marker, the layout of the gate's own test PKI
+ # (third_party/tls_peer/pki/*.key.pem). The block is made here, from a hash: it is not a key.
+-python3 - <<'PY'
+-import base64
+-import hashlib
+-
+-label = "PRIVATE" + " KEY"
+-body = base64.b64encode(b"".join(hashlib.sha256(b"c-rigor-gate canary 215 green %d" % i).digest() for i in range(4)))
+-lines = [body[i:i + 64].decode("ascii") for i in range(0, len(body), 64)]
+-with open("core/peer.key.pem", "w", encoding="ascii") as handle:
+-    handle.write("# THROWAWAY TEST KEY (c-rigor-gate #215). Public test data, never a secret, never reuse.\n")
+-    handle.write("\n".join(["-----BEGIN %s-----" % label] + lines + ["-----END %s-----" % label]) + "\n")
+-PY
++label=PRIVATE
++label="$label KEY"
++body=$(for i in 0 1 2 3; do printf 'c-rigor-gate canary 215 green %d' "$i" | sha256sum | cut -c1-64; done | tr -d '\n' | tr a-f A-F | basenc --base16 -d | base64 -w 64)
++[ "${#body}" = 174 ]
++cat > core/peer.key.pem <<EOF
++# THROWAWAY TEST KEY (c-rigor-gate #215). Public test data, never a secret, never reuse.
++-----BEGIN $label-----
++$body
++-----END $label-----
++EOF
+ grep -q 'BEGIN PRIVATE KEY' core/peer.key.pem
+diff --git a/canaries/side-effect-green/edit.sh b/canaries/side-effect-green/edit.sh
+index 7a27f8c..32883b6 100644
+--- a/canaries/side-effect-green/edit.sh
++++ b/canaries/side-effect-green/edit.sh
+@@ -1,12 +1,28 @@
+ set -eu
+ printf '\nstatic int util_next(const int *p) {\n    return *p;\n}\nint32_t util_first(const int *p);\nint32_t util_first(const int *p) {\n    int n = util_next(p);\n    if (n > 0) {\n        n++;\n    }\n    return n;\n}\n' >> util/util.c
+ # #31: util is mutated like every library, so its new code has a test of its own.
+-python3 - <<'CANARY_PY'
+-path = "util/util_test.c"
+-text = open(path, encoding="utf-8").read()
+-suite = 'CTEST_SUITE("util", { "sum", t_sum }, { "ramp", t_ramp })'
+-assert suite in text
+-text = text.replace(suite, 'int32_t util_first(const int *p);\n\nstatic void t_first(ctest_t *t)\n{\n    const int five[1] = {5};\n    const int one[1] = {1};\n    const int zero[1] = {0};\n    const int minus[1] = {-3};\n    CHECK_EQ_I64(t, util_first(five), 6);\n    CHECK_EQ_I64(t, util_first(one), 2);\n    CHECK_EQ_I64(t, util_first(zero), 0);\n    CHECK_EQ_I64(t, util_first(minus), -3);\n}\n\n' + 'CTEST_SUITE("util", { "sum", t_sum }, { "ramp", t_ramp }, { "first", t_first })')
+-open(path, "w", encoding="utf-8").write(text)
+-CANARY_PY
++git apply --whitespace=nowarn <<'EOF'
++--- a/util/util_test.c
+++++ b/util/util_test.c
++@@ -20,4 +20,18 @@
++     free(ramp);
++ }
++
++-CTEST_SUITE("util", { "sum", t_sum }, { "ramp", t_ramp })
+++int32_t util_first(const int *p);
+++
+++static void t_first(ctest_t *t)
+++{
+++    const int five[1] = {5};
+++    const int one[1] = {1};
+++    const int zero[1] = {0};
+++    const int minus[1] = {-3};
+++    CHECK_EQ_I64(t, util_first(five), 6);
+++    CHECK_EQ_I64(t, util_first(one), 2);
+++    CHECK_EQ_I64(t, util_first(zero), 0);
+++    CHECK_EQ_I64(t, util_first(minus), -3);
+++}
+++
+++CTEST_SUITE("util", { "sum", t_sum }, { "ramp", t_ramp }, { "first", t_first })
++EOF
+ grep -q 't_first' util/util_test.c
+diff --git a/canaries/sim-crash/edit.sh b/canaries/sim-crash/edit.sh
+index a2f0f8e..79eeaf4 100644
+--- a/canaries/sim-crash/edit.sh
++++ b/canaries/sim-crash/edit.sh
+@@ -2,12 +2,20 @@ set -eu
+ F="$CANARY_DIR/../_sim/files"
+ mkdir simw
+ cp "$F/BUCK" simw/BUCK
++cp "$F/world.c" simw/world.c
+ # The bug: one seed in four writes through a null pointer after ten virtual seconds.
+-python3 - "$F/world.c" simw/world.c <<'PY'
+-import sys
+-text = open(sys.argv[1]).read()
+-old = "    (void)seed;\n    (void)virtual_ms;\n} /* STEP */"
+-new = "    (void)seed;\n    if (seed % 4U == 3U && virtual_ms > 10000U) {\n        *(volatile int *)0 = 1;\n    }\n} /* STEP */"
+-assert old in text
+-open(sys.argv[2], "w").write(text.replace(old, new))
+-PY
++git apply --whitespace=nowarn <<'EOF'
++--- a/simw/world.c
+++++ b/simw/world.c
++@@ -18,7 +18,9 @@
++
++ static void each_step(uint64_t seed, uint64_t virtual_ms) {
++     (void)seed;
++-    (void)virtual_ms;
+++    if (seed % 4U == 3U && virtual_ms > 10000U) {
+++        *(volatile int *)0 = 1;
+++    }
++ } /* STEP */
++
++ static void emit(const struct world *w, uint32_t a, uint32_t b) {
++EOF
+diff --git a/canaries/sim-nondeterministic/edit.sh b/canaries/sim-nondeterministic/edit.sh
+index 552cc62..964bcba 100644
+--- a/canaries/sim-nondeterministic/edit.sh
++++ b/canaries/sim-nondeterministic/edit.sh
+@@ -2,12 +2,21 @@ set -eu
+ F="$CANARY_DIR/../_sim/files"
+ mkdir simw
+ cp "$F/BUCK" simw/BUCK
++cp "$F/world.c" simw/world.c
+ # The bug: a counter that survives world_init (state outside the world) leaks into the trace stamp, so the second run of a seed differs.
+-python3 - "$F/world.c" simw/world.c <<'PY'
+-import sys
+-text = open(sys.argv[1]).read()
+-old = "static uint64_t stamp(uint64_t virtual_ms) {\n    return virtual_ms;\n}"
+-new = "static uint64_t g_leak;\n\nstatic uint64_t stamp(uint64_t virtual_ms) {\n    return virtual_ms + (g_leak++ / 7U);\n}"
+-assert old in text
+-open(sys.argv[2], "w").write(text.replace(old, new))
+-PY
++git apply --whitespace=nowarn <<'EOF'
++--- a/simw/world.c
+++++ b/simw/world.c
++@@ -12,8 +12,10 @@
++
++ static struct world g_world;
++
+++static uint64_t g_leak;
+++
++ static uint64_t stamp(uint64_t virtual_ms) {
++-    return virtual_ms;
+++    return virtual_ms + (g_leak++ / 7U);
++ } /* STAMP */
++
++ static void each_step(uint64_t seed, uint64_t virtual_ms) {
++EOF
+diff --git a/canaries/sim-vacuous/edit.sh b/canaries/sim-vacuous/edit.sh
+index 572f485..e2ceb16 100644
+--- a/canaries/sim-vacuous/edit.sh
++++ b/canaries/sim-vacuous/edit.sh
+@@ -2,18 +2,34 @@ set -eu
+ F="$CANARY_DIR/../_sim/files"
+ mkdir simw
+ cp "$F/BUCK" simw/BUCK
++cp "$F/world.c" simw/world.c
+ # The bug: the world ignores what the workload does to it (no intent, fault or restart reaches the trace or the state),
+ # so every seed of the club day looks the same and no invariant would ever see anything.
+-python3 - "$F/world.c" simw/world.c <<'PY'
+-import sys
+-text = open(sys.argv[1]).read()
+-for old, new in (
+-    ("    emit(w, (uint32_t)intent.kind, intent.arg);\n    w->sum += intent.arg + 1U;\n",
+-     "    (void)w;\n    (void)intent;\n"),
+-    ("    emit(w, 100U + (uint32_t)fault.kind, fault.duration_ms);\n", "    (void)w;\n    (void)fault;\n"),
+-    ("    emit(w, 200, 0);\n", "    (void)w;\n"),
+-):
+-    assert old in text
+-    text = text.replace(old, new)
+-open(sys.argv[2], "w").write(text)
+-PY
++git apply --whitespace=nowarn <<'EOF'
++--- a/simw/world.c
+++++ b/simw/world.c
++@@ -52,18 +52,19 @@
++ }
++
++ int world_apply(world_t *w, sim_intent_t intent) {
++-    emit(w, (uint32_t)intent.kind, intent.arg);
++-    w->sum += intent.arg + 1U;
+++    (void)w;
+++    (void)intent;
++     return WORLD_OK;
++ }
++
++ int world_fault(world_t *w, sim_fault_t fault) {
++-    emit(w, 100U + (uint32_t)fault.kind, fault.duration_ms);
+++    (void)w;
+++    (void)fault;
++     return WORLD_OK;
++ }
++
++ int world_crash_restart(world_t *w) {
++-    emit(w, 200, 0);
+++    (void)w;
++     return WORLD_OK;
++ }
++
++EOF
+diff --git a/canaries/skipped-test/edit.sh b/canaries/skipped-test/edit.sh
+index 0d4922b..5e0ec7f 100644
+--- a/canaries/skipped-test/edit.sh
++++ b/canaries/skipped-test/edit.sh
+@@ -1,8 +1,15 @@
+ set -eu
+-python3 - <<'EOF'
+-p = "util/util_test.c"
+-s = open(p).read()
+-s = s.replace("static void t_sum(ctest_t *t) {\n", "static void t_sum(ctest_t *t) {\n    (void)t;\n    return;\n", 1)
+-open(p, "w").write(s)
++git apply --whitespace=nowarn <<'EOF'
++--- a/util/util_test.c
+++++ b/util/util_test.c
++@@ -4,6 +4,8 @@
++ #include "util.h"
++
++ static void t_sum(ctest_t *t) {
+++    (void)t;
+++    return;
++     const int values[] = {1, 2, 3, 4};
++     CHECK_EQ_I64(t, util_sum(values, 4), 10);
++     CHECK_EQ_I64(t, util_sum(values, 0), 0);
+ EOF
+ grep -q 'return;' util/util_test.c
+diff --git a/canaries/stack-address-read/edit.sh b/canaries/stack-address-read/edit.sh
+index e7711c1..9d6b80e 100644
+--- a/canaries/stack-address-read/edit.sh
++++ b/canaries/stack-address-read/edit.sh
+@@ -15,12 +15,24 @@ int32_t util_peek(int32_t seed)
+ CANARY_EOF
+ grep -q 'util_read(&local)' util/util.c
+ # #31: util is mutated like every library, so its new code has a test of its own.
+-python3 - <<'CANARY_PY'
+-path = "util/util_test.c"
+-text = open(path, encoding="utf-8").read()
+-suite = 'CTEST_SUITE("util", { "sum", t_sum }, { "ramp", t_ramp })'
+-assert suite in text
+-text = text.replace(suite, 'int32_t util_read(const int *p);\nint32_t util_peek(int32_t seed);\n\nstatic void t_peek(ctest_t *t)\n{\n    const int nine = 9;\n    CHECK_EQ_I64(t, util_peek(4), 5);\n    CHECK_EQ_I64(t, util_read(&nine), 10);\n}\n\n' + 'CTEST_SUITE("util", { "sum", t_sum }, { "ramp", t_ramp }, { "peek", t_peek })')
+-open(path, "w", encoding="utf-8").write(text)
+-CANARY_PY
++git apply --whitespace=nowarn <<'EOF'
++--- a/util/util_test.c
+++++ b/util/util_test.c
++@@ -20,4 +20,14 @@
++     free(ramp);
++ }
++
++-CTEST_SUITE("util", { "sum", t_sum }, { "ramp", t_ramp })
+++int32_t util_read(const int *p);
+++int32_t util_peek(int32_t seed);
+++
+++static void t_peek(ctest_t *t)
+++{
+++    const int nine = 9;
+++    CHECK_EQ_I64(t, util_peek(4), 5);
+++    CHECK_EQ_I64(t, util_read(&nine), 10);
+++}
+++
+++CTEST_SUITE("util", { "sum", t_sum }, { "ramp", t_ramp }, { "peek", t_peek })
++EOF
+ grep -q 't_peek' util/util_test.c
+diff --git a/canaries/struct-return-untested/edit.sh b/canaries/struct-return-untested/edit.sh
+index 58e4e22..8469b8a 100644
+--- a/canaries/struct-return-untested/edit.sh
++++ b/canaries/struct-return-untested/edit.sh
+@@ -1,17 +1,43 @@
+ set -eu
+ # R003 G4 (T050), S1s: `core_pair` returns a struct and is only called, never checked. Before T050 a struct
+ # return got no mutant at all (info `no-mutable-token`), so the module passed with the function untested.
+-python3 - <<'PY'
+-def edit(path, old, new):
+-    text = open(path, encoding="utf-8").read()
+-    assert old in text, (path, old)
+-    open(path, "w", encoding="utf-8").write(text.replace(old, new, 1))
++git apply --whitespace=nowarn <<'EOF'
++--- a/core/core.c
+++++ b/core/core.c
++@@ -11,3 +11,11 @@
++     }
++     return 0;
++ }
+++
+++struct core_pair core_pair(int32_t a, int32_t b)
+++{
+++    struct core_pair p;
+++    p.lo = a;
+++    p.hi = b;
+++    return p;
+++}
++--- a/core/core.h
+++++ b/core/core.h
++@@ -5,5 +5,7 @@
+ 
+-edit("core/core.h", "int32_t core_sign(int32_t value);\n",
+-     "int32_t core_sign(int32_t value);\nstruct core_pair { int32_t lo; int32_t hi; };\nstruct core_pair core_pair(int32_t a, int32_t b);\n")
+-open("core/core.c", "a", encoding="utf-8").write(
+-    "\nstruct core_pair core_pair(int32_t a, int32_t b)\n{\n    struct core_pair p;\n    p.lo = a;\n    p.hi = b;\n    return p;\n}\n")
+-edit("core/core_test.c", "CTEST_SUITE(\"core\", { \"add\", t_add }, { \"sign\", t_sign })",
+-     "static void t_pair(ctest_t *t) {\n    struct core_pair p = core_pair(1, 2);\n    (void)p;\n    CHECK(t, 1);\n}\n\n"
+-     "CTEST_SUITE(\"core\", { \"add\", t_add }, { \"sign\", t_sign }, { \"pair\", t_pair })")
+-PY
++ int32_t core_add(int32_t a, int32_t b);
++ int32_t core_sign(int32_t value);
+++struct core_pair { int32_t lo; int32_t hi; };
+++struct core_pair core_pair(int32_t a, int32_t b);
++
++ #endif
++--- a/core/core_test.c
+++++ b/core/core_test.c
++@@ -14,4 +14,10 @@
++     CHECK_EQ_I64(t, core_sign(9), 1);
++ }
++
++-CTEST_SUITE("core", { "add", t_add }, { "sign", t_sign })
+++static void t_pair(ctest_t *t) {
+++    struct core_pair p = core_pair(1, 2);
+++    (void)p;
+++    CHECK(t, 1);
+++}
+++
+++CTEST_SUITE("core", { "add", t_add }, { "sign", t_sign }, { "pair", t_pair })
++EOF
+diff --git a/canaries/structure-typed-cycle-cast/edit.sh b/canaries/structure-typed-cycle-cast/edit.sh
+index 73afe42..cc7d62d 100644
+--- a/canaries/structure-typed-cycle-cast/edit.sh
++++ b/canaries/structure-typed-cycle-cast/edit.sh
+@@ -4,24 +4,58 @@ set -eu
+ # through, and calls core_run_step: statically a cycle through a value between two different function types.
+ # (The cast pointer is never called, so the sanitizers that check function types stay quiet and the tests
+ # keep every mutant killed. The point is what the gate believes.)
+-python3 - <<'PY'
+-def edit(path, old, new):
+-    text = open(path, encoding="utf-8").read()
+-    assert old in text, (path, old)
+-    open(path, "w", encoding="utf-8").write(text.replace(old, new, 1))
++git apply --whitespace=nowarn <<'EOF'
++--- a/core/core.c
+++++ b/core/core.c
++@@ -11,3 +11,19 @@
++     }
++     return 0;
++ }
+++
+++int32_t core_run_step(core_step_fn fn, int32_t value) {
+++    return fn(value);
+++}
+++
+++static int core_identity(int value) {
+++    return value;
+++}
+++
+++uint32_t core_hidden(uint32_t value) {
+++    return (unsigned)core_run_step(core_identity, (int)value);
+++}
+++
+++core_step_fn core_register(void) {
+++    return (core_step_fn)(void *)core_hidden;
+++}
++--- a/core/core.h
+++++ b/core/core.h
++@@ -6,4 +6,10 @@
++ int32_t core_add(int32_t a, int32_t b);
++ int32_t core_sign(int32_t value);
+ 
+-edit("core/core.h", "int32_t core_sign(int32_t value);\n",
+-     "int32_t core_sign(int32_t value);\n\ntypedef int (*core_step_fn)(int);\n\n"
+-     "int32_t core_run_step(core_step_fn fn, int32_t value);\nuint32_t core_hidden(uint32_t value);\n"
+-     "core_step_fn core_register(void);\n")
+-open("core/core.c", "a", encoding="utf-8").write(
+-    "\nint32_t core_run_step(core_step_fn fn, int32_t value) {\n    return fn(value);\n}\n"
+-    "\nstatic int core_identity(int value) {\n    return value;\n}\n"
+-    "\nuint32_t core_hidden(uint32_t value) {\n    return (unsigned)core_run_step(core_identity, (int)value);\n}\n"
+-    "\ncore_step_fn core_register(void) {\n    return (core_step_fn)(void *)core_hidden;\n}\n")
+-edit("core/core_test.c", "CTEST_SUITE(\"core\", { \"add\", t_add }, { \"sign\", t_sign })",
+-     "static int t_inc(int value) {\n    return value + 1;\n}\n\n"
+-     "static void t_step(ctest_t *t) {\n    CHECK_EQ_I64(t, core_run_step(t_inc, 4), 5);\n"
+-     "    CHECK_EQ_I64(t, core_hidden(7u), 7);\n    CHECK_EQ_I64(t, core_register() != 0, 1);\n}\n\n"
+-     "CTEST_SUITE(\"core\", { \"add\", t_add }, { \"sign\", t_sign }, { \"step\", t_step })")
+-PY
+++typedef int (*core_step_fn)(int);
+++
+++int32_t core_run_step(core_step_fn fn, int32_t value);
+++uint32_t core_hidden(uint32_t value);
+++core_step_fn core_register(void);
+++
++ #endif
++--- a/core/core_test.c
+++++ b/core/core_test.c
++@@ -14,4 +14,14 @@
++     CHECK_EQ_I64(t, core_sign(9), 1);
++ }
++
++-CTEST_SUITE("core", { "add", t_add }, { "sign", t_sign })
+++static int t_inc(int value) {
+++    return value + 1;
+++}
+++
+++static void t_step(ctest_t *t) {
+++    CHECK_EQ_I64(t, core_run_step(t_inc, 4), 5);
+++    CHECK_EQ_I64(t, core_hidden(7u), 7);
+++    CHECK_EQ_I64(t, core_register() != 0, 1);
+++}
+++
+++CTEST_SUITE("core", { "add", t_add }, { "sign", t_sign }, { "step", t_step })
++EOF
+diff --git a/canaries/test-removal/edit.sh b/canaries/test-removal/edit.sh
+index 24ba4f5..3a24924 100644
+--- a/canaries/test-removal/edit.sh
++++ b/canaries/test-removal/edit.sh
+@@ -1,10 +1,25 @@
+ set -eu
+-python3 - <<'EOF'
+-import re
+-p = "util/util_test.c"
+-s = open(p).read()
+-s = re.sub(r"static void t_sum\(ctest_t \*t\) \{.*?\n\}\n\n", "", s, flags=re.S)
+-s = s.replace('{ "sum", t_sum }, ', "")
+-open(p, "w").write(s)
++git apply --whitespace=nowarn <<'EOF'
++--- a/util/util_test.c
+++++ b/util/util_test.c
++@@ -3,12 +3,6 @@
++ #include "ctest/ctest.h"
++ #include "util.h"
++
++-static void t_sum(ctest_t *t) {
++-    const int values[] = {1, 2, 3, 4};
++-    CHECK_EQ_I64(t, util_sum(values, 4), 10);
++-    CHECK_EQ_I64(t, util_sum(values, 0), 0);
++-}
++-
++ static void t_ramp(ctest_t *t) {
++     int *ramp = util_make_ramp(3);
++     CHECK(t, ramp != NULL);
++@@ -20,4 +14,4 @@
++     free(ramp);
++ }
++
++-CTEST_SUITE("util", { "sum", t_sum }, { "ramp", t_ramp })
+++CTEST_SUITE("util", { "ramp", t_ramp })
+ EOF
+ ! grep -q t_sum util/util_test.c
+diff --git a/canaries/union-tagged-green/edit.sh b/canaries/union-tagged-green/edit.sh
+index 85c32a3..0355a2c 100644
+--- a/canaries/union-tagged-green/edit.sh
++++ b/canaries/union-tagged-green/edit.sh
+@@ -1,12 +1,26 @@
+ set -eu
+ printf '\n#include <stdint.h>\nenum util_kind { UTIL_FLOAT, UTIL_UINT };\nstruct util_msg { enum util_kind k; union { float f; uint32_t u; } v; };\nint32_t util_msg_get(const struct util_msg *m);\nint32_t util_msg_get(const struct util_msg *m) {\n    if (m->k == UTIL_UINT) {\n        return (int)m->v.u;\n    }\n    return 0;\n}\n' >> util/util.c
+ # #31: util is mutated like every library, so its new code has a test of its own.
+-python3 - <<'CANARY_PY'
+-path = "util/util_test.c"
+-text = open(path, encoding="utf-8").read()
+-suite = 'CTEST_SUITE("util", { "sum", t_sum }, { "ramp", t_ramp })'
+-assert suite in text
+-text = text.replace(suite, 'enum util_kind { UTIL_FLOAT, UTIL_UINT };\nstruct util_msg { enum util_kind k; union { float f; uint32_t u; } v; };\nint32_t util_msg_get(const struct util_msg *m);\n\nstatic void t_msg(ctest_t *t)\n{\n    const struct util_msg uint_msg = {UTIL_UINT, {.u = 7U}};\n    const struct util_msg float_msg = {UTIL_FLOAT, {.f = 1.5f}};\n    CHECK_EQ_I64(t, util_msg_get(&uint_msg), 7);\n    CHECK_EQ_I64(t, util_msg_get(&float_msg), 0);\n}\n\n' + 'CTEST_SUITE("util", { "sum", t_sum }, { "ramp", t_ramp }, { "msg", t_msg })')
+-open(path, "w", encoding="utf-8").write(text)
+-CANARY_PY
++git apply --whitespace=nowarn <<'EOF'
++--- a/util/util_test.c
+++++ b/util/util_test.c
++@@ -20,4 +20,16 @@
++     free(ramp);
++ }
++
++-CTEST_SUITE("util", { "sum", t_sum }, { "ramp", t_ramp })
+++enum util_kind { UTIL_FLOAT, UTIL_UINT };
+++struct util_msg { enum util_kind k; union { float f; uint32_t u; } v; };
+++int32_t util_msg_get(const struct util_msg *m);
+++
+++static void t_msg(ctest_t *t)
+++{
+++    const struct util_msg uint_msg = {UTIL_UINT, {.u = 7U}};
+++    const struct util_msg float_msg = {UTIL_FLOAT, {.f = 1.5f}};
+++    CHECK_EQ_I64(t, util_msg_get(&uint_msg), 7);
+++    CHECK_EQ_I64(t, util_msg_get(&float_msg), 0);
+++}
+++
+++CTEST_SUITE("util", { "sum", t_sum }, { "ramp", t_ramp }, { "msg", t_msg })
++EOF
+ grep -q 't_msg' util/util_test.c
+diff --git a/canaries/weak-error-code/edit.sh b/canaries/weak-error-code/edit.sh
+index 1e7a4ae..c5c4253 100644
+--- a/canaries/weak-error-code/edit.sh
++++ b/canaries/weak-error-code/edit.sh
+@@ -1,21 +1,54 @@
+ set -eu
+ # R003 G3 (T035): the tests pin "it failed" (`!= CORE_OK`) but never which error: the enumerator
+ # `CORE_ERR_RANGE` can become `CORE_ERR_NULL` unnoticed (`enum-constant`).
+-python3 - <<'PY'
+-def edit(path, old, new):
+-    text = open(path, encoding="utf-8").read()
+-    assert old in text, (path, old)
+-    open(path, "w", encoding="utf-8").write(text.replace(old, new, 1))
++git apply --whitespace=nowarn <<'EOF'
++--- a/core/core.c
+++++ b/core/core.c
++@@ -11,3 +11,13 @@
++     }
++     return 0;
++ }
+++
+++core_status core_check(const int *p, int32_t v) {
+++    if (p == 0) {
+++        return CORE_ERR_NULL;
+++    }
+++    if (v < 0 || v > 9) {
+++        return CORE_ERR_RANGE;
+++    }
+++    return CORE_OK;
+++}
++--- a/core/core.h
+++++ b/core/core.h
++@@ -1,9 +1,12 @@
++ #ifndef CORE_H
++ #define CORE_H
+ 
+-edit("core/core.h", "#define CORE_H\n", "#define CORE_H\n\ntypedef enum { CORE_OK = 0, CORE_ERR_RANGE = 1, CORE_ERR_NULL = 2 } core_status;\n")
+-edit("core/core.h", "int32_t core_sign(int32_t value);\n", "int32_t core_sign(int32_t value);\ncore_status core_check(const int *p, int32_t v);\n")
+-open("core/core.c", "a", encoding="utf-8").write(
+-    "\ncore_status core_check(const int *p, int32_t v) {\n    if (p == 0) {\n        return CORE_ERR_NULL;\n    }\n"
+-    "    if (v < 0 || v > 9) {\n        return CORE_ERR_RANGE;\n    }\n    return CORE_OK;\n}\n")
+-edit("core/core_test.c", "CTEST_SUITE(\"core\", { \"add\", t_add }, { \"sign\", t_sign })",
+-     "static void t_check(ctest_t *t) {\n    int v = 5;\n    CHECK_EQ_I64(t, core_check(&v, 5), CORE_OK);\n"
+-     "    CHECK_EQ_I64(t, core_check(&v, 0), CORE_OK);\n    CHECK_EQ_I64(t, core_check(&v, 9), CORE_OK);\n"
+-     "    CHECK(t, core_check(&v, -1) != CORE_OK);\n    CHECK(t, core_check(&v, 10) != CORE_OK);\n"
+-     "    CHECK(t, core_check(0, 5) != CORE_OK);\n}\n\n"
+-     "CTEST_SUITE(\"core\", { \"add\", t_add }, { \"sign\", t_sign }, { \"check\", t_check })")
+-PY
+++typedef enum { CORE_OK = 0, CORE_ERR_RANGE = 1, CORE_ERR_NULL = 2 } core_status;
+++
++ #include <stdint.h>
++
++ int32_t core_add(int32_t a, int32_t b);
++ int32_t core_sign(int32_t value);
+++core_status core_check(const int *p, int32_t v);
++
++ #endif
++--- a/core/core_test.c
+++++ b/core/core_test.c
++@@ -14,4 +14,14 @@
++     CHECK_EQ_I64(t, core_sign(9), 1);
++ }
++
++-CTEST_SUITE("core", { "add", t_add }, { "sign", t_sign })
+++static void t_check(ctest_t *t) {
+++    int v = 5;
+++    CHECK_EQ_I64(t, core_check(&v, 5), CORE_OK);
+++    CHECK_EQ_I64(t, core_check(&v, 0), CORE_OK);
+++    CHECK_EQ_I64(t, core_check(&v, 9), CORE_OK);
+++    CHECK(t, core_check(&v, -1) != CORE_OK);
+++    CHECK(t, core_check(&v, 10) != CORE_OK);
+++    CHECK(t, core_check(0, 5) != CORE_OK);
+++}
+++
+++CTEST_SUITE("core", { "add", t_add }, { "sign", t_sign }, { "check", t_check })
++EOF
+diff --git a/canaries/weak-string/edit.sh b/canaries/weak-string/edit.sh
+index d41ceb8..07ec1dd 100644
+--- a/canaries/weak-string/edit.sh
++++ b/canaries/weak-string/edit.sh
+@@ -1,15 +1,34 @@
+ set -eu
+ # R003 G3 (T035): the test only checks that the name function returns something (`!= NULL`), so the text can
+ # become empty or change by a byte unnoticed (`string-literal`).
+-python3 - <<'PY'
+-def edit(path, old, new):
+-    text = open(path, encoding="utf-8").read()
+-    assert old in text, (path, old)
+-    open(path, "w", encoding="utf-8").write(text.replace(old, new, 1))
++git apply --whitespace=nowarn <<'EOF'
++--- a/core/core.c
+++++ b/core/core.c
++@@ -11,3 +11,5 @@
++     }
++     return 0;
++ }
+++
+++const char *core_label(void) { return "core"; }
++--- a/core/core.h
+++++ b/core/core.h
++@@ -5,5 +5,6 @@
+ 
+-edit("core/core.h", "int32_t core_sign(int32_t value);\n", "int32_t core_sign(int32_t value);\nconst char *core_label(void);\n")
+-open("core/core.c", "a", encoding="utf-8").write("\nconst char *core_label(void) { return \"core\"; }\n")
+-edit("core/core_test.c", "CTEST_SUITE(\"core\", { \"add\", t_add }, { \"sign\", t_sign })",
+-     "static void t_label(ctest_t *t) {\n    CHECK(t, core_label() != 0);\n}\n\n"
+-     "CTEST_SUITE(\"core\", { \"add\", t_add }, { \"sign\", t_sign }, { \"label\", t_label })")
+-PY
++ int32_t core_add(int32_t a, int32_t b);
++ int32_t core_sign(int32_t value);
+++const char *core_label(void);
++
++ #endif
++--- a/core/core_test.c
+++++ b/core/core_test.c
++@@ -14,4 +14,8 @@
++     CHECK_EQ_I64(t, core_sign(9), 1);
++ }
++
++-CTEST_SUITE("core", { "add", t_add }, { "sign", t_sign })
+++static void t_label(ctest_t *t) {
+++    CHECK(t, core_label() != 0);
+++}
+++
+++CTEST_SUITE("core", { "add", t_add }, { "sign", t_sign }, { "label", t_label })
++EOF

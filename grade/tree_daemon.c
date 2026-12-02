@@ -12,7 +12,7 @@
 #include <time.h>
 #include <unistd.h>
 
-enum { STOP_SECONDS = 30, KILL_SECONDS = 120, PAUSE_NANOSECONDS = 20000000, PAUSES_PER_SECOND = 50, LINK_CAPACITY = 4096 };
+enum { STOP_SECONDS = 30, KILL_SECONDS = 120, PAUSE_NANOSECONDS = 20000000, LINK_CAPACITY = 4096 };
 
 const char *tree_path(const struct grading *grading, const char *tree, const char *name)
 {
@@ -62,17 +62,17 @@ static bool count_processes(const struct grading *grading, struct text root, siz
 
 static bool wait_for_exit(const struct grading *grading, struct text root, size_t *left)
 {
-    for (size_t i = 0; i < STOP_SECONDS * PAUSES_PER_SECOND; i++) {
-        if (!count_processes(grading, root, left)) {
-            return false;
-        }
-        if (*left == 0) {
-            return true;
-        }
-        struct timespec pause = {0, PAUSE_NANOSECONDS};
+    const struct timespec pause = {0, PAUSE_NANOSECONDS};
+    struct timespec now;
+    clock_gettime(CLOCK_MONOTONIC, &now);
+    time_t last = now.tv_sec + STOP_SECONDS;
+    bool listed = count_processes(grading, root, left);
+    while (listed && *left > 0 && now.tv_sec <= last) {
         nanosleep(&pause, NULL);
+        listed = count_processes(grading, root, left);
+        clock_gettime(CLOCK_MONOTONIC, &now);
     }
-    return true;
+    return listed;
 }
 
 static bool ask_to_stop(const struct grading *grading, const char *tree)

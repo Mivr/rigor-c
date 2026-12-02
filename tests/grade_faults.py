@@ -1,0 +1,300 @@
+"""Fault tests of `rigor grade`: whatever is missing, stale or forged between the driver and Buck2 must never end as PASS (docs/driver.md).
+They need no farm: the gate of each case is a small repository whose tools/buck2 is tests/grade/fake_buck2.py, which plays the fault.
+
+  grade_faults.py run --rigor RIGOR"""
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ORDER = ["clone", "contract", "suppressions", "assemble", "toolchain", "buckfiles", "semantic-suppressions", "symbols", "layering", "decoupling", "build",
+         "structure", "mode-divergence", "applicability", "tests-release", "tests-san", "tests-msan", "tests-tsan", "tests-stub", "fuzz", "sim", "oracle",
+         "perf", "mutants", "witness-tests", "mutants-witness"]
+GATE = {
+    ".buckconfig": "[rbe]\n  worker_image_digest = sha256:%s\n[buck2_re_client]\n  engine_address = grpc://none\n[http]\n  read_timeout_ms = 1\n" % ("a" * 64),
+    ".buckroot": "",
+    "gate/order.txt": "".join(gate + "\n" for gate in ORDER),
+    "gate/allowed_signers": "",
+    "gate/human_signers": "",
+    "toolchains/BUCK": "".join('fetched_tree(\n    name = "%s",\n    urls = ["x"],\n    sha256 = "%s",\n)\n' % (name, digit * 64)
+                               for name, digit in (("llvm", "1"), ("sysroot", "2"))),
+    "tools/buck2.version": "3" * 64 + "\n",
+    "tools/buck2": '#!/usr/bin/env bash\nexec python3 -I "$(dirname "$0")/fake_buck2.py" "$@"\n',
+    "third_party/ALLOWED_LABELS": "",
+    "third_party/ALLOWED_TEST_LABELS": "",
+    "third_party/RESERVED_PREFIXES": "",
+}
+PRODUCT = {
+    "product.toml": 'name = "fake"\n\n[layout]\ninclude = ["core/**"]\nexclude = []\n',
+    "policy.toml": '[global]\ndeny = []\ntrusted = []\n',
+    "expected-tests.json": '{"ids": ["core/add"]}',
+    "TASK.toml": 'id = "task"\nallowed = ["core/**"]\n',
+}
+IDENTITY = ["-c", "user.name=t", "-c", "user.email=t@localhost", "-c", "commit.gpgsign=false", "-c", "init.defaultBranch=main"]
+PASS, FAIL, STOP = (0, "PASS"), (1, "FAIL"), (2, "FAIL")
+UNSIGNED = (2, "PASS")   # found at the end: the verdict stays, as under Python, but it is never signed, so it never verifies
+CASES = {
+    "nothing wrong": ("", PASS, ""),
+    "a program failed": ("program-failed", PASS, ""),
+    "a judge fails": ("fails:symbols", FAIL, ""),
+    "a judge that may be absent did not run": ("not-judged:symbols", FAIL, "symbols        NOT_RUN"),
+    "a judge of the first command did not run": ("not-judged:build", STOP, "Buck2 did not judge build"),
+    "a judge of the second command did not run": ("not-judged:mutants", FAIL, "mutants        NOT_RUN"),
+    "the witness judge did not run": ("not-judged:witness-tests", STOP, "Buck2 did not judge witness-tests"),
+    "a judge stopped": ("internal:symbols", STOP, "InternalError: grading stopped by an internal error: no"),
+    "the exit code says FAIL, the result PASS": ("wrong-code:symbols", STOP, "disagrees with itself"),
+    "an unknown exit code": ("odd-code:symbols", STOP, "disagrees with itself"),
+    "a result of another gate": ("wrong-gate:symbols", STOP, "disagrees with itself"),
+    "a status that is not that of the findings": ("wrong-status:symbols", STOP, "disagrees with itself"),
+    "a PASS with an error among its findings": ("hidden-error:symbols", STOP, "disagrees with itself"),
+    "a result with an unknown member": ("extra-member:symbols", STOP, "has not the members of a result"),
+    "a result that is not JSON": ("broken-result:symbols", STOP, ""),
+    "a judgement without an exit code": ("no-exit:symbols", STOP, "No such file"),
+    "a judgement without files": ("no-result-file:symbols", STOP, "No such file"),
+    "a judgement outside the outputs": ("elsewhere:symbols", STOP, "is not in an output of Buck2"),
+    "metadata of the judge and of the driver": ("met-metadata:structure", STOP, "both have the metadata exit_code"),
+    "the first command fails": ("exit-first:3", STOP, "`first` ended with exit 3: the farm is away"),
+    "the second command fails": ("exit-later:3", STOP, "`later` ended with exit 3: the farm is away"),
+    "an answer to another plan": ("stale-plan", STOP, "read another plan"),
+    "an answer that is not an object": ("odd-answer", STOP, "did not answer with a JSON object"),
+    "a layout that is not one": ("odd-layout", STOP, "odd layout"),
+    "no event log": ("no-log", STOP, "No such file"),
+    "a cut event log": ("cut-log", STOP, "cut short"),
+    "an event log without its end": ("no-result", STOP, "it is not whole"),
+    "an event log that goes on after its end": ("after-result", STOP, "something after the result"),
+    "a command with errors": ("errors", STOP, "the command did not end well"),
+    "an unknown span": ("unknown-span", STOP, "the end of a span of an unknown kind"),
+    "an unknown event": ("unknown-event", STOP, "an event of an unknown kind"),
+    "a span without an end": ("open-span", STOP, "it is not whole"),
+    "an end without a span": ("end-without-start", STOP, "more spans end than start"),
+    "the farm fails": ("farm-failed", STOP, "lost the farm"),
+    "an action failed and ran no command": ("no-command", STOP, "lost the farm"),
+    "an output that cannot be fetched": ("not-fetched", STOP, "lost the farm: cannot fetch buck-out/x"),
+    "a product file changed": ("product-changed", UNSIGNED, "wrote into the product's directory"),
+    "a product file written again with its bytes": ("product-rewritten", UNSIGNED, "wrote into the product's directory"),
+    "a file added to the product": ("product-grew", UNSIGNED, "wrote into the product's directory"),
+    "a product file removed": ("product-shrank", UNSIGNED, "wrote into the product's directory"),
+    "a process that stays": ("daemon-stays", UNSIGNED, "still running in"),
+}
+
+
+class World:
+    """One gate, one product repository and one work directory."""
+
+    def __init__(self, root, rigor, twist=""):
+        self.root, self.twist = root, twist
+        self.write_tree("gate", GATE)
+        shutil.copy(os.path.join(HERE, "grade", "fake_buck2.py"), self.at("gate/tools/fake_buck2.py"))
+        self.write("gate/tools/TWIST", twist)
+        self.base = self.head = self.commit("gate")
+        os.mkdir(self.at("gate/gate/programs"))
+        shutil.copy(rigor, self.at("gate/gate/programs/rigor"))
+        shutil.copy(rigor, self.at("gate/gate/rigor-bin"))
+        self.write("gate/gate/programs/bin2c", "tool")
+        self.write_tree("given", PRODUCT)
+        self.write("repo/core/core.c", "int core;\n")
+        self.base = self.commit("repo")
+        self.write("repo/core/core.c", "int core = 1;\n")
+        self.head = self.commit("repo")
+
+    def at(self, name):
+        return os.path.join(self.root, name)
+
+    def write(self, name, text):
+        os.makedirs(os.path.dirname(self.at(name)), exist_ok=True)
+        with open(self.at(name), "w", encoding="utf-8") as file:
+            file.write(text)
+
+    def write_tree(self, directory, files):
+        for name, text in files.items():
+            self.write(directory + "/" + name, text)
+
+    def git(self, name, *words):
+        return subprocess.run(["git", "-C", self.at(name), *IDENTITY, *words], check=True, capture_output=True, text=True).stdout.strip()
+
+    def commit(self, name):
+        if not os.path.isdir(self.at(name + "/.git")):
+            self.git(name, "init", "-q")
+        self.git(name, "add", "-A")
+        self.git(name, "commit", "-q", "-m", "x")
+        return self.git(name, "rev-parse", "HEAD")
+
+    def grade(self, *more, head=None):
+        command = [self.at("gate/gate/rigor-bin"), "grade", "--product-repo", self.at("repo"), "--base", self.base, "--head", head or self.head,
+                   "--task", self.at("given/TASK.toml"), "--product", self.at("given/product.toml"), "--work", self.at("work"),
+                   "--out", self.at("verdict.json"), *more]
+        done = subprocess.run(command, capture_output=True, text=True, errors="replace", stdin=subprocess.DEVNULL)
+        return done.returncode, done.stdout + done.stderr
+
+    def overall(self):
+        if not os.path.isfile(self.at("verdict.json")):
+            return None
+        with open(self.at("verdict.json"), encoding="utf-8") as file:
+            return json.load(file)["core"]["overall"]
+
+    def tries(self, stage):
+        counter = self.at("work/tree/tries-" + stage)
+        return os.path.getsize(counter) if os.path.exists(counter) else 0
+
+    def key(self):
+        subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-C", "t", "-f", self.at("key")], check=True)
+        return self.at("key")
+
+
+def expect(world, outcome, code, overall, text=""):
+    got = outcome[0], world.overall()
+    assert got == (code, overall), "want %s, got %s: %s" % ((code, overall), got, outcome[1][-600:])
+    assert text in outcome[1], "%r is not in the output: %s" % (text, outcome[1][-600:])
+
+
+def twisted(twist, wanted, text):
+    def case(make):
+        world = make(twist)
+        expect(world, world.grade(), *wanted, text)
+    return case
+
+
+def retried_once(make):
+    world = make("farm-failed-once not-judged:none")
+    expect(world, world.grade(), *STOP, "`first` lost the farm")
+    assert world.tries("first") == 1, "the first command is never repeated"
+
+
+def later_is_repeated(make):
+    world = make("exit-later:2")
+    expect(world, world.grade(), *STOP, "`later` ended with exit 2")
+    assert world.tries("later") == 2, "the second command is repeated once"
+
+
+def product_failures_are_not_repeated(make):
+    world = make("exit-later:1")
+    expect(world, world.grade(), *STOP, "`later` ended with exit 1")
+    assert world.tries("later") == 1
+
+
+def earlier_verdict(make):
+    world = make("")
+    world.write("verdict.json", "old")
+    world.write("verdict.json.sig", "old")
+    expect(world, world.grade(head="f" * 40), *STOP, "")
+    assert not os.path.exists(world.at("verdict.json.sig")), "the signature of an earlier verdict stayed"
+
+
+def earlier_verdict_without_a_grade(make):
+    world = make("")
+    world.write("verdict.json", "old")
+    os.unlink(world.at("given/TASK.toml"))
+    expect(world, world.grade(), *STOP, "TASK.toml")
+
+
+def earlier_work(make):
+    world = make("")
+    expect(world, world.grade(), *PASS)
+    world.write("gate/tools/TWIST", "not-judged:symbols")
+    world.commit("gate")
+    expect(world, world.grade(), *FAIL, "symbols        NOT_RUN")
+
+
+def dirty_gate(make):
+    world = make("")
+    world.write("gate/tools/TWIST", "program-failed")
+    expect(world, world.grade("--sign-key", world.key()), 2, None, "uncommitted changes")
+    expect(world, world.grade("--sign-key", world.at("key"), "--allow-dirty-gate"), *PASS, "left unsigned")
+    assert not os.path.exists(world.at("verdict.json.sig")), "a dirty gate signed"
+
+
+def signed(make):
+    world = make("")
+    expect(world, world.grade("--sign-key", world.key()), *PASS)
+    assert os.path.isfile(world.at("verdict.json.sig")), "no signature"
+
+
+def not_signed(make):
+    world = make("product-changed")
+    expect(world, world.grade("--sign-key", world.key()), *UNSIGNED)
+    assert not os.path.exists(world.at("verdict.json.sig")), "a grade that stopped signed"
+
+
+def no_key(make):
+    world = make("")
+    expect(world, world.grade("--sign-key", world.at("none")), 2, None, "")
+
+
+def only_some(make):
+    world = make("not-judged:mutants")
+    expect(world, world.grade("--only", "symbols"), *PASS)
+    with open(world.at("verdict.json"), encoding="utf-8") as file:
+        gates = [gate["id"] for gate in json.load(file)["core"]["gates"]]
+    assert gates == ["clone", "assemble", "toolchain", "buckfiles", "symbols"], gates
+    expect(world, world.grade("--only", "symbols", "--sign-key", world.key()), 2, None, "never signed")
+    expect(world, world.grade("--only", "symbol"), 2, None, "want distinct known gate ids")
+
+
+def unknown_gate(make):
+    world = make("")
+    world.write("gate/gate/order.txt", "clone\nnothing\n")
+    world.commit("gate")
+    expect(world, world.grade(), *STOP, "unknown gate: nothing")
+
+
+def no_judge_binary(make):
+    world = make("")
+    shutil.rmtree(world.at("gate/gate/programs"))
+    expect(world, world.grade(), *STOP, "programs")
+
+
+def own_rules(make):
+    world = make("")
+    world.write("repo/core/link", "x")
+    os.unlink(world.at("repo/core/link"))
+    os.symlink("/etc/passwd", world.at("repo/core/link"))
+    world.head = world.commit("repo")
+    expect(world, world.grade(), *FAIL, "assemble       FAIL")
+
+
+OTHERS = [retried_once, later_is_repeated, product_failures_are_not_repeated, earlier_verdict, earlier_verdict_without_a_grade, earlier_work, dirty_gate,
+          signed, not_signed, no_key, only_some, unknown_gate, no_judge_binary, own_rules]
+
+
+def run_one(name, case, rigor):
+    with tempfile.TemporaryDirectory(prefix="grade-") as root:
+        worlds = []
+
+        def make(twist):
+            worlds.append(None)
+            directory = os.path.join(root, str(len(worlds)))
+            os.mkdir(directory)
+            return World(directory, rigor, twist)
+        try:
+            case(make)
+            return name, None
+        except (AssertionError, OSError, subprocess.SubprocessError, ValueError, KeyError) as error:
+            return name, "%s: %s" % (type(error).__name__, error)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("action", choices=["run"])
+    parser.add_argument("--rigor", required=True)
+    parser.add_argument("--only")
+    args = parser.parse_args()
+    cases = {name: twisted(*given) for name, given in CASES.items()}
+    cases.update({case.__name__.replace("_", " "): case for case in OTHERS})
+    if args.only:
+        cases = {name: case for name, case in cases.items() if args.only in name}
+    rigor = os.path.abspath(args.rigor)
+    with ThreadPoolExecutor(4) as pool:
+        failed = [(name, why) for name, why in pool.map(lambda item: run_one(*item, rigor), cases.items()) if why]
+    for name, why in failed:
+        print("%s: %s" % (name, why))
+    print("grade faults: %d cases, %d failed" % (len(cases), len(failed)))
+    sys.exit(bool(failed))
+
+
+if __name__ == "__main__":
+    main()

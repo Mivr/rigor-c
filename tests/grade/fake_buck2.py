@@ -1,0 +1,144 @@
+"""A stand-in for the pinned Buck2 in the tests of `rigor grade`: it answers the commands of grade.bxl without building. `TWIST`, beside it in the
+gate tree, names the fault to play."""
+import json
+import os
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+TREE = os.path.dirname(os.path.dirname(HERE))
+FIRST = ["contract", "suppressions", "buckfiles", "semantic-suppressions", "symbols", "layering", "decoupling", "build", "structure",
+         "mode-divergence", "applicability", "tests-release", "tests-san", "tests-msan", "tests-tsan", "tests-stub"]
+LAYOUT = {"apart": [], "binaries": [], "deps": {}, "external": [], "libs": [], "links": {}, "sourceless": [], "tests": []}
+with open(os.path.join(HERE, "TWIST")) as given:
+    TWIST = given.read().split()
+
+
+def span(number, name, data):
+    return [{"Event": {"span_id": number, "data": {"SpanStart": {"data": {name: {}}}}}},
+            {"Event": {"span_id": number, "data": {"SpanEnd": {"data": {name: data}}}}}]
+
+
+def action(status, failed):
+    command = {"details": {"command_kind": {"command": {"RemoteCommand": {"cache_hit": True}}}}, "status": status}
+    return span(2, "ActionExecution", {"name": {"category": "judge"}, "failed": failed, "commands": [command]})
+
+
+def events(tries):
+    lines = [{"command_line_args": sys.argv, "trace_id": "t"}] + span(1, "Command", {}) + action({"Success": {}}, False)
+    if "program-failed" in TWIST:
+        lines += action({"Failure": {}}, True)
+    if "farm-failed" in TWIST or ("farm-failed-once" in TWIST and tries == 1):
+        lines += action({"Error": {"stage": "execute"}}, True)
+    if "no-command" in TWIST:
+        lines += span(3, "ActionExecution", {"name": {}, "failed": True, "commands": []})
+    if "not-fetched" in TWIST:
+        lines += span(3, "Materialization", {"path": "buck-out/x", "success": False})
+    if "unknown-span" in TWIST:
+        lines += span(3, "SomethingNew", {})
+    if "unknown-event" in TWIST:
+        lines += [{"Event": {"data": {"SomethingNew": {}}}}]
+    if "open-span" in TWIST:
+        lines += span(3, "Load", {})[:1]
+    if "end-without-start" in TWIST:
+        lines += span(3, "Load", {})[1:]
+    if "no-result" not in TWIST:
+        lines.append({"Result": {"result": {"bxl_response": {"errors": [{"message": "x"}] if "errors" in TWIST else []}}}})
+    return lines + (span(4, "Load", {}) if "after-result" in TWIST else [])
+
+
+def write_log(path, tries):
+    if "no-log" in TWIST:
+        return
+    text = "".join(json.dumps(line) + "\n" for line in events(tries))
+    with open(path, "w") as log:
+        log.write(text[:-9] if "cut-log" in TWIST else text)
+
+
+def judged(gate):
+    document = {"findings": [], "gate": gate, "metadata": {}, "status": "PASS"}
+    code = "0"
+    if "wrong-code:" + gate in TWIST:
+        code = "1"
+    if "odd-code:" + gate in TWIST:
+        code = "7"
+    if "wrong-gate:" + gate in TWIST:
+        document["gate"] = "other"
+    if "wrong-status:" + gate in TWIST:
+        document["status"] = "FAIL"
+    if "hidden-error:" + gate in TWIST:
+        document["findings"] = [{"rule": "r", "severity": "error"}]
+    if "extra-member:" + gate in TWIST:
+        document["more"] = 1
+    if "fails:" + gate in TWIST:
+        document.update(status="FAIL", findings=[{"rule": "r", "severity": "error"}])
+        code = "1"
+    if "internal:" + gate in TWIST:
+        document.update(status="FAIL", findings=[{"rule": "internal-error", "severity": "error"}], metadata={"error": "InternalError: no"})
+        code = "2"
+    if "met-metadata:" + gate in TWIST:
+        document["metadata"] = {"exit_code": 0}
+    directory = os.path.join("buck-out", "judged", gate)
+    os.makedirs(os.path.join(TREE, directory), exist_ok=True)
+    if "no-result-file:" + gate in TWIST:
+        return directory
+    with open(os.path.join(TREE, directory, "result.json"), "w") as result:
+        result.write("{" if "broken-result:" + gate in TWIST else json.dumps(document))
+    if "no-exit:" + gate not in TWIST:
+        with open(os.path.join(TREE, directory, "exit"), "w") as file:
+            file.write(code + "\n")
+    with open(os.path.join(TREE, directory, "table"), "w") as table:
+        table.write("{}")
+    return directory if "elsewhere:" + gate not in TWIST else "buck-out/../../results"
+
+
+def touch_product(stage):
+    product = os.path.join(TREE, "product")
+    if "product-changed" in TWIST and stage == "first":
+        with open(os.path.join(product, "core", "core.c"), "w") as file:
+            file.write("int changed;\n")
+    if "product-rewritten" in TWIST and stage == "first":
+        path = os.path.join(product, "core", "core.c")
+        with open(path, "rb") as file:
+            data = file.read()
+        os.unlink(path)
+        with open(path, "wb") as file:
+            file.write(data)
+    if "product-grew" in TWIST and stage == "first":
+        with open(os.path.join(product, "core", "new.c"), "w") as file:
+            file.write("int added;\n")
+    if "product-shrank" in TWIST and stage == "first":
+        os.unlink(os.path.join(product, "core", "core.c"))
+
+
+def main():
+    if sys.argv[1] == "kill":
+        return 0
+    stage = sys.argv[-1].rpartition(":")[2]
+    with open(os.path.join(TREE, "grade", "inputs", "plan.bzl")) as plan:
+        plan = json.loads(json.loads(plan.read().partition(" = ")[2]))
+    counter = os.path.join(TREE, "tries-" + stage)
+    tries = os.path.getsize(counter) + 1 if os.path.exists(counter) else 1
+    with open(counter, "a") as file:
+        file.write("x")
+    write_log(sys.argv[sys.argv.index("--event-log") + 1], tries)
+    touch_product(stage)
+    if "daemon-stays" in TWIST and stage == "first":
+        subprocess.Popen(["sleep", "90"], cwd=TREE, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    for twist in TWIST:
+        if twist.startswith("exit-%s:" % stage):
+            print("the farm is away", file=sys.stderr)
+            return int(twist.partition(":")[2])
+    gates = [gate for gate in (FIRST if stage == "first" else plan["gates"]) if "not-judged:" + gate not in TWIST]
+    answer = {"broken": {}, "driver": {"structure": {"exit_code": 0}}, "judged": {gate: judged(gate) for gate in gates}, "plan": plan["id"]}
+    if "stale-plan" in TWIST:
+        answer["plan"] = "0" * 64
+    if stage == "first":
+        answer.update(clean=["release", "san"], layout="odd" if "odd-layout" in TWIST else LAYOUT)
+    if "odd-layout" in TWIST:
+        answer["layout"] = {"tests": [1]}
+    print("[]" if "odd-answer" in TWIST else json.dumps(answer))
+    return 0
+
+
+sys.exit(main())

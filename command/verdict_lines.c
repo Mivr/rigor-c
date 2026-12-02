@@ -62,7 +62,8 @@ static bool gates_are_readable(const struct json_value *gates)
 
 static bool print_baselined(struct command *command, const struct json_value *gates)
 {
-    for (size_t i = 0; gates_are_readable(gates) && i < gates->count; i++) {
+    size_t count = gates_are_readable(gates) ? gates->count : 0;
+    for (size_t i = 0; i < count; i++) {
         if (is_baselined(gates->items[i]) && !print_named(command, "BASELINED", json_get_literal(gates->items[i], "id"))) {
             return false;
         }

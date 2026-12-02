@@ -1,6 +1,7 @@
 #include "baselines_apply.h"
 #include "baselines_snapshot.h"
 #include "bundle_snapshot.h"
+#include "child.h"
 #include "command.h"
 #include "cli.h"
 #include "json_write.h"
@@ -179,6 +180,7 @@ static const struct command_entry probes[] = {{"baselines-snapshot", NULL, &prob
 int main(int argument_count, char **arguments)
 {
     const struct options_parent parent = {"probe", "usage: probe NAME\n", NULL};
+    child_seal_descriptors();
     for (size_t i = 0; argument_count > 1 && i < sizeof probes / sizeof probes[0]; i++) {
         if (strcmp(arguments[1], probes[i].name) == 0) {
             return command_execute(&probes[i], &parent, (struct arguments){arguments + 2, (size_t)argument_count - 2});

@@ -58,6 +58,9 @@ A verdict holds a hash of the `.buckconfig` that the gate generates. The gate wi
 full path, one in a line with the reason. Without it every difference is red. `compare` does not skip a listed field: each side must have the value that `gate_hashes` computes from
 that side's gate commit, in every grade, and the two values must differ. `gate_hashes` writes the `.buckconfig` itself. It does not read the one of a grade.
 
+The same holds for `toolchains/BUCK` and the six manifests of the toolchain, which `package/` changes. An uncached grade lists the hashes of the manifests, and the verdict has
+the digest of that finding. `gate_hashes` computes the digest from that side's list, and a list in another order or with one more entry is red.
+
 A grade that ends before a tree is assembled has null in these fields. That is right only when `assemble` is NOT_RUN in both verdicts and there is no manifest. The line `unassembled N` in the
 file says how many such grades the pack has, and any other number is red.
 

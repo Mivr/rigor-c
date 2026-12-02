@@ -28,7 +28,7 @@ struct mismatch {
     const char *step;
     int code;
     struct text errors;
-    struct text tree;
+    const char *tree;
     const struct verification *verification;
 };
 
@@ -87,13 +87,45 @@ static const struct verification *verification_of(const struct step *step, struc
     return count == 1 ? found : NULL;
 }
 
+static const char *tree_of(const struct step *step, struct text target)
+{
+    for (size_t i = 0; i < TREE_COUNT; i++) {
+        if (text_is(target, trees[i]) || text_equal(target, buffer_wrapped(step->grading->arena, "", text_of(trees[i]), step->suffix))) {
+            return trees[i];
+        }
+    }
+    return NULL;
+}
+
+static struct json_value *first_difference(struct arena *arena, const struct verification *verification)
+{
+    static const char *const kinds[] = {"missing", "extra", "changed"};
+    struct text path;
+    for (size_t i = 0; verification != NULL && i < sizeof kinds / sizeof kinds[0]; i++) {
+        struct buffer pattern;
+        struct regex difference;
+        struct regex_found found = {.start = 0};
+        buffer_start(&pattern, arena);
+        buffer_add_string(&pattern, "(?:^|\\n)");
+        buffer_add_string(&pattern, kinds[i]);
+        buffer_add_string(&pattern, ": (?P<path>[^\\n]+)");
+        if (regex_compile(arena, buffer_text(&pattern).bytes, &difference) && regex_search(arena, &difference, verification->errors, &found) &&
+            regex_group(&difference, &found, "path", &path)) {
+            return json_string(arena, path);
+        }
+    }
+    return json_new(arena, JSON_NULL);
+}
+
 static void keep_first_failure(const struct step *step, struct mismatch *mismatch)
 {
-    for (size_t i = 0; mismatch->verification == NULL && i < step->events.verification_count; i++) {
+    for (size_t i = 0; mismatch->tree == NULL && i < step->events.verification_count; i++) {
         const struct verification *verification = &step->events.verifications[i];
-        if (verification->has_failed) {
+        bool has_compared = text_is(text_of(step->name), "verify") || first_difference(step->grading->arena, verification)->kind == JSON_STRING;
+        if (verification->has_failed && has_compared) {
+            mismatch->step = "verify";
             mismatch->verification = verification;
-            mismatch->tree = text_slice(verification->target, 0, text_find(verification->target, text_of(step->suffix), 0));
+            mismatch->tree = tree_of(step, verification->target);
         }
     }
 }
@@ -123,6 +155,7 @@ static bool verify(const struct grading *grading, const char *tree, struct misma
     }
     if (fetch.code != 0) {
         *mismatch = (struct mismatch){.step = fetch.name, .code = fetch.code, .errors = fetch.errors};
+        keep_first_failure(&fetch, mismatch);
         return true;
     }
     if (!run_step(&check)) {
@@ -150,17 +183,6 @@ static struct text message_of(const struct grading *grading, const struct mismat
     return buffer_text(&message);
 }
 
-static struct json_value *first_difference(struct arena *arena, const struct verification *verification)
-{
-    struct regex difference;
-    struct regex_found found = {.start = 0};
-    struct text path;
-    bool is_there = verification != NULL &&
-                    regex_compile(arena, "(?:^|\\n)\\s*(?:missing|extra|changed): (?P<path>[^\\n]+?)(?: \\(manifest [^\\n]*)?(?:\\n|$)", &difference) &&
-                    regex_search(arena, &difference, verification->errors, &found) && regex_group(&difference, &found, "path", &path);
-    return is_there ? json_string(arena, path) : json_new(arena, JSON_NULL);
-}
-
 static void add_mismatch(const struct grading *grading, const struct mismatch *mismatch, struct gate_result *result)
 {
     struct arena *arena = grading->arena;
@@ -168,7 +190,7 @@ static void add_mismatch(const struct grading *grading, const struct mismatch *m
     struct json_value *finding = result_add_finding(arena, result, "toolchain-mismatch", SEVERITY_ERROR);
     struct json_value *none = json_new(arena, JSON_NULL);
     json_put_literal(arena, finding, "manifest",
-                     verification == NULL ? none : json_string(arena, buffer_wrapped(arena, "toolchains/", mismatch->tree, ".manifest")));
+                     mismatch->tree == NULL ? none : json_string(arena, buffer_wrapped(arena, "toolchains/", text_of(mismatch->tree), ".manifest")));
     json_put_literal(arena, finding, "first_difference", first_difference(arena, verification));
     json_put_literal(arena, finding, "step", json_literal(arena, mismatch->step));
     json_put_literal(arena, finding, "exit_code", json_integer(arena, mismatch->code));

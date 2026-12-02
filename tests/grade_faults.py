@@ -311,6 +311,10 @@ DIFFERS = {"rule": "toolchain-mismatch", "step": "verify", "exit_code": 3, "veri
 TOOLCHAIN = {
     "a toolchain tree that differs": toolchain("differs:jdk_verified", FAIL, "toolchain      FAIL", manifest="toolchains/jdk.manifest", **DIFFERS),
     "two toolchain trees that differ": toolchain("differs:ndk_verified differs:jdk_verified", FAIL, "", manifest="toolchains/ndk.manifest", **DIFFERS),
+    "an archive that is not what its manifest says": toolchain("unpacked-differently:ndk", FAIL, "toolchain      FAIL", manifest="toolchains/ndk.manifest", **DIFFERS),
+    "two archives, and one cannot be unpacked": toolchain("not-unpacked:llvm unpacked-differently:jdk", FAIL, "", manifest="toolchains/jdk.manifest", **DIFFERS),
+    "an archive that cannot be unpacked": toolchain("not-unpacked:llvm", FAIL, "toolchain      FAIL", step="fetch", exit_code=3, manifest=None,
+                                                    first_difference=None, verifier_exit_code=None),
     "a verification from the cache": toolchain("from-cache:llvm_verified", FAIL, "toolchain      FAIL", step="verify-served-from-cache", exit_code=0),
     "a toolchain that cannot be fetched": toolchain("fetch-fails", FAIL, "toolchain      FAIL", step="fetch", exit_code=3, manifest=None),
     "a verification that did not run": toolchain("unverified:sysroot_verified", STOP, "did not say that it verified the toolchain tree sysroot"),
@@ -319,6 +323,7 @@ TOOLCHAIN = {
     "a cut log of the fetch": toolchain("cut-fetch-log", STOP, "cannot trust the Buck2 event log"),
     "a witness tree": witness_tree("", PASS, ""),
     "a toolchain tree that differs in the daemon of the witness": witness_tree("witness-differs:jdk_verified", STOP, "re-check failed after the toolchain gate"),
+    "an archive that is not what its manifest says, in the daemon of the witness": witness_tree("witness-unpacked-differently:jdk", STOP, "re-check failed"),
     "a verification from the cache in the daemon of the witness": witness_tree("witness-from-cache:jdk_verified", STOP, "re-check failed after the toolchain gate"),
     "a verification that did not run in the daemon of the witness": witness_tree("witness-unverified:jdk_verified", STOP, "did not say that it verified"),
     "a cut log of the verification": toolchain("cut-verify-log", STOP, "cannot trust the Buck2 event log"),

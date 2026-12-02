@@ -15,7 +15,10 @@ refuse() { echo "compare: $1" >&2; exit 2; }
 accepted_old=null accepted_new=null unassembled=0 places=()
 
 accept() { # accept FILE OLD_GATE NEW_GATE CELL
-  local place reason count seen=' ' old_hashes new_hashes names
+  local place reason count seen=' ' old_hashes new_hashes names name manifests
+  old_hashes=$("$here/gate_hashes" "$2" "$4")
+  new_hashes=$("$here/gate_hashes" "$3" "$4")
+  manifests=$(jq -c .manifests <<< "$old_hashes")
   while read -r place reason; do
     case $place in
       unassembled)
@@ -24,6 +27,11 @@ accept() { # accept FILE OLD_GATE NEW_GATE CELL
         unassembled=$count ;;
       verdict.core.inputs.buckconfig_sha256 | 'verdict.metadata.gate_metadata.assemble.manifest[.buckconfig]' | 'results/assemble.json.metadata.manifest[.buckconfig]') places+=("$place:buckconfig") ;;
       verdict.core.inputs.toolchain_buck_sha256) places+=("$place:toolchain_buck") ;;
+      'verdict.core.gates[toolchain].findings_sha256') places+=("$place:toolchain_findings") ;;
+      'results/toolchain.json.findings[toolchain-verified].manifests[toolchains/'*'.manifest]')
+        name=${place##*[}
+        jq -e --arg name "${name%]}" 'has($name)' <<< "$manifests" > /dev/null || refuse "$1: the gate verifies no ${name%]}"
+        places+=("$place:manifests[\"${name%]}\"]") ;;
       *) refuse "$1: $place is not a field that may differ" ;;
     esac
     [ -n "$reason" ] || refuse "$1: $place has no reason"
@@ -31,8 +39,6 @@ accept() { # accept FILE OLD_GATE NEW_GATE CELL
     seen+="$place "
   done < "$1"
   [ "${#places[@]}" -gt 0 ] || refuse "$1 accepts nothing"
-  old_hashes=$("$here/gate_hashes" "$2" "$4")
-  new_hashes=$("$here/gate_hashes" "$3" "$4")
   for place in "${places[@]}"; do
     [ "$(jq -r ".${place##*:}" <<< "$old_hashes")" != "$(jq -r ".${place##*:}" <<< "$new_hashes")" ] ||
       { echo "compare: ${place%:*} is accepted as different, and the two gates give the same" >&2; exit 1; }

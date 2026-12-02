@@ -1,6 +1,6 @@
 #!/bin/bash
-# canary/gate_hashes GATE [CELL]: what a verdict must say about the gate's own files, as `{"commit", "buckconfig", "toolchain_buck"}`, from the
-# commit of the checkout GATE. A grading tree has one .buckconfig, which the gate generates. It is written here once more, from what the gate's commit says,
+# canary/gate_hashes GATE [CELL]: what a verdict must say about the gate's own files, as `{"commit", "buckconfig", "toolchain_buck", "manifests",
+# "toolchain_findings"}`, from the commit of the checkout GATE. `toolchain_findings` is the digest of what the gate `toolchain` finds when all six manifests fit. A grading tree has one .buckconfig, which the gate generates. It is written here once more, from what the gate's commit says,
 # and not read from a grade. CELL is the product's cell.
 set -euo pipefail
 shopt -s inherit_errexit
@@ -63,5 +63,13 @@ END
 show toolchains/BUCK > "$scratch/toolchain"
 read -r config _ < <(sha256sum < "$scratch/tree")
 read -r toolchain _ < <(sha256sum < "$scratch/toolchain")
-jq -cn --arg config "$config" --arg toolchain "$toolchain" --arg commit "$(git -C "$gate" rev-parse HEAD)" \
-  '{commit: $commit, buckconfig: $config, toolchain_buck: $toolchain}'
+manifests='[]'
+for tree in llvm sysroot ndk android_build_tools android_platform jdk; do # in the order of the gate `toolchain`
+  path=toolchains/$tree.manifest
+  show "$path" > "$scratch/manifest"
+  read -r sum _ < <(sha256sum < "$scratch/manifest")
+  manifests=$(jq -c --arg path "$path" --arg sum "$sum" '. + [{path: $path, sha256: $sum}]' <<< "$manifests")
+done
+read -r findings _ < <(jq -cSa '[{manifests: ., rule: "toolchain-verified", severity: "info"}]' <<< "$manifests" | sha256sum)
+jq -cn --arg config "$config" --arg toolchain "$toolchain" --arg commit "$(git -C "$gate" rev-parse HEAD)" --argjson manifests "$manifests" --arg findings "$findings" \
+  '{commit: $commit, buckconfig: $config, toolchain_buck: $toolchain, manifests: ($manifests | map({key: .path, value: .sha256}) | from_entries), toolchain_findings: $findings}'

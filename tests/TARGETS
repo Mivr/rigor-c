@@ -36,8 +36,9 @@ python_check(
     python_check(
         name = tool + "_cases",
         script = "tool_cases.py",
-        args = ["run", "{}=$(location //generate:{})".format(tool, tool)],
-        data = ["tool_cases/{}.json".format(tool), "tool_written.py"],
+        args = ["run", "{}=$(location //{}:{})".format(tool, package, tool)],
+        data = ["tool_cases/{}.json".format(tool), "tool_written.py", "tool_written_mutate.py"],
     )
-    for tool in ["bin2c", "enum2c", "po2c", "sim_merge"]
+    for package, tools in {"generate": ["bin2c", "enum2c", "po2c", "sim_merge"], "mutate": ["mutate_gen", "mutate_tool"]}.items()
+    for tool in tools
 ]

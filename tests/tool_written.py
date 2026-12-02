@@ -132,15 +132,25 @@ def sim_stats_cases():
         shard = ({"invariants": {"a": row, "b": rows[0]}}, hashes(2, 3), "pass\n")
         found.append(sim_case("row-%d" % number, ({"invariants": {"a": rows[0]}}, hashes(0, 1), "pass\n"), shard))
     counters = [[1, 0.1, 0.2, 0.3], [1e16, 1.0, -1e16], [1e308, 1e308, -1e308], [0.1, 10 ** 400], [10 ** 400, 0.1], [0.1, 3, 0.2, True],
-                [9223372036854775807, 1], [-9223372036854775808, -1], [0.1, 10 ** 20, 0.2], ["x"], [None], [1.5, "x"], [1e16, 1, 1.0, 0.5]]
+                [9223372036854775807, 1], [-9223372036854775808, -1], [0.1, 10 ** 20, 0.2], ["x"], [None], [1.5, "x"], [1e16, 1, 1.0, 0.5],
+                [9223372036854775807, 1, 0.1, 0.2, 0.3, 1e16, -1e16], [10 ** 20, -10 ** 20, 0.1, 0.2, 0.3], [True, 0.1, 0.2, 0.3],
+                [int("9" * 4300), 1], [-int("9" * 4300), -1], [int("9" * 4300), 1, -1], [999, 1], [-1000, 1], [10 ** 30, 5 - 10 ** 30]]
     for number, numbers in enumerate(counters):
         found.append(sim_case("counters-sum-%d" % number, *[({"counters": {"n": value}}, hashes(i), "pass\n")
                                                            for i, value in enumerate(numbers)]))
     indices = [[3, 1, 2], [1, 1.0, True, 0], ["b", "a"], [1, "a"], ["a", 1], [None, 1], [[2], [1, 1]], [{}, {}], [10 ** 30, 5, -10 ** 30],
-               [1.5, 1, 2], [None], [{}]]
+               [1.5, 1, 2], [None], [{}], [10 ** 22 + 1, 1e22, 10 ** 22, 10 ** 22 - 1], [2 ** 63, 2.0 ** 63, 2 ** 63 + 1, -2 ** 63, -2.0 ** 63, -2 ** 63 - 1],
+               [10 ** 400, 1e308, float("inf"), -10 ** 400, float("-inf")], [3, float("nan"), 2, 1], [[float("nan"), 2], [float("nan"), 1], [1, 5]],
+               [[1, "b"], [1, "a"], [0, 5], [1]], [n * 37 % 101 // 3 for n in range(150)], ["%d" % (n * 37 % 101) for n in range(150)], list(range(90, 0, -1))]
     for number, keys in enumerate(indices):
         failures = [{"index": key, "n": n} for n, key in enumerate(keys)]
         found.append(sim_case("failures-order-%d" % number, good, ({"failures": failures}, hashes(2, 3), "fail x\n")))
+    for number, worlds in enumerate([[float("nan")] * 2, [float("nan"), 5], [10 ** 22, 1e22], [10 ** 22 + 1, 1e22], [1, True], [None, None]]):
+        found.append(sim_case("worlds-%d" % number, *[({"run_ms": world}, hashes(2 * i, 2 * i + 1), "pass\n") for i, world in enumerate(worlds)]))
+    for number, screens in enumerate([[float("nan")], [0, -0.0, False], [10 ** 22, 1e22, 10 ** 22 + 1], list(range(200, 0, -3))]):
+        found.append(sim_case("screens-odd-%d" % number, good, ({"screens": screens}, hashes(2, 3), "pass\n")))
+    for depth in (100, 9996, 9997):
+        found.append(sim_case("nested-%d" % depth, good, (json.dumps(STATS)[:-1] + ", \"x\": " + "[" * depth + "]" * depth + "}", hashes(2, 3), "pass\n")))
     texts = ["", "{", "[]", "1", "\"x\"", "{}", "{} x", "\ufeff{}", "{\"failures\": [], \"failures\": 5}", "{\"a\":01}", "nul", "{\r\n\r\"a\"",
              json.dumps(STATS)[:-1] + ", \"run_ms\": NaN}", json.dumps(STATS)[:-1] + ", \"run_ms\": -Infinity, \"count\": 1, \"count\": 2}",
              json.dumps(STATS)[:-1] + ", \"screens\": [\"\\ud800\", \"\\u00e9\", \"\U0001f600\", \"a\", \"a\", \"B\"]}",
@@ -152,7 +162,8 @@ def sim_text_cases():
     good = ({}, hashes(0, 1), "pass\n")
     rows = ["", "\n", "2 a b\n", "2 a b c d\n", "2  a b\n", "2 a b c", "2 a b c\r\n3 a b c\r", "002 a b c\n2 a b c\n", "2 a b c\n3 d b c\n2 a b c\nx\n",
             "x a b c\n", " a b c\n", "-1 a b c\n", "+1 a b c\n", "2 a b c\x0b3 a x c\x0c4 a y c\x1c5 a b c\x1d6 a b c\x1e7 a b c\x858 a b c\u20289 a b c\u202910 a b c",
-            "2\ta\tb\tc\n", "0 x y z\n1 y z x\n", "9" * 30 + " a b c\n3 a d c\n", "9" * 4301 + " a b c\n", "2 '\u00e9 \x01 \"\n3\n", "2 \u00e9 \U0001f600 \x00\n"]
+            "\u0662 a b c\n\U0001d7db a x c\n", "\u0662 a b c\n2 a x c\n", "\u00b2 a b c\n", "2\u00b2 a b c\n", "\u2460" * 250 + " a b c\n", "\u00bd a b c\n",
+            "9" * 4301 + "\u00b2 a b c\n", "\u0660\u0662 a b c\n", "2\ta\tb\tc\n", "0 x y z\n1 y z x\n", "9" * 30 + " a b c\n3 a d c\n", "9" * 4301 + " a b c\n", "2 '\u00e9 \x01 \"\n3\n", "2 \u00e9 \U0001f600 \x00\n"]
     verdicts = ["", "pass", "pass extra\n", "passed\n", "fail\n", "fail x y\n", "\u2003pass\u2003\n", "\x1cfail\u3000r\u00e9gle\x85z", "PASS\n", "fail pass\n"]
     found = [sim_case("hashes-%d" % number, good, ({}, text, "pass\n")) for number, text in enumerate(rows)]
     found += [sim_case("verdict-%d" % number, good, ({}, hashes(2, 3), text)) for number, text in enumerate(verdicts)]

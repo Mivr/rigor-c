@@ -104,6 +104,7 @@ bool file_read(struct arena *arena, const char *path, struct text *contents, str
         problem = errno;
     }
     close(descriptor);
+    buffer_trim(&out);
     if (problem != 0) {
         return file_os_error(arena, problem, path, failure);
     }

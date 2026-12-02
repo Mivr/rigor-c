@@ -42,9 +42,12 @@ removed): judge it with the Python gate.
 - Known divergences of the generators and mutation tools:
   - `--help` prints the usage lines only. The usage is the one of an 80-column terminal, whatever `COLUMNS` says.
   - After an uncaught Python exception, stderr is the last line of the traceback, without the stack.
-  - The index of a `hashes` line of `sim_merge` is ASCII digits. Python's `int()` also reads other scripts' digits; here
-    such a line is refused as a bad one.
-  - A `NaN` among the values that `sim_merge` sorts (failure indices, screens) is placed differently than by Python.
+  - `sim_merge`: a `NaN` among `screens` comes last, and a `TypeError` about `screens` of mixed types names the types in the
+    order of their first use. Python sorts a set there, whose order differs from run to run.
+  - `sim_merge`: 64 or more failures whose `index` is a `NaN` or of mixed types may be ordered, or refused, by other
+    comparisons than those of Python's merges.
+  - A JSON syntax error within a few brackets of the nesting limit (9,997 levels) is reported as the `JSONDecodeError`, where
+    Python runs out of frames while raising it and reports `RecursionError`.
 - Known divergences from the Python gate (3.12.14):
   - TOML dates and times, and hex, octal or binary integers beyond 64 bits, are refused with `NotImplementedError`.
   - TOML nesting: the reader counts tomllib's Python frames from the depth each file is parsed at (`TASK.toml` and the
@@ -59,8 +62,6 @@ removed): judge it with the Python gate.
   - A `tests-msan`/`tests-tsan` plan whose `attributes` is a list of 64 or more non-strings: rigor-c follows CPython's
     `list.sort` comparisons (one run, then binary insertion) exactly below 64 items; above, a `TypeError` may name a
     different pair of types than Python's merges would.
-  - An integer beyond 64 bits against a float (a stem, a label in a plan list) is compared in `long double`; Python
-    compares the two exactly, so values within that precision of each other may compare differently.
   - BUCK files: whether Python knows a `\N{...}` name outside Latin-1, Hangul syllables and CJK ideographs is not decided
     (there is no full name table): the judge stops with an internal error.
   - BUCK files: CPython's parser gives up at 6000 nested rule frames. rigor-c counts the frames of each construct, within

@@ -63,6 +63,11 @@ static bool breaks_line(unsigned long code_point)
 
 static size_t line_break_length(struct text value, size_t offset, size_t *length)
 {
+    unsigned char first = (unsigned char)value.bytes[offset];
+    if (first >= ' ' && first < 0x80) {
+        *length = 1;
+        return 0;
+    }
     bool breaks = breaks_line(utf8_decode(value, offset, length));
     bool pair = value.bytes[offset] == '\r' && offset + 1 < value.length && value.bytes[offset + 1] == '\n';
     return !breaks ? 0 : pair ? 2 : *length;

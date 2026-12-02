@@ -3,6 +3,7 @@
 #include "file_io.h"
 
 #include "buffer.h"
+#include "native_text.h"
 #include "pyrepr.h"
 
 #include <errno.h>
@@ -48,7 +49,7 @@ bool file_os_error(struct arena *arena, int error_number, const char *path, stru
     start_os_message(&message, error_number);
     if (path != NULL) {
         buffer_add_string(&message, ": ");
-        pyrepr_text(&message, text_of(path));
+        pyrepr_text(&message, native_text_decode(arena, path));
     }
     return failure_raise(failure, error_kind(error_number), buffer_text(&message));
 }
@@ -66,9 +67,9 @@ static bool rename_error(const struct atomic_write *write, int error_number)
     buffer_start(&message, write->arena);
     start_os_message(&message, error_number);
     buffer_add_string(&message, ": ");
-    pyrepr_text(&message, text_of(write->temporary));
+    pyrepr_text(&message, native_text_decode(write->arena, write->temporary));
     buffer_add_string(&message, " -> ");
-    pyrepr_text(&message, text_of(write->path));
+    pyrepr_text(&message, native_text_decode(write->arena, write->path));
     return failure_raise(write->failure, error_kind(error_number), buffer_text(&message));
 }
 

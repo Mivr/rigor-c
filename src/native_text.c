@@ -1,10 +1,11 @@
 #include "native_text.h"
 
+#include "encode_error.h"
 #include "utf8.h"
 
 #include <stdio.h>
 
-enum { SURROGATE_ESCAPE_BASE = 0xDC00, FIRST_SURROGATE = 0xD800, LAST_SURROGATE = 0xDFFF, UTF8_CAPACITY = 4 };
+enum { SURROGATE_ESCAPE_BASE = 0xDC00, FIRST_SURROGATE = 0xD800, LAST_SURROGATE = 0xDFFF, FIRST_ESCAPE = 0xDC80, LAST_ESCAPE = 0xDCFF, UTF8_CAPACITY = 4 };
 
 struct text native_text_decode(struct arena *arena, const char *native)
 {
@@ -33,6 +34,45 @@ struct text native_text_decode(struct arena *arena, const char *native)
 static bool is_surrogate(unsigned long code_point)
 {
     return code_point >= FIRST_SURROGATE && code_point <= LAST_SURROGATE;
+}
+
+static bool encode_surrogates(struct buffer *out, struct text text, size_t *offset, struct failure *failure)
+{
+    size_t end = *offset;
+    size_t length = 1;
+    bool escaped = true;
+    for (unsigned long code_point = 0; end < text.length; end += length) {
+        code_point = utf8_decode(text, end, &length);
+        if (!is_surrogate(code_point)) {
+            break;
+        }
+        escaped = escaped && code_point >= FIRST_ESCAPE && code_point <= LAST_ESCAPE;
+    }
+    if (!escaped) {
+        struct encode_problem problem = {"utf-8", "surrogates not allowed", *offset, end};
+        return encode_error_raise(out->arena, text, problem, failure);
+    }
+    for (; *offset < end; *offset += length) {
+        buffer_add_byte(out, (char)(unsigned char)(utf8_decode(text, *offset, &length) - SURROGATE_ESCAPE_BASE));
+    }
+    return true;
+}
+
+bool native_text_encode(struct arena *arena, struct text text, struct text *native, struct failure *failure)
+{
+    struct buffer out;
+    buffer_start(&out, arena);
+    size_t length = 1;
+    for (size_t offset = 0; offset < text.length;) {
+        if (!is_surrogate(utf8_decode(text, offset, &length))) {
+            buffer_add(&out, text.bytes + offset, length);
+            offset += length;
+        } else if (!encode_surrogates(&out, text, &offset, failure)) {
+            return false;
+        }
+    }
+    *native = buffer_text(&out);
+    return true;
 }
 
 void native_text_print_error(struct arena *arena, struct text line)

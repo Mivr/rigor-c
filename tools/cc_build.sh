@@ -22,9 +22,17 @@ jobs=""
 for source in "$here"/src/*.c; do
   object="$out/obj/$(basename "$source" .c).o"
   # shellcheck disable=SC2086
-  "$cc" $flags $sealed -I"$here/src" -c "$source" -o "$object" &
+  "$cc" $flags $sealed -I"$here/src" -I"$here/command" -c "$source" -o "$object" &
   jobs="$jobs $!"
   objects="$objects $object"
+done
+command_objects=""
+for source in "$here"/command/*.c; do
+  object="$out/obj/command-$(basename "$source" .c).o"
+  # shellcheck disable=SC2086
+  "$cc" $flags $sealed -I"$here/src" -I"$here/command" -c "$source" -o "$object" &
+  jobs="$jobs $!"
+  command_objects="$command_objects $object"
 done
 failed=0
 for job in $jobs; do
@@ -32,7 +40,7 @@ for job in $jobs; do
 done
 [ "$failed" -eq 0 ] || { echo "cc_build.sh: compilation failed" >&2; exit 1; }
 # shellcheck disable=SC2086
-"$cc" $link -o "$out/rigor" $objects -lm
+"$cc" $link -o "$out/rigor" $objects $command_objects -lm
 library_objects="$(echo "$objects" | tr ' ' '\n' | grep -v '/main\.o$' | tr '\n' ' ')"
 tool_objects=""
 tool_mains=""

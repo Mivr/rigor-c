@@ -18,6 +18,7 @@ struct token {
 
 struct parsing {
     const struct option_parser *parser;
+    const struct options_parent *parent;
     struct arguments arguments;
     size_t end;
     struct options *options;
@@ -77,17 +78,22 @@ static struct token classify(const struct option_parser *parser, char *argument)
     return token;
 }
 
-static enum options_outcome usage_error(const struct parsing *parsing, struct text message)
+static enum options_outcome refuse(struct arena *arena, const char *usage, const char *program, struct text message)
 {
     struct buffer line;
-    buffer_start(&line, parsing->options->arena);
-    buffer_add_string(&line, parsing->parser->usage);
-    buffer_add_string(&line, parsing->parser->program);
+    buffer_start(&line, arena);
+    buffer_add_string(&line, usage);
+    buffer_add_string(&line, program);
     buffer_add_string(&line, ": error: ");
     buffer_add_text(&line, message);
     buffer_add_byte(&line, '\n');
-    native_text_print_error(parsing->options->arena, buffer_text(&line));
+    native_text_print_error(arena, buffer_text(&line));
     return OPTIONS_WRONG;
+}
+
+static enum options_outcome usage_error(const struct parsing *parsing, struct text message)
+{
+    return refuse(parsing->options->arena, parsing->parser->usage, parsing->parser->program, message);
 }
 
 static enum options_outcome option_error(const struct parsing *parsing, const char *name, const char *why, const char *value)
@@ -117,8 +123,39 @@ static enum options_outcome count_error(const struct parsing *parsing, const str
     return option_error(parsing, spec->name, buffer_text(&why).bytes, NULL);
 }
 
+static bool choice_allows(const struct option_choice *choice, const char *value)
+{
+    for (size_t i = 0; i < choice->count; i++) {
+        if (strcmp(choice->values[i], value) == 0) {
+            return true;
+        }
+    }
+    return false;
+}
+
+static enum options_outcome choice_error(const struct parsing *parsing, const struct option_choice *choice, const char *value)
+{
+    struct buffer message;
+    buffer_start(&message, parsing->options->arena);
+    buffer_add_string(&message, "argument ");
+    buffer_add_string(&message, parsing->parser->specs[choice->option].name);
+    buffer_add_string(&message, ": invalid choice: ");
+    pyrepr_text(&message, native_text_decode(parsing->options->arena, value));
+    buffer_add_string(&message, " (choose from ");
+    for (size_t i = 0; i < choice->count; i++) {
+        buffer_add_string(&message, i > 0 ? ", " : "");
+        buffer_add_string(&message, choice->values[i]);
+    }
+    buffer_add_byte(&message, ')');
+    return usage_error(parsing, buffer_text(&message));
+}
+
 static enum options_outcome record(struct parsing *parsing, size_t option, char **values)
 {
+    const struct option_choice *choice = parsing->parent == NULL ? NULL : parsing->parent->choice;
+    if (choice != NULL && choice->option == option && !choice_allows(choice, values[0])) {
+        return choice_error(parsing, choice, values[0]);
+    }
     const struct option_spec *spec = &parsing->parser->specs[option];
     struct option_use *use = &parsing->options->uses[parsing->options->count++];
     use->option = option;
@@ -197,6 +234,21 @@ static enum options_outcome take_next(struct parsing *parsing, size_t *next)
     return OPTIONS_PARSED;
 }
 
+static enum options_outcome check_extras(const struct parsing *parsing)
+{
+    if (parsing->extras.length == 0) {
+        return OPTIONS_PARSED;
+    }
+    struct buffer message;
+    buffer_start(&message, parsing->options->arena);
+    buffer_add_string(&message, "unrecognized arguments:");
+    buffer_add_text(&message, buffer_text(&parsing->extras));
+    if (parsing->parent == NULL) {
+        return usage_error(parsing, buffer_text(&message));
+    }
+    return refuse(parsing->options->arena, parsing->parent->usage, parsing->parent->program, buffer_text(&message));
+}
+
 static enum options_outcome check_complete(struct parsing *parsing)
 {
     struct buffer message;
@@ -207,16 +259,18 @@ static enum options_outcome check_complete(struct parsing *parsing)
             buffer_add_string(&message, parsing->parser->specs[i].name);
         }
     }
-    if (message.length == 0 && parsing->extras.length > 0) {
-        buffer_add_string(&message, "unrecognized arguments:");
-        buffer_add_text(&message, buffer_text(&parsing->extras));
-    }
-    return message.length == 0 ? OPTIONS_PARSED : usage_error(parsing, buffer_text(&message));
+    return message.length == 0 ? check_extras(parsing) : usage_error(parsing, buffer_text(&message));
 }
 
 enum options_outcome options_parse(const struct option_parser *parser, struct arguments arguments, struct options *options)
 {
-    struct parsing parsing = {.parser = parser, .arguments = arguments, .options = options};
+    return options_parse_below(NULL, parser, arguments, options);
+}
+
+enum options_outcome options_parse_below(const struct options_parent *parent, const struct option_parser *parser,
+                                         struct arguments arguments, struct options *options)
+{
+    struct parsing parsing = {.parser = parser, .parent = parent, .arguments = arguments, .options = options};
     options->uses = arena_allocate(options->arena, (arguments.count + 1) * sizeof *options->uses);
     options->count = 0;
     options->integer = NULL;

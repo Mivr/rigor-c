@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+"""Cases of the commands of `rigor` other than `judge`, recorded from the Python gate and replayed against rigor-c.
+
+    python3 -I tests/command_cases.py record GATE_DIR [PREFIX...]    # run the Python gate, write tests/command_cases/
+    python3 -I tests/command_cases.py run --rigor BIN [PREFIX...]    # replay against rigor-c
+
+A case is a function that makes a scratch world (`tests/command_world.py`: files, throwaway keys, a git repository) and
+returns the command lines to run in it. Compared are the exit codes, stdout, stderr (the usage of the top command
+aside, which lists the commands of each program), every file of the world afterwards (a signature by who made it), and,
+with the stand-in `ssh-keygen`, every call of it: arguments, environment, standard input. Each case is replayed with the
+stand-in and, where it can run, with the real `ssh-keygen`; the answers are the same.
+"""
+
+import json
+import os
+import shutil
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.dont_write_bytecode = True
+sys.path.insert(0, HERE)
+import command_approvals  # noqa: E402  (a sibling module: python3 -I leaves the script's directory off sys.path)
+from command_world import World, python_program, ssh_keygen_works  # noqa: E402
+
+RECORDED = os.path.join(HERE, "command_cases")
+GROUPS = {"approvals": command_approvals.CASES}
+
+
+def observe(program, case, signer):
+    """What the case did with `program`: its runs, the files afterwards and the recorded calls."""
+    scratch = tempfile.mkdtemp(prefix="command-")
+    try:
+        world = World(scratch, signer)
+        commands = case(world)
+        if os.path.exists(world.at("calls.log")):
+            os.unlink(world.at("calls.log"))
+        runs = [world.run(program, argv() if callable(argv) else argv) for argv in commands]
+        return {"runs": runs, "calls": world.calls(), "files": world.files()}
+    finally:
+        for directory, names, _ in os.walk(scratch):
+            for name in names:
+                if not os.path.islink(os.path.join(directory, name)):
+                    os.chmod(os.path.join(directory, name), 0o700)
+        shutil.rmtree(scratch, ignore_errors=True)
+
+
+def signers():
+    scratch = tempfile.mkdtemp(prefix="command-")
+    try:
+        return ["stand-in", "real"] if ssh_keygen_works(scratch) else ["stand-in"]
+    finally:
+        shutil.rmtree(scratch, ignore_errors=True)
+
+
+def selected(prefixes):
+    for group, cases in sorted(GROUPS.items()):
+        chosen = {name: case for name, case in sorted(cases.items()) if not prefixes or name.startswith(tuple(prefixes))}
+        if chosen:
+            yield group, chosen
+
+
+def recorded(group):
+    path = os.path.join(RECORDED, group + ".json")
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def comparable(outcome, case, signer):
+    if signer == "stand-in":
+        return outcome
+    return {key: value for key, value in outcome.items() if key != "calls"}
+
+
+def record(gate_dir, prefixes):
+    program = python_program(gate_dir)
+    os.makedirs(RECORDED, exist_ok=True)
+    for group, cases in selected(prefixes):
+        outcomes = {name: outcome for name, outcome in recorded(group).items() if name in GROUPS[group]}
+        for name, case in cases.items():
+            outcomes[name] = observe(program, case, "stand-in")
+            if not getattr(case, "stand_in_only", False):
+                again = comparable(observe(program, case, "real"), case, "real")
+                if again != comparable(outcomes[name], case, "real"):
+                    show_difference(name + ": the stand-in and ssh-keygen disagree", again, outcomes[name])
+                    return 1
+        with open(os.path.join(RECORDED, group + ".json"), "w", encoding="utf-8") as handle:
+            json.dump(outcomes, handle, indent=1, sort_keys=True)
+            handle.write("\n")
+    return 0
+
+
+def parts(value, where=""):
+    """(place, leaf) of every leaf of an outcome, so that only what differs is shown."""
+    if isinstance(value, (dict, list)) and value:
+        for key, child in value.items() if isinstance(value, dict) else enumerate(value):
+            yield from parts(child, "%s/%s" % (where, key))
+    else:
+        yield where, value
+
+
+def show_difference(name, expected, got):
+    print("FAIL %s" % name)
+    wanted, found = dict(parts(expected)), dict(parts(got))
+    for where in sorted(set(wanted) | set(found)):
+        if wanted.get(where, "absent") != found.get(where, "absent"):
+            print("  %s\n    got      %r\n    expected %r" % (where, found.get(where, "absent"), wanted.get(where, "absent")))
+
+
+def replay(rigor, prefixes):
+    failed, ran = 0, 0
+    chosen_signers = signers()
+    for group, cases in selected(prefixes):
+        expected = recorded(group)
+        for name in sorted(set(cases) ^ {n for n in expected if not prefixes or n.startswith(tuple(prefixes))}):
+            print("FAIL %s is not recorded (or no longer defined)" % name)
+            failed += 1
+        for name, case in cases.items():
+            for signer in chosen_signers:
+                if name not in expected or (signer == "real" and getattr(case, "stand_in_only", False)):
+                    continue
+                got = comparable(observe([rigor], case, signer), case, signer)
+                want = comparable(expected[name], case, signer)
+                ran += 1
+                if got != want:
+                    failed += 1
+                    show_difference("%s (%s)" % (name, signer), want, got)
+    print("command cases: %d runs with %s, %d failed" % (ran, " and ".join(chosen_signers), failed))
+    return 1 if failed else 0
+
+
+def main(argv):
+    if argv[:1] == ["record"] and len(argv) > 1:
+        return record(argv[1], argv[2:])
+    if argv[:2] == ["run", "--rigor"] and len(argv) > 2:
+        return replay(os.path.abspath(argv[2]), argv[3:])
+    print(__doc__)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

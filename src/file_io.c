@@ -3,6 +3,7 @@
 #include "file_io.h"
 
 #include "buffer.h"
+#include "native_text.h"
 #include "pyrepr.h"
 
 #include <errno.h>
@@ -48,7 +49,7 @@ bool file_os_error(struct arena *arena, int error_number, const char *path, stru
     start_os_message(&message, error_number);
     if (path != NULL) {
         buffer_add_string(&message, ": ");
-        pyrepr_text(&message, text_of(path));
+        pyrepr_text(&message, native_text_decode(arena, path));
     }
     return failure_raise(failure, error_kind(error_number), buffer_text(&message));
 }
@@ -122,6 +123,7 @@ bool file_read(struct arena *arena, const char *path, struct text *contents, str
         problem = errno;
     }
     close(descriptor);
+    buffer_trim(&out);
     if (problem != 0) {
         return file_os_error(arena, problem, path, failure);
     }

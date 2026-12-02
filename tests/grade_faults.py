@@ -38,7 +38,7 @@ PRODUCT = {
 }
 IDENTITY = ["-c", "user.name=t", "-c", "user.email=t@localhost", "-c", "commit.gpgsign=false", "-c", "init.defaultBranch=main"]
 PASS, FAIL, STOP = (0, "PASS"), (1, "FAIL"), (2, "FAIL")
-UNSIGNED = (2, "PASS")   # found at the end: the verdict stays, as under Python, but it is never signed, so it never verifies
+LATE = (2, None)   # found at the end: there is no verdict yet, and none is written
 CASES = {
     "nothing wrong": ("", PASS, ""),
     "a program failed": ("program-failed", PASS, ""),
@@ -81,11 +81,11 @@ CASES = {
     "the farm fails": ("farm-failed", STOP, "lost the farm"),
     "an action failed and ran no command": ("no-command", STOP, "lost the farm"),
     "an output that cannot be fetched": ("not-fetched", STOP, "lost the farm: cannot fetch buck-out/x"),
-    "a product file changed": ("product-changed", UNSIGNED, "wrote into the product's directory"),
-    "a product file written again with its bytes": ("product-rewritten", UNSIGNED, "wrote into the product's directory"),
-    "a file added to the product": ("product-grew", UNSIGNED, "wrote into the product's directory"),
-    "a product file removed": ("product-shrank", UNSIGNED, "wrote into the product's directory"),
-    "a process that stays": ("daemon-stays", UNSIGNED, "still running in"),
+    "a product file changed": ("product-changed", LATE, "wrote into the product's directory"),
+    "a product file written again with its bytes": ("product-rewritten", LATE, "wrote into the product's directory"),
+    "a file added to the product": ("product-grew", LATE, "wrote into the product's directory"),
+    "a product file removed": ("product-shrank", LATE, "wrote into the product's directory"),
+    "a process that stays": ("daemon-stays", LATE, "still running in"),
 }
 
 
@@ -130,11 +130,13 @@ class World:
         self.git(name, "commit", "-q", "-m", "x")
         return self.git(name, "rev-parse", "HEAD")
 
-    def grade(self, *more, head=None):
-        command = [self.at("gate/gate/rigor-bin"), "grade", "--product-repo", self.at("repo"), "--base", self.base, "--head", head or self.head,
+    def command(self, *more, head=None):
+        return [self.at("gate/gate/rigor-bin"), "grade", "--product-repo", self.at("repo"), "--base", self.base, "--head", head or self.head,
                    "--task", self.at("given/TASK.toml"), "--product", self.at("given/product.toml"), "--work", self.at("work"),
                    "--out", self.at("verdict.json"), *more]
-        done = subprocess.run(command, capture_output=True, text=True, errors="replace", stdin=subprocess.DEVNULL)
+
+    def grade(self, *more, head=None):
+        done = subprocess.run(self.command(*more, head=head), capture_output=True, text=True, errors="replace", stdin=subprocess.DEVNULL)
         return done.returncode, done.stdout + done.stderr
 
     def overall(self):
@@ -222,7 +224,7 @@ def signed(make):
 
 def not_signed(make):
     world = make("product-changed")
-    expect(world, world.grade("--sign-key", world.key()), *UNSIGNED)
+    expect(world, world.grade("--sign-key", world.key()), *LATE)
     assert not os.path.exists(world.at("verdict.json.sig")), "a grade that stopped signed"
 
 

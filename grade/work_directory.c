@@ -8,7 +8,9 @@
 #include "tree_remove.h"
 
 #include <errno.h>
+#include <fcntl.h>
 #include <stdlib.h>
+#include <sys/file.h>
 
 static const char *const cleared[] = {"src",       "tree",       "tree-witness", "results",  "inputs",
                                       "gitfacts",  "judges",     "commands",     "home",     "tmp",
@@ -23,10 +25,23 @@ static bool stop_earlier_daemons(const struct grading *grading)
     return tree_daemon_stop(grading, "tree", &left) && tree_daemon_stop(grading, "tree-witness", &left);
 }
 
-bool work_directory_prepare(const struct grading *grading)
+bool work_directory_open(const struct grading *grading)
+{
+    if (!files_make_directories(grading->arena, grading->work, true, grading->failure)) {
+        return false;
+    }
+    int lock = open(grading->work, O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+    if (lock >= 0 && flock(lock, LOCK_EX | LOCK_NB) == 0) {
+        return true;
+    }
+    return errno == EWOULDBLOCK ? grading_refuse(grading, "another grade uses the work directory ", text_of(grading->work))
+                                : file_os_error(grading->arena, errno, grading->work, grading->failure);
+}
+
+bool work_directory_clear(const struct grading *grading)
 {
     struct arena *arena = grading->arena;
-    if (!files_make_directories(arena, grading->work, true, grading->failure) || !stop_earlier_daemons(grading)) {
+    if (!stop_earlier_daemons(grading)) {
         return false;
     }
     for (size_t i = 0; i < CLEARED_COUNT; i++) {

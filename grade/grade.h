@@ -42,6 +42,7 @@ struct grade {
     bool has_perf_targets;
     bool has_table;
     bool is_later_done;
+    bool is_stopped;
     struct untouched_files *files[2];
     struct text_set selected;
 };

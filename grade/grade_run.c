@@ -4,10 +4,10 @@
 
 #include "baselines_apply.h"
 #include "clone_gate.h"
-#include "decoupling_config.h"
 #include "file_io.h"
 #include "inputs.h"
 #include "later.h"
+#include "product_files.h"
 #include "toolchain.h"
 #include "turns.h"
 #include "verdict.h"
@@ -21,16 +21,13 @@ enum { NANOSECONDS = 1000000000, TENTH = 100000000, NAME_WIDTH = 14 };
 static bool set_apart(struct grade *grade)
 {
     const struct grading *grading = grade->grading;
-    const struct decoupling_product product = {grading->sources.product, 0};
     const struct json_value *tests = json_get_literal(grade->layout, "tests");
     struct decoupling_config *config = arena_allocate(grading->arena, sizeof *config);
     struct json_value *apart = json_new(grading->arena, JSON_ARRAY);
-    struct failure left_to_the_judge;
-    failure_clear(&left_to_the_judge);
     if (tests == NULL || !json_is_string_list(tests)) {
         return grading_refuse(grading, "Buck2 answered with an odd layout", text_of(""));
     }
-    bool is_known = decoupling_config_for_product(grading->arena, product, config, &left_to_the_judge);
+    bool is_known = product_files_decoupling(grading, config);
     for (size_t i = 0; is_known && i < tests->count; i++) {
         struct text label = tests->items[i]->string;
         if (decoupling_is_in(config, DECOUPLING_INTEGRATION, label) || decoupling_is_in(config, DECOUPLING_SIMULATION, label)) {
@@ -88,7 +85,7 @@ void grade_run_prepare(struct grade *grade)
     grade->is_early_done[EARLY_CLONE] = clone_gate_run(grade->grading, &grade->early[EARLY_CLONE]);
     if (!grade->is_early_done[EARLY_CLONE]) {
         grade_keep_problem(grade, "clone", &grade->problem);
-    } else if (!witness_files_check(grade->grading)) {
+    } else if (!witness_files_read_role(grade->grading) || (grade_wants(grade, "contract") && !witness_files_check(grade->grading))) {
         grade_keep_problem(grade, "contract", &grade->problem);
     } else if (!run_assemble(grade)) {
         grade_keep_problem(grade, "assemble", &grade->problem);
@@ -141,13 +138,14 @@ static bool apply_baselines(const struct grade *grade, struct gate_result *resul
 static bool stop_at(struct grade *grade, struct text gate, double seconds)
 {
     struct gate_result result;
+    grade->is_stopped = true;
     grade_keep_problem(grade, "", &grade->problem);
     result_start(grade->grading->arena, &result, gate);
     result_internal_error(grade->grading->arena, &result, &grade->problem.failure);
     return write_result(grade, &result, seconds) && print_turn(grade, gate, "FAIL (internal error)");
 }
 
-static bool take_turn(struct grade *grade, struct text gate, bool *is_stopped)
+static bool take_turn(struct grade *grade, struct text gate)
 {
     struct grading *grading = grade->grading;
     const char *name = arena_copy(grading->arena, gate.bytes, gate.length);
@@ -155,8 +153,7 @@ static bool take_turn(struct grade *grade, struct text gate, bool *is_stopped)
     struct timespec started;
     bool was_run = false;
     clock_gettime(CLOCK_MONOTONIC, &started);
-    *is_stopped = !turns_take(grade, name, &was_run, &result) || (was_run && !apply_baselines(grade, &result));
-    if (*is_stopped) {
+    if (!turns_take(grade, name, &was_run, &result) || (was_run && !apply_baselines(grade, &result))) {
         return stop_at(grade, gate, tenths_since(&started));
     }
     if (!was_run) {
@@ -167,14 +164,13 @@ static bool take_turn(struct grade *grade, struct text gate, bool *is_stopped)
     return write_result(grade, &result, tenths_since(&started)) && print_turn(grade, gate, passes ? "PASS" : "FAIL");
 }
 
-bool grade_run_gates(struct grade *grade, bool *is_stopped)
+bool grade_run_gates(struct grade *grade)
 {
     struct pyaccess access = {grade->grading->arena, grade->grading->failure};
     struct gate_order order;
     bool good = verdict_parse_order(access, grade->grading->order, &order);
-    *is_stopped = false;
-    for (size_t i = 0; good && !*is_stopped && i < order.count; i++) {
-        good = take_turn(grade, order.items[i], is_stopped);
+    for (size_t i = 0; good && !grade->is_stopped && i < order.count; i++) {
+        good = take_turn(grade, order.items[i]);
     }
     return good;
 }

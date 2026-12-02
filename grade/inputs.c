@@ -4,16 +4,11 @@
 #include "directory.h"
 #include "file_io.h"
 #include "json_write.h"
+#include "product_files.h"
 #include "tree_daemon.h"
 #include "tree_files.h"
 
-static const char *const beside_product[] = {"product.toml",         "policy.toml",           "ram-budget.toml",
-                                             "expected-tests.json",  "expected-tests.previous.json", "architecture.toml",
-                                             "decoupling.toml",      "decoupling-baseline.toml", "fuzz-regressions.json",
-                                             "sim.toml",             "sim-regressions.json",  "oracle-policy.toml",
-                                             "oracle-normalise.toml", "oracle-excluded.toml"};
-
-enum { BESIDE_COUNT = sizeof beside_product / sizeof beside_product[0] };
+#include <string.h>
 
 static struct tree_writer writer_of(const struct grading *grading, const char *tree, const char *package)
 {
@@ -38,23 +33,21 @@ bool inputs_replace(const struct grading *grading, const char *tree, const struc
     return file_remove_if_present(grading->arena, path, grading->failure) && inputs_add(grading, tree, file);
 }
 
-static bool copy_given(const struct tree_writer *writer, const char *name, const char *source)
+static bool copy_file(const struct tree_writer *writer, const char *name, const char *source)
 {
     struct text data;
-    if (!file_is_regular(source)) {
-        return true;
-    }
-    return file_read(writer->grading->arena, source, &data, writer->grading->failure) && add_to(writer, name, data);
+    return source == NULL || (file_read(writer->grading->arena, source, &data, writer->grading->failure) && add_to(writer, name, data));
 }
 
 static bool copy_files(const struct tree_writer *writer)
 {
     const struct grading *grading = writer->grading;
-    bool copied = copy_given(writer, "TASK.toml", grading->sources.task) &&
-                  copy_given(writer, "approvals.resolved.json", grading_path(grading, "approvals.resolved.json")) &&
-                  copy_given(writer, "sim-salt", grading_path(grading, "inputs/sim-salt"));
-    for (size_t i = 0; copied && i < BESIDE_COUNT; i++) {
-        copied = copy_given(writer, beside_product[i], grading_beside_product(grading, beside_product[i]));
+    bool copied = copy_file(writer, "TASK.toml", grading->sources.task) &&
+                  copy_file(writer, "approvals.resolved.json", grading_path(grading, "approvals.resolved.json")) &&
+                  copy_file(writer, "sim-salt", product_files_salt(grading));
+    for (size_t i = 0; copied && i < grading->given.count; i++) {
+        const char *name = grading->given.items[i].bytes;
+        copied = strcmp(name, "sim-salt.public") == 0 || copy_file(writer, name, product_files_find(grading, name));
     }
     return copied;
 }

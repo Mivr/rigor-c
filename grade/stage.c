@@ -10,6 +10,8 @@
 #include "third_party.h"
 #include "tree_daemon.h"
 
+#include <string.h>
+
 enum { BUCK_SECONDS = 3600, FIXED_WORDS = 14, TAIL_BYTES = 2000, EXIT_INFRASTRUCTURE = 2 };
 
 static const char plan_name[] = "plan.bzl";
@@ -22,11 +24,20 @@ struct attempt {
     struct text why;
 };
 
+static bool list_if_there(const struct grading *grading, const char *directory, struct directory_listing *listing)
+{
+    struct failure problem;
+    failure_clear(&problem);
+    *listing = (struct directory_listing){NULL, 0};
+    return directory_list(grading->arena, directory, listing, &problem) || strcmp(problem.kind, "FileNotFoundError") == 0 ||
+           failure_raise(grading->failure, problem.kind, problem.message);
+}
+
 static bool names_in(const struct grading *grading, const char *directory, const char *more, struct json_value **names)
 {
-    struct directory_listing listing = {NULL, 0};
+    struct directory_listing listing;
     struct text_set set;
-    if (directory_exists(directory) && !directory_list(grading->arena, directory, &listing, grading->failure)) {
+    if (!list_if_there(grading, directory, &listing)) {
         return false;
     }
     struct text *items = arena_allocate(grading->arena, (listing.count + 1) * sizeof *items);

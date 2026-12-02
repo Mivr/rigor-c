@@ -2,8 +2,10 @@
 gate tree, names the fault to play."""
 import json
 import os
+import signal
 import subprocess
 import sys
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TREE = os.path.dirname(os.path.dirname(HERE))
@@ -111,9 +113,34 @@ def touch_product(stage):
         os.unlink(os.path.join(product, "core", "core.c"))
 
 
+def daemon(command):
+    """What Buck2 leaves behind: a process in the tree, which only `kill` with the same HOME finds."""
+    info = os.path.join(os.environ["HOME"], "daemon-" + os.path.basename(TREE))
+    if command == "kill" and os.path.exists(info):
+        with open(info) as file:
+            os.kill(int(file.read()), signal.SIGKILL)
+        os.unlink(info)
+    if command != "kill" and not os.path.exists(info):
+        process = subprocess.Popen(["sleep", "90"], cwd=TREE, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        with open(info, "w") as file:
+            file.write(str(process.pid))
+
+
+def wait():
+    """Until the test goes on."""
+    here = os.path.join(TREE, "..", "..", "waits")
+    open(here, "w").close()
+    while os.path.exists(here):
+        time.sleep(0.02)
+
+
 def main():
+    if "daemon" in TWIST:
+        daemon(sys.argv[1])
     if sys.argv[1] == "kill":
         return 0
+    if "wait-" + sys.argv[-1].rpartition(":")[2] in TWIST:
+        wait()
     stage = sys.argv[-1].rpartition(":")[2]
     with open(os.path.join(TREE, "grade", "inputs", "plan.bzl")) as plan:
         plan = json.loads(json.loads(plan.read().partition(" = ")[2]))
@@ -140,6 +167,8 @@ def main():
         answer.update(clean=["release", "san"], layout="odd" if "odd-layout" in TWIST else LAYOUT)
     if "odd-layout" in TWIST:
         answer["layout"] = {"tests": [1]}
+    if "short-layout" in TWIST:
+        answer["layout"] = {"tests": []}
     if "no-layout" in TWIST:
         answer["layout"] = None
     if "broken-target" in TWIST:

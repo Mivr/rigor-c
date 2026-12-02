@@ -2,11 +2,13 @@
 
 #include "file_io.h"
 #include "inputs.h"
+#include "left_to_judge.h"
 #include "mutants_judge.h"
 #include "oracle_judge.h"
 #include "packages.h"
 #include "perf_targets_judge.h"
 #include "planner.h"
+#include "product_files.h"
 #include "tree_daemon.h"
 #include "witness_choice.h"
 
@@ -28,6 +30,7 @@ bool later_write_perf(struct grade *grade)
     planner_open(grading, "perf", &planner);
     planner_give_common(grading, &planner);
     if (!perf_targets_of(&planner.context, frames, &bundle, &targets)) {
+        left_to_judge_note(grading, "perf", &planner.problem);
         return true;
     }
     grade->has_perf_targets = targets.count > 0;
@@ -42,14 +45,11 @@ static bool write_mutants(struct grade *grade)
     planner_open(grading, "mutants", &planner);
     planner_give_common(grading, &planner);
     planner_give(&planner, "plan", grade->witness.tests_plan);
-    return !mutants_planned(&planner.context, &modules) || modules.count == 0 ||
-           packages_write_mutants(grading, "tree", &modules, &grade->mutants_package);
-}
-
-static const char *optional(const struct grading *grading, const char *name)
-{
-    const char *path = grading_beside_product(grading, name);
-    return file_is_regular(path) ? path : NULL;
+    if (!mutants_planned(&planner.context, &modules)) {
+        left_to_judge_note(grading, "mutants", &planner.problem);
+        return true;
+    }
+    return modules.count == 0 || packages_write_mutants(grading, "tree", &modules, &grade->mutants_package);
 }
 
 static struct text_set due_traces(struct arena *arena, const struct oracle_run *run)
@@ -66,12 +66,16 @@ static struct text_set due_traces(struct arena *arena, const struct oracle_run *
 static bool write_oracle(const struct grade *grade)
 {
     const struct grading *grading = grade->grading;
-    const struct oracle_inputs inputs = {optional(grading, "oracle-policy.toml"), grading->options.oracle, optional(grading, "oracle-normalise.toml"),
-                                         optional(grading, "oracle-excluded.toml"), NULL, 0};
+    const struct oracle_inputs inputs = {product_files_find(grading, "oracle-policy.toml"), grading->options.oracle,
+                                         product_files_find(grading, "oracle-normalise.toml"), product_files_find(grading, "oracle-excluded.toml"), NULL, 0};
     struct planner planner;
+    if (grading->options.oracle == NULL) {
+        return true;
+    }
     planner_open(grading, "oracle", &planner);
     struct oracle_run *run = oracle_start(&planner.context);
-    if (grading->options.oracle == NULL || run == NULL || !oracle_load_inputs(run, &inputs)) {
+    if (run == NULL || !oracle_load_inputs(run, &inputs)) {
+        left_to_judge_note(grading, "oracle", &planner.problem);
         return true;
     }
     if (run->policy.replayer.length == 0) {

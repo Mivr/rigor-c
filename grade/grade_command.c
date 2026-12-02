@@ -5,7 +5,9 @@
 #include "gate_files.h"
 #include "grade_run.h"
 #include "grade_start.h"
+#include "interrupts.h"
 #include "signatures.h"
+#include "standard_files.h"
 #include "tree_daemon.h"
 #include "verdict_grade.h"
 
@@ -67,6 +69,7 @@ static bool read_options(struct command *command, struct grading *grading)
     const struct signing signing = {grading->arena, grading->failure};
     grading->command = command;
     grading->statuses = json_new(grading->arena, JSON_OBJECT);
+    grading->left_to_judges = json_new(grading->arena, JSON_OBJECT);
     options->base = command_option(command, GRADE_BASE);
     options->head = command_option(command, GRADE_HEAD);
     options->only = command_option(command, GRADE_ONLY);
@@ -135,26 +138,34 @@ static bool stop_daemons(const struct grading *grading, size_t *left)
     return stopped;
 }
 
+static bool conclude(const struct grade *grade, const size_t *left, int *exit_code)
+{
+    if (grade->problem.gate != NULL) {
+        return write_verdict(grade->grading, exit_code) && refuse_stopped(grade);
+    }
+    return check_trees(grade, left) && write_verdict(grade->grading, exit_code) && sign(grade->grading);
+}
+
 static bool run_grade(struct command *command, int *exit_code)
 {
     struct arena *arena = command_arena(command);
     struct grading *grading = arena_allocate(arena, sizeof *grading);
     struct grade *grade = arena_allocate(arena, sizeof *grade);
     size_t left[TREE_COUNT] = {0, 0};
-    bool is_stopped = false;
     memset(grading, 0, sizeof *grading);
     memset(grade, 0, sizeof *grade);
     grading->arena = arena;
     grading->failure = command_failure(command);
     grade->grading = grading;
-    if (!read_options(command, grading) || !grade_start(grade)) {
+    interrupts_catch();
+    if (!standard_files_open_missing(arena, grading->failure) || !read_options(command, grading) || !grade_start(grade)) {
         return false;
     }
     grade_run_prepare(grade);
-    bool is_graded = grade_run_gates(grade, &is_stopped);
+    bool is_graded = grade_run_gates(grade);
+    bool is_interrupted = interrupts_end() && grade->problem.gate == NULL;
     bool is_quiet = stop_daemons(grading, left);
-    return is_graded && is_quiet && write_verdict(grading, exit_code) && (!is_stopped || refuse_stopped(grade)) && check_trees(grade, left) &&
-           sign(grading);
+    return is_graded && is_quiet && (is_interrupted ? grading_refuse(grading, "interrupted", text_of("")) : conclude(grade, left, exit_code));
 }
 
 const struct command_entry grade_command = {"grade", NULL, &grade_parser, &tier_choice, run_grade};

@@ -42,7 +42,7 @@ Lines are code lines at the frozen commit, unit tests excluded. "Own directory" 
 | Verdict and signing commands | `verdict`, `verdict_inputs`, `baselines`, `approve`, `ratchet`, `ledger`, `verify`, `gitfacts`, ... | about 3,500 | `command/` | `approve`, `countersign`, `approvals resolve`, `baseline`, `ratchet`, `verdict`, `verify`, `gitfacts` (not yet its frozen interfaces), and the standalone `facts`, `buckfiles`, `structure`, `suppressions`, `policy-check`, `guards`, `fuzz`, `mutants`, `sim` ported; `oracle` and the snapshot of the oracle bundle wait for their judge |
 | Grade driver, graph engine only | `grade*`, `graph_*`, `cells`, `product_layout`, `profiles`, `toolchain_verify`, ... | about 6,000 | `driver/` | not started |
 | Agent trajectory check | `trajectory*` | 6,181 | `trajectory/` | not started |
-| Android, toolchain and third-party helpers | `rules/*.py`, `toolchains/*.py`, `third_party/*.py` | about 1,600 | `package/` | not started |
+| Android, toolchain and third-party helpers | `rules/*.py`, `toolchains/*.py`, `third_party/extract.py`, `third_party/tls_peer/*.py`, `wasm_exports` | about 1,700 | `package/` | merged (#37): shell, Starlark and the pinned tools. `package/install` puts them into an unchanged tree of `64b6e93`, before the patches of `gate/` |
 | Canary runner, witness and perf tools | `canaries/*.py`, `gate/tools/*.py`, `tools/sim`, `tools/lanes` | about 2,500 | `canary/` | merged (#39): `prove`, `jq` and shell. `canary/ledger.md` has each feature and what is left |
 | Development helpers | `tools/pydeps.py`, `tools/agents`, `tools/backlog_fold.py`, `tools/affected*.py`, ... | about 1,500 | none | decide per file: most exist only to manage the Python |
 

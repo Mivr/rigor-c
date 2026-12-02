@@ -4,7 +4,6 @@
 #include "json_read.h"
 #include "json_write.h"
 #include "output_file.h"
-#include "pytext.h"
 #include "sha256.h"
 
 #include <string.h>
@@ -12,13 +11,6 @@
 struct pyaccess json_access(struct work work)
 {
     return (struct pyaccess){work.arena, work.failure};
-}
-
-bool json_file_parse(struct work work, struct text contents, struct json_value **value)
-{
-    const struct text mark = {"\xEF\xBB\xBF", 3};
-    struct text body = text_starts_with(contents, mark) ? text_from(contents, mark.length) : contents;
-    return json_parse_loose(work.arena, body, value, work.failure);
 }
 
 bool json_parse_line(struct work work, struct text line, struct json_value **value)
@@ -38,7 +30,7 @@ bool json_parse_line(struct work work, struct text line, struct json_value **val
 bool json_file_read(struct work work, const char *path, struct json_value **value)
 {
     struct text contents;
-    return file_read(work.arena, path, &contents, work.failure) && json_file_parse(work, contents, value);
+    return file_read(work.arena, path, &contents, work.failure) && json_parse_loose_bytes(work.arena, contents, value, work.failure);
 }
 
 bool json_file_read_at(struct work work, const struct json_value *path, struct json_value **value)

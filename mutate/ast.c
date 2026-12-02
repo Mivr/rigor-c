@@ -55,11 +55,11 @@ static void read_children(struct ast_reader *reader, struct ast_node *node)
     node->children = arena_allocate(reader->work.arena, inner->count * sizeof *node->children);
     node->child_count = inner->count;
     for (size_t i = 0; i < inner->count; i++) {
-        ast_read(reader, inner->items[i], &node->children[i]);
+        ast_node_read(reader, inner->items[i], &node->children[i]);
     }
 }
 
-void ast_read(struct ast_reader *reader, const struct json_value *json, struct ast_node *node)
+void ast_node_read(struct ast_reader *reader, const struct json_value *json, struct ast_node *node)
 {
     *node = (struct ast_node){.json = json};
     if (json->kind != JSON_OBJECT) {

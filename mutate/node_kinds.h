@@ -1,5 +1,5 @@
-#ifndef RIGOR_AST_KINDS_H
-#define RIGOR_AST_KINDS_H
+#ifndef RIGOR_MUTATE_NODE_KINDS_H
+#define RIGOR_MUTATE_NODE_KINDS_H
 
 #include "ast.h"
 

@@ -6,7 +6,6 @@
 #include "work.h"
 
 struct pyaccess json_access(struct work work);
-bool json_file_parse(struct work work, struct text contents, struct json_value **value);
 bool json_parse_line(struct work work, struct text line, struct json_value **value);
 bool json_file_read(struct work work, const char *path, struct json_value **value);
 bool json_file_read_at(struct work work, const struct json_value *path, struct json_value **value);

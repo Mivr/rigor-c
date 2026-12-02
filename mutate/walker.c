@@ -1,6 +1,6 @@
 #include "walker.h"
 
-#include "ast_kinds.h"
+#include "node_kinds.h"
 #include "code_text.h"
 #include "hidden.h"
 #include "mutations.h"
@@ -90,7 +90,7 @@ static void enter_function(struct generator *generator, const struct ast_node *n
     function->body_hash = hash_of_body(generator, body);
     struct live_function *live = list_add(arena, &generator->functions, sizeof *live);
     live->name = function->name;
-    live->line = source_line(&generator->source, node->span.known ? node->span.begin : body->span.begin);
+    live->line = source_line_at(&generator->source, node->span.known ? node->span.begin : body->span.begin);
     list_add_text(arena, &generator->claimed.outside, function->name);
     *scope = (struct scope){function, true, true, true};
 }

@@ -155,7 +155,7 @@ def document_cases():
     good = document(plain_ast())
     deep = b'{"inner":[' * DEEPEST + b'{}' + b"]}" * DEEPEST
     found = [gen_case("ast-" + name, SOURCE, data) for name, data in (
-        ("with-a-mark", b"\xef\xbb\xbf" + good), ("empty", b""), ("cut", good[:-5]), ("list", b"[]"), ("number", b"1"), ("null", b"null"), ("no-inner", b"{}"),
+        ("with-a-mark", b"\xef\xbb\xbf" + good), ("with-two-marks", b"\xef\xbb\xbf" * 2 + good), ("empty", b""), ("cut", good[:-5]), ("list", b"[]"), ("number", b"1"), ("null", b"null"), ("no-inner", b"{}"),
         ("not-utf-8", b'{"\xff":1}'), ("too-deep", deep), ("key-twice", good.replace(b'"opcode": "+"', b'"opcode": "-", "opcode": "+"')),
         ("other-file", good.replace(b"a.c", b"b.c")))]
     blank = [gen_case("blank-source-%d" % index, data, b'{"inner":[]}') for index, data in enumerate((b"", b" \n\t\r\f\v", b"\x00", b"\xa0", b"\x1c"))]
@@ -239,7 +239,7 @@ def batch_cases():
         return case("batch-" + name, BATCH + list(args) + ["--", "./cc"], files)
     first, second = spec_of(id="m1"), spec_of(id="m2", replacement="BAD")
     return [make("two", [first, second]), make("strict", [first, second], ["--strict"]), make("unknown", [first]), make("twice", [first, second, spec_of(id="m1", replacement="3")]),
-            make("no-id", [first, spec_of()]), make("no-mutants", [], text="{}"), make("not-json", [], text="{"), make("stale", [first, spec_of(id="m2", original="x")]),
+            make("no-id", [first, spec_of()]), make("no-mutants", [], text="{}"), make("not-json", [], text="{"), make("with-a-mark", [], text="\ufeff" + json.dumps({"mutants": [first, second]})), make("with-two-marks", [], text="\ufeff\ufeff{}"), make("stale", [first, spec_of(id="m2", original="x")]),
             make("ids-of-other-types", [first, spec_of(id=1), spec_of(id=None), spec_of(id=1.5), second]), make("id-list", [first, spec_of(id=[]), second]),
             make("id-object", [first, spec_of(id={}), second]),
             case("batch-no-items", ["compile-batch", "--specs", "specs.json", "--", "./cc"], {"specs.json": '{"mutants":[]}'}),

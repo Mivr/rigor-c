@@ -209,6 +209,16 @@ bool arguments_parse(struct work work, struct argument_parser *parser, int argum
     return check_complete(&walk);
 }
 
+int arguments_first_word(int argument_count, char **arguments)
+{
+    struct argument_parser parser = {.program = ""};
+    struct argument_walk walk = {.parser = &parser, .count = argument_count, .arguments = arguments};
+    while (walk.index < walk.count && !is_positional(&walk, walk.index)) {
+        walk.index++;
+    }
+    return walk.index;
+}
+
 const char *option_string(const struct option *option)
 {
     return option->values.count == 0 ? NULL : list_text(&option->values, option->values.count - 1).bytes;

@@ -15,7 +15,7 @@ struct source {
 };
 
 void source_open(struct arena *arena, struct text data, struct source *source);
-size_t source_line(const struct source *source, size_t offset);
+size_t source_line_at(const struct source *source, size_t offset);
 struct text source_slice(const struct source *source, struct span span);
 bool source_has(const struct source *source, size_t offset, struct text token);
 size_t source_skip_blank(const struct source *source, size_t offset, size_t stop);

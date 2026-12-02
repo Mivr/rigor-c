@@ -15,7 +15,7 @@ void source_open(struct arena *arena, struct text data, struct source *source)
     }
 }
 
-size_t source_line(const struct source *source, size_t offset)
+size_t source_line_at(const struct source *source, size_t offset)
 {
     const size_t *newlines = source->newlines.items;
     size_t low = 0;

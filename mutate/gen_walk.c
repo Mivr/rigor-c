@@ -31,7 +31,7 @@ bool gen_walk(struct generator *generator, const struct json_value *ast)
     struct ast_reader reader = {.work = work, .main = generator->main, .data = data, .file = {"", 0}};
     struct ast_node root;
     if (ast->kind == JSON_OBJECT || is_blank(data)) {
-        ast_read(&reader, ast, &root);
+        ast_node_read(&reader, ast, &root);
     }
     if (work.failure->raised || (!reader.main_seen && !is_blank(data))) {
         return !work.failure->raised && refuse_blind(work, generator->main);

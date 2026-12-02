@@ -1,4 +1,4 @@
-#include "ast_kinds.h"
+#include "node_kinds.h"
 
 #include "pytext.h"
 

@@ -50,6 +50,6 @@ struct text ast_text(struct work work, const struct json_value *object, const ch
 const struct json_value *ast_object(struct work work, const struct json_value *object, const char *key);
 bool ast_is(const struct ast_node *node, const char *kind);
 bool ast_is_empty(const struct ast_node *node);
-void ast_read(struct ast_reader *reader, const struct json_value *json, struct ast_node *node);
+void ast_node_read(struct ast_reader *reader, const struct json_value *json, struct ast_node *node);
 
 #endif

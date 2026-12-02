@@ -17,6 +17,6 @@ void generator_add(struct generator *generator, const struct function_scope *fun
     *mutant = (struct mutant){.span = span, .replacement = change.replacement, .mutation = change.mutation, .function = function->name};
     mutant->original = latin1_decode(generator->work.arena, original);
     mutant->body_hash = function->body_hash;
-    mutant->line = source_line(&generator->source, span.begin);
+    mutant->line = source_line_at(&generator->source, span.begin);
     mutant->order = generator->mutants.count;
 }

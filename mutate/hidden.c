@@ -1,6 +1,6 @@
 #include "hidden.h"
 
-#include "ast_kinds.h"
+#include "node_kinds.h"
 #include "code_text.h"
 #include "name_table.h"
 
@@ -52,7 +52,7 @@ static void record(struct generator *generator, struct pasted_token token, struc
     }
     struct arena *arena = generator->work.arena;
     if (name_table_add(arena, generator->hidden_seen, key_of(arena, &hidden, token.use))) {
-        hidden.line = token.use.known ? source_line(&generator->source, token.use.begin) : 0;
+        hidden.line = token.use.known ? source_line_at(&generator->source, token.use.begin) : 0;
         struct hidden_code *kept = list_add(arena, &generator->hidden, sizeof *kept);
         *kept = hidden;
     }

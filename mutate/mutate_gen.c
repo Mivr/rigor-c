@@ -7,7 +7,6 @@
 #include "native_text.h"
 #include "output_file.h"
 #include "process.h"
-#include "pytext.h"
 #include "report.h"
 #include "tool_error.h"
 
@@ -90,10 +89,7 @@ static bool read_ast(struct generation *generation)
     struct text output;
     bool read = path != NULL && *path != '\0' ? file_read(work.arena, path, &output, work.failure)
                                               : run_clang(work, &generation->command, &output);
-    if (read && text_starts_with(output, text_of("\xEF\xBB\xBF"))) {
-        output = text_from(output, 3);
-    }
-    return read && json_parse_shared(work.arena, output, &generation->ast, work.failure);
+    return read && json_parse_shared_bytes(work.arena, output, &generation->ast, work.failure);
 }
 
 static bool generate(struct generation *generation, struct text *contents)

@@ -1,6 +1,6 @@
 #include "mutations.h"
 
-#include "ast_kinds.h"
+#include "node_kinds.h"
 #include "hidden.h"
 #include "latin1.h"
 #include "literals.h"

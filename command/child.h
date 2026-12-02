@@ -21,6 +21,5 @@ struct child_result {
 
 void child_seal_descriptors(void);
 bool child_run_or_refuse(struct arena *arena, const struct child_call *call, struct child_result *result, struct failure *failure);
-bool child_path_setting(struct arena *arena, const char **setting);
 
 #endif

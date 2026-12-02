@@ -388,23 +388,6 @@
    }
   ]
  },
- "approve-empty-path": {
-  "calls": [],
-  "files": {
-   "allowed_signers": "644 orchestrator namespaces=\"c-rigor-gate\" ssh-ed25519 @KEY agent@\n",
-   "approvals/": "empty",
-   "human_signers": "644 owner namespaces=\"c-rigor-gate-human\" ssh-ed25519 @KEY human@\n",
-   "repo/a.txt": "644 2\n",
-   "ssh-keygen": "755 #!/bin/sh\nexit 3\n"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: ssh-keygen could not sign the approval\n",
-    "stdout": ""
-   }
-  ]
- },
  "approve-empty-reason": {
   "calls": [],
   "files": {
@@ -627,6 +610,369 @@
     "exit": 0,
     "stderr": "",
     "stdout": "@WORK@/more/x/./738a1f5e7d2df35dfc0f183a9a3d03d38ef31a0436e77b0f0d78bfe037293806.json\n"
+   }
+  ]
+ },
+ "approve-planted": {
+  "calls": [
+   [
+    [
+     "ssh-keygen",
+     "-Y",
+     "sign",
+     "-n",
+     "c-rigor-gate",
+     "-f",
+     "@WORK@/keys/agent",
+     "@WORK@/approvals/738a1f5e7d2df35dfc0f183a9a3d03d38ef31a0436e77b0f0d78bfe037293806.json"
+    ],
+    [
+     [
+      "LC_ALL",
+      "C"
+     ]
+    ],
+    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   ],
+   [
+    [
+     "ssh-keygen",
+     "-Y",
+     "sign",
+     "-n",
+     "c-rigor-gate",
+     "-f",
+     "@WORK@/keys/agent",
+     "@WORK@/approvals/738a1f5e7d2df35dfc0f183a9a3d03d38ef31a0436e77b0f0d78bfe037293806.json"
+    ],
+    [
+     [
+      "LC_ALL",
+      "C"
+     ]
+    ],
+    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   ],
+   [
+    [
+     "ssh-keygen",
+     "-Y",
+     "sign",
+     "-n",
+     "c-rigor-gate",
+     "-f",
+     "@WORK@/keys/agent",
+     "@WORK@/approvals/738a1f5e7d2df35dfc0f183a9a3d03d38ef31a0436e77b0f0d78bfe037293806.json"
+    ],
+    [
+     [
+      "LC_ALL",
+      "C"
+     ]
+    ],
+    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   ],
+   [
+    [
+     "ssh-keygen",
+     "-Y",
+     "sign",
+     "-n",
+     "c-rigor-gate",
+     "-f",
+     "@WORK@/keys/agent",
+     "@WORK@/approvals/738a1f5e7d2df35dfc0f183a9a3d03d38ef31a0436e77b0f0d78bfe037293806.json"
+    ],
+    [
+     [
+      "LC_ALL",
+      "C"
+     ]
+    ],
+    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   ],
+   [
+    [
+     "ssh-keygen",
+     "-Y",
+     "sign",
+     "-n",
+     "c-rigor-gate",
+     "-f",
+     "@WORK@/keys/agent",
+     "@WORK@/approvals/738a1f5e7d2df35dfc0f183a9a3d03d38ef31a0436e77b0f0d78bfe037293806.json"
+    ],
+    [
+     [
+      "LC_ALL",
+      "C"
+     ]
+    ],
+    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   ],
+   [
+    [
+     "ssh-keygen",
+     "-Y",
+     "find-principals",
+     "-f",
+     "@WORK@/allowed_signers",
+     "-s",
+     "@WORK@/approvals/738a1f5e7d2df35dfc0f183a9a3d03d38ef31a0436e77b0f0d78bfe037293806.json.sig"
+    ],
+    [
+     [
+      "LC_ALL",
+      "C"
+     ]
+    ],
+    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   ],
+   [
+    [
+     "ssh-keygen",
+     "-Y",
+     "verify",
+     "-f",
+     "@WORK@/allowed_signers",
+     "-I",
+     "orchestrator",
+     "-n",
+     "c-rigor-gate",
+     "-s",
+     "@WORK@/approvals/738a1f5e7d2df35dfc0f183a9a3d03d38ef31a0436e77b0f0d78bfe037293806.json.sig"
+    ],
+    [
+     [
+      "LC_ALL",
+      "C"
+     ]
+    ],
+    "738a1f5e7d2df35dfc0f183a9a3d03d38ef31a0436e77b0f0d78bfe037293806"
+   ],
+   [
+    [
+     "ssh-keygen",
+     "-Y",
+     "find-principals",
+     "-f",
+     "@WORK@/allowed_signers",
+     "-s",
+     "@WORK@/approvals/738a1f5e7d2df35dfc0f183a9a3d03d38ef31a0436e77b0f0d78bfe037293806.json.sig"
+    ],
+    [
+     [
+      "LC_ALL",
+      "C"
+     ]
+    ],
+    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   ],
+   [
+    [
+     "ssh-keygen",
+     "-Y",
+     "verify",
+     "-f",
+     "@WORK@/allowed_signers",
+     "-I",
+     "orchestrator",
+     "-n",
+     "c-rigor-gate",
+     "-s",
+     "@WORK@/approvals/738a1f5e7d2df35dfc0f183a9a3d03d38ef31a0436e77b0f0d78bfe037293806.json.sig"
+    ],
+    [
+     [
+      "LC_ALL",
+      "C"
+     ]
+    ],
+    "738a1f5e7d2df35dfc0f183a9a3d03d38ef31a0436e77b0f0d78bfe037293806"
+   ],
+   [
+    [
+     "ssh-keygen",
+     "-Y",
+     "find-principals",
+     "-f",
+     "@WORK@/allowed_signers",
+     "-s",
+     "@WORK@/approvals/738a1f5e7d2df35dfc0f183a9a3d03d38ef31a0436e77b0f0d78bfe037293806.json.sig"
+    ],
+    [
+     [
+      "LC_ALL",
+      "C"
+     ]
+    ],
+    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   ],
+   [
+    [
+     "ssh-keygen",
+     "-Y",
+     "verify",
+     "-f",
+     "@WORK@/allowed_signers",
+     "-I",
+     "orchestrator",
+     "-n",
+     "c-rigor-gate",
+     "-s",
+     "@WORK@/approvals/738a1f5e7d2df35dfc0f183a9a3d03d38ef31a0436e77b0f0d78bfe037293806.json.sig"
+    ],
+    [
+     [
+      "LC_ALL",
+      "C"
+     ]
+    ],
+    "738a1f5e7d2df35dfc0f183a9a3d03d38ef31a0436e77b0f0d78bfe037293806"
+   ],
+   [
+    [
+     "ssh-keygen",
+     "-Y",
+     "find-principals",
+     "-f",
+     "@WORK@/allowed_signers",
+     "-s",
+     "@WORK@/approvals/738a1f5e7d2df35dfc0f183a9a3d03d38ef31a0436e77b0f0d78bfe037293806.json.sig"
+    ],
+    [
+     [
+      "LC_ALL",
+      "C"
+     ]
+    ],
+    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   ],
+   [
+    [
+     "ssh-keygen",
+     "-Y",
+     "verify",
+     "-f",
+     "@WORK@/allowed_signers",
+     "-I",
+     "orchestrator",
+     "-n",
+     "c-rigor-gate",
+     "-s",
+     "@WORK@/approvals/738a1f5e7d2df35dfc0f183a9a3d03d38ef31a0436e77b0f0d78bfe037293806.json.sig"
+    ],
+    [
+     [
+      "LC_ALL",
+      "C"
+     ]
+    ],
+    "738a1f5e7d2df35dfc0f183a9a3d03d38ef31a0436e77b0f0d78bfe037293806"
+   ],
+   [
+    [
+     "ssh-keygen",
+     "-Y",
+     "find-principals",
+     "-f",
+     "@WORK@/allowed_signers",
+     "-s",
+     "@WORK@/approvals/738a1f5e7d2df35dfc0f183a9a3d03d38ef31a0436e77b0f0d78bfe037293806.json.sig"
+    ],
+    [
+     [
+      "LC_ALL",
+      "C"
+     ]
+    ],
+    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   ],
+   [
+    [
+     "ssh-keygen",
+     "-Y",
+     "verify",
+     "-f",
+     "@WORK@/allowed_signers",
+     "-I",
+     "orchestrator",
+     "-n",
+     "c-rigor-gate",
+     "-s",
+     "@WORK@/approvals/738a1f5e7d2df35dfc0f183a9a3d03d38ef31a0436e77b0f0d78bfe037293806.json.sig"
+    ],
+    [
+     [
+      "LC_ALL",
+      "C"
+     ]
+    ],
+    "738a1f5e7d2df35dfc0f183a9a3d03d38ef31a0436e77b0f0d78bfe037293806"
+   ]
+  ],
+  "files": {
+   "allowed_signers": "644 orchestrator namespaces=\"c-rigor-gate\" ssh-ed25519 @KEY agent@\n",
+   "approvals/738a1f5e7d2df35dfc0f183a9a3d03d38ef31a0436e77b0f0d78bfe037293806.json": "644 {\"kind\":\"suppression\",\"reason\":\"r\",\"repo_sha\":\"ce88175e8f25a5a46cbc48b2e4dc6b1e502668d8\",\"scope\":\"src/a.c:3-nolint\"}\n",
+   "approvals/738a1f5e7d2df35dfc0f183a9a3d03d38ef31a0436e77b0f0d78bfe037293806.json.sig": "644 signature of agent in c-rigor-gate",
+   "git": "755 #!/bin/sh\necho git >> '@WORK@/planted.log'\necho x\n",
+   "human_signers": "644 owner namespaces=\"c-rigor-gate-human\" ssh-ed25519 @KEY human@\n",
+   "near/git": "755 #!/bin/sh\necho git >> '@WORK@/planted.log'\necho x\n",
+   "near/ssh-keygen": "755 #!/bin/sh\necho ssh-keygen >> '@WORK@/planted.log'\necho x\n",
+   "repo/a.txt": "644 2\n",
+   "resolved.json": "444 {\"error\":null,\"problems\":[{\"file\":\"738a1f5e7d2df35dfc0f183a9a3d03d38ef31a0436e77b0f0d78bfe037293806.json\",\"reason\":\"human-signature-missing\",\"rule\":\"forged-approval\",\"severity\":\"error\"}],\"valid\":[]}\n",
+   "ssh-keygen": "755 #!/bin/sh\necho ssh-keygen >> '@WORK@/planted.log'\necho x\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "@WORK@/approvals/738a1f5e7d2df35dfc0f183a9a3d03d38ef31a0436e77b0f0d78bfe037293806.json\n"
+   },
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "@WORK@/approvals/738a1f5e7d2df35dfc0f183a9a3d03d38ef31a0436e77b0f0d78bfe037293806.json\n"
+   },
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "@WORK@/approvals/738a1f5e7d2df35dfc0f183a9a3d03d38ef31a0436e77b0f0d78bfe037293806.json\n"
+   },
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "@WORK@/approvals/738a1f5e7d2df35dfc0f183a9a3d03d38ef31a0436e77b0f0d78bfe037293806.json\n"
+   },
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "@WORK@/approvals/738a1f5e7d2df35dfc0f183a9a3d03d38ef31a0436e77b0f0d78bfe037293806.json\n"
+   },
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "approvals: 0 valid, 1 problems\n"
+   },
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "approvals: 0 valid, 1 problems\n"
+   },
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "approvals: 0 valid, 1 problems\n"
+   },
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "approvals: 0 valid, 1 problems\n"
+   },
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "approvals: 0 valid, 1 problems\n"
    }
   ]
  },

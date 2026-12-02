@@ -171,7 +171,7 @@ void json_add_integer(struct buffer *out, const struct json_value *value)
 static bool add_container(struct buffer *out, const struct json_value *container, size_t depth, struct failure *failure)
 {
     if (depth >= ENCODER_DEPTH) {
-        return failure_raise(failure, "RecursionError", text_of("maximum recursion depth exceeded while encoding a JSON object"));
+        return failure != NULL && failure_raise(failure, "RecursionError", text_of("maximum recursion depth exceeded while encoding a JSON object"));
     }
     return container->kind == JSON_ARRAY ? add_items(out, container, depth + 1, failure) : add_members(out, container, depth + 1, failure);
 }

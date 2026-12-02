@@ -132,6 +132,7 @@ pull request that writes the code, not at the end.
 | 24 | Two grades in one work directory: each clears and writes what the other reads | the work directory is locked: the second ends with exit 2 | runs: "two grades in one work directory" |
 | 25 | The grade is interrupted | SIGHUP, SIGINT, SIGQUIT and SIGTERM stop the running command and the daemons, then exit 2. After SIGKILL the next grade in the work directory stops the daemon that was left | runs: "SIGTERM in the command first" and the others, "a grade after one that was killed" |
 | 26 | A full disk, few descriptors, files that may not grow, closed standard descriptors | every failed call ends the grade with exit 2 | runs: "few descriptors", "small files", "descriptors that the caller closed", "odd callers" |
+| 27 | A tool of the rules crashes, writes nothing, writes empty files, or is missing | its action fails, and a gate says so. A missing output counts as a farm failure (point 3 above), and a judge does not read an empty file: exit 2 | farm: "rigor-scan", "mutate_gen" and "mutate_tool", each "exits 3", "is killed", "writes nothing", "writes empty files", "is gone" |
 
 ## Differences from the Python graph engine
 The comparison is `canary/twice` (#39): the pack with two gates. It lists these and hides nothing else:
@@ -148,16 +149,18 @@ The comparison is `canary/twice` (#39): the pack with two gates. It lists these 
   Python: `oracle`). The text of such an error can also differ in its paths, in the excerpt of Buck2's message, and in the names it lists.
 
 ## Rules and the gate tree
-Nothing is pushed to c-rigor-gate before parity. `gate/` in this repository will hold patches against `64b6e93` and new files. `gate/make_tree.sh CHECKOUT OUT`
-will apply them, add the C sources, and fail when the checkout is another commit or a patch does not apply exactly. It needs the two repositories and the pinned
-downloads, nothing else. Its output is the later pull request.
+Nothing is pushed to c-rigor-gate before parity. `gate/make_tree.sh CHECKOUT OUT` builds the gate from `64b6e93`: `package/install`, the patches of `gate/patches`, the
+files of `gate/files` and `driver/rules`, and the C sources below `native/`. It reads commits only, of both repositories, so a commit of this one gives one commit of the
+gate. It stops when a patch does not apply at its own lines or a file would be written over, and then there is no tree. `gate/test_tree` tests that. The output is the
+later pull request.
 
-Rules that call Python today and will call C: `facts`, `structure`, `third_party`, `catalog`, `embed`, `enum`, `sim`, `mutate`. `android`, `apk`,
-`toolchains/fetch.bzl` and `third_party/tls_peer` need the helpers of #37. The tools are compiled by the pinned toolchain.
+The rules `facts`, `structure`, `third_party`, `catalog`, `embed`, `enum`, `sim` and `mutate` call the C tools. Two rules still name `python3`: `rules/grade_graph.bzl`, the
+judges of the Python graph engine, which `grade.bxl` does not use, and `rules/rigor_py.bzl`, the Python judges themselves. Both go with the Python.
 The host binary is the same source, built once per gate commit. `gate/rigor` becomes a shell wrapper that builds it with the pinned Buck2 and starts it.
 
 The proof that no Python is left is a run with a `python3` that logs its caller and fails, on the host and in the actions. Event logs do not show the
-command lines of farm actions, so reading them proves nothing.
+command lines of farm actions, so reading them proves nothing. For the rules I did it in the pinned worker image, with every action local and no cache: the recorded
+judgements came out, and no action called `python3`.
 
 ## Order of the pull requests
 1. All 23 judges through BXL, with a Python stand-in for the driver that takes its decisions from a recorded grade. The stand-in goes with the Python.

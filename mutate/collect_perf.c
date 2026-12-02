@@ -35,12 +35,9 @@ static bool add_record(struct work work, struct text line, struct json_value *re
 static bool read_records(struct work work, const struct json_value *path, struct json_value **records)
 {
     struct text contents;
-    if (path->kind != JSON_STRING) {
-        return pyaccess_raise_typed(json_access(work), "expected str, bytes or os.PathLike object, not ", path, "");
-    }
-    const char *name = arena_copy(work.arena, path->string.bytes, path->string.length);
+    const char *name = NULL;
     *records = json_new(work.arena, JSON_ARRAY);
-    if (!pylines_read_text(work.arena, name, &contents, work.failure)) {
+    if (!json_file_name(work, path, &name) || !pylines_read_text(work.arena, name, &contents, work.failure)) {
         return false;
     }
     while (contents.length > 0) {

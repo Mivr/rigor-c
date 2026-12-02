@@ -39,5 +39,5 @@ python_check(
         args = ["run", "{}=$(location //generate:{})".format(tool, tool)],
         data = ["tool_cases/{}.json".format(tool)],
     )
-    for tool in ["bin2c", "enum2c"]
+    for tool in ["bin2c", "enum2c", "sim_merge"]
 ]

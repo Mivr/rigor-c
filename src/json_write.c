@@ -53,6 +53,10 @@ static bool add_float(struct buffer *out, double number, struct failure *failure
         float_format_python(out, number);
         return true;
     }
+    if (failure == NULL) {
+        buffer_add_string(out, isnan(number) ? "NaN" : number < 0 ? "-Infinity" : "Infinity");
+        return true;
+    }
     struct buffer message;
     buffer_start(&message, out->arena);
     buffer_add_string(&message, "Out of range float values are not JSON compliant: ");

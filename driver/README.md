@@ -5,8 +5,10 @@ The design is `docs/driver.md`. This directory holds its first part: all 23 judg
 the driver's decisions from the recorded grade.
 
 ```
-export BUCK2=/path/to/the/pinned/buck2 RIGOR_BINARY=/path/to/a/static/rigor GATE=/path/to/c-rigor-gate/at/64b6e93
-JOBS=5 python3 -I -B driver/stand_in.py KEPT_PACK [CANARY...]     # run every kept grade again, compare every judgement with Python's
+export BUCK2=/path/to/the/pinned/buck2 GATE=/path/to/c-rigor-gate/at/64b6e93 GATE_TREE=/new/directory PROGRAMS=/another/one
+gate/make_tree.sh "$GATE" "$GATE_TREE"
+(cd "$GATE_TREE" && "$BUCK2" build --target-platforms toolchains//:linux_release gate//native:programs --out "$PROGRAMS")
+JOBS=2 python3 -I -B driver/stand_in.py KEPT_PACK [CANARY...]     # run every kept grade again, compare every judgement with Python's
 FARM=host:port python3 -B driver/faults.py CONTROL_GRADE          # break one thing at a time: no answer may be accepted
 ```
 
@@ -20,7 +22,7 @@ Both write into the kept trees, so a tree must not be used by two runs at once.
 | `rules/grade_evidence.bzl` | builds with failures as values |
 | `rules/grade_first.bzl`, `rules/grade_later.bzl` | which evidence each judge gets |
 | `rules/grade_judge.sh` | runs one judge; fails when the judge did not judge |
-| `rules.patch` | the changes to c-rigor-gate's own rules: the structure facts of a module are a target beside it, `<name>_structure` |
+| `../gate` | the gate these rules belong to: `make_tree.sh`, the patches against c-rigor-gate, and the files it adds |
 | `stand_in.py`, `faults.py` | Python, and go with the Python |
 
 What `stand_in.py` does not compare, so it proves nothing about it:

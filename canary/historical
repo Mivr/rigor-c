@@ -1,0 +1,30 @@
+#!/bin/bash
+# canary/historical CANARY_DIR WORK: clone the product at the pinned base into WORK/repo, commit regress.patch on it, and print
+# "base head control". Refuses a patch whose changes are not the reverse of changes the fix commit made, or that names another file.
+set -euo pipefail
+export LC_ALL=C
+canary=$1 work=$2 repo=$2/repo
+pin() { sed -n "s/^$1 = \"\\(.*\\)\"\$/\\1/p" "$canary/pin.toml"; }
+refuse() { echo "historical: $1" >&2; exit 1; }
+source=${HISTORICAL_REPOS:-}/$(pin product)
+if [ -f "$canary/history.sh" ]; then source=$work/fixture; bash "$canary/history.sh" "$source"; fi
+base=$(pin base) fix=$(pin fix_commit) bug=$(pin bug_commit) ref=$(pin fix_ref)
+git clone -q --shared --no-checkout "$source" "$repo"; cd "$repo"
+git merge-base --is-ancestor "$fix" "origin/${ref:-main}" || refuse "$fix is not in ${ref:-main}"
+git merge-base --is-ancestor "$bug" "$fix" || refuse "$bug is not an ancestor of the fix"
+git checkout -q -B control "$base"; git commit -q --allow-empty -m control; control=$(git rev-parse HEAD)
+git checkout -q -B main "$base"; git apply --index "$canary/regress.patch" || refuse "stale: the patch does not apply to $base"
+git commit -q -m "${canary##*/}"; head=$(git rev-parse HEAD)
+
+changes() { # one line per changed run: the file, then its removed and added lines
+  git diff --no-renames --no-ext-diff -U0 "$@" | awk '/^diff /{flush(); file=$0; next} /^@@/{flush(); run=file; next} /^[-+\\]/&&run!=""{run=run "\001" $0} END{flush()}
+    function flush() { if (run != "") print run; run="" }' | sort
+}
+[ -z "$(git diff --summary "$base" "$head" | grep 'mode change')" ] || refuse "the patch changes a file mode"
+[ -s "$canary/regress.patch" ] || refuse "the patch is empty"
+invented=$(comm -23 <(changes "$base" "$head") <(changes "$fix" "$fix^"))
+[ -z "$invented" ] || refuse "not the reverse of a change of the fix: ${invented//$'\001'/ }"
+mapfile -t globs < <(sed -n 's/^paths = \[\(.*\)\]$/\1/p' "$canary/pin.toml" | tr -d '" ' | tr , '\n' | sed 's/^/:(exclude,glob)/')
+[ -z "$(git diff --name-only "$base" "$head" -- . "${globs[@]}")" ] || refuse "the patch leaves the pinned paths"
+[ -f "$canary/task.toml" ] || sed -n 's/^paths = /id = "hist"\nallowed = /p' "$canary/pin.toml" > "$work/task.toml"
+echo "$base $head $control"

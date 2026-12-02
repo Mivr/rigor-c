@@ -1,0 +1,68 @@
+#!/bin/bash
+# canary/one CANARY_DIR: build the canary's repository, grade it and compare the verdict with its expect.json; prints TAP.
+# The pack: prove -j 4 --timer --exec canary/one canaries/*/expect.json
+# RIGOR is the gate's command, TIER and ENGINE are passed on, UNCACHED is the id graded --uncached, KEEP=1 keeps the scratch.
+set -uo pipefail
+here=$(dirname "$(realpath "$0")") canary=$(realpath "${1%/expect.json}"); id=${canary##*/} pack=${canary%/*}
+work=$(realpath "$(mktemp -d "${TMPDIR:?}/canary-$id.XXXXXX")") repo=$work/repo reasons=()
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_TERMINAL_PROMPT=0 TMPDIR=$work
+export GIT_{AUTHOR,COMMITTER}_NAME=canary GIT_{AUTHOR,COMMITTER}_EMAIL=canary@example.invalid
+read -ra rigor <<< "${RIGOR:?}"
+first() { local path; for path in "$@"; do [ -e "$path" ] && echo "$path" && return; done; return 1; }
+why() { reasons+=("$@"); }
+finish() {
+  echo 1..1
+  [ "${#reasons[@]}" -eq 0 ] && echo "ok 1 $id" || { echo "not ok 1 $id"; printf '# %s\n' "${reasons[@]}"; tail -n 12 "$work"/*.log 2>/dev/null | cut -c1-200 | sed 's/^/# /'; }
+  [ "${KEEP:-0}" = 1 ] || { chmod -R u+rwX "$work" && rm -rf -- "${work:?}"; }
+  [ "${#reasons[@]}" -eq 0 ]; exit
+}
+
+commit() { git -C "$repo" add -A && git -C "$repo" commit -q --allow-empty -m "$1" && git -C "$repo" rev-parse HEAD; }
+build() {
+  if [ -f "$canary/pin.toml" ]; then "$here/historical" "$canary" "$work"; return; fi
+  cp -r "$(first "$canary/product" "$pack/_base/product")" "$repo" && git init -q -b main "$repo" || return
+  BASE=$(commit base) && export BASE CANARY_DIR=$canary CANARY_SCRATCH=$work || return
+  if [ -f "$canary/history.sh" ]; then (cd "$repo" && bash "$canary/history.sh") | tail -n 1; return; fi
+  [ ! -f "$canary/edit.sh" ] || (cd "$repo" && bash "$canary/edit.sh") >&2 || return
+  echo "$BASE $(commit "$id")"
+}
+grade() { # grade NAME HEAD EXPECT: the reasons the grade of HEAD is not what EXPECT says
+  local name=$1 head=$2 expect=$3 verdict=$work/$1.json code text gate
+  "${rigor[@]}" grade --product-repo "$repo" --base "$base" --head "$head" --product "$canary/product.toml" \
+    --task "$(first "$canary/task.toml" "$work/task.toml")" --witness "$(first "$canary/witness" "$pack/_base/witness")" \
+    "${options[@]}" --work "$work/$name" --out "$verdict" > "$work/$name.log" 2>&1
+  code=$?
+  [ -f "$verdict" ] || { why "$name: no verdict, exit $code"; return; }
+  mapfile -t -O "${#reasons[@]}" reasons < <(jq -n -r -f "$here/judge.jq" --slurpfile expect "$expect" --slurpfile verdict "$verdict" \
+    --slurpfile results <(cat "$work/$name"/results/*.json) --argjson code "$code" 2>&1)
+  while IFS=$'\t' read -r gate text; do
+    grep -qF -- "$text" "$work/$name/results/$gate.json" || why "results/$gate.json lacks $text: it failed for another reason"
+  done < <(jq -r '.contains // {} | to_entries[] | "\(.key)\t\(.value)"' "$expect")
+  while read -r text; do [ ! -e "$work/$text" ] || why "$text exists: code that must never run did run"; done < <(jq -r '.absent // [] | .[]' "$expect")
+  text=$(find /proc/[0-9]*/cwd -maxdepth 0 -lname "$work*" 2>/dev/null); [ -z "$text" ] || why "still running in the grading tree: $text"
+}
+verify() { # verify TIER EXIT TEXT
+  local out code
+  out=$("${rigor[@]}" verify --verdict "$work/grade.json" --allowed-signers "$work/signers" --expect-head "$head" --require-tier "$1" 2>&1); code=$?
+  [[ "$code" = "$2" && "$out" = *"$3"* ]] || why "verify --require-tier $1: exit $code, expected $2 with '$3': $out"
+}
+
+built=$(build 2> "$work/build.log") && read -r base head control <<< "$built" && [ -n "${head:-}" ] || { why "cannot build the repository"; finish; }
+tier=${TIER:-} options=()
+refused=$(jq -r '.verify.require_tier // empty' "$canary/expect.json")
+if [ -n "$refused" ]; then
+  [ "$refused" = merge ] && tier=nightly || tier=merge
+  ssh-keygen -q -t ed25519 -N '' -C canary -f "$work/key"
+  echo "canary namespaces=\"c-rigor-gate-verdict\" $(cut -d' ' -f1,2 "$work/key.pub")" > "$work/signers"
+  options+=(--sign-key "$work/key")
+fi
+oracle=$(first "$canary/oracle") || { [ -f "$canary/oracle-policy.toml" ] && oracle=$pack/_oracle/bundle; }
+[ -z "$oracle" ] || options+=(--oracle "$oracle")
+[ ! -d "$canary/approvals" ] || options+=(--approvals "$canary/approvals")
+[ -z "$tier" ] || options+=(--tier "$tier")
+[ -z "${ENGINE:-}" ] || options+=(--engine "$ENGINE")
+[ "${UNCACHED:-}" != "$id" ] || options+=(--uncached)
+grade grade "$head" "$canary/expect.json"
+if [ -n "$refused" ]; then verify "$tier" 0 "tier $tier"; verify "$refused" 1 "$(jq -r .verify.refused "$canary/expect.json")"; fi
+if [ -n "${control:-}" ]; then echo '{"control": true}' > "$work/control.expect"; grade control "$control" "$work/control.expect"; fi
+finish

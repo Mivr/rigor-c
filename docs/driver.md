@@ -69,7 +69,7 @@ judgements, the daemon within one grade. `witness-tests` takes the head's result
 0 is PASS, 1 is FAIL, 2 is an internal error, as today. The driver reads a command's answer only when all of these hold:
 1. The command ended with exit 0. Otherwise the grade is exit 2. A product that does not load or build is data in the answer, not a failed command.
 2. The answer has the `id` of the plan just written.
-3. The event log is whole, and no action failed for a reason other than its program. A failed action's last command has the status `Failure` (an exit
+3. The event log is whole and in the format of the pinned Buck2, it has no unknown event that could hide a failure, and no action failed for a reason other than its program. A failed action's last command has the status `Failure` (an exit
    code) or `Timeout` when the program failed, and `Error` when the farm did.
 
 Point 3 is needed. A farm outage of 4 s during a cached grade can end with **exit 0** and failed evidence: in one run 7 judges instead of 16. The script cannot
@@ -82,7 +82,8 @@ of 2 to 5 s. The same command run again in the same daemon gave the whole answer
 **A limit that stays:** a worker that kills a program (out of memory) reports an exit code, so it counts as the product's failure. It does today.
 
 ## What could end as PASS, and what stops it
-"Tested" is `driver/faults.py` in the pull request of the BXL stage. "To test" comes with the C driver.
+"Tested" is `driver/faults.py` in the pull request of the BXL stage. Every row marked "to test" or "to write" gets its fault test in the pull request that
+writes the code, not at the end.
 
 | # | Missing, stale or forged | Stopped by | State |
 |---|---|---|---|
@@ -91,9 +92,9 @@ of 2 to 5 s. The same command run again in the same daemon gave the whole answer
 | 3 | A judge's exit code and result disagree, or it names another gate | the driver compares both: exit 2 | to test |
 | 4 | A build cut short | the command exits non-zero and its answer is not read | tested (daemon killed) |
 | 5 | A farm outage | the event log: exit 2 | tested |
-| 6 | An event log that is missing or cut | it does not parse to its end: exit 2 | to test |
+| 6 | An event log that is missing, cut, of another Buck2, or with an unknown event that could hide a failure | the reader refuses it: exit 2 | to test |
 | 7 | An input left out | a judge that needs it reports an internal error, and the driver ends with exit 2 | tested for 5 inputs |
-| 8 | An optional file the judge finds by itself, not declared: `ram-budget.toml`, the third-party lists | the driver declares them. The judge keeps the Python's behaviour, so this is the weak point: a file nobody declares is silently absent. A test will trace every golden case and refuse opens outside the manifest's roles | declared; trace to write |
+| 8 | An optional file the judge finds by itself, not declared: `ram-budget.toml`, the third-party lists | the driver declares them. The judge keeps the Python's behaviour, so this is the weak point: a file nobody declares is silently absent. CI traces every golden case and refuses an open outside the manifest's roles, so a new file of this kind fails a test | declared; trace to write |
 | 9 | A stale plan or stale tree | plan `id`, crawler, work directory cleared first | plan tested |
 | 10 | A product package that does not load | it is in `broken`, and `build` fails with `query-failed` | in the canaries |
 | 11 | A generated package that is broken, empty, or for other modules | it does not load: exit 2. The `mutants` judge plans again and refuses a difference | tested |
@@ -105,7 +106,7 @@ of 2 to 5 s. The same command run again in the same daemon gave the whole answer
 | 17 | A PASS with an input not bound | the verdict command refuses: exit 2 | in #33 |
 | 18 | A dirty gate, or a daemon left running | never signed; exit 2 | to write |
 | 19 | A forged entry in the action cache | nothing in a cached grade, as today. `--uncached` runs every action and verifies the toolchain trees by manifest, and refuses a verification that came from the cache | to write |
-| 20 | A judge binary that is not the gate's | built from the gate commit and copied by the driver; its sha256 goes into the gate manifest | to write |
+| 20 | A judge or host binary that is not the gate's | built from the gate commit and copied by the driver. An earlier build is used only under the rules of decision 3 below | to write |
 
 ## Differences from the Python graph engine
 The comparison is `canary/twice` (#39): the pack with two gates. It lists these and hides nothing else:
@@ -131,10 +132,11 @@ command lines of farm actions, so reading them proves nothing.
 2. `make_tree.sh`, and the rules that call the C tools.
 3. The C driver up to a graded control: work directory, clone, assembly, `first`, `later`, verdict.
 4. Witness tree, baselines, `--uncached`, outages and the retry.
-5. Fault tests of the whole program, the pack, the tripwires, and timings against 4.5 to 4.9 s warm.
+5. The pack, the tripwires, and timings against 4.5 to 4.9 s warm.
 
-## Open
-1. The C tools as targets add compile actions to every grading tree. Cached, they cost lookups. Not measured yet. If it is too slow, the driver adds the built
-   tools as input files, like the judge binary.
-2. `--uncached` then also compiles the tools. That is the honest meaning of the flag, and it makes such a grade longer.
-3. The wrapper trusts a binary it built earlier for the same clean commit. The alternative is to ask Buck2 on every start.
+## Decisions on the open points
+1. **The C tools are targets of the gate.** The warm grade is measured with them. If they cost more than 0.3 s, the driver passes the built tools as input files,
+   like the judge binary.
+2. **`--uncached` compiles the tools too.**
+3. **The wrapper may start a binary it built earlier** only for a cached grade, when the gate checkout is clean, the file is outside every product and work tree,
+   and its sha256 equals the one recorded when it was built. An `--uncached` grade always builds it again. A dirty gate never signs, as today.

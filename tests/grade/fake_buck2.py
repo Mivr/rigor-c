@@ -40,12 +40,16 @@ def events(tries):
         lines += span(3, "SomethingNew", {})
     if "unknown-event" in TWIST:
         lines += [{"Event": {"data": {"SomethingNew": {}}}}]
+    if "unknown-entry" in TWIST:
+        lines += [{"SomethingNew": {}}]
     if "open-span" in TWIST:
         lines += span(3, "Load", {})[:1]
     if "end-without-start" in TWIST:
         lines += span(3, "Load", {})[1:]
+    if "no-header" in TWIST:
+        del lines[0]
     if "no-result" not in TWIST:
-        lines.append({"Result": {"result": {"bxl_response": {"errors": [{"message": "x"}] if "errors" in TWIST else []}}}})
+        lines.append({"Result": {"result": {"build_response" if "other-command" in TWIST else "bxl_response": {"errors": [{"message": "x"}] if "errors" in TWIST else []}}}})
     return lines + (span(4, "Load", {}) if "after-result" in TWIST else [])
 
 
@@ -64,6 +68,8 @@ def judged(gate):
         code = "1"
     if "odd-code:" + gate in TWIST:
         code = "7"
+    if "stop-code:" + gate in TWIST:
+        code = "2"
     if "wrong-gate:" + gate in TWIST:
         document["gate"] = "other"
     if "wrong-status:" + gate in TWIST:
@@ -80,7 +86,7 @@ def judged(gate):
         code = "2"
     if "met-metadata:" + gate in TWIST:
         document["metadata"] = {"exit_code": 0}
-    directory = os.path.join("buck-out", "judged", gate)
+    directory = os.path.join("product" if "in-product:" + gate in TWIST else "buck-out", "judged", gate)
     os.makedirs(os.path.join(TREE, directory), exist_ok=True)
     if "no-result-file:" + gate in TWIST:
         return directory

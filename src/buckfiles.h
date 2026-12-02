@@ -54,4 +54,6 @@ size_t buck_positional(const struct py_node *call);
 size_t buck_keyword_count(const struct py_node *call);
 const struct py_node *buck_keyword_at(const struct py_node *call, size_t index);
 bool buck_name_is(const struct py_node *node, const char *name);
+struct text buck_macro(struct text name);
+
 #endif

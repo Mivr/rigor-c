@@ -59,7 +59,7 @@ static struct py_node *binary(struct py_parser *parser, size_t level)
             parser->position = mark;
             break;
         }
-        struct py_node *node = py_new(parser, PY_BIN_OP, left->line);
+        struct py_node *node = py_new(parser, PY_BIN_OP, left->first_line);
         node->detail = kind;
         left = py_add(parser, py_add(parser, node, left), right);
     }
@@ -105,7 +105,7 @@ static struct py_node *power(struct py_parser *parser)
         parser->position = mark;
         return left;
     }
-    struct py_node *node = py_new(parser, PY_BIN_OP, left->line);
+    struct py_node *node = py_new(parser, PY_BIN_OP, left->first_line);
     node->detail = PY_POW;
     return py_add(parser, py_add(parser, node, left), right);
 }
@@ -173,7 +173,7 @@ static struct py_node *comparison(struct py_parser *parser)
             parser->position = mark;
             break;
         }
-        node = node != NULL ? node : py_add(parser, py_new(parser, PY_COMPARE, left->line), left);
+        node = node != NULL ? node : py_add(parser, py_new(parser, PY_COMPARE, left->first_line), left);
         py_add(parser, node, right);
     }
     return node != NULL ? node : left;
@@ -208,7 +208,7 @@ static struct py_node *boolean(struct py_parser *parser, const char *keyword, py
             parser->position = mark;
             break;
         }
-        node = node != NULL ? node : py_add(parser, py_new(parser, PY_BOOL_OP, first->line), first);
+        node = node != NULL ? node : py_add(parser, py_new(parser, PY_BOOL_OP, first->first_line), first);
         py_add(parser, node, next);
     }
     return node != NULL ? node : first;
@@ -242,7 +242,7 @@ static struct py_node *conditional(struct py_parser *parser)
     if (orelse == NULL) {
         return py_fail(parser, mark);
     }
-    struct py_node *node = py_new(parser, PY_IF_EXP, body->line);
+    struct py_node *node = py_new(parser, PY_IF_EXP, body->first_line);
     return py_add(parser, py_add(parser, py_add(parser, node, test), body), orelse);
 }
 

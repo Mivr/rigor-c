@@ -3,6 +3,7 @@
 
 #include "json.h"
 #include "pyaccess.h"
+#include "text_list.h"
 #include "text_set.h"
 
 struct layout_set {
@@ -28,11 +29,6 @@ struct test_link {
 
 struct test_index {
     struct test_link *links;
-    size_t count;
-};
-
-struct text_list {
-    struct text *items;
     size_t count;
 };
 

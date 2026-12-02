@@ -10,7 +10,7 @@
 
 static const char program_link[] = "/proc/self/exe";
 
-static bool gate_directory(struct signing signing, const char **directory)
+bool gate_files_programs(struct signing signing, const char **directory)
 {
     enum { PROGRAM_CAPACITY = 4096 };
     char *program = arena_allocate(signing.arena, PROGRAM_CAPACITY);
@@ -20,6 +20,16 @@ static bool gate_directory(struct signing signing, const char **directory)
     }
     program[length] = '\0';
     *directory = path_parent(signing.arena, program);
+    return true;
+}
+
+static bool gate_directory(struct signing signing, const char **directory)
+{
+    const char *programs = NULL;
+    if (!gate_files_programs(signing, &programs)) {
+        return false;
+    }
+    *directory = path_parent(signing.arena, programs);
     return true;
 }
 

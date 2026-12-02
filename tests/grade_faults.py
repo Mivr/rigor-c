@@ -92,9 +92,9 @@ class World:
         shutil.copy(os.path.join(HERE, "grade", "fake_buck2.py"), self.at("gate/tools/fake_buck2.py"))
         self.write("gate/tools/TWIST", twist)
         self.base = self.head = self.commit("gate")
+        self.program = "gate/gate/programs/rigor"
         os.mkdir(self.at("gate/gate/programs"))
         shutil.copy(rigor, self.at("gate/gate/programs/rigor"))
-        shutil.copy(rigor, self.at("gate/gate/rigor-bin"))
         self.write("gate/gate/programs/bin2c", "tool")
         self.write_tree("given", PRODUCT)
         self.write("repo/core/core.c", "int core;\n")
@@ -125,7 +125,7 @@ class World:
         return self.git(name, "rev-parse", "HEAD")
 
     def grade(self, *more, head=None):
-        command = [self.at("gate/gate/rigor-bin"), "grade", "--product-repo", self.at("repo"), "--base", self.base, "--head", head or self.head,
+        command = [self.at(self.program), "grade", "--product-repo", self.at("repo"), "--base", self.base, "--head", head or self.head,
                    "--task", self.at("given/TASK.toml"), "--product", self.at("given/product.toml"), "--work", self.at("work"),
                    "--out", self.at("verdict.json"), *more]
         done = subprocess.run(command, capture_output=True, text=True, errors="replace", stdin=subprocess.DEVNULL)
@@ -244,8 +244,9 @@ def unknown_gate(make):
 
 def no_judge_binary(make):
     world = make("")
-    shutil.rmtree(world.at("gate/gate/programs"))
-    expect(world, world.grade(), *STOP, "programs")
+    os.rename(world.at("gate/gate/programs/rigor"), world.at("gate/gate/programs/other"))
+    world.program = "gate/gate/programs/other"
+    expect(world, world.grade(), *STOP, "gate/programs/rigor")
 
 
 def own_rules(make):

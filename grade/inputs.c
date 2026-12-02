@@ -91,20 +91,30 @@ static bool add_paths(const struct tree_writer *writer, const struct json_value 
     return json_write_canonical(&text, document, writer->grading->failure) && add_to(writer, "product-paths.json", buffer_text(&text));
 }
 
-static bool add_program(const struct tree_writer *inputs, const struct tree_writer *tools, struct buffer *build_file, struct text name)
+static bool add_program(const struct tree_writer *writer, struct text name)
 {
-    const struct grading *grading = inputs->grading;
+    const struct grading *grading = writer->grading;
     struct tree_file file = {name, text_of(""), true};
-    if (!file_read(grading->arena, directory_join(grading->arena, grading->gate.programs, name), &file.data, grading->failure)) {
-        return false;
+    return file_read(grading->arena, directory_join(grading->arena, grading->gate.programs, name), &file.data, grading->failure) &&
+           tree_write(writer, &file);
+}
+
+static bool add_tools(const struct tree_writer *tools, const struct directory_listing *programs)
+{
+    struct buffer build_file;
+    buffer_start(&build_file, tools->grading->arena);
+    for (size_t i = 0; i < programs->count; i++) {
+        if (text_is(programs->names[i], "rigor")) {
+            continue;
+        }
+        if (!add_program(tools, programs->names[i])) {
+            return false;
+        }
+        buffer_add_string(&build_file, "export_file(name = \"");
+        buffer_add_text(&build_file, programs->names[i]);
+        buffer_add_string(&build_file, "\", visibility = [\"PUBLIC\"])\n");
     }
-    if (text_is(name, "rigor")) {
-        return tree_write(inputs, &file);
-    }
-    buffer_add_string(build_file, "export_file(name = \"");
-    buffer_add_text(build_file, name);
-    buffer_add_string(build_file, "\", visibility = [\"PUBLIC\"])\n");
-    return tree_write(tools, &file);
+    return add_to(tools, "BUCK", buffer_text(&build_file));
 }
 
 static bool add_programs(const struct tree_writer *inputs, const char *tree)
@@ -112,18 +122,11 @@ static bool add_programs(const struct tree_writer *inputs, const char *tree)
     const struct grading *grading = inputs->grading;
     const struct tree_writer tools = writer_of(grading, tree, "grade/tools");
     struct directory_listing programs;
-    struct buffer build_file;
-    buffer_start(&build_file, grading->arena);
-    if (!directory_list(grading->arena, grading->gate.programs, &programs, grading->failure)) {
+    if (!add_program(inputs, text_of("rigor")) || !directory_list(grading->arena, grading->gate.programs, &programs, grading->failure)) {
         return false;
     }
     text_sort(programs.names, programs.count);
-    for (size_t i = 0; i < programs.count; i++) {
-        if (!add_program(inputs, &tools, &build_file, programs.names[i])) {
-            return false;
-        }
-    }
-    return add_to(&tools, "BUCK", buffer_text(&build_file));
+    return add_tools(&tools, &programs);
 }
 
 bool inputs_write(const struct grading *grading, const struct assembled_tree *tree)

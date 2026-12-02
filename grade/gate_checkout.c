@@ -27,7 +27,7 @@ bool gate_checkout_find(struct grading *grading)
 {
     struct signing signing = {grading->arena, grading->failure};
     const char *order = NULL;
-    if (!gate_files_path(signing, "order.txt", &order) || !gate_files_path(signing, "programs", &grading->gate.programs)) {
+    if (!gate_files_path(signing, "order.txt", &order) || !gate_files_programs(signing, &grading->gate.programs)) {
         return false;
     }
     grading->sources.order_file = order;

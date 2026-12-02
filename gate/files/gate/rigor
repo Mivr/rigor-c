@@ -1,0 +1,73 @@
+#!/bin/bash
+# gate/rigor COMMAND...: the commands of the gate, in C. The pinned Buck2 builds the programs from the commit of this checkout, in a clone of
+# its own: no untracked file gets in, and no other build's daemon is touched (the pinned Buck2 allows only the isolation directory v2, ADR 0039).
+# A build is kept in gate/programs and used again only when nothing can tell it from a new one: the checkout is clean and at the commit
+# the programs were built from, and each program has the sha256 that was recorded then. A checkout with changes and a grade with --uncached get
+# a build of their own, which goes when the command ends. With --uncached nothing of it comes from the cache.
+set -euo pipefail
+shopt -s inherit_errexit
+here=$(dirname "$(realpath "$0")")
+root=$(dirname "$here")
+kept=$here/programs record=$here/programs.sha256 scratch='' own=''
+
+refuse() { echo "gate/rigor: $1" >&2; exit 2; }
+
+remove() {
+  local path
+  for path in "$scratch" "$own"; do
+    [ -n "$path" ] && [ -e "$path" ] || continue
+    chmod -R u+w "$path" && rm -rf -- "$path"
+  done
+}
+
+git_here() { env "${no_git[@]}" git "$@"; }
+
+build() { # build OUT [FLAG...]
+  local status=0 out=$1 buck
+  shift
+  scratch=$(mktemp -d "${TMPDIR:-/var/tmp}/rigor-programs.XXXXXXXX")
+  mkdir "$scratch/home" "$scratch/tmp"
+  git_here clone --quiet --shared --no-checkout -- "$root" "$scratch/gate"
+  git_here -C "$scratch/gate" -c core.hooksPath=/dev/null checkout --quiet --detach "$commit"
+  buck=(env -i "HOME=$scratch/home" "TMPDIR=$scratch/tmp" PATH=/usr/local/bin:/usr/bin:/bin ${BUCK2_BIN:+"BUCK2_BIN=$BUCK2_BIN"} tools/buck2)
+  (cd "$scratch/gate" && "${buck[@]}" build "$@" gate//native:programs --out "$out") > "$scratch/log" 2>&1 9>&- || status=$?
+  (cd "$scratch/gate" && "${buck[@]}" kill) >> "$scratch/log" 2>&1 9>&- || true
+  [ "$status" = 0 ] || { tail -n 40 "$scratch/log" >&2; refuse "cannot build the programs"; }
+  remove
+  scratch=''
+}
+
+sums() { (cd "$1" && sha256sum -- *); }
+
+is_current() { [ -d "$kept" ] && [ -f "$record" ] && [ "$(cat "$record")" = "$commit"$'\n'"$(sums "$kept")" ]; }
+
+no_git=()
+for name in "${!GIT_@}"; do no_git+=(-u "$name"); done
+trap remove EXIT
+flags=()
+for word in "$@"; do
+  [ "$word" != --uncached ] || flags=(--no-remote-cache)
+done
+changes=$(git_here -C "$root" status --porcelain --untracked-files=no)
+commit=$(git_here -C "$root" rev-parse --verify HEAD)
+
+if [ -n "$changes" ] || [ "${#flags[@]}" != 0 ]; then
+  [ -z "$changes" ] || echo "gate/rigor: the gate has changes that are not committed; the programs are those of $commit" >&2
+  own=$here/programs.$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n')
+  build "$own" "${flags[@]}"
+  status=0
+  "$own/rigor" "$@" || status=$?
+  exit "$status"
+fi
+
+exec 9> "$here/programs.lock"
+flock 9
+if ! is_current; then
+  rm -f -- "$record"
+  if [ -e "$kept" ]; then chmod -R u+w "$kept"; rm -rf -- "$kept"; fi
+  build "$kept"
+  printf '%s\n%s\n' "$commit" "$(sums "$kept")" > "$record.new"
+  mv -- "$record.new" "$record"
+fi
+exec 9>&-
+exec "$kept/rigor" "$@"

@@ -21,6 +21,8 @@ for patch in "$here"/patches/*.patch; do
   git -C "$out" apply --index "$patch"
 done
 
+git -C "$out" rm --quiet -- $(cat "$here/removed")
+
 # put FILE PLACE: only what git tracks here goes in, and nothing of the gate is written over.
 put() {
   [ ! -e "$out/$2" ] || { echo "make_tree: $2 is already in the gate" >&2; exit 1; }
@@ -44,6 +46,6 @@ done
 while IFS= read -r -d '' file; do
   put "$file" "${file#gate/files/}"
 done < <(git -C "$source" ls-files -z gate/files)
-git -C "$out" add --force --all native rules
+git -C "$out" add --force --all native rules gate
 git -C "$out" commit --quiet --message "The gate with the C programs of rigor-c"
 git -C "$out" log -1 --format="%H"

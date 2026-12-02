@@ -116,7 +116,7 @@ class World:
         self.requests = 0
         self.installed = False
         self.logs_git = False
-        self.hidden = ["bin", "keys", "calls.log", "gate/rigor", "gate/rigor_lib"]
+        self.hidden = ["bin", "keys", "calls.log", "gate/rigor", "gate/rigor_lib", "gate/programs"]
         self.path = SYSTEM_PATH
         self.environment = {}
         self.input_path = None
@@ -241,10 +241,10 @@ class World:
 
     def install(self, program):
         """Put the program in this world's `gate/`, so its default signers files are the ones beside it."""
-        installed = program[:-1] + [self.at("gate/rigor")]
+        installed = program[:-1] + [self.at("gate/rigor" if len(program) > 1 else "gate/programs/rigor")]
         if os.path.exists(installed[-1]):
             return installed
-        os.makedirs(self.at("gate"), exist_ok=True)
+        os.makedirs(os.path.dirname(installed[-1]), exist_ok=True)
         source = program[-1]
         shutil.copy(source, installed[-1])
         library = os.path.join(os.path.dirname(source), "rigor_lib")

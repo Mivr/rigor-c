@@ -52,7 +52,8 @@ static struct text one_less(struct arena *arena, const struct json_value *natura
         out.bytes[last--] = '9';
     }
     out.bytes[last]--;
-    return buffer_text(&out);
+    size_t zeros = out.bytes[0] == '0' ? 1 : 0;
+    return (struct text){out.bytes + zeros, out.length - zeros};
 }
 
 static bool check_range(struct sim_run *run, const struct sim_result *result, const struct text *failed)

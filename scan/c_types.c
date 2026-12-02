@@ -151,7 +151,7 @@ static void read_object_shape(struct c_types *types, struct type_facts *facts)
     }
     tokens.count = tokens.count > 2 ? 2 : tokens.count;
     struct text name = tokens_joined(vocabulary, types->work.arena, &tokens);
-    facts->shape = text_ends(name, text_of("__anon__")) ? SHAPE_UNKNOWN : SHAPE_RECORD;
+    facts->shape = text_ends(name, text_of("__anon__")) ? SHAPE_UNNAMED_RECORD : SHAPE_RECORD;
     facts->shape_name = names_add(types->names, name);
 }
 

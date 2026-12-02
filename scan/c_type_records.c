@@ -198,7 +198,7 @@ static bool visit_member_type(struct c_types *types, struct record_walk *walk, u
     if (index != NULL && id_map_add(types->work.arena, &walk->seen, *index, 0)) {
         add_types(types->work.arena, &walk->pending, &records[*index].types);
     }
-    return facts->shape != SHAPE_UNKNOWN;
+    return facts->shape != SHAPE_UNKNOWN && facts->shape != SHAPE_UNNAMED_RECORD;
 }
 
 struct type_set c_type_member_functions(struct c_types *types, const struct type_member *member)

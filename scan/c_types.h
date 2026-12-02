@@ -4,7 +4,7 @@
 #include "ast_node.h"
 #include "type_tokens.h"
 
-enum type_shape { SHAPE_UNREAD, SHAPE_UNKNOWN, SHAPE_PLAIN, SHAPE_FUNCTION, SHAPE_RECORD };
+enum type_shape { SHAPE_UNREAD, SHAPE_UNKNOWN, SHAPE_PLAIN, SHAPE_FUNCTION, SHAPE_RECORD, SHAPE_UNNAMED_RECORD };
 
 struct type_facts {
     struct type_tokens tokens;

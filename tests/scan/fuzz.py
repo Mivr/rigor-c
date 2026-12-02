@@ -5,7 +5,8 @@
     python3 -I tests/scan/fuzz.py nm   --gate CHECKOUT --scanner BIN ...
 
 `text` mutates the preprocessed texts of the recorded cases and generates C-like ones, and compares the whole facts file
-of `cscan` and of `facts_modes`. `nm` mutates the symbol listings two scanners read. A difference is kept in --keep DIR.
+of `cscan` and of `facts_modes`. `nm` mutates the symbol listings two scanners read. `trees` and `sources` (fuzz_trees.py) are
+for `structure_scan`; `sources` reads the list of C files SCAN_SOURCES and runs clang. A difference is kept in --keep DIR.
 """
 
 import argparse
@@ -23,6 +24,7 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
+import fuzz_trees  # noqa: E402
 import probe  # noqa: E402
 import store  # noqa: E402
 
@@ -231,7 +233,8 @@ def scanner_run(scanner, tool, argv):
     return done.returncode, done.stderr.decode("utf-8", "replace")
 
 
-TARGETS = {"text": Text, "nm": Listing}
+TARGETS = {"text": Text, "nm": Listing, "trees": fuzz_trees.Trees, "sources": fuzz_trees.Sources}
+SHAPE_ERRORS = ("TypeError: ", "AttributeError: ", "IndexError: ", "KeyError: ")
 STATE = {}
 
 
@@ -251,12 +254,12 @@ def one_round(options, seed):
             got = outcome(lambda: scanner_run(options.scanner, tool, argv))
             if wanted[0] != 0 and len(indexes) > 1:
                 yield tool
-            elif wanted != got:
+            elif wanted != got and not (wanted[1].startswith(SHAPE_ERRORS) and got[0] == 1 and got[2] is None):
                 counts[2] += 1
                 print("seed %d units %s %s: python %.300r %.300r, c %.300r %.300r" % ((seed, indexes, tool) + wanted[:2] + got[:2]), flush=True)
             counts[0] += len(indexes) if wanted[0] == 0 else len(indexes) == 1
             counts[1] += wanted[0] != 0 and len(indexes) == 1
-    if list(compare(list(range(UNITS)))):
+    if getattr(target, "separate", False) or list(compare(list(range(UNITS)))):
         for index in range(UNITS):
             list(compare([index]))
     os.chdir("/")

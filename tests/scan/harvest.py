@@ -10,6 +10,7 @@ object). Each case is then recorded from the Python scanner (`sandbox`) and writ
 
 import argparse
 import concurrent.futures
+import json
 import os
 import subprocess
 import sys
@@ -20,12 +21,15 @@ sys.path.insert(0, HERE)
 
 import sandbox  # noqa: E402
 import store  # noqa: E402
+import trees  # noqa: E402
 
 MODULES = """
 test_cscan test_cscan_builtins test_directive_lexer test_facts test_facts_exports test_facts_modes test_gate_guards
 test_gate_origin test_guarded_features test_guards test_libc_calls test_lifetime test_macro_pasted_names
 test_macro_rename_before test_macro_shadowing test_macro_shape test_mode_headers test_mutable_data test_product_cell
-test_product_root test_require test_stack_escape test_structure_scan test_structure_vendor test_structure_wrapper
+test_product_root test_require test_stack_escape test_structure_conv_origin test_structure_scan test_structure_scan_casts
+test_structure_scan_chars test_structure_scan_effects test_structure_scan_intcasts test_structure_scan_names
+test_structure_scan_types test_structure_scan_unions test_structure_types test_structure_vendor test_structure_wrapper
 test_unicode_directives test_vendor_path
 """.split()
 OUT = "buck-out/v2/gen/root/0123456789abcdef/p/__facts__/facts.json"
@@ -66,6 +70,7 @@ class Harvest:
         self.cases = {}
         self.skipped = []
         self.test = "?"
+        self.inside = False
 
     def add(self, case):
         key = sandbox.digest(repr((case["tool"], case["argv"], sorted(case["files"].items()))).encode())
@@ -133,6 +138,67 @@ class Harvest:
                 return
 
 
+    def structure(self, files, make):
+        """A call of the structure scanner with a `Files`, as a run of the script in a copy of its project root."""
+        base = files.output_root.base
+        options = ["--product-cell", files.product_cell, "--product-root", files.noted_root]
+        for option, values in (("--system-root", [root[:-1] for root in files.roots]), ("--vendor-marker", files.vendor),
+                               ("--gate-marker", files.gate)):
+            options += [word for value in values for word in (option, value)]
+        noted = files_below(base)
+        if noted is None:
+            self.skipped.append((self.test, "structure_scan", base))
+            return
+        case = make(noted[0], options)
+        case["directories"] = sorted(set(case["directories"] + noted[2]))
+        self.add(marked_case(case, base))
+
+
+def watch_structure(harvest):
+    """Note the calls of the structure scanner's functions, and the types the tests ask about."""
+    from rigor_lib import structure_scan as scan
+
+    plain_init, plain_unit, plain_declared = scan.Files.__init__, scan.unit_facts, scan.check_declared
+    plain_types, plain_function, plain_held = scan.Types.__init__, scan.Types.function, scan.Types.function_types
+
+    def init(self, *args, **kwargs):
+        plain_init(self, *args, **kwargs)
+        self.noted_root = kwargs["product_root"]
+
+    def unit(label, src, ast, include_text, files):
+        dump = json.dumps(ast).encode()
+        harvest.structure(files, lambda found, options: trees.unit_case(dump, src, include_text, found, options))
+        harvest.inside = True
+        try:
+            return plain_unit(label, src, ast, include_text, files)
+        finally:
+            harvest.inside = False
+
+    def declared(paths, files):
+        cells = ["--product-cell", files.product_cell, "--product-root", files.noted_root]
+        harvest.structure(files, lambda found, options: trees.declared_case(paths, found, cells))
+        return plain_declared(paths, files)
+
+    def types(self, root):
+        plain_types(self, root)
+        self.noted = [] if harvest.inside else root.get("inner", [])
+
+    def ask(self, text):
+        if not harvest.inside and self.noted:
+            tree = trees.type_tree(self.noted, [text])
+            harvest.add(trees.unit_case(tree, "p/a.c", "", {"p/a.c": b"int a;\n"}))
+
+    def function(self, text, pointer):
+        ask(self, text)
+        return plain_function(self, text, pointer)
+
+    def held(self, text, deep):
+        ask(self, text)
+        return plain_held(self, text, deep)
+    scan.Files.__init__, scan.unit_facts, scan.check_declared = init, unit, declared
+    scan.Types.__init__, scan.Types.function, scan.Types.function_types = types, function, held
+
+
 def watch(harvest):
     """Note the runs and texts of the tests as they make them."""
     from rigor_lib import cscan
@@ -175,6 +241,7 @@ def main(argv):
     os.chdir(os.path.join(gate, "gate"))
     Result.harvest = harvest = Harvest(gate)
     watch(harvest)
+    watch_structure(harvest)
     suite = unittest.defaultTestLoader.loadTestsFromNames(["tests." + name for name in options.modules or MODULES])
     unittest.TextTestRunner(verbosity=0, resultclass=Result).run(suite)
     with concurrent.futures.ProcessPoolExecutor(6) as pool:

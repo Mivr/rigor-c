@@ -9,6 +9,7 @@ for test_binary in "$out"/*_test; do
   "$test_binary" "$here/tests"
 done
 python3 -I "$here/tests/differential.py" run --rigor "$out/rigor"
+python3 -I "$here/tests/tool_cases.py" run --bin "$out"
 if [ -e "$here/oracle/run.py" ]; then
   python3 -I "$here/oracle/run.py" --rigor "$out/rigor" --report "$out/oracle-report.txt"
 fi

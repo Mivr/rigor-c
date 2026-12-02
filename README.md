@@ -27,11 +27,20 @@ file (a stale one is removed): judge it with the Python gate.
   (`tests/differential_perf.py`), and internal errors
   from the Python gate (`tests/cases/`), and replays them against rigor-c: exit code, stdout, the internal-error line
   and the result file must match (`buck2 build //tests:differential`).
+- Generators and mutation tools (`generate/`, `mutate/`): programs that the gate's Buck2 rules run as build actions, each
+  with the arguments, output bytes, exit code and messages of its Python original. `bin2c` and `enum2c` are done.
+  `tests/tool_cases/` holds cases recorded from the Python programs: every call the gate's own unit tests make
+  (`tests/tool_harvest.py`) and the odd command lines and inputs of `tests/tool_written.py`. `tests/tool_cases.py`
+  records and replays them (`buck2 build //tests:bin2c_cases //tests:enum2c_cases`), `tests/tool_fuzz.py` compares the two
+  programs on random inputs.
 - Style: `python3 -I tools/style_check.py` (no comments, no macros, functions of at most 20 lines, ...).
 - Oracle: `oracle/judges` are the golden judge cases of c-rigor-gate at `oracle/GATE_COMMIT` (refresh with
   `oracle/refresh.sh GATE_CHECKOUT [COMMIT]`). `python3 -I oracle/run.py --rigor BIN --report FILE` (or `buck2 build
   //oracle:report`) runs every case: implemented gates must match byte for byte and by exit code, the rest must
   refuse, and every gate listed in `oracle/IMPLEMENTED` must be judged. The report lists implemented and pending gates.
+- Known divergences of the generators and mutation tools:
+  - `--help` prints the usage lines only. The usage is the one of an 80-column terminal, whatever `COLUMNS` says.
+  - After an uncaught Python exception, stderr is the last line of the traceback, without the stack.
 - Known divergences from the Python gate (3.12.14):
   - TOML dates and times, and hex, octal or binary integers beyond 64 bits, are refused with `NotImplementedError`.
   - TOML nesting: the reader counts tomllib's Python frames from the depth each file is parsed at (`TASK.toml` and the

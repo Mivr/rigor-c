@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""The C style bar of rigor-c, checked roughly over src/ and tests/ (no C parser: a tokenizer and brace counting).
+"""The C style bar of rigor-c, checked roughly over src/, generate/, mutate/ and tests/
+(no C parser: a tokenizer and brace counting).
 
     python3 -I tools/style_check.py [FILE ...]
 
@@ -18,6 +19,7 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DIRECTORIES = ("src", "generate", "mutate", "tests")
 LIMITS = {"lines": 20, "statements": 20, "parameters": 4, "nesting": 3, "complexity": 10}
 KEYWORDS = {"if", "do"}
 TOKEN = re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|//|/\*|[A-Za-z_]\w*|\d[\w.]*|&&|\|\||\S')
@@ -131,7 +133,7 @@ def measure(path, start, header, body):
 
 
 def main(argv):
-    paths = argv or sorted(glob.glob(os.path.join(ROOT, "src", "*.[ch]")) + glob.glob(os.path.join(ROOT, "tests", "*.[ch]")))
+    paths = argv or sorted(path for name in DIRECTORIES for path in glob.glob(os.path.join(ROOT, name, "*.[ch]")))
     problems = []
     for path in paths:
         with open(path, encoding="utf-8") as handle:

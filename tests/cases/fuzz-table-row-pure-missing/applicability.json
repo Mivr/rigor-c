@@ -1,0 +1,1 @@
+{"schema": "applicability/1", "modules": {"//p:parse": {"declared": [], "facts": [], "kind": "c_library", "profiles": ["ui"], "techniques": []}}}

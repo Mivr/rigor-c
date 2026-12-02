@@ -25,8 +25,9 @@ file (a stale one is removed): judge it with the Python gate.
   (`tests/differential_buckfiles.py`), every rule of `structure`, its plans, policies and the lexed headers of
   header-only modules (`tests/differential_structure.py`), perf records, plans, policies and bundles
   (`tests/differential_perf.py`), the layouts, scopes, witness bundles and results of `witness-tests`
-  (`tests/differential_witness.py`), and internal errors from the Python gate (`tests/cases/`), and replays them against
-  rigor-c: exit code, stdout, the internal-error line and the result file must match (`buck2 build
+  (`tests/differential_witness.py`), the plans, policies, applicability tables, results directories, crash frames and
+  regressions of `fuzz` (`tests/differential_fuzz.py`), and internal errors from the Python gate (`tests/cases/`), and
+  replays them against rigor-c: exit code, stdout, the internal-error line and the result file must match (`buck2 build
   //tests:differential`).
 - Generators and mutation tools (`generate/`, `mutate/`): programs that the gate's Buck2 rules run as build actions, each
   with the arguments, output bytes, exit code and messages of its Python original. `bin2c`, `enum2c`, `sim_merge` and `po2c` are done.

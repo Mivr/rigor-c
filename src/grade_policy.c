@@ -2,40 +2,50 @@
 
 #include "buffer.h"
 #include "file_io.h"
-#include "toml_read.h"
 
-static bool path_problem(struct judge_context *context, const char *before, const char *path, struct text after)
+#include <string.h>
+
+static bool problem(struct judge_context *context, const char *first, const char *second, struct text third)
 {
     struct buffer message;
     buffer_start(&message, context->arena);
-    buffer_add_string(&message, before);
-    buffer_add_string(&message, path);
-    buffer_add_text(&message, after);
+    buffer_add_string(&message, first);
+    buffer_add_string(&message, second);
+    buffer_add_text(&message, third);
     return judge_internal_error(context, buffer_text(&message));
+}
+
+static bool caught(const struct toml_wrap *wrap, const struct failure *inner)
+{
+    if (!wrap->decode_errors_only) {
+        return failure_is_value_error(inner);
+    }
+    return strcmp(inner->kind, "TOMLDecodeError") == 0 || strcmp(inner->kind, "UnicodeDecodeError") == 0;
+}
+
+bool grade_policy_toml(struct judge_context *context, const struct toml_wrap *wrap, struct toml_input input,
+                       struct json_value **document)
+{
+    struct failure inner;
+    failure_clear(&inner);
+    if (toml_parse_deeper(context->arena, input, document, &inner)) {
+        return true;
+    }
+    if (!caught(wrap, &inner)) {
+        return failure_raise(context->failure, inner.kind, inner.message);
+    }
+    return problem(context, wrap->name, wrap->what, inner.message);
 }
 
 bool grade_policy_load(struct judge_context *context, struct grade_policy_source source, struct json_value **document)
 {
     struct toml_input input = {{"", 0}, source.extra_frames};
-    struct failure inner;
-    failure_clear(&inner);
+    struct toml_wrap wrap = {source.path, " is not valid TOML: ", false};
     if (!file_is_regular(source.path)) {
-        return path_problem(context, "missing ", source.path, text_of(""));
+        return problem(context, "missing ", source.path, text_of(""));
     }
-    if (!file_read(context->arena, source.path, &input.bytes, context->failure)) {
-        return false;
-    }
-    if (toml_parse_deeper(context->arena, input, document, &inner)) {
-        return true;
-    }
-    if (!failure_is_value_error(&inner)) {
-        return failure_raise(context->failure, inner.kind, inner.message);
-    }
-    struct buffer why;
-    buffer_start(&why, context->arena);
-    buffer_add_string(&why, " is not valid TOML: ");
-    buffer_add_text(&why, inner.message);
-    return path_problem(context, "", source.path, buffer_text(&why));
+    return file_read(context->arena, source.path, &input.bytes, context->failure) &&
+           grade_policy_toml(context, &wrap, input, document);
 }
 
 bool grade_policy_module_tables(struct judge_context *context, const struct json_value *document, const struct json_value **tables)

@@ -1,0 +1,6 @@
+{
+ "exit": 0,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"rule\":\"no-fuzz-targets\",\"severity\":\"info\"}],\"gate\":\"fuzz\",\"metadata\":{\"targets\":{}},\"status\":\"PASS\"}\n",
+ "stdout": "fuzz PASS (1 findings)\n"
+}

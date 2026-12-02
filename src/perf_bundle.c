@@ -1,6 +1,7 @@
 #include "perf_bundle.h"
 
 #include "buffer.h"
+#include "grade_policy.h"
 #include "pycheck.h"
 #include "pyint.h"
 #include "pyrepr.h"
@@ -44,20 +45,8 @@ bool bundle_label_pattern(struct arena *arena, struct regex *label)
 
 bool bundle_parse_toml(struct judge_context *context, const char *name, struct toml_input input, struct json_value **document)
 {
-    struct failure inner;
-    failure_clear(&inner);
-    if (toml_parse_deeper(context->arena, input, document, &inner)) {
-        return true;
-    }
-    if (strcmp(inner.kind, "TOMLDecodeError") != 0 && strcmp(inner.kind, "UnicodeDecodeError") != 0) {
-        return failure_raise(context->failure, inner.kind, inner.message);
-    }
-    struct buffer message;
-    buffer_start(&message, context->arena);
-    buffer_add_string(&message, name);
-    buffer_add_string(&message, " is not valid UTF-8 TOML: ");
-    buffer_add_text(&message, inner.message);
-    return judge_internal_error(context, buffer_text(&message));
+    struct toml_wrap wrap = {name, " is not valid UTF-8 TOML: ", true};
+    return grade_policy_toml(context, &wrap, input, document);
 }
 
 static bool string_value(const struct target_where *where, const struct json_value *value, const char *what, struct text *text)

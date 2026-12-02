@@ -58,6 +58,14 @@ static long long small_integer(const struct json_value *value)
     return value->kind == JSON_INTEGER ? value->integer : value->kind == JSON_TRUE ? 1 : 0;
 }
 
+static bool fits_in_place(const struct json_value *left, const struct json_value *right)
+{
+    if (left->kind != JSON_INTEGER || right->kind != JSON_INTEGER || left->digits.length > 0 || right->digits.length > 0) {
+        return false;
+    }
+    return right->integer >= 0 ? left->integer <= LLONG_MAX - right->integer : left->integer >= LLONG_MIN - right->integer;
+}
+
 static struct json_value *add_integers(struct arena *arena, const struct json_value *left, const struct json_value *right)
 {
     long long first = small_integer(left);
@@ -118,6 +126,10 @@ bool pynumber_sum_add(struct pyaccess access, struct pynumber_sum *sum, const st
     }
     if (sum->compensates && pynumber_is_number(item) && item->digits.length == 0) {
         sum->total->real += (double)small_integer(item);
+        return true;
+    }
+    if (fits_in_place(sum->total, item)) {
+        sum->total->integer += item->integer;
         return true;
     }
     sum->total = pynumber_sum_finish(access.arena, sum);

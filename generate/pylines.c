@@ -4,6 +4,8 @@
 #include "file_io.h"
 #include "utf8.h"
 
+#include <string.h>
+
 static bool is_line_end(unsigned long code_point)
 {
     return (code_point >= '\n' && code_point <= '\r') || (code_point >= 0x1C && code_point <= 0x1E) || code_point == 0x85 ||
@@ -86,6 +88,6 @@ bool pylines_read_text(struct arena *arena, const char *path, struct text *conte
     if (!file_read(arena, path, &raw, failure) || !utf8_require_valid(arena, raw, failure)) {
         return false;
     }
-    *contents = with_plain_newlines(arena, raw);
+    *contents = raw.length > 0 && memchr(raw.bytes, '\r', raw.length) != NULL ? with_plain_newlines(arena, raw) : raw;
     return true;
 }

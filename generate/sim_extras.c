@@ -105,9 +105,26 @@ static bool merge_table(struct pyaccess access, const struct sim_stats *stats, c
 }
 
 struct unique_items {
-    struct json_value *seen;
+    struct json_value *strings;
+    struct json_value *others;
     struct json_value *items;
 };
+
+static void add_unique_item(struct arena *arena, struct unique_items *unique, struct json_value *item)
+{
+    bool is_string = item->kind == JSON_STRING;
+    struct json_value *seen = is_string ? unique->strings : unique->others;
+    struct buffer spelled;
+    buffer_start(&spelled, arena);
+    if (!is_string) {
+        json_write_canonical(&spelled, item, NULL);
+    }
+    struct text key = is_string ? item->string : buffer_text(&spelled);
+    if (json_get(seen, key) == NULL) {
+        json_put(arena, seen, key, item);
+        json_append(arena, unique->items, item);
+    }
+}
 
 static bool add_unique(struct pyaccess access, struct unique_items *unique, const struct json_value *iterable)
 {
@@ -116,20 +133,15 @@ static bool add_unique(struct pyaccess access, struct unique_items *unique, cons
         return false;
     }
     for (size_t i = 0; i < items->count; i++) {
-        struct buffer key;
-        buffer_start(&key, access.arena);
-        json_write_canonical(&key, items->items[i], NULL);
-        if (json_get(unique->seen, buffer_text(&key)) == NULL) {
-            json_put(access.arena, unique->seen, buffer_text(&key), items->items[i]);
-            json_append(access.arena, unique->items, items->items[i]);
-        }
+        add_unique_item(access.arena, unique, items->items[i]);
     }
     return true;
 }
 
 static bool union_of(struct pyaccess access, const struct json_value *tables, struct json_value **items)
 {
-    struct unique_items unique = {json_new(access.arena, JSON_OBJECT), json_new(access.arena, JSON_ARRAY)};
+    struct arena *arena = access.arena;
+    struct unique_items unique = {json_new(arena, JSON_OBJECT), json_new(arena, JSON_OBJECT), json_new(arena, JSON_ARRAY)};
     for (size_t i = 0; i < tables->count; i++) {
         if (!add_unique(access, &unique, tables->items[i])) {
             return false;

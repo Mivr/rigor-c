@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"caller\":\"on_ev\",\"caller_file\":\"core/core.c\",\"file\":\"core/core.c\",\"function\":\"on_ev\",\"line\":3,\"module\":\"//app:main\",\"path\":[\"on_ev\"],\"rule\":\"indirect-cycle-possible\",\"severity\":\"error\",\"sites\":[\"core/core.c:5 callback:lv_refresh (library gate//third_party/lvgl:lvgl)\"]}],\"gate\":\"structure\",\"metadata\":{\"address_taken\":[],\"calls\":0,\"functions\":3,\"indirect_sites\":{},\"library_callbacks\":{\"gate//third_party/lvgl:lvgl\":[\"on_ev\"]},\"limits\":{\"cyclomatic\":10,\"file_lines\":500,\"function_lines\":20,\"line_length\":160,\"nesting\":3,\"params\":4,\"statements\":20},\"modules\":{\"//app:main\":{\"functions\":2},\"//core:core\":{\"functions\":1}},\"typing\":{\"converted\":[],\"enabled\":false,\"untyped\":null}},\"status\":\"FAIL\"}\n",
+ "stdout": "structure FAIL (1 findings)\n"
+}

@@ -98,18 +98,12 @@ static void conversion(struct py_parser *parser)
     }
 }
 
-static struct py_node *field_value(struct py_parser *parser)
-{
-    struct py_node *value = py_yield_expression(parser);
-    return value != NULL || py_stopped(parser) ? value : py_star_expressions(parser);
-}
-
 static struct py_node *replacement_field(struct py_parser *parser)
 {
     size_t mark = parser->position;
     size_t line = py_line(parser);
     struct py_node *value = NULL;
-    if (!py_take_op(parser, "{") || (value = py_weighted(parser, field_value, 10)) == NULL) {
+    if (!py_take_op(parser, "{") || (value = py_weighted(parser, py_annotated_rhs, 10)) == NULL) {
         return py_fail(parser, mark);
     }
     struct py_node *node = py_add(parser, py_new(parser, PY_FORMATTED_VALUE, line), value);

@@ -42,16 +42,10 @@ static const char *const feature_test_macros[] = {
 static const struct keyword_entry shape_facts[] = {{"#macro-shape ", "macro-shape"}, {"#undef-product ", "undef-product-macro"}};
 static const char *const exempt_kinds[] = {"c_test", "c_fuzz"};
 
-static bool starts_with(struct text name, const char *prefix)
-{
-    size_t length = strlen(prefix);
-    return name.length >= length && memcmp(name.bytes, prefix, length) == 0;
-}
-
 static bool starts_with_any(struct text name, const char *const *prefixes, size_t count)
 {
     for (size_t i = 0; i < count; i++) {
-        if (starts_with(name, prefixes[i])) {
+        if (text_starts_with(name, text_of(prefixes[i]))) {
             return true;
         }
     }
@@ -86,12 +80,12 @@ bool semantic_kind_exempt(struct text kind)
 
 bool semantic_is_shape_fact(struct text name)
 {
-    return starts_with(name, shape_facts[0].name) || starts_with(name, shape_facts[1].name);
+    return text_starts_with(name, text_of(shape_facts[0].name)) || text_starts_with(name, text_of(shape_facts[1].name));
 }
 
 struct text semantic_normalise_attribute(struct text name)
 {
-    bool wrapped = name.length > 4 && starts_with(name, "__") && memcmp(name.bytes + name.length - 2, "__", 2) == 0;
+    bool wrapped = name.length > 4 && text_starts_with(name, text_of("__")) && memcmp(name.bytes + name.length - 2, "__", 2) == 0;
     struct text inner = {name.bytes + 2, name.length - 4};
     return wrapped ? inner : name;
 }
@@ -145,7 +139,7 @@ static const char *builtin_rule(const struct semantic_subject *subject)
 {
     struct text name = subject->name;
     bool decided = false;
-    if (listed(name, banned_builtins, 3) || starts_with(name, "__builtin_alloca")) {
+    if (listed(name, banned_builtins, 3) || text_starts_with(name, text_of("__builtin_alloca"))) {
         return "banned-builtin";
     }
     const char *rule = policy_builtin_rule(subject, &decided);
@@ -171,7 +165,7 @@ static const char *fixed_rule(struct text name)
         return "reserved-identifier";
     }
     for (size_t i = 0; i < 2 && rule == NULL; i++) {
-        rule = starts_with(name, shape_facts[i].name) ? shape_facts[i].extension : NULL;
+        rule = text_starts_with(name, text_of(shape_facts[i].name)) ? shape_facts[i].extension : NULL;
     }
     return rule;
 }
@@ -183,10 +177,10 @@ static const char *named_rule(struct text name, bool *decided)
     if (rule != NULL) {
         return rule;
     }
-    if (starts_with(name, "#define ") || starts_with(name, "#undef ")) {
+    if (text_starts_with(name, text_of("#define ")) || text_starts_with(name, text_of("#undef "))) {
         return macro_allowed(name) ? NULL : "reserved-macro";
     }
-    *decided = starts_with(name, "#include ");
+    *decided = text_starts_with(name, text_of("#include "));
     return *decided ? "block-scope-include" : NULL;
 }
 

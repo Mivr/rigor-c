@@ -122,6 +122,7 @@ struct structure {
     size_t src_count;
     struct structure_unit *units;
     size_t unit_count;
+    size_t position;
 };
 
 struct structure_set {
@@ -133,9 +134,7 @@ bool structure_load_directory(struct arena *arena, const char *directory, struct
 const struct structure *structure_find(const struct structure_set *set, struct text label);
 bool structure_is_exempt(const struct structure *structure);
 
-bool structure_fail_with(const struct facts_reader *reader, const char *what, const char *why);
 bool structure_text(const struct facts_reader *reader, const struct json_value *value, const char *what, struct text *text);
-bool structure_natural(const struct facts_reader *reader, struct json_value *value, const char *what, struct json_value **number);
 bool structure_boolean(const struct facts_reader *reader, const struct json_value *value, const char *what, bool *truth);
 bool structure_list(const struct facts_reader *reader, const struct json_value *value, const char *what);
 bool structure_exact(const struct facts_reader *reader, const struct json_value *object, struct name_list keys, const char *what);

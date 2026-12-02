@@ -47,6 +47,7 @@ bool json_is_string(const struct json_value *value, const char *literal);
 bool json_number_equals(const struct json_value *value, long long number);
 bool json_is_truthy(const struct json_value *value);
 bool json_is_integer(const struct json_value *value);
+bool json_is_string_list(const struct json_value *value);
 const char *json_type_name(const struct json_value *value);
 
 #endif

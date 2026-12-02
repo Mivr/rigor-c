@@ -2,7 +2,6 @@
 
 #include "buffer.h"
 #include "pyrepr.h"
-#include "utf8.h"
 
 static const char unescaped_backslash[] = "Unescaped '\\' in a string";
 
@@ -31,8 +30,7 @@ static bool read_hex_character(struct toml_reader *reader, size_t digit_count, s
     if ((code_point >= 0xD800 && code_point <= 0xDFFF) || code_point > 0x10FFFF) {
         return toml_error_literal(reader, reader->offset, "Escaped character is not a Unicode scalar value");
     }
-    char encoded[4];
-    buffer_add(out, encoded, utf8_encode(code_point, encoded));
+    buffer_add_code_point(out, code_point);
     return true;
 }
 

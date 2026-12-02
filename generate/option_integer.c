@@ -1,6 +1,7 @@
 #include "option_integer.h"
 
 #include "buffer.h"
+#include "c_names.h"
 #include "json_read_number.h"
 #include "unicode_normal.h"
 #include "utf8.h"
@@ -8,11 +9,6 @@
 static bool is_space(char byte)
 {
     return byte == ' ' || (byte >= '\t' && byte <= '\r');
-}
-
-static bool is_digit(char byte)
-{
-    return byte >= '0' && byte <= '9';
 }
 
 size_t option_digits_length(const char *value)
@@ -67,10 +63,10 @@ static bool add_digits(struct buffer *out, struct text digits)
     bool after_digit = false;
     for (size_t i = 0; i < digits.length; i++) {
         char byte = digits.bytes[i];
-        if (!is_digit(byte) && !(byte == '_' && after_digit)) {
+        if (!c_name_is_digit(byte) && !(byte == '_' && after_digit)) {
             return false;
         }
-        after_digit = is_digit(byte);
+        after_digit = c_name_is_digit(byte);
         if (after_digit) {
             buffer_add_byte(out, byte);
         }

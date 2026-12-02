@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: policy: module //core:core perf walk: src 'a:b.c' must be a plain relative path ending in .c",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"perf\",\"metadata\":{\"error\":\"InternalError: policy: module //core:core perf walk: src 'a:b.c' must be a plain relative path ending in .c\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

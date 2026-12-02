@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: @CASE@/results/t0.verdict is not UTF-8: 'utf-8' codec can't decode byte 0xc3 in position 0: invalid continuation byte",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"fuzz\",\"metadata\":{\"error\":\"InternalError: @CASE@/results/t0.verdict is not UTF-8: 'utf-8' codec can't decode byte 0xc3 in position 0: invalid continuation byte\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

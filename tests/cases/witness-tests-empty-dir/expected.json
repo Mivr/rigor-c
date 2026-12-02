@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"file\":\"000-t.jsonl\",\"mode\":\"release\",\"rule\":\"missing-summary\",\"severity\":\"error\"},{\"id\":\"core/add\",\"mode\":\"release\",\"rule\":\"missing-test\",\"severity\":\"error\"},{\"id\":\"util/sum\",\"mode\":\"release\",\"rule\":\"missing-test\",\"severity\":\"error\"},{\"judged\":[\"//core:core\"],\"modules\":[\"//core:core\"],\"role\":\"implementer\",\"rule\":\"witness-scope\",\"severity\":\"info\"},{\"rule\":\"witness-manifest\",\"severity\":\"info\",\"sha256\":\"abababababababababababababababababababababababababababababababab\"}],\"gate\":\"witness-tests\",\"metadata\":{\"build\":{\"release\":{\"exit_code\":0},\"san\":{\"exit_code\":0},\"targets\":[\"root//core:core_test_results\",\"root//util:util_test_results\"]},\"equals_head\":false,\"judged\":[\"//core:core\"],\"manifest_sha256\":\"abababababababababababababababababababababababababababababababab\",\"role\":\"implementer\",\"scope\":[\"//core:core\"]},\"status\":\"FAIL\"}\n",
+ "stdout": "witness-tests FAIL (5 findings)\n"
+}

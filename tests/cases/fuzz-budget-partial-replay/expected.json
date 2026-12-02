@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: fuzz: //p:fz: a budget-phase stop with a partial replay",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"fuzz\",\"metadata\":{\"error\":\"InternalError: fuzz: //p:fz: a budget-phase stop with a partial replay\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

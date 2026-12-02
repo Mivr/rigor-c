@@ -1,0 +1,1 @@
+{"deps": ["//p:parse", "//q:lib"], "kind": "c_fuzz", "label": "//p:fz", "schema": 1, "system_libs": [], "units": [{"attributes": [], "data": [], "defined": [], "guards": [], "identifiers": [], "line_directives": [], "mutable": [], "name": "fz.c.o", "pragmas": [], "system_includes": [], "undefined": ["parse_run"], "weak": []}]}

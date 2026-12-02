@@ -3,6 +3,7 @@
 import os
 
 import command_checks as checks
+import command_judged
 import differential_oracle
 import differential_perf
 import differential_witness
@@ -136,5 +137,5 @@ CASES = {
     "bundle-destination": changed(in_the_way),
     "bundle-large": changed(lambda world, inside: world.write(inside + "large", "x" * 3000001), hidden=["copy-" + kind for kind in KINDS]),
     "bundle-executable": changed(lambda world, inside: os.chmod(world.write(inside + "run", "x"), 0o755)),
-    **of_the_judges(),
+    **command_judged.kept("bundles", of_the_judges()),
 }

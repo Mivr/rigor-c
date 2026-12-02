@@ -6,6 +6,7 @@ import os
 
 import command_baselines as baselines
 import command_gitfacts as gitfacts
+import command_judged
 import differential_decoupling as judge
 
 PRODUCT = 'name = "p"\n[layout]\ninclude = ["**"]\nexclude = ["skipped/**"]\n'
@@ -220,5 +221,5 @@ CASES = {
     "answers-frozen-short-blob": answered({"ls-tree c": listed(sorted(FILES.items())).replace("5" * 40, "55"), "cat-file 56": "55 blob 1\nx\n" + batch("6")}),
     "answers-frozen-other-bytes": answered({"ls-tree c": listed(sorted({**FILES, "lib/a.h": "2"}.items())), "cat-file 26": batch("26", {**BLOBS, "2" * 40: "other\n"})}),
     "answers-frozen-odd-tree": answered({"ls-tree c": "odd\0"}),
-    **of_the_judge(),
+    **command_judged.kept("frozen", of_the_judge()),
 }

@@ -19,7 +19,7 @@ for group, found in (("checks", checks.of_the_judges()), ("mutants", mutants.of_
     for name, made in found.items():
         good, every = CASES.setdefault(made.case["gate"] if group == "checks" else group, ([], []))
         every.append(made)
-        if recorded[name]["runs"][0]["exit"] != 2:
+        if name in recorded and recorded[name]["runs"][0]["exit"] != 2:
             good.append(made)
 LABELS = ("//core:core", "//app:app", "//lib:lib", "gate//ctest:ctest", "gate//third_party/lvgl:lvgl", "//core:core_test", "core/a.c", "a.c", "c_binary", "c_test", "c_library",
           "read", "malloc", "pure", "adapter", "L2", "L3")

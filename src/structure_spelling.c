@@ -109,34 +109,52 @@ static size_t atomic_close(struct text spelled, size_t end)
 
 static bool next_atomic(struct text spelled, size_t *start, size_t *open)
 {
-    for (size_t offset = 0; offset < spelled.length; offset++) {
-        size_t found = atomic_open(spelled, offset);
-        if (found != 0) {
-            *start = offset;
-            *open = found;
+    while (*start < spelled.length) {
+        *open = atomic_open(spelled, *start);
+        if (*open != 0) {
             return true;
         }
+        *start += 1;
     }
     return false;
+}
+
+static size_t drop_parentheses(char *bytes, struct text spelled, size_t start, size_t open)
+{
+    size_t end = atomic_close(spelled, open);
+    if (end == 0) {
+        return 0;
+    }
+    size_t inside = end - 1 - open;
+    bytes[start] = ' ';
+    memmove(bytes + start + 1, bytes + open, inside);
+    bytes[start + 1 + inside] = ' ';
+    memmove(bytes + start + 2 + inside, bytes + end, spelled.length - end);
+    return start + 2 + inside + spelled.length - end;
+}
+
+static size_t keyword_before(const char *bytes, size_t start)
+{
+    size_t offset = start;
+    while (offset > 0 && bytes[offset] != '_') {
+        offset--;
+    }
+    return bytes[offset] == '_' ? offset : start;
 }
 
 struct text spelling_without_atomic(struct arena *arena, struct text spelled)
 {
     size_t start = 0;
     size_t open = 0;
+    char *bytes = NULL;
     while (next_atomic(spelled, &start, &open)) {
-        size_t end = atomic_close(spelled, open);
-        if (end == 0) {
-            return spelled;
+        bytes = bytes == NULL ? arena_copy(arena, spelled.bytes, spelled.length) : bytes;
+        size_t length = drop_parentheses(bytes, spelled, start, open);
+        if (length == 0) {
+            break;
         }
-        struct buffer out;
-        buffer_start(&out, arena);
-        buffer_add(&out, spelled.bytes, start);
-        buffer_add_byte(&out, ' ');
-        buffer_add(&out, spelled.bytes + open, end - 1 - open);
-        buffer_add_byte(&out, ' ');
-        buffer_add(&out, spelled.bytes + end, spelled.length - end);
-        spelled = buffer_text(&out);
+        spelled = (struct text){bytes, length};
+        start = keyword_before(bytes, start);
     }
     return spelled;
 }

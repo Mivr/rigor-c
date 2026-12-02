@@ -88,41 +88,27 @@ static bool load_inputs(struct judge_context *context, struct witness_inputs *in
            load_bundled(context, inputs);
 }
 
-static struct json_value *labels_json(struct arena *arena, const struct text_set *labels)
-{
-    struct json_value *list = json_new(arena, JSON_ARRAY);
-    for (size_t i = 0; i < labels->count; i++) {
-        json_append(arena, list, json_string(arena, labels->items[i]));
-    }
-    return list;
-}
-
-static void put_text(struct arena *arena, struct json_value *object, const char *key, struct text value)
-{
-    json_put_literal(arena, object, key, json_string(arena, value));
-}
-
 static void scope_report(struct judge_context *context, const struct witness_inputs *inputs, const struct text_set *scope,
                          const struct text_set *judged)
 {
     struct arena *arena = context->arena;
     struct json_value *finding = judge_finding(context, "witness-scope", SEVERITY_INFO);
-    put_text(arena, finding, "role", inputs->role);
-    json_put_literal(arena, finding, "modules", labels_json(arena, scope));
-    json_put_literal(arena, finding, "judged", labels_json(arena, judged));
+    json_put_text(arena, finding, "role", inputs->role);
+    json_put_literal(arena, finding, "modules", text_set_json(arena, scope));
+    json_put_literal(arena, finding, "judged", text_set_json(arena, judged));
     if (text_is(inputs->role, "test-author") && scope->count == 0) {
         finding = judge_finding(context, "no-new-tests", SEVERITY_ERROR);
-        put_text(arena, finding, "role", inputs->role);
+        json_put_text(arena, finding, "role", inputs->role);
         json_put_literal(arena, finding, "modules", json_new(arena, JSON_ARRAY));
     }
     for (size_t i = 0; i < scope->count; i++) {
         if (!text_set_has(&inputs->bundled, scope->items[i])) {
-            put_text(arena, judge_finding(context, "witness-missing", SEVERITY_ERROR), "module", scope->items[i]);
+            json_put_text(arena, judge_finding(context, "witness-missing", SEVERITY_ERROR), "module", scope->items[i]);
         }
     }
-    put_text(arena, context->result->metadata, "role", inputs->role);
-    json_put_literal(arena, context->result->metadata, "scope", labels_json(arena, scope));
-    json_put_literal(arena, context->result->metadata, "judged", labels_json(arena, judged));
+    json_put_text(arena, context->result->metadata, "role", inputs->role);
+    json_put_literal(arena, context->result->metadata, "scope", text_set_json(arena, scope));
+    json_put_literal(arena, context->result->metadata, "judged", text_set_json(arena, judged));
 }
 
 static bool scope_findings(struct judge_context *context, const struct witness_inputs *inputs, struct text_set *judged)

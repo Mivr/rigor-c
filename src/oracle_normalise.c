@@ -80,6 +80,6 @@ bool oracle_normalise(const struct oracle_table *table, struct pyaccess access, 
     if (table->round_count == 0 && table->dropped.count == 0) {
         return true;
     }
-    return json_parse_lenient(access.arena, text, &document, access.failure) && walk_value(&walk, document, 1) &&
+    return json_parse_loose(access.arena, text, &document, access.failure) && walk_value(&walk, document, 1) &&
            json_compact_bytes(access.arena, document, normalised, access.failure);
 }

@@ -3,7 +3,7 @@
 #include "buffer.h"
 #include "json_compact.h"
 #include "json_read.h"
-#include "pydigits.h"
+#include "pynumeral.h"
 #include "pyint.h"
 #include "pyrepr.h"
 #include "pyvalue.h"
@@ -66,23 +66,18 @@ static bool next_line(struct trace_reader *reader)
     return true;
 }
 
-static bool starts_with(const char *bytes, size_t length, const char *prefix)
-{
-    size_t size = strlen(prefix);
-    return length >= size && memcmp(bytes, prefix, size) == 0;
-}
-
 static bool effect_follows(const struct trace_reader *reader)
 {
     struct text data = reader->source->data;
-    return starts_with(data.bytes + reader->offset, data.length - reader->offset, "{\"k\":\"fx\"");
+    struct text rest = {data.bytes + reader->offset, data.length - reader->offset};
+    return text_starts_with(rest, text_of("{\"k\":\"fx\""));
 }
 
 static bool parse_json(struct trace_reader *reader, const char *part, struct text text, struct json_value **value)
 {
     struct failure inner;
     failure_clear(&inner);
-    if (json_parse_lenient(&reader->scratch, text, value, &inner)) {
+    if (json_parse_loose(&reader->scratch, text, value, &inner)) {
         return true;
     }
     return fail_line(reader, part, oracle_join(reader->context->arena, "not valid JSON: ", inner.message, ""));
@@ -237,14 +232,14 @@ static bool split_view(struct text line, struct text *time, struct text *state)
     static const char middle[] = ",\"s\":{";
     size_t start = sizeof head - 1;
     size_t end = start;
-    if (!starts_with(line.bytes, line.length, head)) {
+    if (!text_starts_with(line, text_of(head))) {
         return false;
     }
     while (end < line.length && line.bytes[end] >= '0' && line.bytes[end] <= '9') {
         end++;
     }
     size_t body = end + sizeof middle - 2;
-    if (end == start || !starts_with(line.bytes + end, line.length - end, middle) || line.length < body + 3 ||
+    if (end == start || !text_starts_with((struct text){line.bytes + end, line.length - end}, text_of(middle)) || line.length < body + 3 ||
         memcmp(line.bytes + line.length - 2, "}}", 2) != 0) {
         return false;
     }
@@ -265,7 +260,7 @@ static bool read_view(struct trace_reader *reader, struct text *state)
         return true;
     }
     bool shaped = split_view(reader->line, &given, state);
-    if (shaped && !pydigits_integer(judge_access(reader->context), given, &number)) {
+    if (shaped && !pynumeral_integer(judge_access(reader->context), given, &number)) {
         return false;
     }
     if (!shaped || !text_equal(given, time)) {

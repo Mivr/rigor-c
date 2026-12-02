@@ -30,6 +30,14 @@ static bool lists_less(struct pyaccess access, const struct json_value *left, co
 {
     size_t shared = left->count < right->count ? left->count : right->count;
     for (size_t i = 0; i < shared; i++) {
+        if (left->items[i]->kind == JSON_INTEGER && right->items[i]->kind == JSON_INTEGER) {
+            int order = json_integer_compare(left->items[i], right->items[i]);
+            if (order != 0) {
+                *less = order < 0;
+                return true;
+            }
+            continue;
+        }
         if (!pyvalue_equal(left->items[i], right->items[i])) {
             return pyvalue_less(access, left->items[i], right->items[i], less);
         }

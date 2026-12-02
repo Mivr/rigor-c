@@ -150,11 +150,11 @@ static void collect_lines(struct added_scan *scan)
     index_numbers(scan);
 }
 
-static int compare_number(const void *key, const void *item)
+static int compare_to_successor(const void *key, const void *item)
 {
-    long long wanted = *(const long long *)key;
+    long long below = *(const long long *)key;
     long long number = ((const struct added_line *)item)->number->integer;
-    return wanted < number ? -1 : wanted > number;
+    return number >= below ? -1 : number + 1 < below;
 }
 
 static bool load_head(struct added_scan *scan)
@@ -178,10 +178,10 @@ static bool load_head(struct added_scan *scan)
     return true;
 }
 
-static bool line_above(struct added_scan *scan, long long number, struct text *above)
+static bool line_above(struct added_scan *scan, long long below, struct text *above)
 {
     const struct added_line *found =
-        scan->numbered == 0 ? NULL : bsearch(&number, scan->by_number, scan->numbered, sizeof *scan->by_number, compare_number);
+        scan->numbered == 0 ? NULL : bsearch(&below, scan->by_number, scan->numbered, sizeof *scan->by_number, compare_to_successor);
     if (found != NULL) {
         *above = found->line;
         return true;
@@ -189,8 +189,8 @@ static bool line_above(struct added_scan *scan, long long number, struct text *a
     if (!scan->head_loaded && !load_head(scan)) {
         return false;
     }
-    bool inside = number >= 1 && (unsigned long long)number <= scan->head_count;
-    *above = inside ? patterns_latin1(scan->state->context->arena, scan->head[number - 1]) : text_of("");
+    bool inside = below >= 2 && (unsigned long long)below - 1 <= scan->head_count;
+    *above = inside ? patterns_latin1(scan->state->context->arena, scan->head[below - 2]) : text_of("");
     return true;
 }
 
@@ -211,7 +211,7 @@ static bool scan_line(struct added_scan *scan, const struct added_line *added)
     struct pattern_line line = {scan->path, added->line, text_of("")};
     patterns_matching(state->context->arena, &state->patterns, &line, state->hits);
     if (any_secret(state)) {
-        if (!line_above(scan, number - 1, &line.above)) {
+        if (!line_above(scan, number, &line.above)) {
             return false;
         }
         patterns_matching(state->context->arena, &state->patterns, &line, state->hits);

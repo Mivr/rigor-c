@@ -88,7 +88,6 @@ struct oracle_source {
     bool allow_unsettled;
 };
 
-
 struct oracle_difference {
     size_t line;
     size_t byte;

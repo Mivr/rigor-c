@@ -2,24 +2,6 @@
 
 static struct py_node *target_with_star_atom(struct py_parser *parser);
 
-static bool target_sequence(struct py_parser *parser, struct py_list *list, py_rule *element)
-{
-    struct py_node *node = element(parser);
-    if (node == NULL) {
-        return false;
-    }
-    py_list_add(parser, list, node);
-    for (;;) {
-        size_t mark = parser->position;
-        node = py_take_op(parser, ",") ? element(parser) : NULL;
-        if (node == NULL) {
-            parser->position = mark;
-            return true;
-        }
-        py_list_add(parser, list, node);
-    }
-}
-
 static struct py_node *sequence_node(struct py_parser *parser, enum py_kind kind, size_t line, const struct py_list *list)
 {
     return py_add_list(parser, py_new(parser, kind, line), list);
@@ -34,7 +16,7 @@ static struct py_node *parenthesized_target(struct py_parser *parser, size_t lin
     }
     parser->position = mark;
     struct py_list items = {NULL, 0, 0};
-    if (target_sequence(parser, &items, py_star_target)) {
+    if (py_gather(parser, &items, py_star_target)) {
         bool comma = py_take_op(parser, ",");
         if (items.count == 1 && !comma) {
             return py_fail(parser, mark);
@@ -59,7 +41,7 @@ static struct py_node *star_atom(struct py_parser *parser)
         return NULL;
     }
     struct py_list items = {NULL, 0, 0};
-    if (target_sequence(parser, &items, py_star_target)) {
+    if (py_gather(parser, &items, py_star_target)) {
         py_take_op(parser, ",");
     }
     return py_take_op(parser, "]") ? sequence_node(parser, PY_LIST, line, &items) : py_fail(parser, mark);
@@ -102,7 +84,7 @@ struct py_node *py_star_targets(struct py_parser *parser)
 static struct py_node *star_targets(struct py_parser *parser)
 {
     struct py_list items = {NULL, 0, 0};
-    if (!target_sequence(parser, &items, py_star_target)) {
+    if (!py_gather(parser, &items, py_star_target)) {
         return NULL;
     }
     bool comma = py_take_op(parser, ",");
@@ -179,7 +161,7 @@ static struct py_node *del_target(struct py_parser *parser)
 
 bool py_del_targets(struct py_parser *parser, struct py_list *list)
 {
-    if (!target_sequence(parser, list, del_target)) {
+    if (!py_gather(parser, list, del_target)) {
         return false;
     }
     py_take_op(parser, ",");

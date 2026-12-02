@@ -103,7 +103,6 @@ bool sim_integer(struct judge_context *context, struct sim_words where, const st
 bool sim_natural(struct judge_context *context, struct sim_words where, const struct json_value *value);
 bool sim_is_hex(const struct json_value *value, size_t length);
 bool sim_hex_digits(struct text value, size_t length);
-bool sim_below(const struct json_value *natural, long long limit);
 
 bool sim_load_policy(struct sim_run *run, const char *path, size_t extra_frames);
 bool sim_profile_modules(struct sim_run *run, const struct json_value *table);
@@ -125,7 +124,6 @@ bool sim_seed_findings(struct sim_run *run, const struct sim_result *result);
 void sim_mode_findings(struct sim_run *run, const struct sim_result *result);
 bool sim_spec_findings(struct sim_run *run, const struct sim_result *result);
 bool sim_soak_findings(struct sim_run *run, const struct sim_result *result);
-struct json_value *sim_finding(struct sim_run *run, const char *rule, struct text target);
 bool sim_judge_results(struct sim_run *run);
 
 #endif

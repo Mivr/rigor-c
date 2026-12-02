@@ -259,11 +259,10 @@ bool oracle_load_bundle(struct oracle_run *run, const char *path, size_t extra_f
 
 static bool result_listed(const struct oracle_run *run, struct text name, const char *path, struct text *ident)
 {
-    size_t length = sizeof suffix - 1;
-    if (name.length < length || memcmp(name.bytes + name.length - length, suffix, length) != 0) {
+    if (!text_ends_with(name, text_of(suffix))) {
         return false;
     }
-    *ident = (struct text){name.bytes, name.length - length};
+    *ident = (struct text){name.bytes, name.length - (sizeof suffix - 1)};
     return oracle_find(&run->bundle, *ident) != NULL && !text_set_has(&run->excluded.traces, *ident) && !path_is_link(path) &&
            file_is_regular(path);
 }

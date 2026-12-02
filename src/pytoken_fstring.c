@@ -14,12 +14,13 @@ static enum py_step emit_middle(struct py_tokenizer *tokenizer, size_t end)
 
 static bool in_format_spec(const struct py_mode *mode)
 {
-    return mode->expression_ended && mode->expression_depth >= 0;
+    return mode->expression_ended;
 }
 
 static enum py_step enter_expression(struct py_mode *mode)
 {
     mode->expression_depth++;
+    mode->expression_ended = false;
     if (mode->expression_depth >= PY_MAX_EXPR_NESTING) {
         return PY_STEP_ERROR;
     }
@@ -47,12 +48,13 @@ static enum py_step close_brace(struct py_tokenizer *tokenizer, struct middle_sc
         return emit_middle(tokenizer, tokenizer->cursor);
     }
     int peek = py_next_char(tokenizer);
-    if (peek == '}' && !in_format_spec(scan->mode)) {
+    if (peek == '}' && !in_format_spec(scan->mode) && scan->mode->curly_depth == 0) {
         return emit_middle(tokenizer, tokenizer->cursor - 1);
     }
     py_back(tokenizer, peek);
     py_back(tokenizer, character);
     scan->mode->regular = true;
+    scan->mode->expression_ended = false;
     return emit_middle(tokenizer, tokenizer->cursor);
 }
 
@@ -79,6 +81,7 @@ static enum py_step line_end(struct py_tokenizer *tokenizer, struct py_mode *mod
     if (in_format_spec(mode) && character == '\n') {
         py_back(tokenizer, character);
         mode->regular = true;
+        mode->expression_ended = false;
         return emit_middle(tokenizer, tokenizer->cursor);
     }
     return PY_STEP_ERROR;

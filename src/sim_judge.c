@@ -73,9 +73,9 @@ static bool put_metadata(struct sim_run *run)
     for (size_t i = 0; i < run->results.count; i++) {
         json_put(arena, targets, run->results.items[i].label, target_row(arena, &run->results.items[i]));
     }
-    json_put_literal(arena, metadata, "tier", json_string(arena, run->tier_value->string));
+    json_put_text(arena, metadata, "tier", run->tier_value->string);
     json_put_literal(arena, metadata, "required_seeds", json_integer(arena, run->policy.seeds[run->tier]));
-    json_put_literal(arena, metadata, "salt_id", json_string(arena, run->salt.ident));
+    json_put_text(arena, metadata, "salt_id", run->salt.ident);
     json_put_literal(arena, metadata, "spec_sha256", run->spec.sha);
     json_put_literal(arena, metadata, "seed_digest", digest);
     json_put_literal(arena, metadata, "targets", targets);

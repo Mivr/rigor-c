@@ -1,6 +1,7 @@
 #include "pyint.h"
 
 #include "buffer.h"
+#include "pycheck.h"
 
 #include <errno.h>
 #include <float.h>
@@ -202,4 +203,10 @@ double pyint_log2(struct arena *arena, struct text digits)
     int exponent = 0;
     long double fraction = frexpl(strtold(copy, NULL), &exponent);
     return log2((double)fraction) + (double)exponent;
+}
+
+bool pyint_is_unsigned_word(const struct json_value *integer)
+{
+    struct text limit = text_of("18446744073709551616");
+    return json_is_natural(integer) && (integer->digits.length == 0 || pyint_compare(integer->digits, limit) < 0);
 }

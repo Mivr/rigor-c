@@ -11,8 +11,8 @@ struct json_reader {
     struct text input;
     size_t offset;
     size_t depth;
-    bool lenient;
     struct failure *failure;
+    bool loose;
 };
 
 bool json_reader_at_end(const struct json_reader *reader);

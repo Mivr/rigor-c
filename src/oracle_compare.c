@@ -90,20 +90,14 @@ static bool step_lines(const struct oracle_run *run, struct pyaccess access, con
     return view_line(run, access, step, &lines->items[lines->count++]);
 }
 
-static bool starts_with(struct text line, const char *prefix)
-{
-    size_t length = strlen(prefix);
-    return line.length >= length && memcmp(line.bytes, prefix, length) == 0;
-}
-
 static const char *what_differs(const struct step_lines *left, const struct step_lines *right, size_t line)
 {
     const struct step_lines *own = line <= left->count ? left : right;
     struct text text = own->items[line - 1];
-    if (starts_with(text, "{\"k\":\"in\"")) {
+    if (text_starts_with(text, text_of("{\"k\":\"in\""))) {
         return "in";
     }
-    return starts_with(text, "{\"k\":\"fx\"") ? "fx" : "vw";
+    return text_starts_with(text, text_of("{\"k\":\"fx\"")) ? "fx" : "vw";
 }
 
 static bool compare_lines(struct oracle_run *run, struct arena *scratch, const struct step_pair *pair, bool *same)

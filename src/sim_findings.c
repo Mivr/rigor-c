@@ -91,7 +91,7 @@ static bool unexercised_findings(struct sim_run *run, const struct sim_result *r
     }
     for (size_t i = 0; listed != NULL && i < listed->count; i++) {
         if (text_set_has(&run->modules, listed->items[i]->string)) {
-            struct json_value *finding = sim_finding(run, "sim-module-unexercised", result->label);
+            struct json_value *finding = judge_target_finding(run->context, "sim-module-unexercised", result->label);
             json_put_literal(run->context->arena, finding, "module", listed->items[i]);
         }
     }
@@ -104,7 +104,7 @@ static bool module_findings(struct sim_run *run)
     for (size_t i = 0; i < run->modules.count; i++) {
         if (!reached[facts_find(&run->facts, run->modules.items[i]) - run->facts.items]) {
             struct json_value *finding = judge_finding(run->context, "sim-module-unreached", SEVERITY_ERROR);
-            json_put_literal(run->context->arena, finding, "module", json_string(run->context->arena, run->modules.items[i]));
+            json_put_text(run->context->arena, finding, "module", run->modules.items[i]);
         }
     }
     for (size_t i = 0; i < run->results.count; i++) {
@@ -130,7 +130,7 @@ static bool product_findings(struct sim_run *run)
     bool some = has_targets(run);
     bool absent = !some || (run->policy.target.length > 0 && !is_sim_target(run, run->policy.target));
     if (run->policy.required && absent) {
-        sim_finding(run, "sim-missing-target", run->policy.target);
+        judge_target_finding(run->context, "sim-missing-target", run->policy.target);
         return true;
     }
     return !some || module_findings(run);
@@ -142,7 +142,7 @@ static void failure_findings(struct sim_run *run, const struct sim_result *resul
     struct arena *arena = run->context->arena;
     for (size_t i = 0; i < result->failures->count; i++) {
         const struct json_value *row = result->failures->items[i];
-        struct json_value *finding = sim_finding(run, "", result->label);
+        struct json_value *finding = judge_target_finding(run->context, "", result->label);
         struct json_value *extra = json_copy_without(arena, row, left_out, 1);
         json_set_literal(arena, finding, "rule", json_get_literal(row, "rule"));
         for (size_t j = 0; j < extra->count; j++) {
@@ -172,7 +172,7 @@ static bool result_findings(struct sim_run *run, const struct sim_result *result
     if (world == NULL) {
         failure_findings(run, result);
         if (result->failures->count == 0) {
-            sim_finding(run, "sim-world-error", result->label);
+            judge_target_finding(run->context, "sim-world-error", result->label);
         }
         return true;
     }
@@ -208,8 +208,8 @@ static void regression_findings(struct sim_run *run, const struct regression *re
     struct text_set ran = seeds_of(run, result_find(run, regression->label));
     for (size_t i = 0; i < regression->values.count; i++) {
         if (!text_set_has(&ran, regression->values.items[i])) {
-            struct json_value *finding = sim_finding(run, "sim-regression-missing", regression->label);
-            json_put_literal(run->context->arena, finding, "seed", json_string(run->context->arena, regression->values.items[i]));
+            struct json_value *finding = judge_target_finding(run->context, "sim-regression-missing", regression->label);
+            json_put_text(run->context->arena, finding, "seed", regression->values.items[i]);
         }
     }
 }
@@ -234,7 +234,7 @@ bool sim_judge_results(struct sim_run *run)
         const struct facts *target = &run->facts.items[i];
         const struct sim_result *result = result_find(run, target->label);
         if (text_is(target->kind, "c_sim") && result == NULL) {
-            sim_finding(run, "sim-not-run", target->label);
+            judge_target_finding(run->context, "sim-not-run", target->label);
         }
         if (result != NULL && !result_findings(run, result)) {
             return false;

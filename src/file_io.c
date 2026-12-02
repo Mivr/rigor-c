@@ -3,6 +3,7 @@
 #include "file_io.h"
 
 #include "buffer.h"
+#include "native_text.h"
 #include "pyrepr.h"
 
 #include <errno.h>
@@ -48,7 +49,7 @@ bool file_os_error(struct arena *arena, int error_number, const char *path, stru
     start_os_message(&message, error_number);
     if (path != NULL) {
         buffer_add_string(&message, ": ");
-        pyrepr_text(&message, text_of(path));
+        pyrepr_text(&message, native_text_decode(arena, path));
     }
     return failure_raise(failure, error_kind(error_number), buffer_text(&message));
 }
@@ -74,10 +75,18 @@ static bool rename_error(const struct atomic_write *write, int error_number)
 
 enum { READ_CHUNK = 1 << 16 };
 
+static size_t first_chunk(int descriptor)
+{
+    struct stat status;
+    bool sized = fstat(descriptor, &status) == 0 && S_ISREG(status.st_mode);
+    return sized ? (size_t)status.st_size + 1 : READ_CHUNK;
+}
+
 static bool read_all(struct buffer *out, int descriptor)
 {
+    size_t chunk = first_chunk(descriptor);
     for (;;) {
-        ssize_t count = read(descriptor, buffer_reserve(out, READ_CHUNK), READ_CHUNK);
+        ssize_t count = read(descriptor, buffer_reserve(out, chunk), chunk);
         if (count < 0 && errno == EINTR) {
             continue;
         }
@@ -85,6 +94,7 @@ static bool read_all(struct buffer *out, int descriptor)
             return count == 0;
         }
         buffer_commit(out, (size_t)count);
+        chunk = (size_t)count < chunk ? chunk - (size_t)count : READ_CHUNK;
     }
 }
 
@@ -98,11 +108,11 @@ bool file_read_descriptor(struct arena *arena, int descriptor, struct text *cont
     return read;
 }
 
-bool file_read(struct arena *arena, const char *path, struct text *contents, struct failure *failure)
+int file_try_read(struct arena *arena, const char *path, struct text *contents)
 {
     int descriptor = open(path, O_RDONLY | O_CLOEXEC);
     if (descriptor < 0) {
-        return file_os_error(arena, errno, path, failure);
+        return errno;
     }
     struct stat status;
     int problem = fstat(descriptor, &status) != 0 ? errno : S_ISDIR(status.st_mode) ? EISDIR : 0;
@@ -113,11 +123,15 @@ bool file_read(struct arena *arena, const char *path, struct text *contents, str
         problem = errno;
     }
     close(descriptor);
-    if (problem != 0) {
-        return file_os_error(arena, problem, path, failure);
-    }
+    buffer_trim(&out);
     *contents = buffer_text(&out);
-    return true;
+    return problem;
+}
+
+bool file_read(struct arena *arena, const char *path, struct text *contents, struct failure *failure)
+{
+    int problem = file_try_read(arena, path, contents);
+    return problem == 0 || file_os_error(arena, problem, path, failure);
 }
 
 struct path_parts {
@@ -183,7 +197,7 @@ static char *temporary_template(struct arena *arena, const char *path, struct fa
     return name.bytes;
 }
 
-static bool write_all(int descriptor, struct text contents)
+bool file_write_all(int descriptor, struct text contents)
 {
     size_t written = 0;
     while (written < contents.length) {
@@ -198,7 +212,7 @@ static bool write_all(int descriptor, struct text contents)
 
 static bool fill_temporary(const struct atomic_write *write, int descriptor, struct text contents)
 {
-    if (!write_all(descriptor, contents)) {
+    if (!file_write_all(descriptor, contents)) {
         int problem = errno;
         close(descriptor);
         return file_os_error(write->arena, problem, NULL, write->failure);

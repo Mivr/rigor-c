@@ -1,5 +1,6 @@
 #include "pyvalue.h"
 
+#include "buffer.h"
 #include "pycheck.h"
 
 #include <math.h>
@@ -7,6 +8,11 @@
 bool pyvalue_is_number(const struct json_value *value)
 {
     return value->kind == JSON_INTEGER || value->kind == JSON_FLOAT || value->kind == JSON_TRUE || value->kind == JSON_FALSE;
+}
+
+bool pyvalue_is_nan(const struct json_value *value)
+{
+    return value->kind == JSON_FLOAT && isnan(value->real);
 }
 
 static bool members_equal(const struct json_value *left, const struct json_value *right)
@@ -24,15 +30,13 @@ static bool members_equal(const struct json_value *left, const struct json_value
     return true;
 }
 
-static bool is_nan(const struct json_value *value)
-{
-    return value->kind == JSON_FLOAT && isnan(value->real);
-}
-
 bool pyvalue_equal(const struct json_value *left, const struct json_value *right)
 {
+    if (pyvalue_is_nan(left) || pyvalue_is_nan(right)) {
+        return pyvalue_is_nan(left) && pyvalue_is_nan(right);
+    }
     if (pyvalue_is_number(left) && pyvalue_is_number(right)) {
-        return !is_nan(left) && !is_nan(right) && pycheck_number_compare(left, right) == 0;
+        return pycheck_number_compare(left, right) == 0;
     }
     if (left->kind != right->kind) {
         return false;

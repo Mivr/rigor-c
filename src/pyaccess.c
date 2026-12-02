@@ -27,18 +27,6 @@ bool pyaccess_key_error(struct pyaccess access, const struct json_value *key)
     return pyaccess_raise(access, "KeyError", buffer_text(&message));
 }
 
-bool pyaccess_no_attribute(struct pyaccess access, const struct json_value *value, const char *attribute)
-{
-    struct buffer message;
-    buffer_start(&message, access.arena);
-    buffer_add_byte(&message, '\'');
-    buffer_add_string(&message, json_type_name(value));
-    buffer_add_string(&message, "' object has no attribute '");
-    buffer_add_string(&message, attribute);
-    buffer_add_byte(&message, '\'');
-    return pyaccess_raise(access, "AttributeError", buffer_text(&message));
-}
-
 bool pyaccess_key_text(struct pyaccess access, const struct json_value *container, struct text key, struct json_value **value)
 {
     if (container->kind == JSON_ARRAY) {
@@ -159,4 +147,16 @@ bool pyaccess_index(struct pyaccess access, const struct json_value *container, 
         return true;
     }
     return pyaccess_raise_typed(access, "'", container, "' object is not subscriptable");
+}
+
+bool pyaccess_no_attribute(struct pyaccess access, const struct json_value *value, const char *name)
+{
+    struct buffer message;
+    buffer_start(&message, access.arena);
+    buffer_add_byte(&message, '\'');
+    buffer_add_string(&message, json_type_name(value));
+    buffer_add_string(&message, "' object has no attribute '");
+    buffer_add_string(&message, name);
+    buffer_add_byte(&message, '\'');
+    return pyaccess_raise(access, "AttributeError", buffer_text(&message));
 }

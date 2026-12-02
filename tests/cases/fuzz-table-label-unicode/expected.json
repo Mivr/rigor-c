@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: applicability table @CASE@/applicability.json: bad module label '//p:\u00e9'",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"fuzz\",\"metadata\":{\"error\":\"InternalError: applicability table @CASE@/applicability.json: bad module label '//p:\\u00e9'\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

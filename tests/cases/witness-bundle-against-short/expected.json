@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: witness.toml: module //core:core written_against must be 40 lowercase hex",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"witness-tests\",\"metadata\":{\"error\":\"InternalError: witness.toml: module //core:core written_against must be 40 lowercase hex\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

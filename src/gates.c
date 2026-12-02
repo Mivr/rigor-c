@@ -4,14 +4,19 @@
 #include "buckfiles_judge.h"
 #include "build_judge.h"
 #include "contract_judge.h"
+#include "fuzz_judge.h"
 #include "layering_judge.h"
 #include "modes_judge.h"
+#include "mutants_judge.h"
+#include "mutants_witness.h"
+#include "perf_targets_judge.h"
 #include "semantic_judge.h"
 #include "structure_judge.h"
 #include "suppressions_judge.h"
 #include "symbols_judge.h"
 #include "tests_judge.h"
 #include "tests_stub_judge.h"
+#include "witness_judge.h"
 
 #include <string.h>
 
@@ -29,7 +34,15 @@ static const struct gate_spec all_gates[] = {
     {"build", build_judge, {{"status", ROLE_REQUIRED}}},
     {"contract", contract_judge, {{"gitfacts", ROLE_REQUIRED}, {"task", ROLE_REQUIRED}}},
     {"decoupling", NULL, {{NULL, ROLE_REQUIRED}}},
-    {"fuzz", NULL, {{NULL, ROLE_REQUIRED}}},
+    {"fuzz",
+     fuzz_judge,
+     {{"task", ROLE_REQUIRED},
+      {"plan", ROLE_OPTIONAL},
+      {"policy", ROLE_OPTIONAL},
+      {"applicability", ROLE_OPTIONAL},
+      {"facts", ROLE_OPTIONAL},
+      {"results", ROLE_OPTIONAL},
+      {"regressions", ROLE_OPTIONAL}}},
     {"layering",
      layering_judge,
      {{"architecture", ROLE_OPTIONAL}, {"facts", ROLE_OPTIONAL}, {"policy", ROLE_OPTIONAL}, {"third_party", ROLE_OPTIONAL}}},
@@ -43,10 +56,30 @@ static const struct gate_spec all_gates[] = {
       {"release_san", ROLE_OPTIONAL},
       {"release_msan", ROLE_OPTIONAL},
       {"release_tsan", ROLE_OPTIONAL}}},
-    {"mutants", NULL, {{NULL, ROLE_REQUIRED}}},
-    {"mutants-witness", NULL, {{NULL, ROLE_REQUIRED}}},
+    {"mutants",
+     mutants_judge,
+     {{"task", ROLE_REQUIRED},
+      {"policy", ROLE_REQUIRED},
+      {"perf", ROLE_OPTIONAL},
+      {"plan", ROLE_OPTIONAL},
+      {"reports", ROLE_OPTIONAL},
+      {"perf_results", ROLE_OPTIONAL},
+      {"approvals", ROLE_OPTIONAL},
+      {"head", ROLE_OPTIONAL}}},
+    {"mutants-witness",
+     mutants_witness_judge,
+     {{"task", ROLE_REQUIRED},
+      {"policy", ROLE_REQUIRED},
+      {"perf", ROLE_OPTIONAL},
+      {"plan", ROLE_OPTIONAL},
+      {"reports", ROLE_OPTIONAL},
+      {"perf_results", ROLE_OPTIONAL},
+      {"approvals", ROLE_OPTIONAL},
+      {"head", ROLE_OPTIONAL}}},
     {"oracle", NULL, {{NULL, ROLE_REQUIRED}}},
-    {"perf", NULL, {{NULL, ROLE_REQUIRED}}},
+    {"perf",
+     perf_targets_judge,
+     {{"task", ROLE_REQUIRED}, {"policy", ROLE_REQUIRED}, {"perf", ROLE_OPTIONAL}, {"plan", ROLE_OPTIONAL}, {"results", ROLE_OPTIONAL}}},
     {"semantic-suppressions", semantic_judge, {{"facts", ROLE_REQUIRED}, {"policy", ROLE_REQUIRED}, {"third_party", ROLE_REQUIRED}}},
     {"sim", NULL, {{NULL, ROLE_REQUIRED}}},
     {"structure",
@@ -92,7 +125,18 @@ static const struct gate_spec all_gates[] = {
       {"results", ROLE_REQUIRED},
       {"expected", ROLE_REQUIRED},
       {"approvals", ROLE_REQUIRED}}},
-    {"witness-tests", NULL, {{NULL, ROLE_REQUIRED}}},
+    {"witness-tests",
+     witness_judge,
+     {{"task", ROLE_REQUIRED},
+      {"policy", ROLE_REQUIRED},
+      {"gitfacts", ROLE_REQUIRED},
+      {"witness", ROLE_OPTIONAL},
+      {"plan", ROLE_REQUIRED},
+      {"status", ROLE_OPTIONAL},
+      {"expected", ROLE_OPTIONAL},
+      {"approvals", ROLE_OPTIONAL},
+      {"release", ROLE_OPTIONAL},
+      {"san", ROLE_OPTIONAL}}},
 };
 
 size_t gate_count(void)

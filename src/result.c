@@ -52,7 +52,7 @@ static bool sorted_findings(struct arena *arena, const struct gate_result *resul
     struct sortable_finding *entries = arena_allocate(arena, (count + 1) * sizeof *entries);
     for (size_t i = 0; i < count; i++) {
         entries[i].finding = result->findings->items[i];
-        if (!json_canonical_bytes(arena, entries[i].finding, &entries[i].bytes, failure)) {
+        if (!json_canonical_sort_key(arena, entries[i].finding, &entries[i].bytes, failure)) {
             return false;
         }
     }

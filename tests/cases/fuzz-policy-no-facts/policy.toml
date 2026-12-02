@@ -1,0 +1,4 @@
+[module."//p:parse"]
+fuzz = true
+[module."//p:gone"]
+fuzz = true

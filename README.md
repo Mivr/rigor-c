@@ -2,10 +2,8 @@
 
 A C rewrite of the judges of [c-rigor-gate](https://github.com/Mivr/c-rigor-gate) (`rigor judge GATE --inputs
 MANIFEST --out RESULT`), one gate at a time, byte for byte against the Python gate's golden cases (`oracle/`).
-Implemented: `build`, `contract`, `semantic-suppressions`, `symbols`, `layering`, `tests-stub`, `tests-release`,
-`tests-san`, `tests-msan`, `tests-tsan`, `mode-divergence`, `applicability`, `buckfiles`,
-`suppressions`, `structure`. A gate that is not implemented yet exits 3 and leaves no result file (a stale one is
-removed): judge it with the Python gate.
+The implemented gates are listed in `oracle/IMPLEMENTED`. A gate that is not implemented yet exits 3 and leaves no result
+file (a stale one is removed): judge it with the Python gate.
 
 - Build on the RE farm with the pinned LLVM 19 and sysroot: `buck2 build //src:rigor` (`--target-platforms
   toolchains//:linux_san` for ASan/UBSan). Without the farm: `buck2 build --config-file .buckconfig.local-exec ...`,
@@ -21,13 +19,17 @@ removed): judge it with the Python gate.
   (`tests/pyparse_vectors.py`), the Unicode tables against `unicodedata` and `str` (`tests/unicode_vectors.py`).
 - Edge cases: `tests/differential.py` records malformed manifests, refused roles and outputs, odd statuses, contracts
   and git facts, malformed facts, policies and third-party lists (`tests/differential_facts.py`), test results, id
-  lists, resolved approvals and sanitizer plans (`tests/differential_tests.py`), mode plans, facts and calls
-  directories (`tests/differential_modes.py`), structure facts, profiles and the applicability table
+  lists, resolved approvals and sanitizer plans (`tests/differential_tests.py`), mode plans, facts and calls directories
+  (`tests/differential_modes.py`), structure facts, profiles and the applicability table
   (`tests/differential_applicability.py`, `tests/differential_structure_data.py`), BUCK files, product views and layouts
   (`tests/differential_buckfiles.py`), every rule of `structure`, its plans, policies and the lexed headers of
-  header-only modules (`tests/differential_structure.py`), and internal errors
-  from the Python gate (`tests/cases/`), and replays them against rigor-c: exit code, stdout, the internal-error line
-  and the result file must match (`buck2 build //tests:differential`).
+  header-only modules (`tests/differential_structure.py`), perf records, plans, policies and bundles
+  (`tests/differential_perf.py`), the layouts, scopes, witness bundles and results of `witness-tests`
+  (`tests/differential_witness.py`), the plans, policies, applicability tables, results directories, crash frames and
+  regressions of `fuzz` (`tests/differential_fuzz.py`), the layouts, build plans, reports, verdicts, perf evidence,
+  approvals and reused head results of `mutants` and `mutants-witness` (`tests/differential_mutants.py`), and internal
+  errors from the Python gate (`tests/cases/`), and replays them against rigor-c: exit code, stdout, the internal-error
+  line and the result file must match (`buck2 build //tests:differential`).
 - Generators and mutation tools (`generate/`, `mutate/`): programs that the gate's Buck2 rules run as build actions, each
   with the arguments, output bytes, exit code and messages of its Python original. `generate/` holds `bin2c`,
   `enum2c`, `sim_merge` and `po2c`; `mutate/` holds `mutate_gen` (the gate's `mutate/gen.py`) and `mutate_tool`
@@ -89,3 +91,11 @@ removed): judge it with the Python gate.
     an unknown type, which Python nearly always meets first, the function is reachable on both sides.
   - `structure`: a header path behind a chain of symbolic links deeper than Python's recursion limit resolves in rigor-c,
     where `os.path.realpath` raises `RecursionError`.
+  - `witness-tests`: the labels of the layout are Python sets, checked in hash order. With two or more defects of the same
+    kind (labels without `deps`, bad dependency labels) the message names a random one in Python, in rigor-c the first one
+    as the layout lists them.
+  - `mutants`, `mutants-witness`: the libraries, binaries and tests of the layout and the unresolved labels a module's tests
+    reach are Python sets. With two or more tests without `deps` the `KeyError` names a random one in Python, the first one in
+    sorted order in rigor-c; with mixed types in one set the `TypeError` names the two types in hash order, in rigor-c in the
+    order of the document. A list the judge sorts (a chunk plan, the links of a library, the keys of a tier given as pairs) of
+    64 or more mixed items: as for the sanitizer plans above, a `TypeError` may name a different pair of types.

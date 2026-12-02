@@ -1,5 +1,6 @@
 #include "json.h"
 
+#include <stdlib.h>
 #include <string.h>
 
 enum { JSON_FIRST_CAPACITY = 4 };
@@ -113,6 +114,27 @@ void json_set_literal(struct arena *arena, struct json_value *object, const char
     json_set(arena, object, text_of(key), value);
 }
 
+static bool is_listed(struct text key, const char *const *keys, size_t count)
+{
+    for (size_t i = 0; i < count; i++) {
+        if (text_is(key, keys[i])) {
+            return true;
+        }
+    }
+    return false;
+}
+
+struct json_value *json_copy_without(struct arena *arena, const struct json_value *object, const char *const *keys, size_t count)
+{
+    struct json_value *copy = json_new(arena, JSON_OBJECT);
+    for (size_t i = 0; i < object->count; i++) {
+        if (!is_listed(object->members[i].key, keys, count)) {
+            json_put(arena, copy, object->members[i].key, object->members[i].value);
+        }
+    }
+    return copy;
+}
+
 struct json_value *json_get(const struct json_value *object, struct text key)
 {
     const struct json_member *member = object != NULL && object->kind == JSON_OBJECT ? find_member(object, key) : NULL;
@@ -187,4 +209,24 @@ const char *json_type_name(const struct json_value *value)
 {
     static const char *const names[] = {"NoneType", "bool", "bool", "int", "float", "str", "list", "dict"};
     return names[value->kind];
+}
+
+int json_member_compare(const void *left, const void *right)
+{
+    return text_compare(((const struct json_member *)left)->key, ((const struct json_member *)right)->key);
+}
+
+struct json_member *json_sorted_members(struct arena *arena, const struct json_value *object)
+{
+    struct json_member *sorted = arena_allocate(arena, (object->count + 1) * sizeof *sorted);
+    if (object->count > 0) {
+        memcpy(sorted, object->members, object->count * sizeof *sorted);
+    }
+    qsort(sorted, object->count, sizeof *sorted, json_member_compare);
+    return sorted;
+}
+
+void json_put_text(struct arena *arena, struct json_value *object, const char *key, struct text value)
+{
+    json_put_literal(arena, object, key, json_string(arena, value));
 }

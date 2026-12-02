@@ -121,20 +121,10 @@ static bool load_inputs(struct judge_context *context, struct applicability_inpu
            third_party_load(context->arena, third_path, &inputs->third, context->failure) && load_sourced(context, inputs);
 }
 
-static int compare_members(const void *left, const void *right)
-{
-    return text_compare(((const struct json_member *)left)->key, ((const struct json_member *)right)->key);
-}
-
 static void index_tables(struct arena *arena, struct applicability_inputs *inputs)
 {
-    size_t count = inputs->tables == NULL ? 0 : inputs->tables->count;
-    inputs->sorted_tables = arena_allocate(arena, (count + 1) * sizeof *inputs->sorted_tables);
-    for (size_t i = 0; i < count; i++) {
-        inputs->sorted_tables[i] = inputs->tables->members[i];
-    }
-    qsort(inputs->sorted_tables, count, sizeof *inputs->sorted_tables, compare_members);
-    inputs->table_count = count;
+    inputs->table_count = inputs->tables == NULL ? 0 : inputs->tables->count;
+    inputs->sorted_tables = inputs->tables == NULL ? NULL : json_sorted_members(arena, inputs->tables);
 }
 
 static bool module_tables(struct judge_context *context, struct applicability_inputs *inputs)
@@ -156,7 +146,7 @@ static const struct json_value *table_of(const struct applicability_inputs *inpu
 {
     struct json_member key = {label, NULL};
     const struct json_member *found =
-        inputs->table_count == 0 ? NULL : bsearch(&key, inputs->sorted_tables, inputs->table_count, sizeof key, compare_members);
+        inputs->table_count == 0 ? NULL : bsearch(&key, inputs->sorted_tables, inputs->table_count, sizeof key, json_member_compare);
     return found == NULL ? NULL : found->value;
 }
 

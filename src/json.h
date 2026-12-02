@@ -40,6 +40,7 @@ void json_put(struct arena *arena, struct json_value *object, struct text key, s
 void json_put_literal(struct arena *arena, struct json_value *object, const char *key, struct json_value *value);
 void json_set(struct arena *arena, struct json_value *object, struct text key, struct json_value *value);
 void json_set_literal(struct arena *arena, struct json_value *object, const char *key, struct json_value *value);
+struct json_value *json_copy_without(struct arena *arena, const struct json_value *object, const char *const *keys, size_t count);
 struct json_value *json_get(const struct json_value *object, struct text key);
 void json_index_member(struct arena *arena, struct json_value *object);
 size_t json_key_hash(struct text key);
@@ -48,9 +49,12 @@ void json_clear(struct json_value *object);
 struct json_value *json_get_literal(const struct json_value *object, const char *key);
 bool json_is_string(const struct json_value *value, const char *literal);
 bool json_number_equals(const struct json_value *value, long long number);
+int json_member_compare(const void *left, const void *right);
+struct json_member *json_sorted_members(struct arena *arena, const struct json_value *object);
 bool json_is_truthy(const struct json_value *value);
 bool json_is_integer(const struct json_value *value);
 bool json_is_string_list(const struct json_value *value);
 const char *json_type_name(const struct json_value *value);
+void json_put_text(struct arena *arena, struct json_value *object, const char *key, struct text value);
 
 #endif

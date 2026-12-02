@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"rule\":\"no-mutated-modules\",\"severity\":\"error\"}],\"gate\":\"mutants\",\"metadata\":{\"modules\":{},\"tier\":\"full\"},\"status\":\"FAIL\"}\n",
+ "stdout": "mutants FAIL (1 findings)\n"
+}

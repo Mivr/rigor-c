@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: not a product cell name: 'Product' (a lower-case identifier, not one of project, gate, toolchains, prelude, none, config, ovr_config, fbcode, fbsource, fbcode_macros, buck, grade, cache)",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"fuzz\",\"metadata\":{\"error\":\"InternalError: not a product cell name: 'Product' (a lower-case identifier, not one of project, gate, toolchains, prelude, none, config, ovr_config, fbcode, fbsource, fbcode_macros, buck, grade, cache)\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

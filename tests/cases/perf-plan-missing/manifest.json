@@ -1,0 +1,1 @@
+{"gate": "perf", "inputs": {"perf": null, "plan": "nowhere.json", "policy": "policy.toml", "results": "results", "task": "TASK.toml"}, "schema": 1}

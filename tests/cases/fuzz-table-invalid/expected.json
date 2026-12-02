@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: applicability table @CASE@/applicability.json is not valid JSON: Expecting value: line 1 column 4 (char 3)",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"fuzz\",\"metadata\":{\"error\":\"InternalError: applicability table @CASE@/applicability.json is not valid JSON: Expecting value: line 1 column 4 (char 3)\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

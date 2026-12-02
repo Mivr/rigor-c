@@ -1,0 +1,1 @@
+{"dirs": ["reports"], "extra": null, "gate": "mutants", "inputs_path": null, "out": null, "root": "@CASE@"}

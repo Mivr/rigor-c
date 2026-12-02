@@ -1,5 +1,6 @@
 #include "hex_integer.h"
 
+#include "pyint.h"
 #include "pytext.h"
 #include "unicode_classes.h"
 #include "unicode_normal.h"
@@ -162,14 +163,6 @@ enum hex_outcome hex_integer_digits(struct arena *arena, struct text value, stru
     return small ? HEX_READ : read_any(arena, value, decimal);
 }
 
-static int compare_magnitudes(struct text left, struct text right)
-{
-    if (left.length != right.length) {
-        return left.length < right.length ? -1 : 1;
-    }
-    return text_compare(left, right);
-}
-
 int decimal_compare(struct text left, struct text right)
 {
     bool left_negative = left.bytes[0] == '-';
@@ -177,5 +170,5 @@ int decimal_compare(struct text left, struct text right)
     if (left_negative != right_negative) {
         return left_negative ? -1 : 1;
     }
-    return left_negative ? compare_magnitudes(right, left) : compare_magnitudes(left, right);
+    return left_negative ? pyint_compare(right, left) : pyint_compare(left, right);
 }

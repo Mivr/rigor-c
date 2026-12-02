@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: policy: module //core:core perf walk: srcs must be a table of file name = text",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"perf\",\"metadata\":{\"error\":\"InternalError: policy: module //core:core perf walk: srcs must be a table of file name = text\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

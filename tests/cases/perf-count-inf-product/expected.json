@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: OverflowError: cannot convert float infinity to integer",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"perf\",\"metadata\":{\"error\":\"OverflowError: cannot convert float infinity to integer\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

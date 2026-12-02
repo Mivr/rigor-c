@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: no mutation reports in @CASE@/reports",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"mutants\",\"metadata\":{\"error\":\"InternalError: no mutation reports in @CASE@/reports\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

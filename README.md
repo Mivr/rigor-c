@@ -88,7 +88,8 @@ file (a stale one is removed): judge it with the Python gate.
     nested one or two levels deeper than the last one that is read here (`RecursionError`, exit 2). The same holds for a
     trace that `oracle` normalises, and for the number of lists that a `srcs` or `headers` value of the merge base joins
     with `+` (`gitfacts`).
-  - `buckfiles` does not print the `SyntaxWarning`s of CPython's parser (`1if`, `"\d"`) on stderr; the result is the same.
+  - `buckfiles` and `gitfacts --product` (the merge base's BUCK files) do not print the `SyntaxWarning`s of CPython's parser
+    (`1if`, `"\d"`) on stderr; the result is the same.
   - `guards` refuses a line total beyond 64 bits with `NotImplementedError`.
   - stdout is encoded as in the C locale (UTF-8 with `surrogateescape`), whatever the locale is.
 - Known divergences from the Python gate (3.12.14):

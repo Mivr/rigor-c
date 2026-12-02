@@ -46,6 +46,7 @@ LATE = (2, None)   # found at the end: there is no verdict yet, and none is writ
 CASES = {
     "nothing wrong": ("", PASS, ""),
     "a program failed": ("program-failed", PASS, ""),
+    "nothing of the caller's environment": ("sealed", PASS, ""),
     "a judge fails": ("fails:symbols", FAIL, ""),
     "a judge that may be absent did not run": ("not-judged:symbols", FAIL, "symbols        NOT_RUN"),
     "a judge of the first command did not run": ("not-judged:build", STOP, "Buck2 did not judge build"),

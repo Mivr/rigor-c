@@ -144,7 +144,18 @@ def wait():
         time.sleep(0.02)
 
 
+def strange_environment():
+    """What Buck2 would get from the caller."""
+    strange = sorted(set(os.environ) - {"HOME", "LANG", "LC_CTYPE", "OLDPWD", "PATH", "PWD", "SHLVL", "TMPDIR", "_"})
+    work = os.path.dirname(TREE)
+    own = (os.environ["HOME"], os.environ["TMPDIR"]) == (os.path.join(work, "home"), os.path.join(work, "tmp"))
+    return strange if own else strange + ["HOME", "TMPDIR"]
+
+
 def main():
+    if "sealed" in TWIST and strange_environment():
+        print("got", strange_environment(), file=sys.stderr)
+        return 1
     if "daemon" in TWIST:
         daemon(sys.argv[1])
     if sys.argv[1] == "kill":

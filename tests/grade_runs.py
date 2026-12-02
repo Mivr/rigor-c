@@ -68,7 +68,7 @@ def end(process):
 def interrupted(stage, number):
     def case(make):
         world = make("daemon wait-" + stage)
-        process = start(world)
+        process = start(world, preexec_fn=lambda: signal.signal(number, signal.SIG_DFL))   # a shell ignores some for what it starts with `&`
         await_stage(world)
         os.kill(process.pid, number)
         expect(world, end(process), *STOP, "Interrupted")

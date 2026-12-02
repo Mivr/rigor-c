@@ -26,22 +26,17 @@ static bool compile_patterns(struct arena *arena, struct fuzz_patterns *patterns
            regex_compile(arena, "[0-9a-f]{64}", &patterns->sha) && regex_compile(arena, "pass|fail rc=[0-9]+", &patterns->verdict);
 }
 
-static struct json_value *object(struct arena *arena)
-{
-    return json_new(arena, JSON_OBJECT);
-}
-
 static void put_metadata(struct fuzz_run *run)
 {
     struct arena *arena = run->context->arena;
     struct json_value *modules = json_new(arena, JSON_ARRAY);
-    struct json_value *targets = object(arena);
+    struct json_value *targets = json_new(arena, JSON_OBJECT);
     for (size_t i = 0; i < run->required.count; i++) {
         json_append(arena, modules, json_string(arena, run->required.items[i].label));
     }
     for (size_t i = 0; i < run->results.count; i++) {
         const struct fuzz_result *result = &run->results.items[i];
-        struct json_value *row = object(arena);
+        struct json_value *row = json_new(arena, JSON_OBJECT);
         json_put_literal(arena, row, "corpus_files", result->corpus_files);
         json_put_literal(arena, row, "phase", json_string(arena, result->phase));
         json_put_literal(arena, row, "replayed", json_integer(arena, (long long)result->replayed.count));
@@ -96,7 +91,7 @@ static bool judge_plan(struct fuzz_run *run, const struct json_value *plan)
     }
     if (!json_is_truthy(targets) && run->required.count == 0) {
         judge_finding(context, "no-fuzz-targets", SEVERITY_INFO);
-        json_put_literal(context->arena, context->result->metadata, "targets", object(context->arena));
+        json_put_literal(context->arena, context->result->metadata, "targets", json_new(context->arena, JSON_OBJECT));
         return true;
     }
     if (!judge_plan_key(context, plan, "product_cell", &cell) || !gate_paths(context, &paths) ||
@@ -114,7 +109,7 @@ bool fuzz_judge(struct judge_context *context)
     struct json_value *plan = NULL;
     const struct json_value *query = NULL;
     if (!role_judge_not_applicable(context, TASK_FRAMES, &not_applicable) || not_applicable) {
-        json_put_literal(context->arena, context->result->metadata, "targets", object(context->arena));
+        json_put_literal(context->arena, context->result->metadata, "targets", json_new(context->arena, JSON_OBJECT));
         return not_applicable;
     }
     if (!judge_path(context, "plan", &path) || !judge_read_json(context, path, &plan) ||

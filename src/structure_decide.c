@@ -65,11 +65,6 @@ void structure_platform_findings(struct structure_model *model)
     }
 }
 
-static bool gate_label(struct text label)
-{
-    return label.length >= 6 && memcmp(label.bytes, "gate//", 6) == 0;
-}
-
 static void consistency_findings(struct structure_model *model, const struct structure_set *set, const struct text_set *listed)
 {
     for (size_t i = 0; i < set->count; i++) {
@@ -79,7 +74,7 @@ static void consistency_findings(struct structure_model *model, const struct str
         }
         for (size_t j = 0; j < structure->deps.count; j++) {
             struct text dep = structure->deps.items[j];
-            if (structure_find(set, dep) == NULL && !gate_label(dep)) {
+            if (structure_find(set, dep) == NULL && !text_starts_with(dep, text_of("gate//"))) {
                 struct json_value *finding = structure_finding(model, "missing-dep-facts", SEVERITY_ERROR);
                 structure_put(model, finding, "module", structure->label);
                 structure_put(model, finding, "dep", dep);

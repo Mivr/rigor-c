@@ -48,7 +48,7 @@ static struct json_value *search_all(struct arena *arena, const struct regex *re
         json_append(arena, match, position(arena, input, found.end));
         json_append(arena, match, group_spans(arena, regex, &found));
         json_append(arena, matches, match);
-        found.end += found.end == found.start ? 1 : 0;
+        regex_pass_empty_match(&found);
     }
     return matches;
 }

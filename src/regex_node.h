@@ -13,8 +13,6 @@ struct regex_range {
     unsigned long high;
 };
 
-struct regex_first;
-
 struct regex_node {
     enum regex_kind kind;
     bool negated;
@@ -29,6 +27,7 @@ struct regex_node {
     size_t maximum;
     size_t group;
     const struct regex_first *first;
+    const struct regex_first *after;
 };
 
 struct regex_first {

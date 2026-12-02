@@ -78,11 +78,6 @@ static int compare_entries(const void *left, const void *right)
     return text_compare(((const struct results_entry *)left)->label, ((const struct results_entry *)right)->label);
 }
 
-static int compare_texts(const void *left, const void *right)
-{
-    return text_compare(*(const struct text *)left, *(const struct text *)right);
-}
-
 struct index_check {
     struct regex label;
     struct regex ident;
@@ -92,22 +87,6 @@ static bool entry_valid(const struct index_check *check, const struct json_membe
 {
     return regex_fullmatch(&check->label, member->key) && member->value->kind == JSON_STRING &&
            regex_fullmatch(&check->ident, member->value->string);
-}
-
-static bool idents_distinct(struct arena *arena, struct results_index *index)
-{
-    struct text *sorted = arena_allocate(arena, (index->count + 1) * sizeof *sorted);
-    for (size_t i = 0; i < index->count; i++) {
-        sorted[i] = index->idents[i];
-    }
-    qsort(sorted, index->count, sizeof *sorted, compare_texts);
-    for (size_t i = 1; i < index->count; i++) {
-        if (text_equal(sorted[i - 1], sorted[i])) {
-            return false;
-        }
-    }
-    index->idents = sorted;
-    return true;
 }
 
 static bool index_hashable(struct judge_context *context, const struct json_value *document)
@@ -127,19 +106,14 @@ static bool index_valid(struct judge_context *context, const struct json_value *
                  regex_compile(context->arena, ident_pattern, &check.ident);
     index->count = valid ? document->count : 0;
     index->entries = arena_allocate(context->arena, (index->count + 1) * sizeof *index->entries);
-    index->idents = arena_allocate(context->arena, (index->count + 1) * sizeof *index->idents);
+    struct text *idents = arena_allocate(context->arena, (index->count + 1) * sizeof *idents);
     for (size_t i = 0; valid && i < index->count; i++) {
         valid = entry_valid(&check, &document->members[i]);
         index->entries[i].label = document->members[i].key;
         index->entries[i].ident = valid ? document->members[i].value->string : text_of("");
-        index->idents[i] = index->entries[i].ident;
+        idents[i] = index->entries[i].ident;
     }
-    return valid && idents_distinct(context->arena, index);
-}
-
-static bool has_ident(const struct results_index *index, struct text ident)
-{
-    return bsearch(&ident, index->idents, index->count, sizeof ident, compare_texts) != NULL;
+    return valid && text_set_build(context->arena, idents, index->count, &index->idents);
 }
 
 static bool allowed(const struct results_spec *spec, const struct results_index *index, struct text name)
@@ -151,7 +125,7 @@ static bool allowed(const struct results_spec *spec, const struct results_index 
         size_t length = strlen(spec->suffixes[i]);
         bool ends = name.length >= length && memcmp(name.bytes + name.length - length, spec->suffixes[i], length) == 0;
         struct text ident = {name.bytes, ends ? name.length - length : 0};
-        if (ends && has_ident(index, ident)) {
+        if (ends && text_set_has(&index->idents, ident)) {
             return true;
         }
     }

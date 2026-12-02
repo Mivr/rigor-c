@@ -4,6 +4,7 @@
 #include "file_io.h"
 #include "directory.h"
 #include "pycheck.h"
+#include "pyint.h"
 #include "pyrepr.h"
 #include "repo_path.h"
 #include "toml_read.h"
@@ -100,15 +101,6 @@ static bool sizes_increase(const struct json_value *sizes)
     return valid;
 }
 
-static bool seed_fits(const struct json_value *seed)
-{
-    if (!json_is_natural(seed) || seed->digits.length == 0) {
-        return json_is_natural(seed);
-    }
-    struct text limit = text_of("18446744073709551616");
-    return seed->digits.length < limit.length || (seed->digits.length == limit.length && text_compare(seed->digits, limit) < 0);
-}
-
 static bool check_shape(const struct perf_parse *parse, const struct json_value *entry)
 {
     struct name_list keys = {target_keys, 4};
@@ -134,25 +126,10 @@ static bool check_target(const struct perf_parse *parse, const struct json_value
     if (!sizes_increase(json_get_literal(entry, "sizes"))) {
         return fail_target(parse, "sizes must be 2 to 8 increasing positive integers", NULL, "");
     }
-    if (!seed_fits(json_get_literal(entry, "seed"))) {
+    if (!pyint_is_unsigned_word(json_get_literal(entry, "seed"))) {
         return fail_target(parse, "seed must be in [0, 2^64)", NULL, "");
     }
     return true;
-}
-
-static int compare_members(const void *left, const void *right)
-{
-    return text_compare(((const struct json_member *)left)->key, ((const struct json_member *)right)->key);
-}
-
-static struct json_member *sorted_members(struct arena *arena, const struct json_value *table)
-{
-    struct json_member *sorted = arena_allocate(arena, (table->count + 1) * sizeof *sorted);
-    if (table->count > 0) {
-        memcpy(sorted, table->members, table->count * sizeof *sorted);
-    }
-    qsort(sorted, table->count, sizeof *sorted, compare_members);
-    return sorted;
 }
 
 bool policy_perf_parse(const struct policy_reader *reader, struct text label, const struct json_value *table)
@@ -167,7 +144,7 @@ bool policy_perf_parse(const struct policy_reader *reader, struct text label, co
         buffer_add_string(&why, ": perf must be a table of tables");
         return policy_fail(reader, &why);
     }
-    struct json_member *sorted = sorted_members(reader->arena, perf);
+    struct json_member *sorted = json_sorted_members(reader->arena, perf);
     for (size_t i = 0; i < perf->count; i++) {
         struct perf_parse parse = {reader, label, sorted[i].key};
         if (!check_target(&parse, sorted[i].value)) {

@@ -2,6 +2,7 @@
 #define RIGOR_RESULTS_DIR_H
 
 #include "judge.h"
+#include "text_set.h"
 
 struct results_entry {
     struct text label;
@@ -11,7 +12,7 @@ struct results_entry {
 struct results_index {
     struct results_entry *entries;
     size_t count;
-    struct text *idents;
+    struct text_set idents;
 };
 
 struct results_spec {

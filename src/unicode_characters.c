@@ -57,6 +57,18 @@ bool unicode_is_decimal(unsigned long code_point)
     return (unicode_identifier_flags(code_point) & decimal_flag) != 0;
 }
 
+int unicode_decimal_digit(unsigned long code_point)
+{
+    if (!unicode_is_decimal(code_point)) {
+        return -1;
+    }
+    unsigned long zero = code_point;
+    while (unicode_is_decimal(zero - 1)) {
+        zero--;
+    }
+    return (int)((code_point - zero) % 10);
+}
+
 bool unicode_is_space(unsigned long code_point)
 {
     return (unicode_identifier_flags(code_point) & space_flag) != 0;

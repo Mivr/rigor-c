@@ -109,6 +109,7 @@ static void group_node(struct structure_model *model, const struct node_record *
 {
     node->handle = records[0].handle;
     node->func = records[0].func;
+    node->name = json_string(model->arena, node->func->name);
     node->modules = arena_allocate(model->arena, count * sizeof *node->modules);
     node->idents = arena_allocate(model->arena, count * sizeof *node->idents);
     node->module_count = 0;

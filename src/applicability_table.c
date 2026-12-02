@@ -190,7 +190,7 @@ static bool document_shape(struct table_reader *reader, const struct json_value 
 bool applicability_table_load(struct judge_context *context, const char *path, const struct json_value **modules)
 {
     struct json_value *document = NULL;
-    struct table_reader reader = {context, path, {NULL, 0, NULL}, {{NULL, 0}, {NULL, 0}, {NULL, 0}}};
+    struct table_reader reader = {.context = context, .path = path};
     if (!regex_compile(context->arena, label_pattern, &reader.label) || !read_document(context, path, &document) ||
         !document_shape(&reader, document)) {
         return false;

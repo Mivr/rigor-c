@@ -2,6 +2,7 @@
 #define RIGOR_TEXT_SET_H
 
 #include "arena.h"
+#include "json.h"
 #include "text.h"
 
 struct text_set {
@@ -19,5 +20,6 @@ struct text_set text_set_join(struct arena *arena, const struct text_set *left, 
 struct text_set text_set_meet(struct arena *arena, const struct text_set *left, const struct text_set *right);
 size_t text_first_repeat(struct arena *arena, const struct text *items, size_t count);
 struct text_set text_set_of_literals(struct arena *arena, const char *const *literals, size_t count);
+struct json_value *text_set_json(struct arena *arena, const struct text_set *set);
 
 #endif

@@ -70,7 +70,7 @@ file (a stale one is removed): judge it with the Python gate.
   - `facts`, `structure`, `policy-check` and `guards` count Python's stack frames as their judges do. Python starts these
     commands a frame or two higher, so it still reads a policy that is nested one level deeper than the last one that is
     read here (`RecursionError`, exit 2).
-  - `buckfiles` does not print the `SyntaxWarning`s of CPython's parser (`1if`) on stderr; the result is the same.
+  - `buckfiles` does not print the `SyntaxWarning`s of CPython's parser (`1if`, `"\d"`) on stderr; the result is the same.
   - `guards` refuses a line total beyond 64 bits with `NotImplementedError`.
   - stdout is encoded as in the C locale (UTF-8 with `surrogateescape`), whatever the locale is.
 - Known divergences from the Python gate (3.12.14):

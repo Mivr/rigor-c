@@ -3,9 +3,11 @@ They need no farm: the gate of each case is a small repository whose tools/buck2
 
   grade_faults.py run --rigor RIGOR"""
 import argparse
+import filecmp
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -38,9 +40,11 @@ PRODUCT = {
     "expected-tests.json": '{"ids": ["core/add"]}',
     "TASK.toml": 'id = "task"\nallowed = ["core/**"]\n',
 }
+with open(os.path.join(HERE, "..", "gate", "files", "native", "tools.bzl"), encoding="utf-8") as rules:
+    PROGRAMS = ["rigor", *re.findall(r'^    "([^"]+)": "//native/', rules.read(), re.MULTILINE)]
 IDENTITY = ["-c", "user.name=t", "-c", "user.email=t@localhost", "-c", "commit.gpgsign=false", "-c", "init.defaultBranch=main"]
 PASS, FAIL, STOP = (0, "PASS"), (1, "FAIL"), (2, "FAIL")
-UNSIGNED = (2, "PASS")   # found at the end: the verdict stays, as under Python, but it is never signed, so it never verifies
+LATE = (2, None)   # found at the end: there is no verdict yet, and none is written
 CASES = {
     "nothing wrong": ("", PASS, ""),
     "a program failed": ("program-failed", PASS, ""),
@@ -51,6 +55,7 @@ CASES = {
     "the witness judge did not run": ("not-judged:witness-tests", STOP, "Buck2 did not judge witness-tests"),
     "a judge stopped": ("internal:symbols", STOP, "InternalError: grading stopped by an internal error: no"),
     "the exit code says FAIL, the result PASS": ("wrong-code:symbols", STOP, "disagrees with itself"),
+    "the exit code says that the judge stopped, the result PASS": ("stop-code:symbols", STOP, "disagrees with itself"),
     "an unknown exit code": ("odd-code:symbols", STOP, "disagrees with itself"),
     "a result of another gate": ("wrong-gate:symbols", STOP, "disagrees with itself"),
     "a status that is not that of the findings": ("wrong-status:symbols", STOP, "disagrees with itself"),
@@ -59,7 +64,9 @@ CASES = {
     "a result that is not JSON": ("broken-result:symbols", STOP, ""),
     "a judgement without an exit code": ("no-exit:symbols", STOP, "No such file"),
     "a judgement without files": ("no-result-file:symbols", STOP, "No such file"),
+    "a judgement with an exit code and no result": ("only-exit:symbols", STOP, "has no result"),
     "a judgement outside the outputs": ("elsewhere:symbols", STOP, "is not in an output of Buck2"),
+    "a judgement in the product": ("in-product:symbols", STOP, "is not in an output of Buck2"),
     "metadata of the judge and of the driver": ("met-metadata:structure", STOP, "both have the metadata exit_code"),
     "the first command fails": ("exit-first:3", STOP, "`first` ended with exit 3: the farm is away"),
     "the second command fails": ("exit-later:3", STOP, "`later` ended with exit 3: the farm is away"),
@@ -72,22 +79,27 @@ CASES = {
     "no layout of a product that loads": ("no-layout", STOP, "buck2 uquery failed: no layout"),
     "an answer that does not say what is broken": ("no-broken", STOP, "what of the product does not load"),
     "no event log": ("no-log", STOP, "No such file"),
+    "no event log of the second try": ("log-of-first-try", STOP, "No such file"),
     "a cut event log": ("cut-log", STOP, "cut short"),
     "an event log without its end": ("no-result", STOP, "it is not whole"),
     "an event log that goes on after its end": ("after-result", STOP, "something after the result"),
+    "an event log without its start": ("no-header", STOP, "no header"),
+    "an event log of another command": ("other-command", STOP, "the command did not end well"),
     "a command with errors": ("errors", STOP, "the command did not end well"),
     "an unknown span": ("unknown-span", STOP, "the end of a span of an unknown kind"),
     "an unknown event": ("unknown-event", STOP, "an event of an unknown kind"),
+    "an unknown entry": ("unknown-entry", STOP, "an entry of an unknown kind"),
     "a span without an end": ("open-span", STOP, "it is not whole"),
     "an end without a span": ("end-without-start", STOP, "more spans end than start"),
     "the farm fails": ("farm-failed", STOP, "lost the farm"),
     "an action failed and ran no command": ("no-command", STOP, "lost the farm"),
+    "an action that ended well and left an output out": ("no-output", STOP, "lost the farm"),
     "an output that cannot be fetched": ("not-fetched", STOP, "lost the farm: cannot fetch buck-out/x"),
-    "a product file changed": ("product-changed", UNSIGNED, "wrote into the product's directory"),
-    "a product file written again with its bytes": ("product-rewritten", UNSIGNED, "wrote into the product's directory"),
-    "a file added to the product": ("product-grew", UNSIGNED, "wrote into the product's directory"),
-    "a product file removed": ("product-shrank", UNSIGNED, "wrote into the product's directory"),
-    "a process that stays": ("daemon-stays", UNSIGNED, "still running in"),
+    "a product file changed": ("product-changed", LATE, "wrote into the product's directory"),
+    "a product file written again with its bytes": ("product-rewritten", LATE, "wrote into the product's directory"),
+    "a file added to the product": ("product-grew", LATE, "wrote into the product's directory"),
+    "a product file removed": ("product-shrank", LATE, "wrote into the product's directory"),
+    "a process that stays": ("daemon-stays", LATE, "still running in"),
 }
 
 
@@ -108,8 +120,9 @@ class World:
         self.base = self.head = self.commit("gate")
         self.program = "gate/gate/programs/rigor"
         os.mkdir(self.at("gate/gate/programs"))
+        for name in PROGRAMS:
+            self.write("gate/gate/programs/" + name, "the program " + name)
         shutil.copy(rigor, self.at("gate/gate/programs/rigor"))
-        self.write("gate/gate/programs/bin2c", "tool")
         self.write_tree("given", PRODUCT)
         self.write("repo/core/core.c", "int core;\n")
         self.base = self.commit("repo")
@@ -138,11 +151,13 @@ class World:
         self.git(name, "commit", "-q", "-m", "x")
         return self.git(name, "rev-parse", "HEAD")
 
-    def grade(self, *more, head=None):
-        command = [self.at(self.program), "grade", "--product-repo", self.at("repo"), "--base", self.base, "--head", head or self.head,
+    def command(self, *more, head=None):
+        return [self.at(self.program), "grade", "--product-repo", self.at("repo"), "--base", self.base, "--head", head or self.head,
                    "--task", self.at("given/TASK.toml"), "--product", self.at("given/product.toml"), "--work", self.at("work"),
                    "--out", self.at("verdict.json"), *more]
-        done = subprocess.run(command, capture_output=True, text=True, errors="replace", stdin=subprocess.DEVNULL)
+
+    def grade(self, *more, head=None):
+        done = subprocess.run(self.command(*more, head=head), capture_output=True, text=True, errors="replace", stdin=subprocess.DEVNULL)
         return done.returncode, done.stdout + done.stderr
 
     def overall(self):
@@ -230,7 +245,7 @@ def signed(make):
 
 def not_signed(make):
     world = make("product-changed")
-    expect(world, world.grade("--sign-key", world.key()), *UNSIGNED)
+    expect(world, world.grade("--sign-key", world.key()), *LATE)
     assert not os.path.exists(world.at("verdict.json.sig")), "a grade that stopped signed"
 
 
@@ -256,11 +271,33 @@ def unknown_gate(make):
     expect(world, world.grade(), *STOP, "unknown gate: nothing")
 
 
-def no_judge_binary(make):
+def tools_of_the_gate(make):
+    """grade/tools has the programs of gate//native:programs but `rigor`, with their bytes, and Buck2 can run them."""
     world = make("")
-    os.rename(world.at("gate/gate/programs/rigor"), world.at("gate/gate/programs/other"))
-    world.program = "gate/gate/programs/other"
-    expect(world, world.grade(), *STOP, "gate/programs/rigor")
+    expect(world, world.grade(), *PASS)
+    tools = world.at("work/tree/grade/tools")
+    assert sorted(os.listdir(tools)) == sorted({*PROGRAMS, "BUCK"} - {"rigor"}), os.listdir(tools)
+    for name in PROGRAMS:
+        path = world.at("work/tree/grade/inputs/rigor") if name == "rigor" else os.path.join(tools, name)
+        assert os.access(path, os.X_OK) and filecmp.cmp(path, world.at("gate/gate/programs/" + name), shallow=False), name
+
+
+def other_programs(make):
+    for change in (lambda place: os.unlink(place + "/rigor-scan"), lambda place: shutil.copy(place + "/rigor", place + "/more"),
+                   lambda place: os.rename(place + "/po2c", place + "/po3c"), lambda place: os.rename(place + "/rigor", place + "/other")):
+        world = make("")
+        change(world.at("gate/gate/programs"))
+        world.program = world.program if os.path.exists(world.at(world.program)) else "gate/gate/programs/other"
+        expect(world, world.grade(), *STOP, "not the programs of the gate")
+        assert world.tries("first") == 0, "Buck2 was asked with other tools"
+
+
+def stops_there(make):
+    """No gate after one that stopped the grade has a result."""
+    world = make("internal:symbols")
+    expect(world, world.grade(), *STOP)
+    results = {name.partition(".")[0] for name in os.listdir(world.at("work/results"))}
+    assert results == set(ORDER[:ORDER.index("symbols") + 1]), sorted(results)
 
 
 def own_rules(make):
@@ -270,6 +307,8 @@ def own_rules(make):
     os.symlink("/etc/passwd", world.at("repo/core/link"))
     world.head = world.commit("repo")
     expect(world, world.grade(), *FAIL, "assemble       FAIL")
+    with open(world.at("work/tree/grade/inputs/plan.bzl"), encoding="utf-8") as plan:
+        assert json.loads(json.loads(plan.read().partition(" = ")[2]))["build"] is False, "Buck2 builds a tree that is not the product's"
 
 
 def toolchain(twist, wanted, text, **finding):
@@ -393,7 +432,7 @@ def odd_witness(make):
 
 
 OTHERS = [retried_once, later_is_repeated, product_failures_are_not_repeated, earlier_verdict, earlier_verdict_without_a_grade, earlier_work, dirty_gate,
-          signed, not_signed, no_key, only_some, unknown_gate, no_judge_binary, own_rules, verified_toolchain, odd_witness, odd_directories, odd_file, forged_objects, borrowed_objects]
+          signed, not_signed, no_key, only_some, unknown_gate, tools_of_the_gate, other_programs, stops_there, own_rules, verified_toolchain, odd_witness, odd_directories, odd_file, forged_objects, borrowed_objects]
 
 
 def run_one(name, case, rigor):

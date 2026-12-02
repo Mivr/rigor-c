@@ -14,6 +14,8 @@ struct git_words {
     size_t count;
 };
 
+extern const char *const git_environment[];
+
 bool git_call(const struct git *git, struct git_words words, const struct text *input, struct child_result *result);
 bool git_output(const struct git *git, struct git_words words, struct text *output);
 bool git_yes_no(const struct git *git, struct git_words words, bool *answer);

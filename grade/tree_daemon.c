@@ -61,9 +61,11 @@ static bool count_processes(const struct grading *grading, struct text root, siz
 {
     struct arena scratch;
     struct directory_listing processes;
+    struct failure problem;
     arena_open(&scratch);
+    failure_clear(&problem);
     *count = 0;
-    bool listed = directory_list(&scratch, "/proc", &processes, grading->failure);
+    bool listed = directory_list(&scratch, "/proc", &processes, &problem) || grading_refuse(grading, "cannot list the processes: ", problem.message);
     for (size_t i = 0; listed && i < processes.count; i++) {
         *count += is_process(processes.names[i]) && is_inside(&scratch, processes.names[i], root) ? 1 : 0;
     }

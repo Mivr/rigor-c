@@ -78,8 +78,13 @@ one=$(cat "$directory/tool")
 [ "$1" != slow ] || { touch "$2"; sleep 1.5; }
 echo "$one $(cat "$directory/tool") $*"
 [ "$1" != path ] || echo "$PATH"
+[ "$1" != builds ] || { grep -h '^# build' "$directory"/* | sort | uniq -c; }
+[ ! -e "$SEEN/hang" ] || { trap 'echo stopped; exit 2' TERM; touch "$SEEN/hangs"; while :; do sleep 0.02; done; }
 [ "$1" != red ] || exit 1
+[ "$1" != read ] || { read -r word; echo "read $word"; }
 RIGOR
+sed -i "s#\$SEEN#$seen#g" "$out/rigor"
+for program in scan rigor; do echo "# build $(git rev-parse HEAD) $$" >> "$out/$program"; done
 chmod -R u+x,a-w "$out"
 END
 chmod +x "$gate/tools/buck2"
@@ -105,6 +110,21 @@ check 'no programs' 'two two x*, 1 builds' tamper 'rm -r programs'
 check 'no record' 'two two x*, 1 builds' tamper 'rm programs.sha256'
 check 'a record of another commit' 'two two x*, 1 builds' tamper 'sed -i 1s/./x/ programs.sha256'
 check 'an empty record' 'two two x*, 1 builds' tamper ': > programs.sha256'
+
+one_build() { # the judge binary and the tools say that they are from one build, and from which commit
+  local said
+  said=$("$@" | grep '# build')
+  [ "$(wc -l <<< "$said")" = 1 ] && read -r count _ _ commit _ <<< "$said" && echo "$count of $commit"
+}
+head=$(git -C "$gate" rev-parse HEAD)
+check 'the judge binary and the tools are from one build of the commit' "2 of $head" one_build run builds
+cp "$gate/gate/programs/scan" "$scratch/old-scan"
+check 'and those of an uncached grade' "2 of $head" one_build run builds --uncached
+swap() { chmod -R u+w "$gate/gate/programs"; cp "$1" "$gate/gate/programs/scan"; run builds; }
+echo "# build other 1" > "$scratch/other-scan"
+check 'and after one of them was changed' "2 of $head" one_build swap "$scratch/other-scan"
+check 'a tool of an earlier build of the same commit is not used' "2 of $head" one_build swap "$scratch/old-scan"
+check 'a tool that was swapped is built again' '*exit 0, 1 builds' swap "$scratch/old-scan"
 
 # what gets into the build
 echo evil > "$gate/.buckconfig.local"
@@ -133,6 +153,22 @@ check 'an uncached grade whose toolchain was verified by the cache' '*the toolch
 exit 2, 0 builds' broken_toolchain from-cache
 check 'an uncached grade whose toolchain was verified in part' '*the toolchain tree jdk was not verified by a worker
 exit 2, 0 builds' broken_toolchain not-run
+
+stopped() { # a signal to gate/rigor alone, while an uncached grade runs
+  local code=0
+  rm -f "$seen/hangs"
+  touch "$seen/hang"
+  "$gate/gate/rigor" grade --uncached &
+  until [ -e "$seen/hangs" ]; do sleep 0.02; done
+  kill "-$1" "$!"
+  wait "$!" || code=$?
+  rm "$seen/hang"
+  echo "exit $code, $(find "$gate/gate" -name 'programs.*[0-9a-f]' -type d | wc -l) left"
+}
+for signal in HUP TERM; do check "an uncached grade that gets SIG$signal" '*stopped
+exit 2, 0 left' stopped "$signal"; done
+given() { echo word | "$gate/gate/rigor" read --uncached; }
+check 'an uncached command has the standard input of the caller' '*read word' given
 
 # the caller's environment and configuration do not
 mkdir "$scratch/user/template" "$scratch/user/template/hooks"

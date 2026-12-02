@@ -1,8 +1,8 @@
 #include "witness_files.h"
 
-#include "file_io.h"
 #include "grade_policy.h"
 #include "planner.h"
+#include "product_files.h"
 #include "pyrepr.h"
 #include "role_judge.h"
 #include "witness_scope.h"
@@ -106,7 +106,7 @@ static bool check_bundle(const struct grading *grading)
     return check_modules(grading, &map, has_files);
 }
 
-static bool read_role(struct grading *grading)
+bool witness_files_read_role(struct grading *grading)
 {
     struct planner planner;
     struct text role;
@@ -119,12 +119,9 @@ static bool read_role(struct grading *grading)
     return true;
 }
 
-bool witness_files_check(struct grading *grading)
+bool witness_files_check(const struct grading *grading)
 {
-    if (!read_role(grading)) {
-        return false;
-    }
-    if (grading->is_test_author && !file_is_regular(grading_beside_product(grading, "expected-tests.previous.json"))) {
+    if (grading->is_test_author && product_files_find(grading, "expected-tests.previous.json") == NULL) {
         return grading_refuse(grading, "role test-author needs expected-tests.previous.json next to product.toml", text_of(""));
     }
     return grading->options.witness == NULL || check_bundle(grading);

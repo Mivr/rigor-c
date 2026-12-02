@@ -1,17 +1,13 @@
 #include "clone_gate.h"
 
 #include "approvals_resolve.h"
-#include "decoupling_config.h"
 #include "directory.h"
 #include "history.h"
 #include "layout_text.h"
+#include "product_files.h"
 
 enum { CLONE_TIMEOUT_SECONDS = 600 };
 
-static const char *const clone_environment[] = {"PATH=/usr/local/bin:/usr/bin:/bin", "LC_ALL=C",
-                                                "GIT_CONFIG_GLOBAL=/dev/null",      "GIT_CONFIG_NOSYSTEM=1",
-                                                "GIT_TERMINAL_PROMPT=0",            "GIT_NO_REPLACE_OBJECTS=1",
-                                                "GIT_GRAFT_FILE=/dev/null",         NULL};
 static const char *const clone_words[] = {"git",   "--literal-pathspecs",   "-c", "core.fsmonitor=false",
                                           "-c",    "core.hooksPath=/dev/null", "-c", "protocol.allow=never",
                                           "-c",    "protocol.file.allow=always", "clone", "--no-local",
@@ -28,7 +24,7 @@ static bool clone_repository(const struct grading *grading)
     }
     words[CLONE_WORDS] = text_of(from);
     words[CLONE_WORDS + 1] = text_of(grading_path(grading, "src"));
-    struct child_call call = {words, CLONE_WORDS + 2, 0, clone_environment, NULL, CLONE_TIMEOUT_SECONDS};
+    struct child_call call = {words, CLONE_WORDS + 2, 0, git_environment, NULL, CLONE_TIMEOUT_SECONDS};
     struct child_result result;
     if (!directory_exists(from)) {
         return grading_refuse(grading, "product repo is not a local directory: ", text_of(from));
@@ -49,10 +45,7 @@ static bool resolve_approvals(const struct grading *grading)
 
 static struct history_scope scope_of(const struct grading *grading, struct decoupling_config *config)
 {
-    struct decoupling_product product = {grading->sources.product, 0};
-    struct failure left_to_the_judge;
-    failure_clear(&left_to_the_judge);
-    bool frozen = decoupling_config_for_product(grading->arena, product, config, &left_to_the_judge) && decoupling_freezes(config);
+    bool frozen = product_files_decoupling(grading, config) && decoupling_freezes(config);
     return (struct history_scope){&grading->product, frozen ? config : NULL};
 }
 

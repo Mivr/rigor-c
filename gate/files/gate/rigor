@@ -111,8 +111,10 @@ if [ -n "$changes" ] || [ "${#flags[@]}" != 0 ]; then
   [ -z "$changes" ] || echo "gate/rigor: the gate has changes that are not committed; the programs are those of $commit" >&2
   own=$here/programs.$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n')
   build "$own" "${flags[@]}"
-  status=0
-  PATH=$callers_path "$own/rigor" "$@" || status=$?
+  PATH=$callers_path "$own/rigor" "$@" <&0 &
+  running=$!
+  trap 'kill -TERM "$running" 2> /dev/null || true' HUP INT QUIT TERM # a grade stops its daemons first
+  while status=0; wait "$running" || status=$?; kill -0 "$running" 2> /dev/null; do :; done
   exit "$status"
 fi
 

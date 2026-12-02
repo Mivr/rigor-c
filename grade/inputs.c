@@ -4,16 +4,15 @@
 #include "directory.h"
 #include "file_io.h"
 #include "json_write.h"
+#include "product_files.h"
 #include "tree_daemon.h"
 #include "tree_files.h"
 
-static const char *const beside_product[] = {"product.toml",         "policy.toml",           "ram-budget.toml",
-                                             "expected-tests.json",  "expected-tests.previous.json", "architecture.toml",
-                                             "decoupling.toml",      "decoupling-baseline.toml", "fuzz-regressions.json",
-                                             "sim.toml",             "sim-regressions.json",  "oracle-policy.toml",
-                                             "oracle-normalise.toml", "oracle-excluded.toml"};
+#include <string.h>
 
-enum { BESIDE_COUNT = sizeof beside_product / sizeof beside_product[0] };
+static const char *const programs[] = {"bin2c", "enum2c", "mutate_gen", "mutate_tool", "po2c", "rigor", "rigor-scan", "sim_merge"};
+
+enum { PROGRAM_COUNT = sizeof programs / sizeof programs[0] };
 
 static struct tree_writer writer_of(const struct grading *grading, const char *tree, const char *package)
 {
@@ -38,23 +37,21 @@ bool inputs_replace(const struct grading *grading, const char *tree, const struc
     return file_remove_if_present(grading->arena, path, grading->failure) && inputs_add(grading, tree, file);
 }
 
-static bool copy_given(const struct tree_writer *writer, const char *name, const char *source)
+static bool copy_file(const struct tree_writer *writer, const char *name, const char *source)
 {
     struct text data;
-    if (!file_is_regular(source)) {
-        return true;
-    }
-    return file_read(writer->grading->arena, source, &data, writer->grading->failure) && add_to(writer, name, data);
+    return source == NULL || (file_read(writer->grading->arena, source, &data, writer->grading->failure) && add_to(writer, name, data));
 }
 
 static bool copy_files(const struct tree_writer *writer)
 {
     const struct grading *grading = writer->grading;
-    bool copied = copy_given(writer, "TASK.toml", grading->sources.task) &&
-                  copy_given(writer, "approvals.resolved.json", grading_path(grading, "approvals.resolved.json")) &&
-                  copy_given(writer, "sim-salt", grading_path(grading, "inputs/sim-salt"));
-    for (size_t i = 0; copied && i < BESIDE_COUNT; i++) {
-        copied = copy_given(writer, beside_product[i], grading_beside_product(grading, beside_product[i]));
+    bool copied = copy_file(writer, "TASK.toml", grading->sources.task) &&
+                  copy_file(writer, "approvals.resolved.json", grading_path(grading, "approvals.resolved.json")) &&
+                  copy_file(writer, "sim-salt", product_files_salt(grading));
+    for (size_t i = 0; copied && i < grading->given.count; i++) {
+        const char *name = grading->given.items[i].bytes;
+        copied = strcmp(name, "sim-salt.public") == 0 || copy_file(writer, name, product_files_find(grading, name));
     }
     return copied;
 }
@@ -91,42 +88,50 @@ static bool add_paths(const struct tree_writer *writer, const struct json_value 
     return json_write_canonical(&text, document, writer->grading->failure) && add_to(writer, "product-paths.json", buffer_text(&text));
 }
 
-static bool add_program(const struct tree_writer *writer, struct text name)
+static bool add_program(const struct tree_writer *inputs, const struct tree_writer *tools, struct buffer *build_file, struct text name)
 {
-    const struct grading *grading = writer->grading;
+    const struct grading *grading = inputs->grading;
     struct tree_file file = {name, text_of(""), true};
-    return file_read(grading->arena, directory_join(grading->arena, grading->gate.programs, name), &file.data, grading->failure) &&
-           tree_write(writer, &file);
+    if (!file_read(grading->arena, directory_join(grading->arena, grading->gate.programs, name), &file.data, grading->failure)) {
+        return false;
+    }
+    if (text_is(name, "rigor")) {
+        return tree_write(inputs, &file);
+    }
+    buffer_add_string(build_file, "export_file(name = \"");
+    buffer_add_text(build_file, name);
+    buffer_add_string(build_file, "\", visibility = [\"PUBLIC\"])\n");
+    return tree_write(tools, &file);
 }
 
-static bool add_tools(const struct tree_writer *tools, const struct directory_listing *programs)
+static bool check_programs(const struct grading *grading)
 {
-    struct buffer build_file;
-    buffer_start(&build_file, tools->grading->arena);
-    for (size_t i = 0; i < programs->count; i++) {
-        if (text_is(programs->names[i], "rigor")) {
-            continue;
-        }
-        if (!add_program(tools, programs->names[i])) {
-            return false;
-        }
-        buffer_add_string(&build_file, "export_file(name = \"");
-        buffer_add_text(&build_file, programs->names[i]);
-        buffer_add_string(&build_file, "\", visibility = [\"PUBLIC\"])\n");
+    struct directory_listing found;
+    if (!directory_list(grading->arena, grading->gate.programs, &found, grading->failure)) {
+        return false;
     }
-    return add_to(tools, "BUCK", buffer_text(&build_file));
+    text_sort(found.names, found.count);
+    bool is_exact = found.count == PROGRAM_COUNT;
+    for (size_t i = 0; is_exact && i < PROGRAM_COUNT; i++) {
+        is_exact = text_is(found.names[i], programs[i]);
+    }
+    return is_exact || grading_refuse(grading, "not the programs of the gate: ", text_of(grading->gate.programs));
 }
 
 static bool add_programs(const struct tree_writer *inputs, const char *tree)
 {
-    const struct grading *grading = inputs->grading;
-    const struct tree_writer tools = writer_of(grading, tree, "grade/tools");
-    struct directory_listing programs;
-    if (!add_program(inputs, text_of("rigor")) || !directory_list(grading->arena, grading->gate.programs, &programs, grading->failure)) {
+    const struct tree_writer tools = writer_of(inputs->grading, tree, "grade/tools");
+    struct buffer build_file;
+    buffer_start(&build_file, inputs->grading->arena);
+    if (!check_programs(inputs->grading)) {
         return false;
     }
-    text_sort(programs.names, programs.count);
-    return add_tools(&tools, &programs);
+    for (size_t i = 0; i < PROGRAM_COUNT; i++) {
+        if (!add_program(inputs, &tools, &build_file, text_of(programs[i]))) {
+            return false;
+        }
+    }
+    return add_to(&tools, "BUCK", buffer_text(&build_file));
 }
 
 bool inputs_write(const struct grading *grading, const struct assembled_tree *tree)

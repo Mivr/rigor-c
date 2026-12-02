@@ -4,6 +4,7 @@
 #include "command.h"
 #include "git_run.h"
 #include "product_layout.h"
+#include "text_set.h"
 #include "verdict_snapshot.h"
 #include "witness_bundle.h"
 
@@ -46,6 +47,8 @@ struct grading {
     struct text base;
     struct text head;
     struct json_value *statuses;
+    struct json_value *left_to_judges;
+    struct text_set given;
     struct witness_bundle witness;
     bool is_test_author;
 };

@@ -4,7 +4,9 @@
 #include "file_io.h"
 #include "judgement.h"
 #include "later.h"
+#include "left_to_judge.h"
 #include "planner.h"
+#include "product_files.h"
 #include "witness_choice.h"
 
 #include <string.h>
@@ -60,7 +62,7 @@ static const struct gate_rule *rule_of(const char *gate)
 static bool is_unconfigured(const struct grade *grade, const char *gate)
 {
     const char *file = strcmp(gate, "layering") == 0 ? "architecture.toml" : strcmp(gate, "decoupling") == 0 ? "decoupling.toml" : NULL;
-    return file != NULL && !file_is_regular(grading_beside_product(grade->grading, file));
+    return file != NULL && product_files_find(grade->grading, file) == NULL;
 }
 
 static bool is_due(const struct grade *grade, const struct gate_rule *rule)
@@ -124,7 +126,9 @@ static bool read_from(struct grade *grade, const struct gate_rule *rule, enum gr
     if (!judgement_is_there(answer, rule->gate)) {
         return rule->may_be_absent || grading_refuse(grade->grading, "Buck2 did not judge ", text_of(rule->gate));
     }
-    return judgement_read(grade->grading, answer, rule->gate, judgement) && (!judgement->was_run || complete(grade, rule->gate, judgement));
+    return judgement_read(grade->grading, answer, rule->gate, judgement) &&
+           (!judgement->was_run ||
+            (left_to_judge_confirm(grade->grading, rule->gate, &judgement->result) && complete(grade, rule->gate, judgement)));
 }
 
 static bool refuse_layout(const struct grade *grade)

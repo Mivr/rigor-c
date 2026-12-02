@@ -2,7 +2,7 @@
 
 import json
 
-from tool_cases import pack
+from tool_cases import CSCAN, pack
 
 NAMES = ["a", "cmd", "CMD_PING", "x1", "strx", "str", "E9", "int", "raw", "_x", "9a", "a b", "a-b", "", "é", "\udcff", "a" * 24,
          "a" * 25, "a" * 63, "a" * 64, "memo", "isX", "cmd_decode", "bool", "NULL", " ", "a\n", "'", "\"'"]
@@ -112,7 +112,70 @@ def sim_merge_input(rng):
     return noisy(rng, args) if rng.random() < 0.1 else args, files
 
 
-MAKERS = {"bin2c": bin2c_input, "enum2c": enum2c_input, "sim_merge": sim_merge_input}
+PO_WORDS = ["a", "b", "Hello", "{0}", "{0} {1}", "{0}{0}", "{{", "}}", " ", "-", "\u00e9", "\u0417\u0434", "\U0001f600", "?", "\\n", "\\t", "\\\\", '\\"', "1", "_", "x" * 30]
+PO_ODD = ["{", "}", "{2}", "{a}", "\\", "\\x", '"', "\\\u00e9", "\t", "\u2028", "\x0c", "{9}", ""]
+PO_LINES = ["", "# c", "#, fuzzy", "#, c-format", "#,\u2003fuzzy ", '"x"', "msgctxt", "msgid_plural", "msgstr[0]", "x", "msgid", "msgstr", 'msgid "a"', 'msgstr "a"', '"', 'msgid ""', 'msgstr ""']
+
+
+def po_phrase(rng):
+    return "".join(pick(rng, PO_WORDS, PO_ODD, 0.997) for _ in range(rng.choice([1, 2, 3, 5])))
+
+
+def po_quoted(rng, text):
+    """A value as one string, or cut into continuation lines."""
+    if rng.random() < 0.8:
+        return '"%s"' % text
+    place = rng.randrange(len(text) + 1)
+    return '"%s"\n"%s"' % (text[:place], text[place:])
+
+
+def po_entries(rng, pairs):
+    lines = []
+    if rng.random() < 0.4:
+        charset = pick(rng, ["UTF-8", "utf-8"], ["latin1", "", "utf-8x"], 0.9)
+        lines.append('msgid ""\nmsgstr "%s: text/plain; %s=%s\\n"' % (rng.choice(["Content-Type", "content-type", "X"]), rng.choice(["charset", "CHARSET", "char\u017fet"]), charset))
+    for msgid, msgstr in pairs:
+        lines.append("msgid %s%smsgstr %s" % (po_quoted(rng, msgid), rng.choice(["\n", "\r\n", "\n\t"]), po_quoted(rng, msgstr)))
+        if rng.random() < 0.01:
+            lines.insert(rng.randrange(len(lines) + 1), rng.choice(PO_LINES))
+    return "\n".join(lines) + "\n" * rng.randrange(2)
+
+
+def po_translation(rng, msgid):
+    """Words around the placeholders of MSGID, in another order; now and then a wrong one."""
+    if rng.random() < 0.004:
+        return rng.choice(["", "{0}", "{", msgid + "{3}"])
+    indices = [index for index in ("{0}", "{1}", "{2}") if index in msgid]
+    rng.shuffle(indices)
+    return " ".join([rng.choice(["x", "\u0417", "{{", "y"])] + indices)
+
+
+def po2c_input(rng):
+    langs = rng.choice([["bg", "en"], ["en"], ["en", "bg", "de"], ["z", "en", "a"]])
+    cell = pick(rng, [("product", "./product"), ("root", ".")], [("product", "."), ("product", "product"), ("", "."), ("x", "./y")], 0.97)
+    prefix = "product/" if cell[1].endswith("product") else ""
+    args, files = ["--cscan", CSCAN, "--product-cell", cell[0], "--product-root", cell[1], "--symbol", pick(rng, ["cat", "lk_Cat"], NAMES, 0.98),
+                   "--langs", pick(rng, [",".join(langs)], ["", "en,en", "bg", ",".join(langs) + ",\u00e9"], 0.98), "--source-lang", pick(rng, ["en"], ["bg", ""], 0.98),
+                   "--header", pick(rng, HEADERS[:2], HEADERS, 0.98), "--runtime-header", pick(rng, HEADERS[:2], HEADERS, 0.98), "--out-h", "o.h", "--out-c", "o.c"], {}
+    shared, every = {po_phrase(rng): None for _ in range(2)}, []
+    for number in range(rng.choice([1, 1, 2, 3])):
+        msgids = list(dict.fromkeys([po_phrase(rng) + (" %d" % rng.randrange(1000) if rng.random() < 0.95 else "") for _ in range(rng.randrange(1, 7))] + [m for m in shared if rng.random() < 0.3]))
+        every += msgids
+        files["%sp%d.pot" % (prefix, number)] = cut(rng, po_entries(rng, [(msgid, "") for msgid in msgids]), 0.01)
+        args += ["--pot", pick(rng, ["%sp%d.pot" % (prefix, number)], ["no", "product/../x", "./product/p0.pot"], 0.995)]
+        for lang in langs:
+            if lang != "en":
+                pairs = [(msgid, shared.get(msgid) or po_translation(rng, msgid)) for msgid in msgids if rng.random() < 0.998]
+                shared.update((msgid, text) for msgid, text in pairs if msgid in shared)
+                rng.shuffle(pairs)
+                files["%sp%d.%s" % (prefix, number, lang)] = cut(rng, po_entries(rng, pairs), 0.01)
+                args += ["--po", lang, "%sp%d.%s" % (prefix, number, lang)]
+    while rng.random() < 0.12:
+        args += ["--name", pick(rng, every, NAMES, 0.95), pick(rng, ["X", "Y%d" % rng.randrange(9), "A", "HELLO"], NUMBERS + NAMES, 0.95)]
+    return args[:2] + noisy(rng, args[2:]) if rng.random() < 0.1 else args, files
+
+
+MAKERS = {"bin2c": bin2c_input, "enum2c": enum2c_input, "po2c": po2c_input, "sim_merge": sim_merge_input}
 
 
 def make(tool, rng):

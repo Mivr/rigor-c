@@ -36,7 +36,8 @@ def _fuzz(grade):
     def judge(found, facts):
         failed, results = _runs(grade, "fuzz", labels, lambda label: [(found[(FUZZ, label, sub)], suffix) for sub, suffix in FUZZ_OUTPUTS.items()])
         plan = {"failed": failed, "product_cell": grade.product.cell, "query": "ok", "targets": labels}
-        grade.driver["fuzz"] = {"exit_code": 3 if failed else 0}
+        if labels:
+            grade.driver["fuzz"] = {"exit_code": 3 if failed else 0}
         grade.judge(grade, "fuzz", {
             "applicability": given(grade, "applicability.json"),
             "facts": facts,
@@ -59,9 +60,12 @@ def _sim(grade):
         return made + ([(found[(SAN, label, "soak")], ".soak.json")] if label in soaked else [])
 
     def judge(found, facts):
+        if facts == None and (labels or grade.plan.get("sim_needs_facts", False)):
+            return
         failed, results = _runs(grade, "sim", labels, lambda label: outputs(found, label))
         plan = {"failed": failed, "query": "ok", "targets": labels, "tier": grade.plan["tier"]}
-        grade.driver["sim"] = {"exit_code": 3 if failed else 0}
+        if labels:
+            grade.driver["sim"] = {"exit_code": 3 if failed else 0}
         grade.judge(grade, "sim", {
             "applicability": given(grade, "applicability.json"),
             "facts": facts,
@@ -98,7 +102,7 @@ def _oracle(grade):
     return [(SAN, label, "") for label in labels], judge
 
 def _perf(grade):
-    labels = sorted(grade.product.generated.get("gate-perf", {}).get("perf_results", {}).keys())
+    labels = [] if grade.plan["test_author"] else sorted(grade.product.generated.get("gate-perf", {}).get("perf_results", {}).keys())
 
     def judge(found, _facts):
         built = {number: label for number, label in enumerate(labels) if is_built(found, RELEASE, label)}

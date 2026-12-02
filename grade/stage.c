@@ -1,0 +1,218 @@
+#include "stage.h"
+
+#include "directory.h"
+#include "files.h"
+#include "inputs.h"
+#include "json_read.h"
+#include "json_write.h"
+#include "layout_text.h"
+#include "sha256.h"
+#include "third_party.h"
+#include "tree_daemon.h"
+
+enum { BUCK_SECONDS = 3600, FIXED_WORDS = 14, TAIL_BYTES = 2000, EXIT_INFRASTRUCTURE = 2 };
+
+struct attempt {
+    const struct grading *grading;
+    const struct stage *stage;
+    struct text ident;
+    const char *log;
+    struct text why;
+};
+
+static struct json_value *packages_of(const struct grading *grading, const char *tree)
+{
+    struct json_value *packages = json_new(grading->arena, JSON_ARRAY);
+    const char *directory = directory_join(grading->arena, tree_path(grading, tree, "grade"), grading->options.cell);
+    struct directory_listing listing = {NULL, 0};
+    struct failure ignored;
+    failure_clear(&ignored);
+    if (directory_exists(directory) && directory_list(grading->arena, directory, &listing, &ignored)) {
+        text_sort(listing.names, listing.count);
+    }
+    for (size_t i = 0; i < listing.count; i++) {
+        json_append(grading->arena, packages, json_string(grading->arena, listing.names[i]));
+    }
+    return packages;
+}
+
+static bool put_common(const struct grading *grading, const struct stage *stage)
+{
+    struct arena *arena = grading->arena;
+    struct third_party lists;
+    if (!third_party_load(arena, tree_path(grading, stage->tree, "gate/third_party"), &lists, grading->failure)) {
+        return false;
+    }
+    json_put_text(arena, stage->plan, "cell", grading->options.cell);
+    json_put_literal(arena, stage->plan, "packages", packages_of(grading, stage->tree));
+    json_put_literal(arena, stage->plan, "test_author", json_boolean(arena, grading->is_test_author));
+    json_put_text(arena, stage->plan, "tier", grading->options.tier);
+    json_put_literal(arena, stage->plan, "trusted", text_set_json(arena, &lists.trusted));
+    return true;
+}
+
+static bool identify(struct attempt *attempt)
+{
+    const struct grading *grading = attempt->grading;
+    struct buffer named;
+    buffer_start(&named, grading->arena);
+    buffer_add_string(&named, attempt->stage->name);
+    if (!json_write_canonical(&named, attempt->stage->plan, grading->failure)) {
+        return false;
+    }
+    attempt->ident = sha256_text(grading->arena, buffer_text(&named));
+    json_put_text(grading->arena, attempt->stage->plan, "id", attempt->ident);
+    return true;
+}
+
+static bool write_plan(struct attempt *attempt)
+{
+    const struct grading *grading = attempt->grading;
+    const struct stage *stage = attempt->stage;
+    struct buffer text;
+    struct buffer file;
+    if (!put_common(grading, stage) || !identify(attempt)) {
+        return false;
+    }
+    buffer_start(&text, grading->arena);
+    buffer_start(&file, grading->arena);
+    buffer_add_string(&file, "PLAN = ");
+    if (!json_write_canonical(&text, stage->plan, grading->failure) ||
+        !json_write_canonical(&file, json_string(grading->arena, buffer_text(&text)), grading->failure)) {
+        return false;
+    }
+    buffer_add_byte(&file, '\n');
+    const struct input_file input = {"plan.bzl", buffer_text(&file)};
+    return inputs_replace(grading, stage->tree, &input);
+}
+
+static const char *record_path(const struct attempt *attempt, const char *suffix)
+{
+    struct arena *arena = attempt->grading->arena;
+    struct text name = buffer_wrapped(arena, "commands/", text_of(attempt->stage->name), suffix);
+    return grading_path(attempt->grading, name.bytes);
+}
+
+static bool call_buck(const struct attempt *attempt, struct child_result *result)
+{
+    const struct grading *grading = attempt->grading;
+    const struct stage *stage = attempt->stage;
+    struct text *words = arena_allocate(grading->arena, (FIXED_WORDS + stage->setting_count) * sizeof *words);
+    const char *product = directory_join(grading->arena, grading_path(grading, stage->tree), grading->options.cell);
+    const char *const fixed[] = {"env",  "--chdir", product, "bash", tree_buck(grading, stage->tree), "bxl", "--target-platforms", "toolchains//:linux_release",
+                                 "--event-log", attempt->log};
+    size_t count = 0;
+    for (size_t i = 0; i < sizeof fixed / sizeof fixed[0]; i++) {
+        words[count++] = text_of(fixed[i]);
+    }
+    for (size_t i = 0; i < stage->setting_count; i++) {
+        words[count++] = stage->settings[i];
+    }
+    if (grading->options.uncached) {
+        words[count++] = text_of("--no-remote-cache");
+    }
+    words[count++] = buffer_wrapped(grading->arena, "gate//rules:grade.bxl:", text_of(stage->name), "");
+    struct child_call call = {words, count, 0, NULL, NULL, BUCK_SECONDS};
+    return child_run_or_refuse(grading->arena, &call, result, grading->failure);
+}
+
+static struct text tail_of(struct arena *arena, struct text output)
+{
+    size_t skipped = output.length > TAIL_BYTES ? output.length - TAIL_BYTES : 0;
+    return layout_replaced(arena, (struct text){output.bytes + skipped, output.length - skipped});
+}
+
+static bool refuse_command(const struct attempt *attempt, const char *what, struct text detail)
+{
+    struct buffer message;
+    buffer_start(&message, attempt->grading->arena);
+    buffer_add_string(&message, "the Buck2 command `");
+    buffer_add_string(&message, attempt->stage->name);
+    buffer_add_string(&message, "` ");
+    buffer_add_string(&message, what);
+    buffer_add_text(&message, detail);
+    return failure_raise(attempt->grading->failure, "InternalError", buffer_text(&message));
+}
+
+static bool refuse_code(const struct attempt *attempt, const struct child_result *result)
+{
+    struct buffer detail;
+    buffer_start(&detail, attempt->grading->arena);
+    buffer_add_signed(&detail, result->code);
+    buffer_add_string(&detail, ": ");
+    buffer_add_text(&detail, tail_of(attempt->grading->arena, result->errors));
+    return refuse_command(attempt, "ended with exit ", buffer_text(&detail));
+}
+
+static bool read_answer(const struct attempt *attempt, struct text output, struct stage_answer *answer)
+{
+    const struct grading *grading = attempt->grading;
+    struct json_value *document = NULL;
+    struct failure broken;
+    failure_clear(&broken);
+    if (!json_parse(grading->arena, output, &document, &broken) || document->kind != JSON_OBJECT) {
+        return refuse_command(attempt, "did not answer with a JSON object", text_of(""));
+    }
+    const struct json_value *plan = json_get_literal(document, "plan");
+    if (plan == NULL || plan->kind != JSON_STRING || !text_equal(plan->string, attempt->ident)) {
+        return refuse_command(attempt, "read another plan", text_of(""));
+    }
+    answer->document = document;
+    return true;
+}
+
+static bool try_once(struct attempt *attempt, struct stage_answer *answer)
+{
+    const struct grading *grading = attempt->grading;
+    struct child_result result;
+    attempt->why = text_of("");
+    if (!file_remove_if_present(grading->arena, attempt->log, grading->failure) || !call_buck(attempt, &result) ||
+        !file_write_atomic(grading->arena, record_path(attempt, ".out"), result.output, grading->failure) ||
+        !file_write_atomic(grading->arena, record_path(attempt, ".err"), result.errors, grading->failure)) {
+        return false;
+    }
+    if (result.code != 0) {
+        attempt->why = result.code == EXIT_INFRASTRUCTURE ? text_of("exit 2") : attempt->why;
+        return refuse_code(attempt, &result);
+    }
+    if (!event_log_read(grading->arena, attempt->log, &answer->events, grading->failure)) {
+        return false;
+    }
+    attempt->why = answer->events.farm_failure;
+    return attempt->why.length == 0 ? read_answer(attempt, result.output, answer) : refuse_command(attempt, "lost the farm: ", attempt->why);
+}
+
+static bool print_retry(const struct attempt *attempt)
+{
+    struct buffer line;
+    buffer_start(&line, attempt->grading->arena);
+    buffer_add_string(&line, attempt->stage->name);
+    buffer_add_string(&line, ": the farm failed, one more try: ");
+    buffer_add_text(&line, attempt->why);
+    return command_print(attempt->grading->command, &line);
+}
+
+bool stage_run(const struct grading *grading, const struct stage *stage, struct stage_answer *answer)
+{
+    struct attempt attempt = {.grading = grading, .stage = stage, .why = text_of("")};
+    bool is_first = text_is(text_of(stage->name), "first");
+    attempt.log = record_path(&attempt, ".json-lines");
+    answer->tree = stage->tree;
+    if (!write_plan(&attempt)) {
+        return false;
+    }
+    if (try_once(&attempt, answer)) {
+        return true;
+    }
+    if (is_first || attempt.why.length == 0) {
+        return false;
+    }
+    failure_clear(grading->failure);
+    return print_retry(&attempt) && try_once(&attempt, answer);
+}
+
+const struct json_value *stage_answer_about(const struct stage_answer *answer, const char *what, const char *gate)
+{
+    const struct json_value *part = answer->document == NULL ? NULL : json_get_literal(answer->document, what);
+    return part == NULL || part->kind != JSON_OBJECT ? NULL : json_get_literal(part, gate);
+}

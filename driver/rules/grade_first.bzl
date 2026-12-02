@@ -231,6 +231,11 @@ def _judge_modes(grade, targets, found):
 
 def judge_first(grade):
     """Build the evidence and declare every judge of this stage that has what it reads. Returns the modes that built clean."""
+    if not grade.plan.get("build", True):
+        _judge_sources(grade)
+        _judge_facts(grade, None, {}, None)
+        _judge_tests(grade, None, {}, [])
+        return []
     targets = _targets(grade)
     found = build_evidence(grade.ctx, _wanted(targets))
     _judge_sources(grade)

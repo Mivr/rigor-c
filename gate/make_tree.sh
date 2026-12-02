@@ -31,12 +31,12 @@ while IFS= read -r -d '' file; do
   put "$file" "rules/${file#driver/rules/}"
 done < <(git -C "$source" ls-files -z driver/rules)
 put rules/c.bzl native/c.bzl
-for directory in src scan generate mutate; do
+for directory in src scan generate mutate command grade; do
   while IFS= read -r -d '' file; do
     case "$file" in
       */TARGETS)
         put "$file" "native/$directory/BUCK"
-        sed -i -E -e 's#"//rules:c.bzl"#"//native:c.bzl"#' -e 's#"//(src|scan|generate|mutate):#"//native/\1:#g' "$out/native/$directory/BUCK" ;;
+        sed -i -E -e 's#"//rules:c.bzl"#"//native:c.bzl"#' -e 's#"//(src|scan|generate|mutate|command|grade):#"//native/\1:#g' "$out/native/$directory/BUCK" ;;
       *.c | *.h) put "$file" "native/$file" ;;
     esac
   done < <(git -C "$source" ls-files -z "$directory")

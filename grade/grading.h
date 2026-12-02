@@ -5,6 +5,7 @@
 #include "git_run.h"
 #include "product_layout.h"
 #include "verdict_snapshot.h"
+#include "witness_bundle.h"
 
 enum gate_status { GATE_NOT_RUN, GATE_PASS, GATE_FAIL };
 
@@ -16,6 +17,7 @@ struct grade_options {
     const char *oracle;
     const char *perf;
     const char *sign_key;
+    const char *only;
     const char *verdict;
     struct text tier;
     struct text cell;
@@ -44,6 +46,7 @@ struct grading {
     struct text base;
     struct text head;
     struct json_value *statuses;
+    struct witness_bundle witness;
     bool is_test_author;
 };
 

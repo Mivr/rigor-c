@@ -84,6 +84,14 @@ static bool head_plan(struct module_plan *plan)
            mutants_listed(plan->context, LISTED_FRAMES, &listed) && mutants_choose(plan->context, &inputs, &plan->modules);
 }
 
+bool mutants_planned(struct judge_context *context, struct planned_modules *modules)
+{
+    struct module_plan plan;
+    bool planned = mutants_open_plan(context, &plan) && head_plan(&plan);
+    *modules = plan.modules;
+    return planned;
+}
+
 static void put_empty(struct module_plan *plan, const char *key, enum json_kind kind)
 {
     json_set_literal(plan->context->arena, plan->context->result->metadata, key, json_new(plan->context->arena, kind));

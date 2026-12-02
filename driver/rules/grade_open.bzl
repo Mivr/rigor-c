@@ -1,6 +1,6 @@
 """One grading inside a BXL command: the plan and the files the driver put beside the product, and the judges as actions."""
 
-load("@gate//rules:grade_product.bzl", "load_product", "shown_label")
+load("@gate//rules:grade_product.bzl", "load_product", "no_product", "shown_label")
 
 INPUTS = "project//grade/inputs"
 LISTS = ["ALLOWED_LABELS", "ALLOWED_TEST_LABELS", "LIFETIME_EXPORTS", "LIFETIME_TYPES", "REGISTRATION_CALLS", "RESERVED_PREFIXES"]
@@ -89,7 +89,7 @@ def open_grade(ctx, plan):
         policies = policies,
         third_party = _third_party(ctx, actions),
         wrapper = ctx.fs.source("gate//rules/grade_judge.sh"),
-        product = load_product(ctx, plan["cell"], plan["packages"]),
+        product = load_product(ctx, plan["cell"], plan["packages"]) if plan.get("build", True) else no_product(plan["cell"]),
         judge = _judge,
         judged = {},
         driver = {},

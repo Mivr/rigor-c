@@ -132,17 +132,22 @@ static bool is_ascii(struct text data)
     return plain;
 }
 
+static bool check_name(const struct embedding *embedding, const struct pem *file)
+{
+    struct buffer message;
+    if (regex_matches(embedding->arena, "[a-z0-9_]+(?:\\.[a-z0-9_]+)*\\.pem", file->name)) {
+        return true;
+    }
+    buffer_start(&message, embedding->arena);
+    buffer_add_string(&message, "embed_pki: unexpected file name ");
+    pyrepr_text(&message, file->name);
+    return refusal_raise(embedding->arena, embedding->failure, buffer_text(&message), "");
+}
+
 static bool add_file(const struct embedding *embedding, const struct pem *file, struct buffer *out)
 {
     struct text data;
-    if (!regex_matches(embedding->arena, "[a-z0-9_]+(?:\\.[a-z0-9_]+)*\\.pem", file->name)) {
-        struct buffer message;
-        buffer_start(&message, embedding->arena);
-        buffer_add_string(&message, "embed_pki: unexpected file name ");
-        pyrepr_text(&message, file->name);
-        return refusal_raise(embedding->arena, embedding->failure, buffer_text(&message), "");
-    }
-    if (!file_read(embedding->arena, file->path, &data, embedding->failure)) {
+    if (!check_name(embedding, file) || !file_read(embedding->arena, file->path, &data, embedding->failure)) {
         return false;
     }
     if (!is_ascii(data)) {

@@ -41,7 +41,7 @@ Lines are code lines at the frozen commit, unit tests excluded. "Own directory" 
 | Generators and mutation, run as build actions | `bin2c`, `enum2c`, `po2c`, `sim_merge`, `mutate/gen`, `mutate/tool` | about 2,400 | `generate/`, `mutate/` | merged (#18 to #20, #23) |
 | Verdict and signing commands | `verdict`, `verdict_inputs`, `baselines`, `approve`, `ratchet`, `ledger`, `verify`, `gitfacts`, ... | about 3,500 | `command/` | `approve`, `countersign`, `approvals resolve`, `baseline`, `ratchet`, `verdict`, `verify`, `gitfacts` (not yet its frozen interfaces), and the standalone `facts`, `buckfiles`, `structure`, `suppressions`, `policy-check`, `guards`, `fuzz`, `mutants`, `sim` ported; `oracle` and the snapshot of the oracle bundle wait for their judge |
 | Grade driver, graph engine only | `grade*`, `graph_*`, `cells`, `product_layout`, `profiles`, `toolchain_verify`, ... | about 6,000 | `driver/` | not started |
-| Agent trajectory check | `trajectory*` | 6,181 | `trajectory/` | not started |
+| Agent trajectory check | `trajectory*`, with their fixtures and `trajectory_real.sh` | 6,181 | none | dropped (owner, 2026-12-02): it audits how an agent behaved, by hand, and no grade, canary or farm job runs it |
 | Android, toolchain and third-party helpers | `rules/*.py`, `toolchains/*.py`, `third_party/*.py` | about 1,600 | `package/` | not started |
 | Canary runner, witness and perf tools | `canaries/*.py`, `gate/tools/*.py`, `tools/sim`, `tools/lanes` | about 2,500 | `canary/` | merged (#39): `prove`, `jq` and shell. `canary/ledger.md` has each feature and what is left |
 | Development helpers | `tools/pydeps.py`, `tools/agents`, `tools/backlog_fold.py`, `tools/affected*.py`, ... | about 1,500 | none | decide per file: most exist only to manage the Python |
@@ -60,4 +60,4 @@ with the Python.
 
 Order: the judges, the scanners and the generators do not depend on each other and run in parallel. The verdict and
 signing commands come next, then the driver, which calls all of them, then the canary runner. The trajectory check is
-on no grade's path and can be done at any time.
+not ported.

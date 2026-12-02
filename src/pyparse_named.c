@@ -94,11 +94,11 @@ struct py_node *py_star_expressions(struct py_parser *parser)
             parser->position = mark;
             break;
         }
-        tuple = tuple != NULL ? tuple : py_add(parser, py_new(parser, PY_TUPLE, first->line), first);
+        tuple = tuple != NULL ? tuple : py_add(parser, py_new(parser, PY_TUPLE, first->first_line), first);
         py_add(parser, tuple, next);
     }
     if (py_take_op(parser, ",") && tuple == NULL) {
-        tuple = py_add(parser, py_new(parser, PY_TUPLE, first->line), first);
+        tuple = py_add(parser, py_new(parser, PY_TUPLE, first->first_line), first);
     }
     return tuple != NULL ? tuple : first;
 }

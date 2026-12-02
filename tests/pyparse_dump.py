@@ -12,9 +12,9 @@ def hexed(value):
     return value.encode("utf-8", "surrogatepass").hex() if isinstance(value, str) else value.hex()
 
 
-def dump(node):
+def dump(node, lines=True):
     out = [type(node).__name__]
-    if isinstance(node, ast.stmt):
+    if isinstance(node, ast.stmt) or (lines and isinstance(node, ast.expr)):
         out.append(node.lineno)
     if isinstance(node, ast.Name):
         out.append(hexed(node.id))
@@ -32,7 +32,8 @@ def dump(node):
     children = [child for child in ast.iter_child_nodes(node) if not isinstance(child, SKIP)]
     if isinstance(node, ast.JoinedStr):
         children = [child for child in children if not isinstance(child, ast.Constant)]
-    out.append([dump(child) for child in children])
+    lines = lines and not isinstance(node, ast.JoinedStr)
+    out.append([dump(child, lines) for child in children])
     return out
 
 

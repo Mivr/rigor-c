@@ -51,3 +51,9 @@ struct json_value *judge_finding(struct judge_context *context, const char *rule
 {
     return result_add_finding(context->arena, context->result, rule, severity);
 }
+
+void judge_add_output(struct judge_context *context, const char *name, struct text bytes)
+{
+    struct judge_output output = {name, bytes};
+    context->outputs[context->output_count++] = output;
+}

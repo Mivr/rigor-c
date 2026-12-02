@@ -1,0 +1,1 @@
+{"gate": "buckfiles", "inputs": {"gitfacts": "gitfacts", "plan": "plan.json", "product": "product.toml", "third_party": "third_party", "view": "plan.json"}, "schema": 1}

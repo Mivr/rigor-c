@@ -158,30 +158,79 @@ static bool check_roles(struct run *run)
     return true;
 }
 
-static bool check_declared_outputs(struct run *run)
+static struct text *requested_names(struct run *run)
 {
-    if (run->request->output_count == 0) {
-        return true;
-    }
-    struct text *names = arena_allocate(run->arena, run->request->output_count * sizeof *names);
+    struct text *names = arena_allocate(run->arena, (run->request->output_count + 1) * sizeof *names);
     for (size_t i = 0; i < run->request->output_count; i++) {
         const char *item = run->request->outputs[i];
         names[i].bytes = item;
         names[i].length = (size_t)(strchr(item, '=') - item);
+    }
+    qsort(names, run->request->output_count, sizeof *names, compare_texts);
+    return names;
+}
+
+static bool outputs_match(struct run *run, const struct judge_context *context, struct text *names)
+{
+    if (run->request->output_count != context->output_count) {
+        return false;
+    }
+    for (size_t i = 0; i < context->output_count; i++) {
+        if (!text_is(names[i], context->outputs[i].name)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+static bool check_declared_outputs(struct run *run, const struct judge_context *context)
+{
+    struct text *names = requested_names(run);
+    struct text *made = arena_allocate(run->arena, (context->output_count + 1) * sizeof *made);
+    for (size_t i = 0; i < context->output_count; i++) {
+        made[i] = text_of(context->outputs[i].name);
+    }
+    if (outputs_match(run, context, names)) {
+        return true;
     }
     struct buffer message;
     buffer_start(&message, run->arena);
     buffer_add_text(&message, run->manifest.gate);
     buffer_add_string(&message, ": --output ");
     add_sorted_names(&message, names, run->request->output_count);
-    buffer_add_string(&message, ", the judge makes []");
+    buffer_add_string(&message, ", the judge makes ");
+    add_sorted_names(&message, made, context->output_count);
     return raise_internal(run, buffer_text(&message));
 }
 
-static bool finish(struct run *run, int *exit_code)
+static const char *output_path(const struct run *run, const char *name)
+{
+    for (size_t i = 0; i < run->request->output_count; i++) {
+        const char *item = run->request->outputs[i];
+        const char *equals = strchr(item, '=');
+        if (text_is((struct text){item, (size_t)(equals - item)}, name)) {
+            return equals + 1;
+        }
+    }
+    return NULL;
+}
+
+static bool write_outputs(struct run *run, const struct judge_context *context)
+{
+    for (size_t i = 0; i < context->output_count; i++) {
+        const char *path = output_path(run, context->outputs[i].name);
+        if (!file_write_atomic(run->arena, path, context->outputs[i].bytes, run->failure)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+static bool finish(struct run *run, const struct judge_context *context, int *exit_code)
 {
     struct text bytes;
-    if (!check_declared_outputs(run) || !result_bytes(run->arena, &run->result, &bytes, run->failure) ||
+    if (!check_declared_outputs(run, context) || !write_outputs(run, context) ||
+        !result_bytes(run->arena, &run->result, &bytes, run->failure) ||
         !file_write_atomic(run->arena, run->request->out, bytes, run->failure)) {
         return false;
     }
@@ -193,12 +242,17 @@ static bool finish(struct run *run, int *exit_code)
 
 static bool judge_and_write(struct run *run, int *exit_code)
 {
-    struct judge_context context = {run->arena, run->failure, &run->manifest, &run->result, false};
+    struct judge_context context;
+    memset(&context, 0, sizeof context);
+    context.arena = run->arena;
+    context.failure = run->failure;
+    context.manifest = &run->manifest;
+    context.result = &run->result;
     if (!read_manifest(run) || !check_named_outputs(run) || !check_roles(run) || !run->gate->judge(&context)) {
         return false;
     }
     if (!context.not_run) {
-        return finish(run, exit_code);
+        return finish(run, &context, exit_code);
     }
     if (!file_remove_if_present(run->arena, run->request->out, run->failure)) {
         return false;

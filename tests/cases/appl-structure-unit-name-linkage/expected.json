@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: @CASE@/structure/000.json: declared name linkage must be one of external, internal, none",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"applicability\",\"metadata\":{\"error\":\"InternalError: @CASE@/structure/000.json: declared name linkage must be one of external, internal, none\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

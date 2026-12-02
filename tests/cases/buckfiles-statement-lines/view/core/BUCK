@@ -1,0 +1,11 @@
+
+
+# comment
+x = (
+ 1)
+
+
+c_library(
+  name = 1,
+)
+y = 2; z = 3

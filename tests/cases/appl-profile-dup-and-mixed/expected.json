@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: policy: module //core:core: profile must be a name or a list of names",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"applicability\",\"metadata\":{\"error\":\"InternalError: policy: module //core:core: profile must be a name or a list of names\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

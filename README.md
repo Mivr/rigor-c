@@ -3,8 +3,9 @@
 A C rewrite of the judges of [c-rigor-gate](https://github.com/Mivr/c-rigor-gate) (`rigor judge GATE --inputs
 MANIFEST --out RESULT`), one gate at a time, byte for byte against the Python gate's golden cases (`oracle/`).
 Implemented: `build`, `contract`, `semantic-suppressions`, `symbols`, `layering`, `tests-stub`, `tests-release`,
-`tests-san`, `tests-msan`, `tests-tsan`, `mode-divergence`. A gate that is not implemented yet exits 3 and leaves no
-result file (a stale one is removed): judge it with the Python gate.
+`tests-san`, `tests-msan`, `tests-tsan`, `mode-divergence`, `applicability`, `buckfiles`.
+A gate that is not implemented yet exits 3 and leaves no result file (a stale one is removed): judge it with the Python
+gate.
 
 - Build on the RE farm with the pinned LLVM 19 and sysroot: `buck2 build //src:rigor` (`--target-platforms
   toolchains//:linux_san` for ASan/UBSan). Without the farm: `buck2 build --config-file .buckconfig.local-exec ...`,
@@ -15,10 +16,14 @@ result file (a stale one is removed): judge it with the Python gate.
   small regular-expression engine (`src/regex.c`: the subset of Python's `re` the judges' patterns use, no third-party
   library) is checked against Python's `re` on generated inputs (`tests/regex_vectors.py`); it refuses to compile
   anything outside that subset (`^`, `\A`, `\Z`, `\b`, a repeated `$`, a repeated group, class escapes, flags, ...).
+- The parser of BUCK files (`src/pytoken*.c`, `src/pyparse*.c`) is checked against CPython 3.12's `ast.parse`
+  (`tests/pyparse_vectors.py`), the Unicode tables against `unicodedata` and `str` (`tests/unicode_vectors.py`).
 - Edge cases: `tests/differential.py` records malformed manifests, refused roles and outputs, odd statuses, contracts
   and git facts, malformed facts, policies and third-party lists (`tests/differential_facts.py`), test results, id
   lists, resolved approvals and sanitizer plans (`tests/differential_tests.py`), mode plans, facts and calls
-  directories (`tests/differential_modes.py`), and internal errors
+  directories (`tests/differential_modes.py`), structure facts, profiles and the applicability table
+  (`tests/differential_applicability.py`, `tests/differential_structure_data.py`), BUCK files, product views and layouts
+  (`tests/differential_buckfiles.py`), and internal errors
   from the Python gate (`tests/cases/`), and replays them against rigor-c: exit code, stdout, the internal-error line
   and the result file must match (`buck2 build //tests:differential`).
 - Generators and mutation tools (`generate/`, `mutate/`): programs that the gate's Buck2 rules run as build actions, each
@@ -52,3 +57,10 @@ result file (a stale one is removed): judge it with the Python gate.
   - `--help` prints the usage lines only. The usage is the one of an 80-column terminal, whatever `COLUMNS` says.
   - After an uncaught Python exception, stderr is the last line of the traceback, without the stack.
   - Numbers on a command line are ASCII digits; Python's `int()` also reads other scripts' digits.
+  - BUCK files: whether Python knows a `\N{...}` name outside Latin-1, Hangul syllables and CJK ideographs is not decided
+    (there is no full name table): the judge stops with an internal error.
+  - BUCK files: CPython's parser gives up at 6000 nested rule frames. rigor-c counts the frames of each construct, within
+    a dozen for a chain of one operator, but up to 5 frames per level differently for some brackets and clauses (a keyword
+    argument, a comprehension's condition, a nested format specification), so a file with thousands of nested operators
+    inside them may be a `parse-error` on one side only. Nothing such a file holds is allowed: it fails either way.
+  - `buckfiles`: a TOML date as the product name is refused; a read error in the middle of a directory is not emulated.

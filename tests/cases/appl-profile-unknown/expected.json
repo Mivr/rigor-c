@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"declared\":[\"alpha\",\"pure\",\"zeta\"],\"facts\":[],\"kind\":\"c_library\",\"module\":\"//core:core\",\"profiles\":[\"alpha\",\"pure\",\"zeta\"],\"rule\":\"applies\",\"severity\":\"info\",\"techniques\":[\"model_or_property\",\"msan\",\"mutation_zero_survivors\",\"perf_class\",\"pseudo_tested_zero\",\"structure_caps\",\"tests_release_san\"]},{\"module\":\"//core:core\",\"profile\":\"alpha\",\"rule\":\"profile-unknown\",\"severity\":\"error\"},{\"module\":\"//core:core\",\"profile\":\"zeta\",\"rule\":\"profile-unknown\",\"severity\":\"error\"},{\"modules\":1,\"rule\":\"applicability-table\",\"severity\":\"info\",\"sha256\":\"87cb683d602595e2a516412c1fa5dd6f8a69c2230b3d33c15c1e06abf9dec704\"}],\"gate\":\"applicability\",\"metadata\":{\"modules\":1},\"status\":\"FAIL\"}\n",
+ "stdout": "applicability FAIL (4 findings)\n"
+}

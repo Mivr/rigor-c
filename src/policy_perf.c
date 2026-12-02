@@ -36,23 +36,12 @@ static bool fail_target(const struct perf_parse *parse, const char *why, const s
     return policy_fail(parse->reader, &message);
 }
 
-static bool is_python_space(unsigned long code_point)
-{
-    static const unsigned long singles[] = {0x85, 0xA0, 0x1680, 0x2028, 0x2029, 0x202F, 0x205F, 0x3000};
-    bool space = (code_point >= 0x09 && code_point <= 0x0D) || (code_point >= 0x1C && code_point <= 0x20) ||
-                 (code_point >= 0x2000 && code_point <= 0x200A);
-    for (size_t i = 0; i < sizeof singles / sizeof singles[0]; i++) {
-        space = space || singles[i] == code_point;
-    }
-    return space;
-}
-
 static bool has_content(struct text value)
 {
     size_t offset = 0;
     while (offset < value.length) {
         size_t length = 1;
-        if (!is_python_space(utf8_decode(value, offset, &length))) {
+        if (!utf8_is_python_space(utf8_decode(value, offset, &length))) {
             return true;
         }
         offset += length;

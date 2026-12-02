@@ -13,6 +13,7 @@ struct parsed_run {
     struct results_file file;
     struct placed_record *sorted;
     size_t count;
+    bool clean;
 };
 
 bool outcome_compile(struct arena *arena, struct outcome_patterns *patterns)
@@ -35,7 +36,7 @@ static bool parse_run(struct module_run *run, struct arena *arena, struct text t
         return false;
     }
     parsed->file.name = text_of("results");
-    results_parse_text(arena, &run->patterns->test_id, text, &parsed->file);
+    parsed->clean = results_parse_clean(arena, &run->patterns->test_id, text, &parsed->file);
     parsed->count = parsed->file.records.count;
     parsed->sorted = arena_allocate(arena, (parsed->count + 1) * sizeof *parsed->sorted);
     for (size_t i = 0; i < parsed->count; i++) {
@@ -94,7 +95,7 @@ static bool check_failed(const struct module_run *run, const struct parsed_run *
 static struct run_answer judge_parsed(const struct module_run *run, const struct parsed_run *parsed, bool failing)
 {
     struct run_answer answer = {OUTCOME_BAD, "unparsable results"};
-    if (parsed->file.problems->count > 0 || parsed->count == 0) {
+    if (!parsed->clean || parsed->count == 0) {
         return answer;
     }
     if (count_status(parsed, "skip") > 0) {
@@ -153,7 +154,7 @@ static bool all_asserted(const struct parsed_run *parsed)
             return false;
         }
     }
-    return parsed->count > 0 && parsed->file.problems->count == 0;
+    return parsed->count > 0 && parsed->clean;
 }
 
 static bool clean_exit(const struct json_value *record)

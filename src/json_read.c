@@ -200,20 +200,30 @@ static enum read_outcome read_value(struct json_reader *reader, struct json_valu
     return json_read_scalar(reader, value);
 }
 
-static bool parse_document(struct json_reader *reader, struct json_value **result)
+static bool read_document(struct json_reader *reader, struct json_value **result)
 {
-    if (!utf8_require_valid(reader->arena, reader->input, reader->failure)) {
-        return false;
-    }
-    if (reader->input.length >= 3 && memcmp(reader->input.bytes, "\xEF\xBB\xBF", 3) == 0) {
-        return json_reader_error(reader, "Unexpected UTF-8 BOM (decode using utf-8-sig)", 0);
-    }
     json_reader_skip_space(reader);
     if (!expect_value(reader, result)) {
         return false;
     }
     json_reader_skip_space(reader);
     return json_reader_at_end(reader) || json_reader_error(reader, "Extra data", reader->offset);
+}
+
+static bool starts_with_mark(struct text input)
+{
+    return input.length >= 3 && memcmp(input.bytes, "\xEF\xBB\xBF", 3) == 0;
+}
+
+static bool parse_document(struct json_reader *reader, struct json_value **result)
+{
+    if (!utf8_require_valid(reader->arena, reader->input, reader->failure)) {
+        return false;
+    }
+    if (starts_with_mark(reader->input)) {
+        return json_reader_error(reader, "Unexpected UTF-8 BOM (decode using utf-8-sig)", 0);
+    }
+    return read_document(reader, result);
 }
 
 bool json_parse(struct arena *arena, struct text input, struct json_value **result, struct failure *failure)
@@ -226,4 +236,12 @@ bool json_parse_loose(struct arena *arena, struct text input, struct json_value 
 {
     struct json_reader reader = {arena, input, 0, 0, failure, true};
     return parse_document(&reader, result);
+}
+
+bool json_parse_loose_bytes(struct arena *arena, struct text input, struct json_value **result, struct failure *failure)
+{
+    size_t skipped = starts_with_mark(input) ? 3 : 0;
+    struct text body = {input.bytes + skipped, input.length - skipped};
+    struct json_reader reader = {arena, body, 0, 0, failure, true};
+    return utf8_require_valid(arena, body, failure) && read_document(&reader, result);
 }

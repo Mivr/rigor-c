@@ -5,8 +5,6 @@
 
 struct text text_slice(struct text value, size_t start, size_t end);
 struct text text_from(struct text value, size_t start);
-bool text_starts(struct text value, struct text prefix);
-bool text_ends(struct text value, struct text suffix);
 size_t text_find(struct text value, struct text wanted, size_t start);
 bool text_contains(struct text value, const char *wanted);
 struct text text_concat(struct arena *arena, struct text left, struct text right);

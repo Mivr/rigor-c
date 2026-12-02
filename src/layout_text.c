@@ -121,9 +121,18 @@ static size_t leading_slashes(struct text path)
     return count == 0 ? 0 : count == 2 ? 2 : 1;
 }
 
+static size_t piece_count(struct text path)
+{
+    size_t count = 1;
+    for (size_t i = 0; i < path.length; i++) {
+        count += path.bytes[i] == '/';
+    }
+    return count;
+}
+
 static struct path_pieces normal_pieces(struct arena *arena, struct text path, bool rooted)
 {
-    struct path_pieces kept = {arena_allocate(arena, (path.length + 1) * sizeof(struct text)), 0};
+    struct path_pieces kept = {arena_allocate(arena, piece_count(path) * sizeof(struct text)), 0};
     size_t start = 0;
     for (size_t i = 0; i <= path.length; i++) {
         if (i == path.length || path.bytes[i] == '/') {

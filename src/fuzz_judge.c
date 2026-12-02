@@ -4,6 +4,7 @@
 #include "buffer.h"
 #include "fuzz.h"
 #include "judge_optional.h"
+#include "native_text.h"
 #include "plan_failed.h"
 #include "product_cell.h"
 #include "pyrepr.h"
@@ -11,7 +12,7 @@
 
 #include <string.h>
 
-enum fuzz_frames { TASK_FRAMES = 1, POLICY_FRAMES = 2, REPORT_FRAMES = 1 };
+enum fuzz_frames { TASK_FRAMES = 1, POLICY_FRAMES = 2, REPORT_FRAMES = 0 };
 
 static bool compile_patterns(struct arena *arena, struct fuzz_patterns *patterns)
 {
@@ -45,7 +46,7 @@ static bool refuse_root(struct fuzz_run *run, const struct fuzz_inputs *inputs)
     struct buffer why;
     buffer_start(&why, run->context->arena);
     buffer_add_string(&why, "the cell root ");
-    pyrepr_text(&why, text_of(inputs->product_root));
+    pyrepr_text(&why, native_text_decode(run->context->arena, inputs->product_root));
     buffer_add_string(&why, " is neither the project root nor the directory of the cell ");
     pyrepr_text(&why, run->cell);
     buffer_add_byte(&why, '\0');
@@ -55,7 +56,7 @@ static bool refuse_root(struct fuzz_run *run, const struct fuzz_inputs *inputs)
 static bool read_root(struct fuzz_run *run, const struct fuzz_inputs *inputs)
 {
     const char *root = inputs->product_root;
-    run->cell = text_of(inputs->product_cell);
+    run->cell = native_text_decode(run->context->arena, inputs->product_cell);
     run->cell_is_root = strcmp(root, ".") == 0;
     if (run->cell.length == 0) {
         return fuzz_fail(run->context, text_of("--product-root"), "no product cell");

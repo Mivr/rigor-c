@@ -16,7 +16,8 @@ file (a stale one is removed): judge it with the Python gate.
   anything outside that subset (`\A`, `\Z`, a repeated assertion, a repeated capturing group, lookarounds other than a
   one-character `(?<!...)`, flags, ...).
 - The parser of BUCK files (`src/pytoken*.c`, `src/pyparse*.c`) is checked against CPython 3.12's `ast.parse`
-  (`tests/pyparse_vectors.py`), the Unicode tables against `unicodedata` and `str` (`tests/unicode_vectors.py`).
+  (`tests/pyparse_vectors.py`), the Unicode tables against `unicodedata` and `str` (`tests/unicode_vectors.py`),
+  the arithmetic on integers of any size (`src/pyint.c`) against Python's `int` (`tests/pyint_vectors.py`).
 - Edge cases: `tests/differential.py` records malformed manifests, refused roles and outputs, odd statuses, contracts
   and git facts, malformed facts, policies and third-party lists (`tests/differential_facts.py`), test results, id
   lists, resolved approvals and sanitizer plans (`tests/differential_tests.py`), mode plans, facts and calls directories
@@ -57,6 +58,8 @@ file (a stale one is removed): judge it with the Python gate.
   `oracle/refresh.sh GATE_CHECKOUT [COMMIT]`). `python3 -I oracle/run.py --rigor BIN --report FILE` (or `buck2 build
   //oracle:report`) runs every case: implemented gates must match byte for byte and by exit code, the rest must
   refuse, and every gate listed in `oracle/IMPLEMENTED` must be judged. The report lists implemented and pending gates.
+- Known divergence of every program that reads JSON: a syntax error within a few brackets of the nesting limit (9,997 levels)
+  is reported as the `JSONDecodeError`, where Python runs out of frames while raising it and reports `RecursionError`.
 - Known divergences of the generators and mutation tools:
   - `--help` prints the usage lines only. The usage is the one of an 80-column terminal, whatever `COLUMNS` says.
   - After an uncaught Python exception, stderr is the last line of the traceback, without the stack.
@@ -64,8 +67,6 @@ file (a stale one is removed): judge it with the Python gate.
     order of their first use. Python sorts a set there, whose order differs from run to run.
   - `sim_merge`: 64 or more failures whose `index` is a `NaN` or of mixed types may be ordered, or refused, by other
     comparisons than those of Python's merges.
-  - A JSON syntax error within a few brackets of the nesting limit (9,997 levels) is reported as the `JSONDecodeError`, where
-    Python runs out of frames while raising it and reports `RecursionError`.
   - `po2c` and `mutate_gen`: `--cscan` is accepted and not read: the path helper it names is in C (`scan/product_root.c`).
   - `mutate_gen` refuses an AST that clang never prints before it looks at anything else (`TypeError: a value of the AST
     has the wrong type`): a member of another type, a child that is no object, a negative offset. Python may fail later

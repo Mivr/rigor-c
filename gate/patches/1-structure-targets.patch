@@ -1,6 +1,8 @@
+diff --git a/rules/c.bzl b/rules/c.bzl
+index 9f6bdc8..23b839d 100644
 --- a/rules/c.bzl
 +++ b/rules/c.bzl
-@@ -19,7 +19,7 @@
+@@ -19,7 +19,7 @@ load("@gate//rules:grade_packages.bzl", "generated_label", "generated_visibility
  load("@gate//rules:mutate.bzl", "c_mutants_rule", "mutsrc")
  load("@gate//rules:perf.bzl", "PERF_WRAPS", "perf_results")
  load("@gate//rules:sim.bzl", "sim_merge", "sim_params", "sim_run", "sim_salt", "sim_soak", "sim_soak_days")
@@ -9,7 +11,7 @@
  load("@gate//rules:wasm.bzl", "wasm_module")
  
  _SEALED_HEAD = [
-@@ -204,7 +204,7 @@
+@@ -204,7 +204,7 @@ _RESULTS_THREADED = select({
  def _sources(name, srcs, headers = []):
      """`<name>_csrc` (#362): the module's own sources and headers, as given, for its `c_structure` in a generated package of
      the grade (rules/structure.bzl), which alone may see it."""
@@ -18,7 +20,7 @@
  
  def _facts(name, kind, srcs, deps, unit = None, system_libs = [], generated = []):
      # A twin per mode the gate compares with release (T138): san, msan and tsan. A module with a sysroot library beyond
-@@ -228,6 +228,17 @@
+@@ -228,6 +228,17 @@ def _facts(name, kind, srcs, deps, unit = None, system_libs = [], generated = []
              target_compatible_with = mode,
              visibility = grade_visibility([]),
          )
@@ -36,7 +38,7 @@
  
  # The sysroot libraries a `c_library` may name (T095). `pthread`: glibc 2.31 keeps pthread_create and friends in
  # libpthread; bionic has them in libc, so it links nothing in the android mode. `X11` (T117): libX11 for a Linux X11
-@@ -651,6 +662,15 @@
+@@ -651,6 +662,15 @@ def c_android_so(name, exports, srcs = [], deps = [], system_libs = [], visibili
          visibility = grade_visibility([]),
      )
      _sources(name, srcs)
@@ -52,9 +54,11 @@
  
  # A wasm32 page is 64 KiB; 65536 pages is the whole 4 GiB address space of wasm32.
  _WASM_PAGE = 65536
+diff --git a/rules/structure.bzl b/rules/structure.bzl
+index c26e4c8..9ce3540 100644
 --- a/rules/structure.bzl
 +++ b/rules/structure.bzl
-@@ -55,6 +55,9 @@
+@@ -55,6 +55,9 @@ def _objects(dep: Dependency, pic: bool = False) -> dict[str, Artifact]:
          return {name[:-len(".pic.o")] + ".o": unit[DefaultInfo].default_outputs[0] for name, unit in every.items() if name.endswith(".pic.o")}
      return {name: unit[DefaultInfo].default_outputs[0] for name, unit in every.items() if not name.endswith(".pic.o")}
  
@@ -64,7 +68,7 @@
  def _compile_prefix(ctx, headers, toolchain):
      info = ctx.attrs.module[DefaultInfo].sub_targets["argsfiles"][DefaultInfo]
      argsfile = None
-@@ -157,7 +160,10 @@
+@@ -157,7 +160,10 @@ def _structure_impl(ctx: AnalysisContext) -> list[Provider]:
          "--out",
          result.as_output(),
      )
@@ -75,7 +79,7 @@
          join.add("--dep", _label_text(dep.label, product_cell))
      for src in srcs:
          join.add("--src", src)
-@@ -168,6 +174,7 @@
+@@ -168,6 +174,7 @@ def _structure_impl(ctx: AnalysisContext) -> list[Provider]:
      return [DefaultInfo(default_output = result)]
  
  _ATTRS = {

@@ -11,6 +11,7 @@ arguments, the input files, and what Python did: exit code, stdout, stderr and e
 uncaught Python exception is a traceback on stderr: only its last line is kept, and the C program prints that line.
 """
 
+import ast
 import base64
 import json
 import os
@@ -146,6 +147,15 @@ def unrecorded(tool, cases):
     return [case["name"] for case in tool_written.cases(tool) if key_of(case) not in recorded]
 
 
+def original(gate, tool, case):
+    """The Python program of a case. `collect-perf` is a text in the gate's rules, which takes its two files without options."""
+    if tool != "mutate_tool" or case["args"][:1] != ["collect-perf"]:
+        return [sys.executable, "-I", "-B", os.path.join(gate, SCRIPTS[tool])]
+    with open(os.path.join(gate, "rules/mutate.bzl"), encoding="utf-8") as handle:
+        text = ast.literal_eval(re.search(r'^_PERF_COLLECT = (""".*?""")$', handle.read(), re.MULTILINE | re.DOTALL).group(1))
+    return [sys.executable, "-I", "-B", "-c", "import sys\nsys.argv = ['', sys.argv[3], sys.argv[5]]\n" + text]
+
+
 def record(gate, tools):
     import tool_harvest
     import tool_written
@@ -159,8 +169,7 @@ def record(gate, tools):
             if key_of(case) in seen:
                 continue
             seen.add(key_of(case))
-            script = [sys.executable, "-I", "-B", os.path.join(gate, SCRIPTS[tool])]
-            kept.append(dict(case, expected=observe(script, case, os.path.join(gate, "gate/rigor_lib/cscan.py"))))
+            kept.append(dict(case, expected=observe(original(gate, tool, case), case, os.path.join(gate, "gate/rigor_lib/cscan.py"))))
         with open(os.path.join(CASES, tool + ".json"), "w", encoding="ascii") as handle:
             handle.write("[\n" + ",\n".join(json.dumps(case, sort_keys=True) for case in kept) + "\n]\n")
         print("%s: %d cases" % (tool, len(kept)))

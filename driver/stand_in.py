@@ -1,8 +1,8 @@
 """stand_in.py PACK [ID...]: run grade.bxl over the trees a kept pack of the Python gate left (PACK/<id>/grade) and compare.
 
 It stands in for the C driver until that exists (docs/driver.md): what the driver decides and writes between the commands, this
-takes from the record of the Python grade. It goes with the Python gate. Environment: BUCK2 (the pinned one), RIGOR_BINARY
-(static), GATE (a checkout of c-rigor-gate at the frozen commit), JOBS."""
+takes from the record of the Python grade. It goes with the Python gate. Environment: BUCK2 (the pinned one), GATE (a checkout of
+c-rigor-gate at the frozen commit), GATE_TREE (what gate/make_tree.sh made of it), PROGRAMS (a build of gate//native:programs there), JOBS."""
 import glob
 import gzip
 import hashlib
@@ -14,13 +14,14 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-BUCK2, RIGOR, GATE = (os.environ[name] for name in ("BUCK2", "RIGOR_BINARY", "GATE"))
+BUCK2, PROGRAMS, GATE, GATE_TREE = (os.environ[name] for name in ("BUCK2", "PROGRAMS", "GATE", "GATE_TREE"))
 sys.path.insert(0, os.path.join(GATE, "gate"))
-from rigor_lib import contract, facts_third_party, grade_oracle, oracle_bundle, oracle_judge, sim_policy  # noqa: E402
+from rigor_lib import contract, facts_third_party, grade_oracle, grade_tree, oracle_bundle, oracle_judge, sim_policy  # noqa: E402
 
 FIRST = ["contract", "suppressions", "buckfiles", "semantic-suppressions", "symbols", "layering", "decoupling", "build", "structure",
          "mode-divergence", "applicability", "tests-release", "tests-san", "tests-msan", "tests-tsan", "tests-stub"]
 LATER = ["fuzz", "sim", "oracle", "perf", "mutants", "witness-tests", "mutants-witness"]
+GENERATED = ("\n[buck2]\n  file_watcher = fs_hash_crawler\n", "\n[rigor]\n  tools = project//grade/tools\n")   # more of the `.buckconfig`
 COUNTS = {"seconds", "executed_actions", "cached_actions", "stderr_tail"}
 NOTHING_TO_DO = {"no-fuzz-targets", "no-sim-targets", "not-applicable"}   # nothing was built for such a result: no word of the driver
 BESIDE_PRODUCT = ["product.toml", "policy.toml", "ram-budget.toml", "expected-tests.json", "expected-tests.previous.json", "architecture.toml",
@@ -40,6 +41,27 @@ def load_if(path):
 def write(path, data):
     with open(path, "wb") as file:
         file.write(data)
+
+
+def use_gate(root):
+    """Put the gate of GATE_TREE, at its commit, where the Python gate was."""
+    commit = subprocess.run(["git", "-C", GATE_TREE, "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout
+    mark = os.path.join(os.path.dirname(root), "gate-of-" + os.path.basename(root))
+    if os.path.isfile(mark) and load_text(mark) == commit:
+        return
+    shutil.rmtree(os.path.join(root, "gate"))
+    os.mkdir(os.path.join(root, "gate"))
+    with subprocess.Popen(["git", "-C", GATE_TREE, "archive", commit.strip()], stdout=subprocess.PIPE) as archive:
+        left_out = ["--exclude=" + name for name in sorted(grade_tree._GATE_SKIPPED)]
+        subprocess.run(["tar", "-x", "--anchored", *left_out, "-C", os.path.join(root, "gate")], stdin=archive.stdout, check=True)
+    if archive.returncode != 0:
+        raise RuntimeError("git archive failed")
+    write(mark, commit.encode())
+
+
+def load_text(path):
+    with open(path, encoding="utf-8") as file:
+        return file.read()
 
 
 def refusal(out, log, plan):
@@ -76,13 +98,10 @@ class Grade:
 
     def make_ready(self, tree):
         root = os.path.join(self.work, tree)
-        if not os.path.isfile(os.path.join(root, "gate", "rules", "grade.bxl")):
-            with open(os.path.join(HERE, "rules.patch")) as patch:
-                subprocess.run(["patch", "-s", "-p1"], stdin=patch, cwd=os.path.join(root, "gate"), check=True)
-            with open(os.path.join(root, ".buckconfig"), "a") as config:
-                config.write("\n[buck2]\n  file_watcher = fs_hash_crawler\n")
-        for path in glob.glob(os.path.join(HERE, "rules", "*")):
-            shutil.copy(path, os.path.join(root, "gate", "rules"))
+        with open(os.path.join(root, ".buckconfig"), "r+") as config:
+            text = config.read()
+            config.write("".join(added for added in GENERATED if added not in text))
+        use_gate(root)
         self.kept[tree] = os.path.join(self.work, "python-packages-" + tree)
         generated = os.path.join(root, "grade", "product")
         if os.path.isdir(generated) and not os.path.isdir(self.kept[tree]):
@@ -91,7 +110,10 @@ class Grade:
         inputs = os.path.join(root, "grade", "inputs")
         os.makedirs(inputs)
         write(os.path.join(inputs, "BUCK"), b"")
-        shutil.copy(RIGOR, os.path.join(inputs, "rigor"))
+        shutil.copy(os.path.join(PROGRAMS, "rigor"), os.path.join(inputs, "rigor"))
+        tools = sorted(set(os.listdir(PROGRAMS)) - {"rigor"})
+        shutil.copytree(PROGRAMS, os.path.join(root, "grade", "tools"), ignore=lambda _, __: ["rigor"])
+        write(os.path.join(root, "grade", "tools", "BUCK"), "".join('export_file(name = "%s", visibility = ["PUBLIC"])\n' % name for name in tools).encode())
         given = os.path.join(self.work, "inputs")
         for source in [os.path.join(self.work, "approvals.resolved.json"), os.path.join(given, "TASK.toml"), os.path.join(given, "sim-salt")] + [
                 os.path.join(given, "product", name) for name in BESIDE_PRODUCT]:

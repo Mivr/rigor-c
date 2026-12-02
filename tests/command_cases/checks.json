@@ -19110,6 +19110,19 @@
    }
   ]
  },
+ "judged-oracle-trace-nested-9995-constant": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"8a58a30a870780b7c039f38b8e9a2ee631f64f12d9b6257e9fc3951b64936fa8\",\"replayed\":1,\"steps\":1,\"traces\":1},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
  "judged-oracle-trace-nested-9996": {
   "calls": [],
   "files": {
@@ -19120,6 +19133,19 @@
     "exit": 0,
     "stderr": "",
     "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-oracle-trace-nested-9996-constant": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 1: not valid JSON: maximum recursion depth exceeded while calling a Python object\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 1: not valid JSON: maximum recursion depth exceeded while calling a Python object\n",
+    "stdout": ""
    }
   ]
  },
@@ -19223,6 +19249,32 @@
    {
     "exit": 2,
     "stderr": "rigor: internal error: InternalError: oracle: trace one line 1: not valid JSON: Expecting value: line 1 column 1 (char 0)\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-objects-9994": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"5bbb70b73148cacd3a1ab0a6addcf39ba4aa1e890cc7755766da813d9a9f8950\",\"replayed\":1,\"steps\":1,\"traces\":1},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-oracle-trace-objects-9995": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 1: not valid JSON: maximum recursion depth exceeded\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 1: not valid JSON: maximum recursion depth exceeded\n",
     "stdout": ""
    }
   ]
@@ -19405,6 +19457,32 @@
    {
     "exit": 2,
     "stderr": "rigor: internal error: InternalError: oracle: trace one line 3 s: not valid JSON: Expecting ':' delimiter: line 1 column 5 (char 4)\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-view-objects-9994": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"42fc717552e948f09bf61bdc6e7744d3580988809a8d17fda86339e34bc1f802\",\"replayed\":1,\"steps\":1,\"traces\":1},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "oracle: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-oracle-trace-view-objects-9995": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 3 s: not valid JSON: maximum recursion depth exceeded\"},\"status\":\"FAIL\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 3 s: not valid JSON: maximum recursion depth exceeded\n",
     "stdout": ""
    }
   ]

@@ -2549,6 +2549,21 @@
    }
   ]
  },
+ "judged-oracle-trace-nested-9995-constant": {
+  "calls": [],
+  "files": {
+   "copy/files/one.trace": "644 sha256 ce9dd445f2cf779d3fd304acbbc3ac55ad25fe1f6a9f7196ab1e675b2d958ce6",
+   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"ce9dd445f2cf779d3fd304acbbc3ac55ad25fe1f6a9f7196ab1e675b2d958ce6\"\nsteps = 1\n",
+   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "8a58a30a870780b7c039f38b8e9a2ee631f64f12d9b6257e9fc3951b64936fa8"
+   }
+  ]
+ },
  "judged-oracle-trace-nested-9996": {
   "calls": [],
   "files": {
@@ -2561,6 +2576,21 @@
     "exit": 0,
     "stderr": "",
     "stdout": "17fa7feba107507f7794809012e1d01bd3a024f7e56b7bfb7b327847cc05c8d1"
+   }
+  ]
+ },
+ "judged-oracle-trace-nested-9996-constant": {
+  "calls": [],
+  "files": {
+   "copy/files/one.trace": "644 sha256 549abe0daf7bc5c8446061b087d5ffafeb8f21854b491a0671c7aef3469d0d88",
+   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"549abe0daf7bc5c8446061b087d5ffafeb8f21854b491a0671c7aef3469d0d88\"\nsteps = 1\n",
+   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 1: not valid JSON: maximum recursion depth exceeded while calling a Python object\n",
+    "stdout": ""
    }
   ]
  },
@@ -2680,6 +2710,36 @@
    {
     "exit": 2,
     "stderr": "rigor: internal error: InternalError: oracle: trace one line 1: not valid JSON: Expecting value: line 1 column 1 (char 0)\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-objects-9994": {
+  "calls": [],
+  "files": {
+   "copy/files/one.trace": "644 sha256 ded55d451723824f9341b3bfb2f5a482388c133a79114f171433ac8c28469130",
+   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"ded55d451723824f9341b3bfb2f5a482388c133a79114f171433ac8c28469130\"\nsteps = 1\n",
+   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "5bbb70b73148cacd3a1ab0a6addcf39ba4aa1e890cc7755766da813d9a9f8950"
+   }
+  ]
+ },
+ "judged-oracle-trace-objects-9995": {
+  "calls": [],
+  "files": {
+   "copy/files/one.trace": "644 sha256 f821d52ed3b03e20f773fc69d2d54624ba2803f00d406b764ab81d41a9fc074e",
+   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"f821d52ed3b03e20f773fc69d2d54624ba2803f00d406b764ab81d41a9fc074e\"\nsteps = 1\n",
+   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 1: not valid JSON: maximum recursion depth exceeded\n",
     "stdout": ""
    }
   ]
@@ -2890,6 +2950,36 @@
    {
     "exit": 2,
     "stderr": "rigor: internal error: InternalError: oracle: trace one line 3 s: not valid JSON: Expecting ':' delimiter: line 1 column 5 (char 4)\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "judged-oracle-trace-view-objects-9994": {
+  "calls": [],
+  "files": {
+   "copy/files/one.trace": "644 sha256 0d2a65638d4b28155cb20bbca99d8c711b9986438aeb20db8c5caad3de7f14c0",
+   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"0d2a65638d4b28155cb20bbca99d8c711b9986438aeb20db8c5caad3de7f14c0\"\nsteps = 1\n",
+   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "42fc717552e948f09bf61bdc6e7744d3580988809a8d17fda86339e34bc1f802"
+   }
+  ]
+ },
+ "judged-oracle-trace-view-objects-9995": {
+  "calls": [],
+  "files": {
+   "copy/files/one.trace": "644 sha256 a6752073447aaa994963f42c2f2e2233fec63e9807e3863aa242528705269960",
+   "copy/oracle.toml": "644 product = \"canary\"\norigin = \"T1\"\nproduced_from = \"0123456789abcdef0123456789abcdef01234567\"\n[trace.\"one\"]\nsha256 = \"a6752073447aaa994963f42c2f2e2233fec63e9807e3863aa242528705269960\"\nsteps = 1\n",
+   "request-1.json": "644 {\"source\": \"@WORK@/bundle\", \"destination\": \"@WORK@/copy\", \"kind\": \"oracle\", \"product\": \"canary\", \"listed\": [\"//core:core\", \"//util:util\"]}"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: oracle: trace one line 3 s: not valid JSON: maximum recursion depth exceeded\n",
     "stdout": ""
    }
   ]

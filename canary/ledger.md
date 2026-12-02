@@ -94,83 +94,59 @@ Each command was run beside its Python tool on kept grades: the same ids, the sa
 Who uses it: `docs/sim.md`, and a unit test that checks the committed output. It made `sim/inv/tests/fixtures_data.{h,c}` from two recordings of a relay board.
 The output is the fixture. The converter goes with the Python unless the board is recorded again before that.
 
-## Where the gate calls Python, and what will be called instead
-Nothing here changes the gate. The lines are those of 64b6e93.
+## Where the gate called Python, and what it calls now
+The lines are those of 64b6e93. `gate/patches/4-selftests.patch` changes the scripts. `pack` and what it
+calls are in the gate as `selftest/canary/`, and `gate/tool_test` compares that copy with this directory.
 
 ### The runner and its tools
-| Place | Calls | Will call |
+| Place | Called | Calls |
 |---|---|---|
-| `selftest/canaries.sh:11` | `canaries/runner.py "$@"` | `canary/pack "$@"` |
-| `selftest/tripwires.sh:11` | `canaries/runner.py --root tripwires "$@"` | `canary/pack --root tripwires "$@"` |
-| `selftest/grade.sh:933` | `canaries/runner.py --jobs 3 --keep --product-cell CELL --only ...` | `canary/pack`, same options |
-| `selftest/grade.sh:937` to `987` | an inline program around `pack_compare.py`: the results under three names of the product's cell | `sed` for the run's directory and the digest of `.buckconfig`, then `canary/compare`; `cmp` for the generated package; `test` for the file checks |
-| `selftest/grade.sh:234` | `gate/tools/witness.py from-commit` | `git archive` and `printf`, as above |
-| `selftest/grade_engine.sh:256` | `tools/engine_compare.py --jobs 6 --only ...` | `canary/twice inprocess graph --jobs 6 --only ...`. It goes with the in-process engine |
-| `tools/validate.sh:44` | no call: `GUARDED_RE` names `canaries/runner.py` | names `canary/*` |
-| `tools/affected.toml`, `tools/affected_canaries.toml` | no call: the rules of the selection | dropped with the selection, see below |
+| `selftest/canaries.sh:11` | `canaries/runner.py "$@"` | `selftest/canary/pack "$@"` |
+| `selftest/tripwires.sh:11` | `canaries/runner.py --root tripwires "$@"` | `selftest/canary/pack --root tripwires "$@"` |
+| `selftest/grade.sh:933` | `canaries/runner.py --jobs 3 --keep --product-cell CELL --only ...` | `selftest/canary/pack`, same options |
+| `selftest/grade.sh:937` to `987` | an inline program around `pack_compare.py`: the results under three names of the product's cell | `sed` for the digest of `.buckconfig`, then `selftest/canary/compare`; `sha256sum` for the generated package; `test` for the file checks |
+| `selftest/grade.sh:234` | `gate/tools/witness.py from-commit` | `git show` and `printf` |
+| `selftest/grade_engine.sh:256` | `tools/engine_compare.py --jobs 6 --only ...` | left: it goes with the in-process engine |
 
 ### The selection
-| Place | Calls | Will call |
+| Place | Called | Calls |
 |---|---|---|
-| `tools/validate.sh:88` | `tools/affected.py BASE HEAD` (157 lines): which selftests a change needs | dropped. `validate.sh` always runs every selftest, as it does today when there is no answer |
-| `tools/validate.sh:122` | `tools/affected_canaries.py --why BASE HEAD` (276 lines): which canaries | dropped. `validate.sh` always runs the whole pack: it takes 13 minutes, and a wrong selection rule could skip the canary that matters |
-| `.github/workflows/unit.yml` | `tools/affected.py --check`, `selftest/gate.sh` | goes with the unit tests |
-| `selftest/gate.sh:12`, `18`, `20` | `unittest`, `gate/tests/run_parallel.py` | the tests of rigor-c (`tools/test.sh`) |
-| `selftest/rigor_py.sh` (whole), `selftest/worker_image.sh:64` to `88` | `tools/pydeps.py --closures`, and a build of the Python judges | goes: the judges are one C program, whose sources Buck2 knows |
-| `gate/tests/trajectory_real.sh:28` | the trajectory check | goes: the check is dropped (docs/parity.md) |
+| `tools/validate.sh:88` | `tools/affected.py BASE HEAD`: which selftests a change needs | nothing. `validate.sh` always runs every selftest. `--full` is still accepted |
+| `tools/validate.sh:122` | `tools/affected_canaries.py --why BASE HEAD`: which canaries | nothing. `validate.sh` always runs the whole pack: it takes 13 minutes, and a wrong selection rule could skip the canary that matters |
+| `.github/workflows/unit.yml` | `tools/affected.py --check`, `selftest/gate.sh` | left: goes with the unit tests |
+| `selftest/gate.sh:12`, `18`, `20` | `unittest`, `gate/tests/run_parallel.py` | left: goes with the unit tests |
+| `selftest/rigor_py.sh` (whole) | `tools/pydeps.py`, and a build of the Python judges | left: goes with them, and so does its call in `selftest/product_checks.sh` |
+| `selftest/worker_image.sh:64` to `88` | `tools/pydeps.py --closures`, and a build of the Python judges | a build of one of the gate's C programs |
+| `gate/tests/trajectory_real.sh:28` | the trajectory check | left: goes with it (docs/parity.md) |
 
 ### `rigor` itself
-`fuzz.sh`, `mutate.sh`, `product_checks.sh`, `profiles.sh`, `require.sh`, `structure.sh` and `third_party.sh` run `gate/rigor` and need no change. These put
-`python3 -I -B` in front of it, which has to go: `selftest/android.sh:113`, `157`, `158`, `283`; `selftest/grade.sh:16`, `882`; `selftest/grade_engine.sh:29`;
-`selftest/mutants_cache.sh:73`; `selftest/mutants_lane.sh:71`; `selftest/sim.sh:13`; `tools/mutants:6`.
+`fuzz.sh`, `mutate.sh`, `product_checks.sh`, `profiles.sh`, `require.sh`, `structure.sh` and `third_party.sh` run `gate/rigor` and need no change. These have
+`python3 -I -B` in front of it: `selftest/android.sh` (4 places), `selftest/grade.sh` (2), `selftest/mutants_cache.sh`, `selftest/mutants_lane.sh`, `selftest/sim.sh` and `tools/mutants`.
+It goes when `gate/rigor` is the C one. `selftest/grade_engine.sh:29` goes with the in-process engine.
 
-### Inline programs that import the gate's library
-`jq` cannot replace these as they are.
-
-| Place | Imports | Will call |
+### Inline programs that imported the gate's library
+| Place | Imported | Calls |
 |---|---|---|
 | `selftest/perf.sh:184`, `539` | `perf_judge` | `gate/rigor judge perf` |
-| `selftest/grade.sh:183`, `selftest/worker_image.sh:36` | `grade_tree`, for the worker image that `.buckconfig` names | `sed` on `.buckconfig`, or the driver when it is in C |
-| `selftest/toolchain.sh:171` | `toolchain_verify` | the toolchain check of the driver in C. Until then nothing |
-| `selftest/grade_engine.sh:87`, `204` | `cells`, `graph_events`, and the runner's names | goes with the in-process engine. What it says about the graph engine (no judge runs twice) becomes `buck2 log what-ran` and `jq` |
+| `selftest/grade.sh:183`, `selftest/worker_image.sh:36` | `grade_tree`, for the worker image that `.buckconfig` names | `selftest/tool.sh pin` |
+| `selftest/toolchain.sh:171` | `toolchain_verify` | the two builds that a grade does, and what the comparison printed. `selftest/grade.sh` has the same case through the driver, for one tree |
+| `selftest/grade_engine.sh:87`, `204` | `cells`, `graph_events`, and the runner's names | left: goes with the in-process engine. What it says about the graph engine (no judge runs twice) has to become `buck2 log what-ran` and `jq` |
 
 ### Single programs
-| Place | Calls | Will call |
+| Place | Called | Calls |
 |---|---|---|
-| `selftest/sim.sh:14` | `gate/rigor_lib/sim_merge.py` | the C `sim_merge` (merged) |
-| `selftest/mutate.sh:672` to `699` | `mutate/gen.py` with one function replaced | a C generator built with the fault (#23) |
-| `selftest/android.sh:80`, `82`, `83` | `rules/elf_check.py` | `package/elf_check.sh` (#37) |
-| `selftest/toolchain.sh:340` | `gate/rigor_lib/wasm_exports.py` | #37 |
-| `selftest/sim.sh:387` | `selftest/sim/oracle/gen_traces.py` of the fixture, whose output is committed | the committed traces are the fixture; the generator goes |
-| `tools/job` | is a Python program (416 lines): background jobs of an agent | comes after the driver |
+| `selftest/sim.sh:14` | `gate/rigor_lib/sim_merge.py` | the C `sim_merge` |
+| `selftest/mutate.sh:672` to `699` | `mutate/gen.py` with one function replaced | a C generator built with a fault in the same function |
+| `selftest/android.sh:80`, `82`, `83` | `rules/elf_check.py` | `package/` (#37) |
+| `selftest/toolchain.sh:340` | `gate/rigor_lib/wasm_exports.py` | `package/` (#37) |
+| `selftest/sim.sh:387` | `selftest/sim/oracle/gen_traces.py`, which writes the committed bundle again | `gen_traces.sh` beside it, which writes the same bytes. `gen_traces.py` stays for a unit test and goes with it |
 
-### Inline programs that read JSON and compare
-These come after the driver. The numbers include the few of the section above. Each is a `python3 -c` or a here-document that loads a result, checks a few fields and exits 1. Each becomes `jq -e`, the two that compute with numbers become shell arithmetic,
-and the ones that write a fixture (a flipped byte, a longer header) become `printf` and `dd`.
+### Inline programs that read JSON and compared
+About 110 `python3 -c` and here-documents loaded a result, checked a few fields and exited 1. They and the four `tool.py` and `check.py`, which the scripts wrote for themselves, are now calls of one
+`selftest/tool.sh` with `jq` (`gate/files/selftest/tool.sh`). What it does on a missing, empty or torn file, a null and a failing `jq` is tested by `gate/tool_test`, without a farm.
 
-| Script | Number of them |
-|---|---|
-| `selftest/android.sh` | 5 |
-| `selftest/ctest.sh` | 2, and `check.py` (146 lines, written by the script) |
-| `selftest/embed.sh` | 3 |
-| `selftest/grade.sh` | 22 without the one above |
-| `selftest/grade_engine.sh` | 2 |
-| `selftest/mutants_cache.sh` | 7 |
-| `selftest/mutants_lane.sh` | 5 |
-| `selftest/mutate.sh` | 20, with `json.tool`, which is `jq -S .` |
-| `selftest/perf.sh` | 3 |
-| `selftest/product_checks.sh` | 5, and `tool.py` (130 lines) |
-| `selftest/profiles.sh` | `tool.py` (77 lines) |
-| `selftest/require.sh` | `tool.py` (154 lines) |
-| `selftest/sanmodes.sh` | 1 |
-| `selftest/sim.sh` | 19 |
-| `selftest/structure.sh` | 10 |
-| `selftest/third_party.sh` | 3, and `tool.py` (194 lines) |
-| `selftest/toolchain.sh` | 7 |
-| `selftest/worker_image.sh` | 5, of which 3 go with the Python judges |
-
-The four `tool.py` do the same few things (collect the facts of a build, write a policy, compare the rules of a result), so one shared `selftest/tool.sh` with `jq` can serve them all.
+`android.sh`, `ctest.sh`, `embed.sh`, `grade.sh`, `mutants_cache.sh`, `mutants_lane.sh`, `mutate.sh`, `perf.sh`, `product_checks.sh`, `profiles.sh`, `require.sh`, `sanmodes.sh`, `sim.sh`,
+`structure.sh`, `third_party.sh`, `toolchain.sh` and `worker_image.sh` have none left.
 
 ## Steps for the move into c-rigor-gate
 - The image of the farm validator needs `jq` 1.7 and `perl` (for `prove`).
-- `tools/validate.sh` loses its selection, and the two selftests that call `canaries/runner.py` call `canary/pack`.

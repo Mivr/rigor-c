@@ -1,0 +1,6 @@
+{
+ "exit": 0,
+ "internal_error": null,
+ "result": "{\"findings\":[],\"gate\":\"suppressions\",\"metadata\":{\"approvals_used\":[],\"head\":\"2222222222222222222222222222222222222222\",\"merge_base\":\"3333333333333333333333333333333333333333\"},\"status\":\"PASS\"}\n",
+ "stdout": "suppressions PASS (0 findings)\n"
+}

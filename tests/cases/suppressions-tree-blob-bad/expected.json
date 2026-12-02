@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: gitfacts holds no blob EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"suppressions\",\"metadata\":{\"error\":\"InternalError: gitfacts holds no blob EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

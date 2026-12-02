@@ -1,0 +1,1 @@
+{"extra": ["--output", "table=@WORK@/table.json", "--output", "zz=@WORK@/zz"], "gate": "applicability", "inputs_path": null, "out": null, "root": "@CASE@"}

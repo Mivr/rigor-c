@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: @CASE@/structure/000.json: srcs and units disagree (a source without a unit, or the reverse)",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"applicability\",\"metadata\":{\"error\":\"InternalError: @CASE@/structure/000.json: srcs and units disagree (a source without a unit, or the reverse)\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

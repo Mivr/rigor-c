@@ -1,10 +1,13 @@
 #include "gates.h"
 
+#include "applicability_judge.h"
+#include "buckfiles_judge.h"
 #include "build_judge.h"
 #include "contract_judge.h"
 #include "layering_judge.h"
 #include "modes_judge.h"
 #include "semantic_judge.h"
+#include "suppressions_judge.h"
 #include "symbols_judge.h"
 #include "tests_judge.h"
 #include "tests_stub_judge.h"
@@ -12,8 +15,16 @@
 #include <string.h>
 
 static const struct gate_spec all_gates[] = {
-    {"applicability", NULL, {{NULL, ROLE_REQUIRED}}},
-    {"buckfiles", NULL, {{NULL, ROLE_REQUIRED}}},
+    {"applicability",
+     applicability_judge,
+     {{"facts", ROLE_REQUIRED}, {"structure", ROLE_REQUIRED}, {"policy", ROLE_REQUIRED}, {"third_party", ROLE_REQUIRED}, {"plan", ROLE_REQUIRED}}},
+    {"buckfiles",
+     buckfiles_judge,
+     {{"view", ROLE_REQUIRED},
+      {"plan", ROLE_REQUIRED},
+      {"product", ROLE_REQUIRED},
+      {"gitfacts", ROLE_REQUIRED},
+      {"third_party", ROLE_REQUIRED}}},
     {"build", build_judge, {{"status", ROLE_REQUIRED}}},
     {"contract", contract_judge, {{"gitfacts", ROLE_REQUIRED}, {"task", ROLE_REQUIRED}}},
     {"decoupling", NULL, {{NULL, ROLE_REQUIRED}}},
@@ -38,7 +49,7 @@ static const struct gate_spec all_gates[] = {
     {"semantic-suppressions", semantic_judge, {{"facts", ROLE_REQUIRED}, {"policy", ROLE_REQUIRED}, {"third_party", ROLE_REQUIRED}}},
     {"sim", NULL, {{NULL, ROLE_REQUIRED}}},
     {"structure", NULL, {{NULL, ROLE_REQUIRED}}},
-    {"suppressions", NULL, {{NULL, ROLE_REQUIRED}}},
+    {"suppressions", suppressions_judge, {{"gitfacts", ROLE_REQUIRED}, {"approvals", ROLE_REQUIRED}, {"product", ROLE_REQUIRED}}},
     {"symbols",
      symbols_judge,
      {{"facts", ROLE_REQUIRED},

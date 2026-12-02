@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"line\":5,\"path\":\"core/k.pem\",\"pattern\":\"nolint\",\"rule\":\"forbidden-pattern\",\"severity\":\"error\"},{\"line\":5,\"path\":\"core/k.pem\",\"pattern\":\"private-key\",\"rule\":\"forbidden-pattern\",\"severity\":\"error\"}],\"gate\":\"suppressions\",\"metadata\":{\"approvals_used\":[],\"head\":\"2222222222222222222222222222222222222222\",\"merge_base\":\"3333333333333333333333333333333333333333\"},\"status\":\"FAIL\"}\n",
+ "stdout": "suppressions FAIL (2 findings)\n"
+}

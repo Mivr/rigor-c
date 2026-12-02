@@ -1,38 +1,11 @@
-#include "regex.h"
+#include "regex_node.h"
 
+#include "buffer.h"
+#include "unicode_normal.h"
 #include "utf8.h"
 
 #include <stdint.h>
 #include <string.h>
-
-enum regex_kind { REGEX_CLASS, REGEX_SEQUENCE, REGEX_CHOICE, REGEX_REPEAT, REGEX_END };
-
-enum { REGEX_CAPACITY = 32, OPEN_BRACE = 0x7B, CLOSE_BRACE = 0x7D };
-
-struct regex_range {
-    unsigned long low;
-    unsigned long high;
-};
-
-struct regex_node {
-    enum regex_kind kind;
-    bool negated;
-    bool lazy;
-    struct regex_range *ranges;
-    size_t range_count;
-    struct regex_node **children;
-    size_t child_count;
-    size_t child_capacity;
-    size_t minimum;
-    size_t maximum;
-};
-
-struct regex_parser {
-    struct arena *arena;
-    struct text pattern;
-    size_t offset;
-    bool broken;
-};
 
 struct regex_step {
     const struct regex_node *node;
@@ -44,228 +17,45 @@ struct regex_step {
 struct regex_run {
     struct text input;
     bool whole;
+    size_t *starts;
+    size_t *ends;
+    size_t end;
+    struct buffer *collect;
+    struct arena scratch;
 };
 
-static struct regex_node *parse_choice(struct regex_parser *parser);
+struct repeat_frame {
+    size_t position;
+    size_t count;
+    size_t start;
+    const size_t *ends;
+    size_t end_count;
+    size_t next;
+    bool expanded;
+    bool tried;
+};
 
-static struct regex_node *new_node(struct regex_parser *parser, enum regex_kind kind)
+bool regex_is_word(unsigned long code_point)
 {
-    struct regex_node *node = arena_allocate(parser->arena, sizeof *node);
-    memset(node, 0, sizeof *node);
-    node->kind = kind;
-    return node;
-}
-
-static char peek(const struct regex_parser *parser)
-{
-    return parser->offset < parser->pattern.length ? parser->pattern.bytes[parser->offset] : '\0';
-}
-
-static bool accept(struct regex_parser *parser, char wanted)
-{
-    if (peek(parser) != wanted || parser->offset >= parser->pattern.length) {
-        return false;
+    if (code_point < 128) {
+        bool letter = (code_point | 32) >= 'a' && (code_point | 32) <= 'z';
+        return letter || code_point == '_' || (code_point >= '0' && code_point <= '9');
     }
-    parser->offset++;
-    return true;
+    return code_point == '_' || unicode_is_alnum(code_point);
 }
 
-static void add_child(struct regex_parser *parser, struct regex_node *node, struct regex_node *child)
+static bool in_categories(unsigned categories, unsigned long code_point)
 {
-    if (node->child_count == node->child_capacity) {
-        size_t capacity = node->child_capacity == 0 ? 8 : node->child_capacity * 2;
-        struct regex_node **children = arena_allocate(parser->arena, capacity * sizeof *children);
-        if (node->child_count > 0) {
-            memcpy(children, node->children, node->child_count * sizeof *children);
-        }
-        node->children = children;
-        node->child_capacity = capacity;
+    bool word = (categories & REGEX_WORD) != 0 && regex_is_word(code_point);
+    bool space = (categories & REGEX_SPACE) != 0 && unicode_is_space(code_point);
+    return word || space || ((categories & REGEX_DIGIT) != 0 && unicode_is_decimal(code_point));
+}
+
+bool regex_class_has(const struct regex_node *node, unsigned long code_point)
+{
+    if (in_categories(node->categories, code_point)) {
+        return !node->negated;
     }
-    node->children[node->child_count++] = child;
-}
-
-static void add_range(struct regex_parser *parser, struct regex_node *node, unsigned long low, unsigned long high)
-{
-    if (node->range_count == REGEX_CAPACITY || low > high) {
-        parser->broken = true;
-        return;
-    }
-    if (node->ranges == NULL) {
-        node->ranges = arena_allocate(parser->arena, REGEX_CAPACITY * sizeof *node->ranges);
-    }
-    node->ranges[node->range_count].low = low;
-    node->ranges[node->range_count].high = high;
-    node->range_count++;
-}
-
-static unsigned long next_code_point(struct regex_parser *parser)
-{
-    if (parser->offset >= parser->pattern.length) {
-        parser->broken = true;
-        return 0;
-    }
-    size_t length = 1;
-    unsigned long code_point = utf8_decode(parser->pattern, parser->offset, &length);
-    parser->offset += length;
-    return code_point;
-}
-
-static unsigned long escaped_code_point(struct regex_parser *parser)
-{
-    unsigned long code_point = next_code_point(parser);
-    bool letter = (code_point >= 'a' && code_point <= 'z') || (code_point >= 'A' && code_point <= 'Z');
-    bool digit = code_point >= '0' && code_point <= '9';
-    if (code_point == 'n') {
-        return '\n';
-    }
-    if (code_point == 't') {
-        return '\t';
-    }
-    parser->broken = parser->broken || letter || digit;
-    return code_point;
-}
-
-static unsigned long class_member(struct regex_parser *parser)
-{
-    unsigned long code_point = next_code_point(parser);
-    return code_point == '\\' ? escaped_code_point(parser) : code_point;
-}
-
-static struct regex_node *parse_class(struct regex_parser *parser)
-{
-    struct regex_node *node = new_node(parser, REGEX_CLASS);
-    node->negated = accept(parser, '^');
-    bool first = true;
-    while (!parser->broken && (first || peek(parser) != ']')) {
-        first = false;
-        unsigned long low = class_member(parser);
-        bool range = peek(parser) == '-' && parser->offset + 1 < parser->pattern.length &&
-                     parser->pattern.bytes[parser->offset + 1] != ']';
-        unsigned long high = low;
-        if (range) {
-            parser->offset++;
-            high = class_member(parser);
-        }
-        add_range(parser, node, low, high);
-    }
-    parser->broken = parser->broken || !accept(parser, ']');
-    return node;
-}
-
-static struct regex_node *single(struct regex_parser *parser, unsigned long code_point, bool negated)
-{
-    struct regex_node *node = new_node(parser, REGEX_CLASS);
-    node->negated = negated;
-    add_range(parser, node, code_point, code_point);
-    return node;
-}
-
-static struct regex_node *parse_group(struct regex_parser *parser)
-{
-    if (accept(parser, '?') && !accept(parser, ':')) {
-        parser->broken = true;
-    }
-    struct regex_node *node = parse_choice(parser);
-    parser->broken = parser->broken || !accept(parser, ')');
-    return node;
-}
-
-static bool is_refused_atom(unsigned long code_point)
-{
-    return code_point == '*' || code_point == '+' || code_point == '?' || code_point == OPEN_BRACE || code_point == '^';
-}
-
-static struct regex_node *parse_atom(struct regex_parser *parser)
-{
-    unsigned long code_point = next_code_point(parser);
-    if (code_point == '(') {
-        return parse_group(parser);
-    }
-    if (code_point == '[') {
-        return parse_class(parser);
-    }
-    if (code_point == '$') {
-        return new_node(parser, REGEX_END);
-    }
-    if (code_point == '.' || code_point == '\\') {
-        return code_point == '.' ? single(parser, '\n', true) : single(parser, escaped_code_point(parser), false);
-    }
-    parser->broken = parser->broken || is_refused_atom(code_point);
-    return single(parser, code_point, false);
-}
-
-static size_t parse_number(struct regex_parser *parser, size_t absent)
-{
-    size_t value = 0;
-    bool seen = false;
-    while (peek(parser) >= '0' && peek(parser) <= '9') {
-        value = value * 10 + (size_t)(peek(parser) - '0');
-        parser->offset++;
-        seen = true;
-    }
-    return seen ? value : absent;
-}
-
-static void parse_bounds(struct regex_parser *parser, struct regex_node *node)
-{
-    node->minimum = parse_number(parser, SIZE_MAX);
-    node->maximum = accept(parser, ',') ? parse_number(parser, SIZE_MAX) : node->minimum;
-    parser->broken = parser->broken || node->minimum == SIZE_MAX || node->minimum > node->maximum || !accept(parser, CLOSE_BRACE);
-}
-
-static bool repeatable(const struct regex_node *atom, const struct regex_node *repeat)
-{
-    return atom->kind == REGEX_CLASS || (atom->kind != REGEX_END && repeat->maximum <= 1);
-}
-
-static struct regex_node *parse_repeat(struct regex_parser *parser)
-{
-    struct regex_node *atom = parse_atom(parser);
-    char quantifier = peek(parser);
-    if (quantifier != '*' && quantifier != '+' && quantifier != '?' && quantifier != OPEN_BRACE) {
-        return atom;
-    }
-    parser->offset++;
-    struct regex_node *node = new_node(parser, REGEX_REPEAT);
-    add_child(parser, node, atom);
-    node->minimum = quantifier == '+' ? 1 : 0;
-    node->maximum = quantifier == '?' ? 1 : SIZE_MAX;
-    if (quantifier == OPEN_BRACE) {
-        parse_bounds(parser, node);
-    }
-    node->lazy = accept(parser, '?');
-    parser->broken = parser->broken || !repeatable(atom, node);
-    return node;
-}
-
-static struct regex_node *parse_sequence(struct regex_parser *parser)
-{
-    struct regex_node *node = new_node(parser, REGEX_SEQUENCE);
-    while (!parser->broken && parser->offset < parser->pattern.length && peek(parser) != '|' && peek(parser) != ')') {
-        add_child(parser, node, parse_repeat(parser));
-    }
-    return node;
-}
-
-static struct regex_node *parse_choice(struct regex_parser *parser)
-{
-    struct regex_node *node = new_node(parser, REGEX_CHOICE);
-    add_child(parser, node, parse_sequence(parser));
-    while (!parser->broken && accept(parser, '|')) {
-        add_child(parser, node, parse_sequence(parser));
-    }
-    return node->child_count == 1 ? node->children[0] : node;
-}
-
-bool regex_compile(struct arena *arena, const char *pattern, struct regex *regex)
-{
-    struct regex_parser parser = {arena, text_of(pattern), 0, false};
-    regex->root = parse_choice(&parser);
-    return !parser.broken && parser.offset == parser.pattern.length;
-}
-
-static bool class_has(const struct regex_node *node, unsigned long code_point)
-{
     for (size_t i = 0; i < node->range_count; i++) {
         if (code_point >= node->ranges[i].low && code_point <= node->ranges[i].high) {
             return !node->negated;
@@ -274,31 +64,62 @@ static bool class_has(const struct regex_node *node, unsigned long code_point)
     return node->negated;
 }
 
-static bool class_at(const struct regex_run *run, const struct regex_node *node, size_t position, size_t *length)
+static bool in_first(const struct regex_first *first, unsigned long code_point)
+{
+    return (first->bits[code_point / 8] & (1u << (code_point % 8))) != 0;
+}
+
+static unsigned long code_point_at(struct text input, size_t position, size_t *length)
+{
+    unsigned char byte = (unsigned char)input.bytes[position];
+    *length = 1;
+    return byte < 128 ? byte : utf8_decode(input, position, length);
+}
+
+static bool may_start(const struct regex_first *first, struct text input, size_t position)
+{
+    if (first == NULL) {
+        return true;
+    }
+    if (position >= input.length) {
+        return false;
+    }
+    size_t length = 1;
+    unsigned long code_point = code_point_at(input, position, &length);
+    return code_point < 256 ? in_first(first, code_point) : first->other;
+}
+
+static bool class_at(struct regex_run *run, const struct regex_node *node, size_t position, size_t *length)
 {
     if (position >= run->input.length) {
         return false;
     }
-    return class_has(node, utf8_decode(run->input, position, length));
+    unsigned long code_point = code_point_at(run->input, position, length);
+    return code_point < 256 ? in_first(node->first, code_point) : regex_class_has(node, code_point);
 }
 
-static bool run_step(const struct regex_run *run, const struct regex_step *step, size_t position);
+static bool run_step(struct regex_run *run, const struct regex_step *step, size_t position);
 
-static bool run_next(const struct regex_run *run, const struct regex_step *step, size_t position)
+static bool run_next(struct regex_run *run, const struct regex_step *step, size_t position)
 {
+    if (step == NULL && run->collect != NULL) {
+        buffer_add(run->collect, (const char *)&position, sizeof position);
+        return false;
+    }
     if (step == NULL) {
+        run->end = position;
         return !run->whole || position == run->input.length;
     }
     return run_step(run, step, position);
 }
 
-static bool at_end(const struct regex_run *run, size_t position)
+static bool at_end(struct regex_run *run, size_t position)
 {
     size_t length = run->input.length;
     return position == length || (position + 1 == length && run->input.bytes[position] == '\n');
 }
 
-static bool run_sequence(const struct regex_run *run, const struct regex_step *step, size_t position)
+static bool run_sequence(struct regex_run *run, const struct regex_step *step, size_t position)
 {
     if (step->count == step->node->child_count) {
         return run_next(run, step->next, position);
@@ -308,7 +129,7 @@ static bool run_sequence(const struct regex_run *run, const struct regex_step *s
     return run_step(run, &child, position);
 }
 
-static bool run_choice(const struct regex_run *run, const struct regex_step *step, size_t position)
+static bool run_choice(struct regex_run *run, const struct regex_step *step, size_t position)
 {
     for (size_t i = 0; i < step->node->child_count; i++) {
         struct regex_step child = {step->node->children[i], 0, position, step->next};
@@ -326,7 +147,7 @@ static bool can_repeat(const struct regex_step *step, size_t position, bool *eno
     return step->count < step->node->maximum && !empty;
 }
 
-static bool run_repeat(const struct regex_run *run, const struct regex_step *step, size_t position)
+static bool run_repeat(struct regex_run *run, const struct regex_step *step, size_t position)
 {
     const struct regex_node *node = step->node;
     bool enough = false;
@@ -348,7 +169,7 @@ static size_t step_back(struct text input, size_t position, size_t floor)
     return position;
 }
 
-static bool run_greedy_class(const struct regex_run *run, const struct regex_step *step, size_t position)
+static bool run_greedy_class(struct regex_run *run, const struct regex_step *step, size_t position)
 {
     const struct regex_node *node = step->node;
     size_t end = position;
@@ -359,7 +180,7 @@ static bool run_greedy_class(const struct regex_run *run, const struct regex_ste
         count++;
     }
     for (;;) {
-        if (count >= node->minimum && run_next(run, step->next, end)) {
+        if (count >= node->minimum && may_start(node->after, run->input, end) && run_next(run, step->next, end)) {
             return true;
         }
         if (count <= node->minimum) {
@@ -370,13 +191,13 @@ static bool run_greedy_class(const struct regex_run *run, const struct regex_ste
     }
 }
 
-static bool run_lazy_class(const struct regex_run *run, const struct regex_step *step, size_t position)
+static bool run_lazy_class(struct regex_run *run, const struct regex_step *step, size_t position)
 {
     const struct regex_node *node = step->node;
     size_t count = 0;
     size_t length = 1;
     for (;;) {
-        if (count >= node->minimum && run_next(run, step->next, position)) {
+        if (count >= node->minimum && may_start(node->after, run->input, position) && run_next(run, step->next, position)) {
             return true;
         }
         if (count >= node->maximum || !class_at(run, node->children[0], position, &length)) {
@@ -387,32 +208,179 @@ static bool run_lazy_class(const struct regex_run *run, const struct regex_step 
     }
 }
 
-static bool run_step(const struct regex_run *run, const struct regex_step *step, size_t position)
+static void collect_ends(struct regex_run *run, const struct regex_node *node, struct repeat_frame *frame)
+{
+    struct buffer *saved = run->collect;
+    struct buffer ends;
+    buffer_start(&ends, &run->scratch);
+    run->collect = &ends;
+    struct regex_step child = {node->children[0], 0, frame->position, NULL};
+    run_step(run, &child, frame->position);
+    run->collect = saved;
+    frame->ends = (const size_t *)(const void *)ends.bytes;
+    frame->end_count = ends.length / sizeof(size_t);
+    frame->expanded = true;
+}
+
+static void push_frame(struct buffer *frames, size_t position, size_t count, size_t start)
+{
+    struct repeat_frame frame = {position, count, start, NULL, 0, 0, false, false};
+    buffer_add(frames, (const char *)&frame, sizeof frame);
+}
+
+static bool frame_iterates(struct regex_run *run, const struct regex_node *node, struct buffer *frames, struct repeat_frame *top)
+{
+    bool empty = top->count > 0 && top->position == top->start;
+    if (top->count >= node->maximum || empty) {
+        return false;
+    }
+    if (!top->expanded) {
+        collect_ends(run, node, top);
+    }
+    if (top->next >= top->end_count) {
+        return false;
+    }
+    size_t end = top->ends[top->next++];
+    push_frame(frames, end, top->count + 1, top->position);
+    return true;
+}
+
+static bool frame_enough(const struct regex_node *node, const struct repeat_frame *top)
+{
+    return top->count >= node->minimum || (top->count > 0 && top->position == top->start);
+}
+
+static int frame_step(struct regex_run *run, const struct regex_step *step, struct buffer *frames)
+{
+    const struct regex_node *node = step->node;
+    struct repeat_frame *top = (struct repeat_frame *)(void *)(frames->bytes + frames->length) - 1;
+    bool enough = frame_enough(node, top);
+    if (node->lazy && !top->tried) {
+        top->tried = true;
+        return enough && run_next(run, step->next, top->position) ? 1 : 0;
+    }
+    if (frame_iterates(run, node, frames, top)) {
+        return 0;
+    }
+    bool found = !node->lazy && enough && run_next(run, step->next, top->position);
+    frames->length -= sizeof *top;
+    return found ? 1 : 0;
+}
+
+static bool run_group_repeat(struct regex_run *run, const struct regex_step *step, size_t position)
+{
+    struct buffer frames;
+    buffer_start(&frames, &run->scratch);
+    push_frame(&frames, position, 0, position);
+    while (frames.length > 0) {
+        if (frame_step(run, step, &frames) == 1) {
+            return true;
+        }
+    }
+    return false;
+}
+
+static bool run_repetition(struct regex_run *run, const struct regex_step *step, size_t position)
+{
+    if (step->node->children[0]->kind != REGEX_CLASS) {
+        return step->node->maximum <= 1 ? run_repeat(run, step, position) : run_group_repeat(run, step, position);
+    }
+    return step->node->lazy ? run_lazy_class(run, step, position) : run_greedy_class(run, step, position);
+}
+
+static bool word_before(const struct regex_run *run, size_t position)
+{
+    if (position == 0) {
+        return false;
+    }
+    size_t length = 1;
+    size_t back = step_back(run->input, position, 0);
+    return regex_is_word(utf8_decode(run->input, back, &length));
+}
+
+static bool word_at(const struct regex_run *run, size_t position)
+{
+    size_t length = 1;
+    return position < run->input.length && regex_is_word(utf8_decode(run->input, position, &length));
+}
+
+static bool run_assertion(struct regex_run *run, const struct regex_step *step, size_t position)
+{
+    const struct regex_node *node = step->node;
+    bool holds = node->kind == REGEX_END ? at_end(run, position) : position == 0;
+    if (node->kind == REGEX_BOUNDARY) {
+        holds = run->input.length > 0 && (word_before(run, position) != word_at(run, position)) != node->negated;
+    } else if (node->kind == REGEX_BEHIND) {
+        size_t length = 1;
+        size_t back = position == 0 ? 0 : step_back(run->input, position, 0);
+        holds = position == 0 || !regex_class_has(node->children[0], utf8_decode(run->input, back, &length));
+    }
+    return holds && run_next(run, step->next, position);
+}
+
+static bool close_group(struct regex_run *run, const struct regex_step *step, size_t position)
+{
+    size_t group = step->node->group;
+    size_t old_start = run->starts[group];
+    size_t old_end = run->ends[group];
+    run->starts[group] = step->start;
+    run->ends[group] = position;
+    if (run_next(run, step->next, position)) {
+        return true;
+    }
+    run->starts[group] = old_start;
+    run->ends[group] = old_end;
+    return false;
+}
+
+static bool run_group(struct regex_run *run, const struct regex_step *step, size_t position)
+{
+    if (step->count == 1) {
+        return close_group(run, step, position);
+    }
+    struct regex_step close = {step->node, 1, position, step->next};
+    struct regex_step child = {step->node->children[0], 0, position, &close};
+    return run_step(run, &child, position);
+}
+
+static bool run_step(struct regex_run *run, const struct regex_step *step, size_t position)
 {
     size_t length = 1;
     switch (step->node->kind) {
     case REGEX_CLASS:
         return class_at(run, step->node, position, &length) && run_next(run, step->next, position + length);
-    case REGEX_END:
-        return at_end(run, position) && run_next(run, step->next, position);
     case REGEX_SEQUENCE:
         return run_sequence(run, step, position);
     case REGEX_CHOICE:
         return run_choice(run, step, position);
+    case REGEX_GROUP:
+        return run_group(run, step, position);
+    case REGEX_REPEAT:
+        return run_repetition(run, step, position);
     default:
-        break;
+        return run_assertion(run, step, position);
     }
-    if (step->node->children[0]->kind != REGEX_CLASS) {
-        return run_repeat(run, step, position);
+}
+
+static bool run_from(struct regex_run *run, const struct regex *regex, size_t position)
+{
+    for (size_t i = 0; i < regex->group_count; i++) {
+        run->starts[i] = SIZE_MAX;
+        run->ends[i] = SIZE_MAX;
     }
-    return step->node->lazy ? run_lazy_class(run, step, position) : run_greedy_class(run, step, position);
+    struct regex_step step = {regex->root, 0, position, NULL};
+    return run_step(run, &step, position);
 }
 
 static bool run_from_start(const struct regex *regex, struct text input, bool whole)
 {
-    struct regex_run run = {input, whole};
-    struct regex_step step = {regex->root, 0, 0, NULL};
-    return run_step(&run, &step, 0);
+    size_t starts[16];
+    size_t ends[16];
+    struct regex_run run = {input, whole, starts, ends, 0, NULL, {NULL}};
+    arena_open(&run.scratch);
+    bool matched = regex->group_count <= 16 && run_from(&run, regex, 0);
+    arena_close(&run.scratch);
+    return matched;
 }
 
 bool regex_fullmatch(const struct regex *regex, struct text input)
@@ -429,4 +397,68 @@ bool regex_matches(struct arena *arena, const char *pattern, struct text input)
 {
     struct regex regex;
     return regex_compile(arena, pattern, &regex) && regex_fullmatch(&regex, input);
+}
+
+static size_t after_failed_start(struct regex_run *run, const struct regex_node *root, size_t position)
+{
+    const struct regex_node *head = root->kind == REGEX_SEQUENCE && root->child_count > 0 ? root->children[0] : root;
+    bool unbounded = head->kind == REGEX_REPEAT && head->minimum <= 1 && head->maximum == SIZE_MAX;
+    size_t length = 1;
+    size_t end = position;
+    while (unbounded && head->children[0]->kind == REGEX_CLASS && class_at(run, head->children[0], end, &length)) {
+        end += length;
+    }
+    if (end > position) {
+        return end;
+    }
+    code_point_at(run->input, position, &length);
+    return position + length;
+}
+
+static bool search_from(struct regex_run *run, const struct regex *regex, struct regex_found *found)
+{
+    for (size_t position = found->end; position <= run->input.length; position = after_failed_start(run, regex->root, position)) {
+        if (may_start(regex->first, run->input, position) && run_from(run, regex, position)) {
+            *found = (struct regex_found){run->input, position, run->end, run->starts, run->ends};
+            return true;
+        }
+        if (position == run->input.length) {
+            return false;
+        }
+    }
+    return false;
+}
+
+bool regex_search(struct arena *arena, const struct regex *regex, struct text input, struct regex_found *found)
+{
+    size_t slots = regex->group_count + 1;
+    bool given = found->starts != NULL && slots <= 16;
+    size_t *starts = given ? found->starts : arena_allocate(arena, slots * sizeof(size_t));
+    size_t *ends = given ? found->ends : arena_allocate(arena, slots * sizeof(size_t));
+    struct regex_run run = {input, false, starts, ends, 0, NULL, {NULL}};
+    arena_open(&run.scratch);
+    bool matched = search_from(&run, regex, found);
+    arena_close(&run.scratch);
+    return matched;
+}
+
+void regex_pass_empty_match(struct regex_found *found)
+{
+    size_t length = 1;
+    if (found->end == found->start && found->end < found->input.length) {
+        utf8_decode(found->input, found->end, &length);
+    }
+    found->end += found->end == found->start ? length : 0;
+}
+
+bool regex_group(const struct regex *regex, const struct regex_found *found, const char *name, struct text *value)
+{
+    for (size_t i = 0; i < regex->group_count; i++) {
+        const char *group_name = regex->group_names[i];
+        if (group_name != NULL && strcmp(group_name, name) == 0 && found->starts[i] != SIZE_MAX) {
+            *value = (struct text){found->input.bytes + found->starts[i], found->ends[i] - found->starts[i]};
+            return true;
+        }
+    }
+    return false;
 }

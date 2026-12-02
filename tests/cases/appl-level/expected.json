@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"declared\":[],\"facts\":[],\"kind\":\"c_library\",\"module\":\"//core:core\",\"profiles\":[\"pure\"],\"rule\":\"applies\",\"severity\":\"info\",\"techniques\":[\"model_or_property\",\"msan\",\"mutation_zero_survivors\",\"perf_class\",\"pseudo_tested_zero\",\"structure_caps\",\"tests_release_san\"]},{\"module\":\"//core:core\",\"rule\":\"level-key-obsolete\",\"severity\":\"error\",\"value\":\"'L2'\"},{\"modules\":1,\"rule\":\"applicability-table\",\"severity\":\"info\",\"sha256\":\"8fb837c49d79ea8e4eab9ca9af1becc07a472f01ecadcabbc2ba7358228584fc\"}],\"gate\":\"applicability\",\"metadata\":{\"modules\":1},\"status\":\"FAIL\"}\n",
+ "stdout": "applicability FAIL (3 findings)\n"
+}

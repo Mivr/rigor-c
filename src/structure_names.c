@@ -221,7 +221,7 @@ void structure_name_findings(struct structure_model *model)
     size_t total = candidates_of(decls, unique, clashes, found);
     qsort(found, total, sizeof *found, compare_candidates);
     for (size_t i = 0; i < total; i++) {
-        if (i == 0 || compare_candidates(&found[i - 1], &found[i]) > 0 || found[i - 1].module != found[i].module ||
+        if (i == 0 || found[i - 1].module != found[i].module ||
             !text_equal(found[i - 1].name, found[i].name) || strcmp(found[i - 1].rule, found[i].rule) != 0) {
             emit(model, &found[i]);
         }

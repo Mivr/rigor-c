@@ -254,6 +254,11 @@ FACTS = {
         dict(NAME, name="a\u03a3"), dict(NAME, name="a\u03c2", line=8), dict(NAME, name="A\u03a3\u0301"), dict(NAME, name="a\u03c3\u0301b"),
         dict(NAME, name="A\u03a3\u0301b", line=11), dict(NAME, name="\u0410\u03a3"), dict(NAME, name="\u0430\u03c2", line=12)]),
         module("//util:util", names=[dict(NAME, name="FOO", file="util/util.c")])]),
+    "struct-plain-integer-atomics": case([module(declared_types=[
+        dict(sd.TYPE, name="a%d" % i, line=i + 1, where="member", type=spelled) for i, spelled in enumerate(
+            ["_Atomic(_Atomic(int))", "_Atomic _Atomic((int))", "_Atomic _Atomic _Atomic(((int)))", "_Atomic(int) _Atomic(int)",
+             "_Atomic(int) _Atomic(int", "_Atomic(int)_Atomic(int)", "_Atomic((int))", "_Atomic()(int)", "_Atomic(_Atomic)(int)",
+             "x_ _Atomic(int)", "_Atomic(", "_Atomic(int))"])])]),
     "struct-plain-integer-types": case([module(declared_types=[
         dict(sd.TYPE, name="a", where="member", type="int"), dict(sd.TYPE, name="b", where="object", type="unsigned long"),
         dict(sd.TYPE, name="c", where="param", type="const short"), dict(sd.TYPE, name="d", where="return", type="int32_t"),

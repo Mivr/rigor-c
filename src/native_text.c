@@ -1,6 +1,6 @@
 #include "native_text.h"
 
-#include "encode_error.h"
+#include "encode_problem.h"
 #include "utf8.h"
 
 #include <stdio.h>
@@ -52,7 +52,7 @@ static bool encode_surrogates(struct buffer *out, struct text text, size_t *offs
     }
     if (!escaped) {
         struct encode_problem problem = {"utf-8", "surrogates not allowed", *offset, end};
-        return encode_error_raise(out->arena, text, problem, failure);
+        return encode_problem_raise(out->arena, text, problem, failure);
     }
     for (; *offset < end; *offset += length) {
         buffer_add_byte(out, (char)(unsigned char)(utf8_decode(text, *offset, &length) - SURROGATE_ESCAPE_BASE));

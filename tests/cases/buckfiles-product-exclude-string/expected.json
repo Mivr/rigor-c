@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: product.toml: layout.exclude must be a list of strings",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"buckfiles\",\"metadata\":{\"error\":\"InternalError: product.toml: layout.exclude must be a list of strings\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

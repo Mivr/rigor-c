@@ -1,0 +1,4 @@
+name = "demo"
+[layout]
+include = ["core/**", "app/**"]
+exclude = "x"

@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"path\":\"app/**\",\"reason\":\"no file at the product head matches this include\",\"rule\":\"stale-include\",\"severity\":\"error\"},{\"path\":\"lib/Buck.v2\",\"reason\":\"code outside layout.include\",\"rule\":\"ungraded-path\",\"severity\":\"error\"},{\"path\":\"lib/TARGETS\",\"reason\":\"code outside layout.include\",\"rule\":\"ungraded-path\",\"severity\":\"error\"},{\"path\":\"lib/TARGETS\",\"rule\":\"forbidden-file\",\"severity\":\"error\"},{\"path\":\"lib/package. \",\"reason\":\"code outside layout.include\",\"rule\":\"ungraded-path\",\"severity\":\"error\"},{\"path\":\"lib/w.txt\",\"reason\":\"code outside layout.include\",\"rule\":\"ungraded-path\",\"severity\":\"error\"},{\"path\":\"lib/x.txt\",\"reason\":\"code outside layout.include\",\"rule\":\"ungraded-path\",\"severity\":\"error\"},{\"path\":\"lib/y.txt\",\"reason\":\"code outside layout.include\",\"rule\":\"ungraded-path\",\"severity\":\"error\"}],\"gate\":\"buckfiles\",\"metadata\":{\"files\":6},\"status\":\"FAIL\"}\n",
+ "stdout": "buckfiles FAIL (8 findings)\n"
+}

@@ -13,6 +13,8 @@ enum tool_exit tool_report(const struct failure *failure);
 bool tool_write_output(struct work work, const char *path, struct text contents);
 bool tool_write_json(struct work work, const char *path, const struct json_value *document);
 
+enum tool_exit cscan_main(struct work work, int argument_count, char **arguments);
 enum tool_exit facts_modes_main(struct work work, int argument_count, char **arguments);
+enum tool_exit tp_facts_main(struct work work, int argument_count, char **arguments);
 
 #endif

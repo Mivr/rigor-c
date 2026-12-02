@@ -1,6 +1,6 @@
 # Fact scanners
 
-`rigor-scan TOOL ARGUMENT...` is the gate's fact scanners in C (TOOL is `facts_modes`),
+`rigor-scan TOOL ARGUMENT...` is the gate's fact scanners in C (TOOL is `cscan`, `facts_modes`, `tp_facts`),
 with the arguments, output files, exit codes and error lines of the Python scripts of c-rigor-gate at 64b6e93 (`--cscan PATH`
 is taken and not read).
 Build it with `buck2 build //scan:rigor-scan` or `tools/cc_build.sh`.
@@ -12,8 +12,11 @@ Build it with `buck2 build //scan:rigor-scan` or `tools/cc_build.sh`.
   canaries (`actions.py harvest`), `data/written-*` cases written by hand (`written.py`). The toolchain's answers are recorded too, so nothing of it is needed.
 - `tests/scan/actions.py compare`: the captured actions themselves, with the real llvm-nm and clang, against the files the
   farm wrote.
+- `tests/scan/fuzz.py`: mutated texts, symbol listings and object files against Python in one process.
 - Known differences from the Python scanners (3.12.14):
   - Of a traceback or of argparse's usage text only the last line is printed (`Kind: message`, `PROG: error: ...`), and there is
     no `-h`.
   - A line marker whose number has more than 18 digits is refused; Python reads up to 4300. No compiler writes one.
   - Arguments that are not UTF-8 are refused (exit 2); Python reads them with `surrogateescape`.
+  - A symbol size of more than 4300 decimal digits in an `llvm-nm` listing is refused when it is read; Python refuses it when
+    it writes the facts, after any other error.

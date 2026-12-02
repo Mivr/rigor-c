@@ -11,7 +11,9 @@ struct tool {
 };
 
 static const struct tool tools[] = {
+    {"cscan", cscan_main},
     {"facts_modes", facts_modes_main},
+    {"tp_facts", tp_facts_main},
 };
 
 static const struct tool *find_tool(const char *name)
@@ -45,7 +47,7 @@ int main(int argument_count, char **arguments)
 {
     const struct tool *tool = argument_count < 2 ? NULL : find_tool(arguments[1]);
     if (tool == NULL) {
-        fputs("usage: rigor-scan facts_modes ARGUMENT...\n", stderr);
+        fputs("usage: rigor-scan (cscan | facts_modes | tp_facts) ARGUMENT...\n", stderr);
         return TOOL_MISUSED;
     }
     struct arena arena;

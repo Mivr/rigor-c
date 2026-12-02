@@ -264,11 +264,20 @@ static bool judge_and_write(struct run *run, int *exit_code)
 
 enum { FIRST_SURROGATE = 0xD800, LAST_SURROGATE = 0xDFFF };
 
+static size_t ascii_run(struct text message, size_t offset)
+{
+    size_t end = offset;
+    while (end < message.length && (unsigned char)message.bytes[end] < 0x80) {
+        end++;
+    }
+    return end - offset;
+}
+
 static void put_backslash_replaced(struct text message, FILE *stream)
 {
     for (size_t i = 0; i < message.length;) {
-        size_t length = 1;
-        unsigned long code_point = utf8_decode(message, i, &length);
+        size_t length = ascii_run(message, i);
+        unsigned long code_point = length > 0 ? 0 : utf8_decode(message, i, &length);
         if (code_point >= FIRST_SURROGATE && code_point <= LAST_SURROGATE) {
             fprintf(stream, "\\u%04lx", code_point);
         } else {

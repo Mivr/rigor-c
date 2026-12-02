@@ -4,7 +4,7 @@ A C rewrite of the judges of [c-rigor-gate](https://github.com/Mivr/c-rigor-gate
 MANIFEST --out RESULT`), one gate at a time, byte for byte against the Python gate's golden cases (`oracle/`).
 Implemented: `build`, `contract`, `semantic-suppressions`, `symbols`, `layering`, `tests-stub`, `tests-release`,
 `tests-san`, `tests-msan`, `tests-tsan`, `mode-divergence`, `applicability`, `buckfiles`, `suppressions`, `structure`,
-`perf`, `witness-tests`, `fuzz`, `mutants`, `mutants-witness`. A gate that is not implemented yet exits 3 and leaves no
+`perf`, `witness-tests`, `fuzz`, `mutants`, `mutants-witness`, `sim`. A gate that is not implemented yet exits 3 and leaves no
 result file (a stale one is removed): judge it with the Python gate.
 
 - Build on the RE farm with the pinned LLVM 19 and sysroot: `buck2 build //src:rigor` (`--target-platforms
@@ -25,7 +25,8 @@ result file (a stale one is removed): judge it with the Python gate.
   policies and bundles (`tests/differential_perf.py`), the layouts, scopes, witness bundles and results of `witness-tests`
   (`tests/differential_witness.py`), the plans, policies, applicability tables, results directories, crash frames and
   regressions of `fuzz` (`tests/differential_fuzz.py`), the layouts, build plans, reports, verdicts, perf evidence,
-  approvals and reused head results of `mutants` and `mutants-witness` (`tests/differential_mutants.py`), and internal errors
+  approvals and reused head results of `mutants` and `mutants-witness` (`tests/differential_mutants.py`), the plans, policies,
+  specs, salts, stats, seed hashes and soaks of `sim` (`tests/differential_sim.py`), and internal errors
   from the Python gate (`tests/cases/`), and replays them against rigor-c: exit code, stdout, the internal-error line
   and the result file must match (`buck2 build //tests:differential`).
 - Style: `python3 -I tools/style_check.py` (no comments, no macros, functions of at most 20 lines, ...).
@@ -66,3 +67,7 @@ result file (a stale one is removed): judge it with the Python gate.
     sorted order in rigor-c; with mixed types in one set the `TypeError` names the two types in hash order, in rigor-c in the
     order of the document. A list the judge sorts (a chunk plan, the links of a library, the keys of a tier given as pairs) of
     64 or more mixed items: as for the sanitizer plans above, a `TypeError` may name a different pair of types.
+  - `sim`: a stats file that claims a huge `seeds_run` (some hundred million) with fewer seeds in the hashes file: Python builds
+    the set of the claimed seeds and runs out of memory, rigor-c reports the mismatch Python would. `invariants` of the stats
+    given as a list of mixed types: Python sorts a set, so its `TypeError` names the two types in hash order, rigor-c in the
+    order of the document.

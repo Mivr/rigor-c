@@ -1,32 +1,43 @@
 #include "pydigits.h"
 
 #include "buffer.h"
+#include "json_read_number.h"
 #include "pyrepr.h"
 #include "unicode_normal.h"
 #include "utf8.h"
 
-enum { INTEGER_DIGITS_LIMIT = 4300, SHOWN_CHARACTERS = 200 };
+enum { SHOWN_CHARACTERS = 200, DECIMAL_BLOCK = 10 };
+
+static bool in_block(unsigned long zero, unsigned long code_point)
+{
+    return code_point >= zero && code_point - zero < DECIMAL_BLOCK;
+}
+
+static unsigned long zero_of(unsigned long decimal)
+{
+    unsigned long first = decimal;
+    while (first > 0 && unicode_is_decimal(first - 1)) {
+        first--;
+    }
+    return decimal - (decimal - first) % DECIMAL_BLOCK;
+}
 
 bool pydigits_are(struct text value)
 {
+    unsigned long zero = '0';
     size_t offset = 0;
     while (offset < value.length) {
         size_t length = 1;
-        if (!unicode_is_digit(utf8_decode(value, offset, &length))) {
+        unsigned long code_point = utf8_decode(value, offset, &length);
+        if (!in_block(zero, code_point) && !unicode_is_digit(code_point)) {
             return false;
+        }
+        if (!in_block(zero, code_point) && unicode_is_decimal(code_point)) {
+            zero = zero_of(code_point);
         }
         offset += length;
     }
     return value.length > 0;
-}
-
-static char decimal_digit(unsigned long code_point)
-{
-    unsigned long first = code_point;
-    while (first > 0 && unicode_is_decimal(first - 1)) {
-        first--;
-    }
-    return (char)('0' + (code_point - first) % 10);
 }
 
 static bool invalid_literal(struct pyaccess access, struct text value)
@@ -49,26 +60,18 @@ static bool invalid_literal(struct pyaccess access, struct text value)
     return pyaccess_raise(access, "ValueError", buffer_text(&error));
 }
 
-static bool too_long(struct pyaccess access, size_t count)
-{
-    struct buffer error;
-    buffer_start(&error, access.arena);
-    buffer_add_string(&error, "Exceeds the limit (4300 digits) for integer string conversion: value has ");
-    buffer_add_unsigned(&error, count);
-    buffer_add_string(&error, " digits; use sys.set_int_max_str_digits() to increase the limit");
-    return pyaccess_raise(access, "ValueError", buffer_text(&error));
-}
-
 static bool convert(struct text value, struct buffer *converted)
 {
+    unsigned long zero = '0';
     size_t offset = 0;
     while (offset < value.length) {
         size_t length = 1;
         unsigned long code_point = utf8_decode(value, offset, &length);
-        if (!unicode_is_decimal(code_point)) {
+        if (!in_block(zero, code_point) && !unicode_is_decimal(code_point)) {
             return false;
         }
-        buffer_add_byte(converted, decimal_digit(code_point));
+        zero = in_block(zero, code_point) ? zero : zero_of(code_point);
+        buffer_add_byte(converted, (char)('0' + (code_point - zero)));
         offset += length;
     }
     return true;
@@ -93,8 +96,8 @@ bool pydigits_integer(struct pyaccess access, struct text value, struct text *di
         return invalid_literal(access, value);
     }
     *digits = plain ? value : buffer_text(&converted);
-    if (digits->length > INTEGER_DIGITS_LIMIT) {
-        return too_long(access, digits->length);
+    if (!json_integer_digits_fit(access.arena, *digits, access.failure)) {
+        return false;
     }
     while (digits->length > 1 && digits->bytes[0] == '0') {
         digits->bytes++;

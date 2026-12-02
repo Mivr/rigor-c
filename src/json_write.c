@@ -39,13 +39,26 @@ static void add_character(struct buffer *out, unsigned long code_point)
     add_code_point(out, code_point);
 }
 
+static size_t plain_run(struct text value, size_t offset)
+{
+    size_t end = offset;
+    while (end < value.length && value.bytes[end] >= ' ' && value.bytes[end] <= '~' && value.bytes[end] != '"' && value.bytes[end] != '\\') {
+        end++;
+    }
+    return end - offset;
+}
+
 static void add_string(struct buffer *out, struct text value)
 {
     buffer_add_byte(out, '"');
     size_t offset = 0;
     while (offset < value.length) {
-        size_t length = 1;
-        add_character(out, utf8_decode(value, offset, &length));
+        size_t length = plain_run(value, offset);
+        if (length > 0) {
+            buffer_add(out, value.bytes + offset, length);
+        } else {
+            add_character(out, utf8_decode(value, offset, &length));
+        }
         offset += length;
     }
     buffer_add_byte(out, '"');

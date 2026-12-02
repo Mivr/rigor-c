@@ -19,5 +19,6 @@ size_t utf8_encode(unsigned long code_point, char *out);
 size_t utf8_count_code_points(struct text input, size_t end);
 bool utf8_is_python_space(unsigned long code_point);
 bool utf8_require_valid(struct arena *arena, struct text input, struct failure *failure);
+bool utf8_require_encodable(struct arena *arena, struct text input, struct failure *failure);
 
 #endif

@@ -368,6 +368,140 @@ mkdir "$scratch/nothing"
 check 'two empty packs are not equal' 2 'holds no canary' "$compare" "$GATE/empty" "$scratch/nothing"
 check 'a pack is not compared with itself' 2 'are one pack' "$compare" "$scratch/old" "$scratch/old/."
 
+# two gates whose own files differ: only the accepted fields may, and only in the way the files say
+commit_gate() { git -C "$1" add -A; git -C "$1" commit -q -m "$2"; }
+python_gate=$scratch/python_gate c_gate=$scratch/c_gate accepted=$scratch/accepted
+cp -r "$GATE" "$python_gate"
+mkdir "$python_gate/toolchains"
+printf '[rbe]\n  worker_image_digest = sha256:%064d\n\n[buck2_re_client]\ntls = false\n\n[http]\n  timeout = 1\n\n[parser]\n' 7 > "$python_gate/.buckconfig"
+echo 'llvm' > "$python_gate/toolchains/BUCK"
+trees=(llvm sysroot ndk android_build_tools android_platform jdk)
+for tree in "${trees[@]}"; do echo "old $tree" > "$python_gate/toolchains/$tree.manifest"; done
+commit_gate "$python_gate" python
+cp -r "$python_gate" "$c_gate"
+mkdir "$c_gate/rules"
+echo 'grade' > "$c_gate/rules/grade.bxl"
+echo 'other llvm' > "$c_gate/toolchains/BUCK"
+for tree in "${trees[@]}"; do echo "new $tree" > "$c_gate/toolchains/$tree.manifest"; done
+commit_gate "$c_gate" c
+dress() { # dress PACK GATE: what a grade says about the gate's files. bad-head ends before the tree is assembled, and only weak-test verifies the toolchain
+  local hashes canary cached='{gate: "toolchain", status: "PASS", findings: [{reason: "cached grade", rule: "toolchain-not-verified", severity: "info"}], metadata: {}}' found
+  local verified='{gate: "toolchain", status: "PASS", findings: [{manifests: [$trees[] | "toolchains/\(.).manifest" | {path: ., sha256: $h.manifests[.]}], rule: "toolchain-verified",
+    severity: "info"}], metadata: {}}'
+  hashes=$("$here/gate_hashes" "$2")
+  for canary in "$1"/*/; do
+    [ -f "$canary/verdict.json" ] || continue
+    if [[ "$canary" = */bad-head/ ]]; then
+      jq -cSa '.core.gates += [{id: "assemble", status: "NOT_RUN"}] | .core.inputs += {buckconfig_sha256: null, toolchain_buck_sha256: null}' "$canary/verdict.json" > "$canary/v"
+    else
+      jq -cSa --argjson h "$hashes" '.core.gates += [{id: "assemble", status: "PASS"}] | .core.inputs += {buckconfig_sha256: $h.buckconfig, toolchain_buck_sha256: $h.toolchain_buck}
+        | .metadata.gate_metadata.assemble.manifest = [[".buckconfig", $h.buckconfig], ["core/.buckconfig", "5"]]' "$canary/verdict.json" > "$canary/v"
+      jq -cSan --argjson h "$hashes" '{gate: "assemble", status: "PASS", findings: [], metadata: {manifest: [[".buckconfig", $h.buckconfig], ["core/.buckconfig", "5"]]}}' > "$canary/grade/results/assemble.json"
+    fi
+    mv "$canary/v" "$canary/verdict.json"
+    if [[ "$canary" = */weak-test/ ]]; then found=$verified; else found=$cached; fi
+    jq -cSan --argjson h "$hashes" '$ARGS.positional as $trees | '"$found" --args "${trees[@]}" > "$canary/grade/results/toolchain.json"
+    found=$(jq -cSa .findings "$canary/grade/results/toolchain.json" | sha256sum)
+    jq -cSa --arg found "${found%% *}" '.core.gates |= map(select(.id != "toolchain")) + [{id: "toolchain", status: "PASS", findings_sha256: $found}]' "$canary/verdict.json" > "$canary/v"
+    mv "$canary/v" "$canary/verdict.json"
+  done
+}
+for gate in python c; do
+  directory=$scratch/${gate}_gate
+  GATE=$directory keep "$scratch/${gate}_pack"
+  dress "$scratch/${gate}_pack" "$directory"
+done
+core=verdict.core.inputs.buckconfig_sha256 toolchain=verdict.core.inputs.toolchain_buck_sha256
+in_verdict='verdict.metadata.gate_metadata.assemble.manifest[.buckconfig]' in_result='results/assemble.json.metadata.manifest[.buckconfig]'
+digest='verdict.core.gates[toolchain].findings_sha256'
+manifests=("${trees[@]/#/results/toolchain.json.findings[toolchain-verified].manifests[toolchains/}")
+manifests=("${manifests[@]/%/.manifest]}")
+accept_lines() { printf '%s\n' "$@" > "$accepted"; }
+accept_all() { accept_lines "$core why" "$toolchain why" "$in_verdict why" "$in_result why" "$digest why" "${manifests[@]/%/ why}" 'unassembled 1 why'; }
+between() { "$compare" --accepted "$accepted" "$python_gate" "$c_gate" product "$scratch/python_pack" "${1:-$scratch/c_pack}"; }
+accept_all
+check 'two gates with other files are equal apart from the accepted fields' 0 '; 1 grades without an assembled tree' between
+check 'two gates with other files, and nothing is accepted' 1 'the packs differ' "$compare" "$scratch/python_pack" "$scratch/c_pack"
+for place in "$core" "$toolchain" "$in_verdict" "$in_result" "$digest" "${manifests[@]}"; do
+  accept_all
+  grep -v -F "$place" "$accepted" > "$accepted.less"
+  mv "$accepted.less" "$accepted"
+  check "a difference in $place that is not accepted" 1 'the packs differ' between
+done
+accept_all
+both() { # both NAME TEXT SCRIPT: SCRIPT, run in a copy of either pack, is red although the field is accepted
+  local side copy
+  for side in python c; do
+    copy=$scratch/both.$number
+    cp -r "$scratch/${side}_pack" "$copy"
+    (cd "$copy" && bash -e -c "$3")
+    if [ "$side" = c ]; then check "$1, in the second pack" 5 "$2" between "$copy"
+    else check "$1, in the first pack" 5 "$2" "$compare" --accepted "$accepted" "$python_gate" "$c_gate" product "$copy" "$scratch/c_pack"; fi
+  done
+}
+change() { echo "jq -cSa '$2' $1 > changed; mv changed $1"; }
+verdict=control/verdict.json assemble=control/grade/results/assemble.json
+both 'another hash of the .buckconfig' "$core is 1, and" "$(change $verdict '.core.inputs.buckconfig_sha256 = "1"')"
+both 'another hash of toolchains/BUCK' "$toolchain is 1, and" "$(change $verdict '.core.inputs.toolchain_buck_sha256 = "1"')"
+both 'no hash of the .buckconfig although a tree was assembled' "$core is null, and" "$(change $verdict '.core.inputs.buckconfig_sha256 = null')"
+both 'another hash in the manifest of the verdict' "$in_verdict is 1, and" "$(change $verdict '.metadata.gate_metadata.assemble.manifest[0][1] = "1"')"
+both 'another hash in the manifest of the result' "$in_result is 1, and" "$(change $assemble '.metadata.manifest[0][1] = "1"')"
+both 'a manifest without the .buckconfig' "$in_result: not one row" "$(change $assemble '.metadata.manifest |= .[1:]')"
+both 'a manifest with the .buckconfig twice' "$in_result: not one row" "$(change $assemble '.metadata.manifest |= .[:1] + .')"
+both 'no manifest although a tree was assembled' "$in_verdict: not one row" "$(change $verdict 'del(.metadata.gate_metadata.assemble)')"
+both 'a result of assemble that is not there' 'and assemble is not NOT_RUN' "rm $assemble"
+both 'nulls although assemble ran' 'and assemble is not NOT_RUN' "$(change bad-head/verdict.json '(.core.gates[] | select(.id == "assemble")).status = "PASS"')"
+both 'a manifest of a grade that assembled nothing' 'and assemble is not NOT_RUN' "$(change bad-head/verdict.json '.metadata.gate_metadata.assemble.manifest = []')"
+both 'a result of assemble of a grade that did not run it' "$core is null, and" "cp $assemble bad-head/grade/results/assemble.json"
+both 'one null of a grade that assembled nothing' 'and assemble is not NOT_RUN' "$(change bad-head/verdict.json '.core.inputs.toolchain_buck_sha256 = "1"')"
+verified=weak-test/grade/results/toolchain.json
+for row in "${!trees[@]}"; do
+  both "another hash of the manifest of ${trees[row]}" "${manifests[row]} is 1, and" "$(change $verified ".findings[0].manifests[$row].sha256 = \"1\"")"
+done
+both 'the hash of another manifest' "${manifests[0]} is " "$(change $verified '.findings[0].manifests |= (.[0].sha256 = .[1].sha256)')"
+both 'another digest of the list of manifests' "$digest is 1, and" "$(change weak-test/verdict.json '(.core.gates[] | select(.id == "toolchain")).findings_sha256 = "1"')"
+both 'a verdict without the gate toolchain' "$digest: not one row" "$(change weak-test/verdict.json '.core.gates |= map(select(.id != "toolchain"))')"
+both 'a manifest that was not verified' "${manifests[5]}: not one row" "$(change $verified '.findings[0].manifests |= .[:5]')"
+both 'a manifest that is there twice' "${manifests[0]}: not one row" "$(change $verified '.findings[0].manifests |= .[:1] + .')"
+both 'the verdict of another gate' 'the verdict of another gate than' "$(change $verdict '.core.inputs.gate_sha = "main"')"
+other() { cp -r "$scratch/c_pack" "$scratch/other.$number"; (cd "$scratch/other.$number" && bash -e -c "$1"); between "$scratch/other.$number"; }
+check 'another .buckconfig of the product' 1 'the packs differ' other "$(change $assemble '.metadata.manifest[1][1] = "6"')"
+check 'something more in the row of the .buckconfig' 1 'the packs differ' other "$(change $assemble '.metadata.manifest[0] += ["100755"]')"
+check 'a grade without a tree on one side only' 1 'the packs differ' other "rm $assemble; $(change $verdict '(.core.gates[] | select(.id == "assemble")).status = "NOT_RUN" | .core.inputs.buckconfig_sha256 = null | .core.inputs.toolchain_buck_sha256 = null | del(.metadata.gate_metadata.assemble)')"
+check 'a grade without a tree that ended for another reason' 1 'the packs differ' other 'sed -i "s/bad-ref/other-ref/" bad-head/grade/results/clone.json'
+check 'another list of manifests' 1 'the packs differ' other "$(change $verified '.findings[0].manifests |= reverse')"
+check 'one more manifest' 1 'the packs differ' other "$(change $verified '.findings[0].manifests += [{path: "toolchains/more.manifest", sha256: "1"}]')"
+check 'something more about a manifest' 1 'the packs differ' other "$(change $verified '.findings[0].manifests[0].more = 1')"
+check 'the list of manifests in another finding' 1 'the packs differ' other "$(change $verified '.findings[0].severity = "error"')"
+check 'a toolchain that only one side verified' 1 'the packs differ' other "cp control/grade/results/toolchain.json $verified"
+check 'another digest of a grade that verified nothing' 1 'the packs differ' other "$(change $verdict '(.core.gates[] | select(.id == "toolchain")).findings_sha256 = "1"')"
+same_gate() { "$compare" --accepted "$accepted" "$python_gate" "$python_gate" product "$scratch/python_pack" "$scratch/c_pack"; }
+check 'an accepted field that does not differ' 1 'is accepted as different, and the two gates give the same' same_gate
+other_cell() { "$compare" --accepted "$accepted" "$python_gate" "$c_gate" cn_x "$scratch/python_pack" "$scratch/c_pack"; }
+check 'the .buckconfig of another product cell' 5 "and the gate's own files give" other_cell
+every=$(printf '%s why;' "$core" "$toolchain" "$in_verdict" "$in_result" "$digest" "${manifests[@]}")
+while IFS='|' read -r name code text lines; do
+  IFS=';' read -r -a lines <<< "$lines"
+  accept_lines "${lines[@]}"
+  check "$name" "$code" "$text" between
+done <<END
+more grades without a tree than expected|1|1 grades have no assembled tree, expected 0|$every
+fewer grades without a tree than expected|1|1 grades have no assembled tree, expected 2|${every}unassembled 2 why
+a field that may never differ|2|verdict.core.overall is not a field that may differ|verdict.core.overall why
+a manifest that the gate does not verify|2|the gate verifies no toolchains/x.manifest|results/toolchain.json.findings[toolchain-verified].manifests[toolchains/x.manifest] why
+an accepted field without a reason|2|has no reason|$core
+an accepted field that is there twice|2|is there twice|$core why;$core why
+a count without a number|2|unassembled wants a number|unassembled some why
+a file that accepts nothing|2|accepts nothing|unassembled 1 why
+END
+check 'a file of accepted fields that is not there' 1 'No such file' "$compare" --accepted "$scratch/absent" "$python_gate" "$c_gate" product "$scratch/python_pack" "$scratch/c_pack"
+accept_all
+check 'accepted fields of two engines' 2 '--accepted is for two gates' "$here/twice" --accepted "$accepted" inprocess graph
+check 'accepted fields that no verdict has' 5 'no results/assemble.json, and assemble is not NOT_RUN' "$here/twice" --accepted "$accepted" "$python_gate" "$c_gate"
+sed -i /worker_image/d "$c_gate/.buckconfig"
+commit_gate "$c_gate" 'no image'
+check 'a gate without a worker image' 2 'no worker image' "$here/gate_hashes" "$c_gate"
+
 # a golden case says what the grade said
 kept=$scratch/kept
 mkdir -p "$kept/judges" "$kept/results"

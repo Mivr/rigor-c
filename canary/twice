@@ -1,13 +1,25 @@
 #!/bin/bash
-# canary/twice A B [OPTION OF canary/pack]...: grade the pack with A and with B, and compare every result file and verdict. A and B are
+# canary/twice [--accepted FILE] A B [OPTION OF canary/pack]...: grade the pack with A and with B, and compare every result file and verdict. A and B are
 # each the checkout of a gate (the Python one and one with the C programs, say), graded with its own gate/rigor, or the name of an engine of GATE.
+# FILE names the fields that may differ between two gates (see canary/compare). Without it every difference is red.
 # Exit 0 when both packs are what they should be and their results are equal.
 set -euo pipefail
 shopt -s inherit_errexit
 here=$(dirname "$(realpath "$0")")
-[ "$#" -ge 2 ] || { echo "usage: canary/twice A B [OPTION OF canary/pack]..." >&2; exit 2; }
+accepted=()
+if [ "${1-}" = --accepted ]; then
+  accepted=(--accepted "$(realpath -- "${2:?}")")
+  shift 2
+fi
+[ "$#" -ge 2 ] || { echo "usage: canary/twice [--accepted FILE] A B [OPTION OF canary/pack]..." >&2; exit 2; }
 first=$1 second=$2
 shift 2
+if [ "${#accepted[@]}" -gt 0 ]; then
+  if [ ! -d "$first" ] || [ ! -d "$second" ]; then echo "twice: --accepted is for two gates" >&2; exit 2; fi
+  cell=product
+  for ((i = 1; i < $#; i++)); do [ "${!i}" != --product-cell ] || { next=$((i + 1)); cell=${!next}; }; done
+  accepted+=("$first" "$second" "$cell")
+fi
 scratch=$(mktemp -d "${TMPDIR:-/var/tmp}/canary-twice.XXXXXXXX")
 export TMPDIR=$scratch
 trap 'chmod -R u+rwX "$scratch"; rm -rf -- "${scratch:?}"' EXIT
@@ -23,4 +35,4 @@ grade() { # grade WHICH NAME: the kept pack goes to $scratch/NAME
 
 grade "$first" first "$@"
 grade "$second" second "$@"
-"$here/compare" "$scratch/first" "$scratch/second"
+"$here/compare" "${accepted[@]}" "$scratch/first" "$scratch/second"

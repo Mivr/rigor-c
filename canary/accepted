@@ -1,0 +1,12 @@
+verdict.core.inputs.buckconfig_sha256 the generated .buckconfig names the tools of the tree and the file watcher
+verdict.metadata.gate_metadata.assemble.manifest[.buckconfig] the same file
+results/assemble.json.metadata.manifest[.buckconfig] the same file
+verdict.core.inputs.toolchain_buck_sha256 package/ changes the rules of the toolchain trees
+results/toolchain.json.findings[toolchain-verified].manifests[toolchains/llvm.manifest] the manifests of package/ have another form
+results/toolchain.json.findings[toolchain-verified].manifests[toolchains/sysroot.manifest] the manifests of package/ have another form
+results/toolchain.json.findings[toolchain-verified].manifests[toolchains/ndk.manifest] the manifests of package/ have another form
+results/toolchain.json.findings[toolchain-verified].manifests[toolchains/android_build_tools.manifest] the manifests of package/ have another form
+results/toolchain.json.findings[toolchain-verified].manifests[toolchains/android_platform.manifest] the manifests of package/ have another form
+results/toolchain.json.findings[toolchain-verified].manifests[toolchains/jdk.manifest] the manifests of package/ have another form
+verdict.core.gates[toolchain].findings_sha256 the digest of the finding that lists those six hashes
+unassembled 1 a bad commit ends the grade at clone

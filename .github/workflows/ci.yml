@@ -42,8 +42,10 @@ jobs:
           git fetch -q --depth 1 "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" "${GITHUB_SHA}"
           git checkout -q FETCH_HEAD
       - name: Shellcheck
-        run: grep -rlE '^#!/bin/(ba)?sh' canary | xargs shellcheck
+        run: grep -rlE '^#!/bin/(ba)?sh' canary gate oracle | xargs shellcheck
       - name: The red tests of the canary pack
         run: canary/test
       - name: What the shared tool of the selftests must refuse
-        run: shellcheck gate/tool_test gate/files/selftest/tool.sh && gate/tool_test
+        run: gate/tool_test
+      - name: The fault tests of gate/rigor
+        run: gate/test

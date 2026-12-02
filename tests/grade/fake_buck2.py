@@ -15,6 +15,9 @@ LAYOUT = {"apart": [], "binaries": [], "deps": {}, "external": [], "libs": [], "
 MODULE = {"apart": [], "binaries": [], "deps": {"//core:core": [], "//core:core_test": ["//core:core"]}, "external": ["gate//ctest:ctest"],
           "libs": ["//core:core"], "links": {"//core:core": [], "//core:core_test": ["//core:core", "gate//ctest:ctest"], "gate//ctest:ctest": []},
           "sourceless": [], "tests": ["//core:core_test"]}
+SECOND = {"//lib:lib": [], "//lib:lib_test": ["//lib:lib"]}
+MODULES = {**MODULE, "deps": {**MODULE["deps"], **SECOND}, "libs": ["//core:core", "//lib:lib"], "tests": ["//core:core_test", "//lib:lib_test"],
+           "links": {**MODULE["links"], "//lib:lib": [], "//lib:lib_test": ["//lib:lib", "gate//ctest:ctest"]}}
 with open(os.path.join(HERE, "TWIST")) as given:
     TWIST = given.read().split()
 
@@ -93,6 +96,8 @@ def judged(gate):
         document["metadata"] = {"exit_code": 0}
     directory = os.path.join("product" if "in-product:" + gate in TWIST else "buck-out", "judged", gate)
     os.makedirs(os.path.join(TREE, directory), exist_ok=True)
+    if "mutants-summary" in TWIST and gate == "mutants":
+        document["metadata"] = {"approvals_used": [], "modules": {"//core:core": {"total": 1}, "//lib:lib": {"total": 1}}}
     if "no-result-file:" + gate in TWIST:
         return directory
     with open(os.path.join(TREE, directory, "result.json"), "w") as result:
@@ -129,6 +134,50 @@ def touch_product(stage):
         os.symlink(os.path.join(TREE, "moved"), os.path.join(product, "core"))
     if "product-shrank" in TWIST and stage == "first":
         os.unlink(os.path.join(product, "core", "core.c"))
+
+
+def verification(name, status, hit, errors="", category="verify_tree"):
+    command = {"details": {"command_kind": {"command": {"RemoteCommand": {"cache_hit": hit}}}, "signed_exit_code": 1 if errors else 0, "stderr": errors},
+               "status": {status: {}}}
+    owner = {"TargetLabel": {"label": {"name": name, "package": "toolchains//"}, "configuration": {"full_name": "toolchains//:linux_release#1"}}}
+    return span(2, "ActionExecution", {"name": {"category": category}, "key": {"owner": owner}, "failed": status != "Success", "commands": [command]})
+
+
+def build():
+    """The two commands that verify the toolchain. A twist for the daemon of the witness tree starts with `witness-`."""
+    prefix = "" if TREE.endswith("/tree") else "witness-"
+    step = "verify" if "--no-remote-cache" in sys.argv else "fetch"
+    if "wait-" + step in TWIST:
+        wait()
+    targets = [word.rpartition(":")[2] for word in sys.argv if word.startswith("toolchains//:") and word != "toolchains//:linux_release"]
+    lines, code = [{"trace_id": "t"}], 0
+    if step + "-fails" in TWIST:
+        code = 3
+    for tree in [target.removesuffix("_ref") for target in targets] if step == "fetch" else []:
+        if prefix + "unpacked-differently:" + tree in TWIST:
+            lines += verification(tree, "Failure", False, "the tree is not the one of x.manifest:\nchanged: lib/a\nmissing: lib/a b.so\n", "fetched_tree")
+            code = 3
+        elif "not-unpacked:" + tree in TWIST:
+            lines += verification(tree, "Failure", False, "tar: lib/a: Not found in archive\n", "fetched_tree")
+            code = 3
+        else:
+            lines += verification(tree, "Success", True, "", "fetched_tree")
+    for target in targets if step == "verify" else []:
+        if prefix + "differs:" + target in TWIST:
+            lines += verification(target, "Failure", False, "the tree is not the one of x.manifest:\nchanged: lib/a\nextra: lib/a b.so\n")
+            code = 3
+        elif "lost-farm:" + target in TWIST:
+            lines += verification(target, "Error", False)
+            code = 3
+        elif prefix + "unverified:" + target not in TWIST:
+            lines += verification(target, "Success", prefix + "from-cache:" + target in TWIST)
+        if "twice:" + target in TWIST:
+            lines += verification(target, "Success", False)
+    lines.append({"Result": {"result": {"build_response": {"errors": [{"message": "x"}] if code else []}}}})
+    with open(sys.argv[sys.argv.index("--event-log") + 1], "w") as log:
+        log.write("".join(json.dumps(line) + "\n" for line in lines)[:-9 if "cut-%s-log" % step in TWIST else None])
+    print("BUILD FAILED" if code else "BUILD SUCCEEDED", file=sys.stderr)
+    return code
 
 
 def daemon(command):
@@ -168,6 +217,8 @@ def main():
         daemon(sys.argv[1])
     if sys.argv[1] == "kill":
         return 0
+    if sys.argv[1] == "build":
+        return build()
     if "wait-" + sys.argv[-1].rpartition(":")[2] in TWIST:
         wait()
     stage = sys.argv[-1].rpartition(":")[2]
@@ -176,6 +227,8 @@ def main():
     if plan["inputs"] != sorted(os.listdir(os.path.join(TREE, "grade", "inputs"))):
         print("the plan names other inputs", file=sys.stderr)
         return 1
+    with open(os.path.join(TREE, "plan-%s.json" % stage), "w") as kept:
+        json.dump(plan, kept)
     counter = os.path.join(TREE, "tries-" + stage)
     tries = os.path.getsize(counter) + 1 if os.path.exists(counter) else 1
     with open(counter, "a") as file:
@@ -197,9 +250,9 @@ def main():
     if "stale-plan" in TWIST:
         answer["plan"] = "0" * 64
     if stage == "first":
-        answer.update(clean=["release", "san"], layout="odd" if "odd-layout" in TWIST else LAYOUT)
+        answer.update(clean=["release"] if "one-mode-built" in TWIST else ["release", "san"], layout="odd" if "odd-layout" in TWIST else LAYOUT)
     if "with-module" in TWIST and stage == "first":
-        answer["layout"] = MODULE
+        answer["layout"] = MODULES if "two-modules" in TWIST else MODULE
     if "odd-layout" in TWIST:
         answer["layout"] = {"tests": [1]}
     if "short-layout" in TWIST:

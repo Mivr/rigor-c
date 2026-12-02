@@ -12,6 +12,7 @@
 #include "sha256.h"
 
 #include <string.h>
+#include <sys/stat.h>
 
 enum { STEM_LENGTH = 64 };
 
@@ -108,7 +109,11 @@ static bool human_reason(const struct verification *verification, const struct c
     struct signing signing = verification->signing;
     struct signature_check check = {approval->data, files_with_suffix(signing.arena, approval->json_path, ".human.sig"),
                                     verification->sources->human_signers, signatures_human_namespace};
-    if (!file_is_regular(check.signature_path)) {
+    mode_t type = 0;
+    if (!files_look_behind(signing.arena, check.signature_path, &type, signing.failure)) {
+        return false;
+    }
+    if (!S_ISREG(type)) {
         *reason = "human-signature-missing";
         return true;
     }
@@ -142,12 +147,18 @@ static bool signed_reason(const struct verification *verification, struct checke
     return human_reason(verification, approval, reason);
 }
 
-static const char *file_reason(struct arena *arena, const struct checked_approval *approval)
+static bool file_reason(struct signing signing, const struct checked_approval *approval, const char **reason)
 {
-    if (!file_is_regular(approval->json_path) || path_is_link(approval->json_path)) {
-        return "unrecognised-file";
+    const char *signature = files_with_suffix(signing.arena, approval->json_path, ".sig");
+    mode_t type = 0;
+    mode_t signature_type = 0;
+    if (!files_look(signing.arena, approval->json_path, &type, signing.failure) ||
+        !files_look_behind(signing.arena, signature, &signature_type, signing.failure)) {
+        return false;
     }
-    return file_is_regular(files_with_suffix(arena, approval->json_path, ".sig")) ? NULL : "unsigned";
+    *reason = S_ISREG(signature_type) ? NULL : "unsigned";
+    *reason = S_ISREG(type) ? *reason : "unrecognised-file";
+    return true;
 }
 
 static bool is_named_by_hash(struct arena *arena, const struct checked_approval *approval)
@@ -161,7 +172,9 @@ static bool is_named_by_hash(struct arena *arena, const struct checked_approval 
 static bool check_approval(const struct verification *verification, struct checked_approval *approval, const char **reason)
 {
     struct signing signing = verification->signing;
-    *reason = file_reason(signing.arena, approval);
+    if (!file_reason(signing, approval, reason)) {
+        return false;
+    }
     if (*reason != NULL) {
         return true;
     }

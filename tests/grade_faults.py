@@ -4,6 +4,7 @@ They need no farm: the gate of each case is a small repository whose tools/buck2
   grade_faults.py run --rigor RIGOR"""
 import argparse
 import filecmp
+import hashlib
 import json
 import os
 import re
@@ -32,6 +33,7 @@ GATE = {
     "third_party/ALLOWED_TEST_LABELS": "",
     "third_party/RESERVED_PREFIXES": "",
 }
+GATE.update({"toolchains/%s.manifest" % name: name + "\n" for name in ("llvm", "sysroot", "ndk", "android_build_tools", "android_platform", "jdk")})
 PRODUCT = {
     "product.toml": 'name = "fake"\n\n[layout]\ninclude = ["core/**"]\nexclude = []\n',
     "policy.toml": '[global]\ndeny = []\ntrusted = []\n',
@@ -105,6 +107,12 @@ CASES = {
 }
 
 
+WITNESS = {
+    "witness.toml": 'product = "fake"\n\n[module."//core:core"]\norigin = "t"\nwritten_against = "%s"\n' % ("0" * 40),
+    "files/core/core.c": "int core = 2;\n",
+}
+
+
 class World:
     """One gate, one product repository and one work directory."""
 
@@ -114,11 +122,11 @@ class World:
         shutil.copy(os.path.join(HERE, "grade", "fake_buck2.py"), self.at("gate/tools/fake_buck2.py"))
         self.write("gate/tools/TWIST", twist)
         self.base = self.head = self.commit("gate")
+        self.program = "gate/gate/programs/rigor"
         os.mkdir(self.at("gate/gate/programs"))
         for name in PROGRAMS:
             self.write("gate/gate/programs/" + name, "the program " + name)
         shutil.copy(rigor, self.at("gate/gate/programs/rigor"))
-        shutil.copy(rigor, self.at("gate/gate/rigor-bin"))
         self.write_tree("given", PRODUCT)
         self.write("repo/core/core.c", "int core;\n")
         self.base = self.commit("repo")
@@ -148,7 +156,7 @@ class World:
         return self.git(name, "rev-parse", "HEAD")
 
     def command(self, *more, head=None):
-        return [self.at("gate/gate/rigor-bin"), "grade", "--product-repo", self.at("repo"), "--base", self.base, "--head", head or self.head,
+        return [self.at(self.program), "grade", "--product-repo", self.at("repo"), "--base", self.base, "--head", head or self.head,
                    "--task", self.at("given/TASK.toml"), "--product", self.at("given/product.toml"), "--work", self.at("work"),
                    "--out", self.at("verdict.json"), *more]
 
@@ -268,11 +276,6 @@ def unknown_gate(make):
     expect(world, world.grade(), *STOP, "unknown gate: nothing")
 
 
-def uncached(make):
-    world = make("")
-    expect(world, world.grade("--uncached"), *STOP, "--uncached is not written yet")
-
-
 def cell_names(make):
     """The product is a cell beside the gate's own, and may not have the name of one."""
     for name in ("gate", "grade", "project", "toolchains", "prelude", "config", "cache", "Core", "9", "a-b", "a/b", "..", "", "a" * 33):
@@ -306,11 +309,12 @@ def tools_of_the_gate(make):
 
 
 def other_programs(make):
-    for change in (lambda place: shutil.rmtree(place), lambda place: os.unlink(place + "/rigor"), lambda place: os.unlink(place + "/rigor-scan"),
-                   lambda place: shutil.copy(place + "/rigor", place + "/more"), lambda place: os.rename(place + "/po2c", place + "/po3c")):
+    for change in (lambda place: os.unlink(place + "/rigor-scan"), lambda place: shutil.copy(place + "/rigor", place + "/more"),
+                   lambda place: os.rename(place + "/po2c", place + "/po3c"), lambda place: os.rename(place + "/rigor", place + "/other")):
         world = make("")
         change(world.at("gate/gate/programs"))
-        expect(world, world.grade(), *STOP, "programs")
+        world.program = world.program if os.path.exists(world.at(world.program)) else "gate/gate/programs/other"
+        expect(world, world.grade(), *STOP, "not the programs of the gate")
         assert world.tries("first") == 0, "Buck2 was asked with other tools"
 
 
@@ -331,6 +335,64 @@ def own_rules(make):
     expect(world, world.grade(), *FAIL, "assemble       FAIL")
     with open(world.at("work/tree/grade/inputs/plan.bzl"), encoding="utf-8") as plan:
         assert json.loads(json.loads(plan.read().partition(" = ")[2]))["build"] is False, "Buck2 builds a tree that is not the product's"
+
+
+def toolchain(twist, wanted, text, **finding):
+    """An uncached grade; FINDING is what the `toolchain` result says."""
+    def case(make):
+        world = make(twist)
+        expect(world, world.grade("--uncached"), *wanted, text)
+        if finding:
+            with open(world.at("work/results/toolchain.json"), encoding="utf-8") as file:
+                found = json.load(file)["findings"]
+            assert len(found) == 1 and {key: found[0][key] for key in finding} == finding, found
+    return case
+
+
+def witness_tree(twist, wanted, text):
+    """An uncached grade that builds the witness tree, in a daemon of its own."""
+    def case(make):
+        world = make("with-module " + twist)
+        world.write_tree("given/witness", WITNESS)
+        world.write("given/TASK.toml", PRODUCT["TASK.toml"] + 'role = "audit"\n')
+        world.write("given/policy.toml", PRODUCT["policy.toml"] + '\n[module."//core:core"]\nimpl = ["core/core.c"]\nallow = []\nexports = []\n')
+        expect(world, world.grade("--uncached", "--witness", world.at("given/witness")), *wanted, text)
+        assert os.path.isdir(world.at("work/tree-witness")), "no witness tree was assembled"
+    return case
+
+
+def verified_toolchain(make):
+    world = make("")
+    expect(world, world.grade("--uncached"), *PASS)
+    with open(world.at("work/results/toolchain.json"), encoding="utf-8") as file:
+        result = json.load(file)
+    assert result["metadata"]["verified"] is True and result["findings"][0]["rule"] == "toolchain-verified", result
+    with open(world.at("work/tree/gate/toolchains/jdk.manifest"), "rb") as file:
+        want = {"path": "toolchains/jdk.manifest", "sha256": hashlib.sha256(file.read()).hexdigest()}
+    assert len(result["findings"][0]["manifests"]) == 6 and result["findings"][0]["manifests"][5] == want, result
+
+
+DIFFERS = {"rule": "toolchain-mismatch", "step": "verify", "exit_code": 3, "verifier_exit_code": 1, "first_difference": "lib/a b.so"}
+TOOLCHAIN = {
+    "a toolchain tree that differs": toolchain("differs:jdk_verified", FAIL, "toolchain      FAIL", manifest="toolchains/jdk.manifest", **DIFFERS),
+    "two toolchain trees that differ": toolchain("differs:ndk_verified differs:jdk_verified", FAIL, "", manifest="toolchains/ndk.manifest", **DIFFERS),
+    "an archive that is not what its manifest says": toolchain("unpacked-differently:ndk", FAIL, "toolchain      FAIL", manifest="toolchains/ndk.manifest", **DIFFERS),
+    "two archives, and one cannot be unpacked": toolchain("not-unpacked:llvm unpacked-differently:jdk", FAIL, "", manifest="toolchains/jdk.manifest", **DIFFERS),
+    "an archive that cannot be unpacked": toolchain("not-unpacked:llvm", FAIL, "toolchain      FAIL", step="fetch", exit_code=3, manifest=None,
+                                                    first_difference=None, verifier_exit_code=None),
+    "a verification from the cache": toolchain("from-cache:llvm_verified", FAIL, "toolchain      FAIL", step="verify-served-from-cache", exit_code=0),
+    "a toolchain that cannot be fetched": toolchain("fetch-fails", FAIL, "toolchain      FAIL", step="fetch", exit_code=3, manifest=None),
+    "a verification that did not run": toolchain("unverified:sysroot_verified", STOP, "did not say that it verified the toolchain tree sysroot"),
+    "a verification that is there twice": toolchain("twice:sysroot_verified", STOP, "did not say that it verified the toolchain tree sysroot"),
+    "the farm fails while the toolchain is verified": toolchain("lost-farm:llvm_verified", STOP, "the farm failed while the toolchain was verified"),
+    "a cut log of the fetch": toolchain("cut-fetch-log", STOP, "cannot trust the Buck2 event log"),
+    "a witness tree": witness_tree("", PASS, ""),
+    "a toolchain tree that differs in the daemon of the witness": witness_tree("witness-differs:jdk_verified", STOP, "re-check failed after the toolchain gate"),
+    "an archive that is not what its manifest says, in the daemon of the witness": witness_tree("witness-unpacked-differently:jdk", STOP, "re-check failed"),
+    "a verification from the cache in the daemon of the witness": witness_tree("witness-from-cache:jdk_verified", STOP, "re-check failed after the toolchain gate"),
+    "a verification that did not run in the daemon of the witness": witness_tree("witness-unverified:jdk_verified", STOP, "did not say that it verified"),
+    "a cut log of the verification": toolchain("cut-verify-log", STOP, "cannot trust the Buck2 event log"),
+}
 
 
 def bad_path(make):
@@ -396,8 +458,17 @@ def borrowed_objects(make):
     expect(world, world.grade(), *STOP, "git clone failed")
 
 
-OTHERS = [uncached, cell_names, worker_images, retried_once, later_is_repeated, product_failures_are_not_repeated, earlier_verdict,
-          earlier_verdict_without_a_grade, earlier_work, dirty_gate, signed, not_signed, no_key, only_some, unknown_gate, tools_of_the_gate, other_programs, stops_there, own_rules, bad_path, odd_directories, odd_file, forged_objects, borrowed_objects]
+def odd_witness(make):
+    world = make("with-module")
+    world.write_tree("given/witness", {**WITNESS, "files/core/x\\y/a.c": "int a;\n"})
+    world.write("given/TASK.toml", PRODUCT["TASK.toml"] + 'role = "audit"\n')
+    world.write("given/policy.toml", PRODUCT["policy.toml"] + '\n[module."//core:core"]\nimpl = ["core/**"]\nallow = []\nexports = []\n')
+    expect(world, world.grade("--witness", world.at("given/witness")), *STOP, "cannot read a directory with a backslash in its name: core/x\\y/a.c")
+
+
+OTHERS = [cell_names, worker_images, retried_once, later_is_repeated, product_failures_are_not_repeated, earlier_verdict, earlier_verdict_without_a_grade,
+          earlier_work, dirty_gate, signed, not_signed, no_key, only_some, unknown_gate, tools_of_the_gate, other_programs, stops_there, own_rules, verified_toolchain,
+          odd_witness, bad_path, odd_directories, odd_file, forged_objects, borrowed_objects]
 
 
 def run_one(name, case, rigor):
@@ -423,6 +494,7 @@ def main():
     parser.add_argument("--only")
     args = parser.parse_args()
     cases = {name: twisted(*given) for name, given in CASES.items()}
+    cases.update(TOOLCHAIN)
     cases.update({case.__name__.replace("_", " "): case for case in OTHERS})
     if args.only:
         cases = {name: case for name, case in cases.items() if args.only in name}

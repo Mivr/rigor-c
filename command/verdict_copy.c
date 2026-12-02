@@ -12,6 +12,7 @@
 
 #include <errno.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <unistd.h>
 
 enum { LINK_CAPACITY = 4096, LONGEST_SALT = 128 };
@@ -58,10 +59,14 @@ static bool copy_link(struct pyaccess access, struct copied_file file, struct js
 static bool copy_entry(struct pyaccess access, struct copied_file file, struct json_value *entry)
 {
     struct text bytes = text_of("");
-    if (path_is_link(file.source)) {
+    mode_t type = 0;
+    if (!files_look(access.arena, file.source, &type, access.failure)) {
+        return files_failed_as_bytes(access.arena, file.source, access.failure);
+    }
+    if (S_ISLNK(type)) {
         return copy_link(access, file, entry);
     }
-    bool regular = file_is_regular(file.source);
+    bool regular = S_ISREG(type);
     json_append(access.arena, entry, json_literal(access.arena, regular ? "file" : "other"));
     if (regular && !file_read(access.arena, file.source, &bytes, access.failure)) {
         return files_failed_as_bytes(access.arena, file.source, access.failure);
@@ -98,8 +103,12 @@ bool verdict_copy_approvals(struct pyaccess access, struct copied_file directory
 {
     struct json_value *entries = json_new(access.arena, JSON_ARRAY);
     struct text bytes;
+    mode_t type = 0;
     *digest = json_new(access.arena, JSON_NULL);
-    if (directory.source == NULL || !directory_exists(directory.source)) {
+    if (directory.source != NULL && !files_look_behind(access.arena, directory.source, &type, access.failure)) {
+        return false;
+    }
+    if (!S_ISDIR(type)) {
         return true;
     }
     if (!files_make_directories(access.arena, directory.destination, false, access.failure) || !copy_entries(access, directory, entries) ||

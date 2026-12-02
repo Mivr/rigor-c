@@ -6,6 +6,12 @@
 
 static const char refusal_kind[] = "BuildError";
 
+bool report_as_refusal(struct failure *failure)
+{
+    failure->kind = refusal_kind;
+    return false;
+}
+
 bool report_refuse(struct failure *failure, const struct buffer *message)
 {
     return failure_raise(failure, refusal_kind, buffer_text(message));

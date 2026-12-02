@@ -1,0 +1,1 @@
+{"query": "ok", "targets": ["root//p:fz"], "failed": ["root//p:fz", "root//p:fz", "//x:y", "rootx//a:b"], "product_cell": "product"}

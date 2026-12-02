@@ -4,6 +4,7 @@
 #include "buckfiles_judge.h"
 #include "build_judge.h"
 #include "contract_judge.h"
+#include "fuzz_judge.h"
 #include "layering_judge.h"
 #include "modes_judge.h"
 #include "semantic_judge.h"
@@ -29,7 +30,15 @@ static const struct gate_spec all_gates[] = {
     {"build", build_judge, {{"status", ROLE_REQUIRED}}},
     {"contract", contract_judge, {{"gitfacts", ROLE_REQUIRED}, {"task", ROLE_REQUIRED}}},
     {"decoupling", NULL, {{NULL, ROLE_REQUIRED}}},
-    {"fuzz", NULL, {{NULL, ROLE_REQUIRED}}},
+    {"fuzz",
+     fuzz_judge,
+     {{"task", ROLE_REQUIRED},
+      {"plan", ROLE_OPTIONAL},
+      {"policy", ROLE_OPTIONAL},
+      {"applicability", ROLE_OPTIONAL},
+      {"facts", ROLE_OPTIONAL},
+      {"results", ROLE_OPTIONAL},
+      {"regressions", ROLE_OPTIONAL}}},
     {"layering",
      layering_judge,
      {{"architecture", ROLE_OPTIONAL}, {"facts", ROLE_OPTIONAL}, {"policy", ROLE_OPTIONAL}, {"third_party", ROLE_OPTIONAL}}},

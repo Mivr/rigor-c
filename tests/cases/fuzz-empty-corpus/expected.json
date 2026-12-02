@@ -1,0 +1,6 @@
+{
+ "exit": 0,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"rule\":\"fuzz-empty-corpus\",\"severity\":\"info\",\"target\":\"//p:fz\"}],\"gate\":\"fuzz\",\"metadata\":{\"required_modules\":[\"//p:parse\"],\"targets\":{\"//p:fz\":{\"corpus_files\":0,\"phase\":\"budget\",\"replayed\":0,\"runs_done\":200000}}},\"status\":\"PASS\"}\n",
+ "stdout": "fuzz PASS (1 findings)\n"
+}

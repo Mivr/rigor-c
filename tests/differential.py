@@ -26,6 +26,7 @@ sys.path.insert(0, HERE)
 import differential_applicability  # noqa: E402  (a sibling module: python3 -I leaves the script's directory off sys.path)
 import differential_buckfiles  # noqa: E402
 import differential_facts  # noqa: E402
+import differential_fuzz  # noqa: E402
 import differential_modes  # noqa: E402
 import differential_structure  # noqa: E402
 import differential_suppressions  # noqa: E402
@@ -226,6 +227,7 @@ CASES.update(differential_applicability.CASES)
 CASES.update(differential_buckfiles.CASES)
 CASES.update(differential_suppressions.CASES)
 CASES.update(differential_structure.CASES)
+CASES.update(differential_fuzz.CASES)
 
 
 def render(value, case_dir, work):

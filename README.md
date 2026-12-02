@@ -27,11 +27,14 @@ gate.
   from the Python gate (`tests/cases/`), and replays them against rigor-c: exit code, stdout, the internal-error line
   and the result file must match (`buck2 build //tests:differential`).
 - Generators and mutation tools (`generate/`, `mutate/`): programs that the gate's Buck2 rules run as build actions, each
-  with the arguments, output bytes, exit code and messages of its Python original. `bin2c`, `enum2c`, `sim_merge` and `po2c` are done.
+  with the arguments, output bytes, exit code and messages of its Python original. `generate/` holds `bin2c`,
+  `enum2c`, `sim_merge` and `po2c`; `mutate/` holds `mutate_gen` (the gate's `mutate/gen.py`) and `mutate_tool`
+  (`mutate/tool.py`).
   `tests/tool_cases/` holds cases recorded from the Python programs: every call the gate's own unit tests make
-  (`tests/tool_harvest.py`) and the odd command lines and inputs of `tests/tool_written.py`. `tests/tool_cases.py`
-  records and replays them (`buck2 build //tests:sim_merge_cases`, and so on), `tests/tool_fuzz.py` compares the two
-  programs on random inputs.
+  (`tests/tool_harvest.py`), the odd command lines and inputs of `tests/tool_written.py`, and the inputs of real build
+  actions of the gate's canaries and selftests (the cases named `real-...`). `tests/tool_cases.py` records and replays
+  them (`buck2 build //tests:sim_merge_cases`, and so on), `tests/tool_fuzz.py` compares the two programs on random
+  inputs.
 - Style: `python3 -I tools/style_check.py` (no comments, no macros, functions of at most 20 lines, ...).
 - Oracle: `oracle/judges` are the golden judge cases of c-rigor-gate at `oracle/GATE_COMMIT` (refresh with
   `oracle/refresh.sh GATE_CHECKOUT [COMMIT]`). `python3 -I oracle/run.py --rigor BIN --report FILE` (or `buck2 build
@@ -68,3 +71,9 @@ gate.
     such a line is refused as a bad one.
   - A `NaN` among the values that `sim_merge` sorts (failure indices, screens) is placed differently than by Python.
   - `--cscan` is accepted and not read: the path helper it names is in C (`scan/product_root.c`).
+  - `mutate_gen` refuses an AST that clang never prints before it looks at anything else (`TypeError: a value of the AST
+    has the wrong type`): a member of another type, a child that is no object, a negative offset. Python may fail later
+    with another exception, or not look at that member. A mutant list that `mutate_tool` reads is as strict about offsets.
+  - JSON files are UTF-8. Python's `json.loads` also reads UTF-16 and UTF-32.
+  - The scratch directories of `mutate_tool` have names of another length (`mutant-` and 6 characters); only the messages of
+    a compiler or linker that failed the action show them.

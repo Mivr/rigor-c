@@ -15,6 +15,7 @@ import base64
 import json
 import os
 import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -26,9 +27,11 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, HERE)
 CASES = os.path.join(HERE, "tool_cases")
 SCRIPTS = {"bin2c": "gate/rigor_lib/bin2c.py", "enum2c": "gate/rigor_lib/enum2c.py",
-           "po2c": "gate/rigor_lib/po2c.py", "sim_merge": "gate/rigor_lib/sim_merge.py"}
+           "mutate_gen": "mutate/gen.py",
+           "mutate_tool": "mutate/tool.py", "po2c": "gate/rigor_lib/po2c.py", "sim_merge": "gate/rigor_lib/sim_merge.py"}
 CSCAN = "@CSCAN@"   # in a case: the path of the gate's cscan.py, which Python loads and C does not read
 KILLED = (-9, 137)
+SCRATCH_NAME = re.compile(r"/[^ ]*/mutant-[A-Za-z0-9_]+")   # a random name of a scratch directory
 PYTHON = "3.12.14"
 
 
@@ -60,9 +63,10 @@ def populate(work, files):
         if isinstance(value, dict) and "link" in value:
             os.symlink(value["link"], path)
             continue
+        data = unpack(value)
         with open(path, "wb") as handle:
-            handle.write(unpack(value))
-        if name.endswith(".sh"):
+            handle.write(data)
+        if data.startswith(b"#!"):
             os.chmod(path, 0o755)
 
 
@@ -108,10 +112,23 @@ def observe(command, case, cscan="no-such-cscan.py"):
         after = snapshot(work)
         changed = {name: pack(data) for name, data in after.items() if before.get(name) != data}
         return {"exit": done.returncode, "stdout": done.stdout.decode("utf-8", "surrogateescape"),
-                "stderr": last_line(done.stderr), "written": changed, "scratch": sorted(os.listdir(scratch))}
+                "stderr": SCRATCH_NAME.sub("@SCRATCH@/mutant-@", last_line(done.stderr)), "written": changed, "scratch": sorted(os.listdir(scratch))}
     finally:
         shutil.rmtree(work)
         shutil.rmtree(scratch)
+
+
+def stored(tool):
+    path = os.path.join(CASES, tool + ".json")
+    if not os.path.exists(path):
+        return []
+    with open(path, encoding="ascii") as handle:
+        return json.load(handle)
+
+
+def real_cases(tool):
+    """The cases that are inputs of real build actions of the gate: they stay, with what Python does recorded again."""
+    return [{key: case[key] for key in ("args", "files", "name")} for case in stored(tool) if case["name"].startswith("real-")]
 
 
 def record(gate, tools):
@@ -123,7 +140,7 @@ def record(gate, tools):
     os.makedirs(CASES, exist_ok=True)
     for tool in tools:
         kept, seen = [], set()
-        for case in tool_written.cases(tool) + tool_harvest.cases(tool, gate):
+        for case in real_cases(tool) + tool_written.cases(tool) + tool_harvest.cases(tool, gate):
             key = json.dumps([case["args"], case["files"]], sort_keys=True)
             if key in seen:
                 continue
@@ -143,9 +160,7 @@ def differences(expected, got):
 def run(programs):
     failed = 0
     for tool, program in programs:
-        with open(os.path.join(CASES, tool + ".json"), encoding="ascii") as handle:
-            cases = json.load(handle)
-        missed = 0
+        cases, missed = stored(tool), 0
         for case in cases:
             problems = differences(case["expected"], observe([os.path.abspath(program)], case))
             missed += bool(problems)

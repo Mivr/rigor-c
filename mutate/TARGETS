@@ -11,7 +11,7 @@ rigor_c_library(
     rigor_c_binary(
         name = name,
         srcs = [name + "_main.c"],
-        deps = [":mutate_lib", "//scan:scan_lib", "//src:rigor_lib"],
+        deps = [":mutate_lib", "//generate:generate_lib", "//scan:scan_lib", "//src:rigor_lib"],
     )
     for name in ["mutate_gen", "mutate_tool"]
 ]

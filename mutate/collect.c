@@ -119,7 +119,7 @@ static bool extra_of(const struct collecting *collecting, const struct json_valu
         return false;
     }
     if (all->kind != JSON_OBJECT) {
-        return pyaccess_raise_typed(json_access(work), "'", all, "' object has no attribute 'get'");
+        return json_no_attribute(work, all, "get");
     }
     *extra = json_get(all, name);
     *extra = *extra == NULL ? json_new(work.arena, JSON_OBJECT) : *extra;
@@ -177,7 +177,7 @@ static bool collect_baseline(const struct collecting *collecting, struct json_va
         }
         json_put(work.arena, baseline, paths->members[i].key, record);
     }
-    return paths->kind == JSON_OBJECT || pyaccess_raise_typed(json_access(work), "'", paths, "' object has no attribute 'items'");
+    return paths->kind == JSON_OBJECT || json_no_attribute(work, paths, "items");
 }
 
 bool collect_report(struct work work, const char *manifest_path, const char *out)

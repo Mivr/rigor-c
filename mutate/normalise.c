@@ -6,6 +6,8 @@
 
 #include <signal.h>
 
+enum { LINES_PER_ARENA = 1024 };
+
 static const char normal_check_failure[] = "0 of 0 checks failed; first: (not stored)";
 
 static bool is_digit(char byte)
@@ -116,17 +118,38 @@ static bool normalise_line(struct work work, struct text line, struct buffer *ou
     return written;
 }
 
+static void keep_message(struct work work)
+{
+    struct text message = work.failure->message;
+    work.failure->message.bytes = arena_copy(work.arena, message.bytes, message.length);
+}
+
+static bool normalise_lines(struct work work, struct text *rest, struct buffer *out)
+{
+    struct arena scratch;
+    arena_open(&scratch);
+    bool parsed = true;
+    for (size_t line = 0; parsed && line < LINES_PER_ARENA && rest->length > 0; line++) {
+        size_t length = text_find(*rest, text_of("\n"), 0);
+        parsed = length == 0 || normalise_line((struct work){&scratch, work.failure}, text_slice(*rest, 0, length), out);
+        *rest = text_from(*rest, length < rest->length ? length + 1 : length);
+    }
+    if (!parsed) {
+        keep_message(work);
+    }
+    arena_close(&scratch);
+    return parsed;
+}
+
 bool normalise_results(struct work work, struct text results, struct text *normal)
 {
     struct buffer out;
     buffer_start(&out, work.arena);
     struct text rest = results;
     while (rest.length > 0) {
-        size_t length = text_find(rest, text_of("\n"), 0);
-        if (length > 0 && !normalise_line(work, text_slice(rest, 0, length), &out)) {
+        if (!normalise_lines(work, &rest, &out)) {
             return false;
         }
-        rest = text_from(rest, length < rest.length ? length + 1 : length);
     }
     *normal = buffer_text(&out);
     return true;

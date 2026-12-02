@@ -138,7 +138,7 @@ static bool read_prior(struct work work, const char *path, struct json_value **k
         return false;
     }
     if (runs->kind != JSON_OBJECT) {
-        return pyaccess_raise_typed(json_access(work), "'", runs, "' object has no attribute 'items'");
+        return json_no_attribute(work, runs, "items");
     }
     for (size_t i = 0; i < runs->count && *killer == NULL; i++) {
         if (!find_killer(work, &runs->members[i], killer)) {

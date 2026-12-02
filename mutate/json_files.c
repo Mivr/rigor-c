@@ -58,6 +58,18 @@ bool json_file_write(struct work work, const char *path, const struct json_value
     return json_canonical_bytes(work.arena, value, &contents, NULL) && output_file_write(work.arena, path, contents, work.failure);
 }
 
+bool json_no_attribute(struct work work, const struct json_value *value, const char *attribute)
+{
+    struct buffer message;
+    buffer_start(&message, work.arena);
+    buffer_add_byte(&message, '\'');
+    buffer_add_string(&message, json_type_name(value));
+    buffer_add_string(&message, "' object has no attribute '");
+    buffer_add_string(&message, attribute);
+    buffer_add_byte(&message, '\'');
+    return work_fail(work, "AttributeError", &message);
+}
+
 void json_replace(struct arena *arena, struct json_value *object, struct text key, struct json_value *value)
 {
     struct json_value *known = json_get(object, key);

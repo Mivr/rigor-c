@@ -25,6 +25,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, HERE)
 import differential_applicability  # noqa: E402  (a sibling module: python3 -I leaves the script's directory off sys.path)
 import differential_buckfiles  # noqa: E402
+import differential_decoupling  # noqa: E402
 import differential_facts  # noqa: E402
 import differential_fuzz  # noqa: E402
 import differential_modes  # noqa: E402
@@ -235,6 +236,7 @@ CASES.update(differential_structure.CASES)
 CASES.update(differential_perf.CASES)
 CASES.update(differential_sim.CASES)
 CASES.update(differential_oracle.CASES)
+CASES.update(differential_decoupling.CASES)
 CASES.update(differential_witness.CASES)
 CASES.update(differential_mutants.CASES)
 CASES.update(differential_fuzz.CASES)

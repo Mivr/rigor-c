@@ -5,7 +5,7 @@
 
 #include <string.h>
 
-enum { JOINED_LISTS_LIMIT = 980 };
+enum { STRINGS_DEPTH_LIMIT = 988, GLOB_DEPTH_LIMIT = 979 };
 
 struct buck_reader {
     struct arena *arena;
@@ -111,7 +111,7 @@ static bool add_glob(const struct buck_reader *reader, const struct py_node *arg
 static bool add_files(const struct buck_reader *reader, const struct py_node *node, size_t depth, struct buffer *found)
 {
     struct text_list names;
-    if (depth > JOINED_LISTS_LIMIT) {
+    if (depth > (is_glob(node) ? GLOB_DEPTH_LIMIT : STRINGS_DEPTH_LIMIT)) {
         return failure_raise(reader->failure, "RecursionError", text_of("maximum recursion depth exceeded"));
     }
     if (node->kind == PY_BIN_OP && node->detail == PY_ADD) {

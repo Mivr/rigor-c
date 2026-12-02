@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: @CASE@/salt is not ASCII: 'ascii' codec can't decode byte 0xc3 in position 3: ordinal not in range(128)",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"sim\",\"metadata\":{\"error\":\"InternalError: @CASE@/salt is not ASCII: 'ascii' codec can't decode byte 0xc3 in position 3: ordinal not in range(128)\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

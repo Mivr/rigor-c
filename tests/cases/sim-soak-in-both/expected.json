@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: sim: //p:sim: a soak in the stats and a soak file",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"sim\",\"metadata\":{\"error\":\"InternalError: sim: //p:sim: a soak in the stats and a soak file\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

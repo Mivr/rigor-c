@@ -86,3 +86,10 @@ bool judge_error_joined(struct judge_context *context, const char *first, const 
     buffer_add_text(&message, third);
     return judge_internal_error(context, buffer_text(&message));
 }
+
+struct json_value *judge_target_finding(struct judge_context *context, const char *rule, struct text target)
+{
+    struct json_value *finding = judge_finding(context, rule, SEVERITY_ERROR);
+    json_put_text(context->arena, finding, "target", target);
+    return finding;
+}

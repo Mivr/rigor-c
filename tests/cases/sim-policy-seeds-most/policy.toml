@@ -1,0 +1,4 @@
+[sim]
+soak_days = {nightly = 0}
+[sim.seeds]
+nightly = 1099511627776

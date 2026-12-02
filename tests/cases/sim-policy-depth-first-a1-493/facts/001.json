@@ -1,0 +1,1 @@
+{"deps": ["//p:core"], "kind": "c_sim", "label": "//p:sim", "schema": 1, "system_libs": [], "units": [{"attributes": [], "data": [], "defined": ["world_init"], "guards": [], "identifiers": [], "line_directives": [], "mutable": [], "name": "sim.c.o", "pragmas": [], "system_includes": [], "undefined": ["core_go"], "weak": []}]}

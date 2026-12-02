@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"rule\":\"sim-world-error\",\"severity\":\"error\",\"target\":\"//p:sim\"}],\"gate\":\"sim\",\"metadata\":{\"required_seeds\":12,\"salt_id\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"seed_digest\":\"a2a497b0eb5fbe6a1f404c19cb5edc6f767367812ef8311300d4e4bcd88ba552\",\"spec_sha256\":null,\"targets\":{\"//p:sim\":{\"count\":12,\"distinct_hashes\":12,\"failures\":0,\"seeds_run\":12,\"soak_days\":400}},\"tier\":\"nightly\"},\"status\":\"FAIL\"}\n",
+ "stdout": "sim FAIL (1 findings)\n"
+}

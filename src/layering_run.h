@@ -14,7 +14,6 @@ struct layering_run {
     size_t governed_count;
 };
 
-struct json_value *layering_finding(const struct layering_run *run, const char *rule, struct text target);
 void layering_stale_findings(const struct layering_run *run);
 void layering_os_findings(const struct layering_run *run, const struct facts *module, struct text layer);
 void layering_edge_findings(const struct layering_run *run, size_t source, size_t target);

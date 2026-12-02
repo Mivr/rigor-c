@@ -2,8 +2,8 @@
 
 #include "buffer.h"
 #include "json_read_number.h"
-#include "pylines.h"
 #include "pyrepr.h"
+#include "pytext.h"
 #include "text_set.h"
 #include "unicode_normal.h"
 #include "utf8.h"
@@ -167,22 +167,18 @@ static size_t first_repeated_row(struct arena *arena, const struct sim_hashes *h
 bool sim_hashes_parse(struct arena *arena, struct text input, struct sim_hashes *hashes, struct failure *failure)
 {
     size_t start = hashes->count;
-    struct text rest = input;
-    struct text line;
-    struct text *lines = arena_allocate(arena, (pylines_count(input) + 1) * sizeof *lines);
-    size_t read = 0;
+    struct list lines = pytext_splitlines(arena, input);
     struct failure problem;
     failure_clear(&problem);
-    while (!problem.raised && pylines_next(&rest, &line)) {
+    for (size_t i = 0; i < lines.count && !problem.raised; i++) {
         struct sim_hash_row row;
-        if (read_row(arena, line, &row, &problem)) {
+        if (read_row(arena, list_text(&lines, i), &row, &problem)) {
             add_row(arena, hashes, row);
-            lines[read++] = line;
         }
     }
     size_t repeated = first_repeated_row(arena, hashes, start);
     if (repeated < hashes->count) {
-        return refuse_line(arena, lines[repeated - start], failure);
+        return refuse_line(arena, list_text(&lines, repeated - start), failure);
     }
     return !problem.raised || failure_raise(failure, problem.kind, problem.message);
 }

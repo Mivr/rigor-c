@@ -180,6 +180,16 @@ def main():
         answer["layout"] = MODULE
     if "odd-layout" in TWIST:
         answer["layout"] = {"tests": [1]}
+    if "no-layout" in TWIST:
+        answer["layout"] = None
+    if "broken-target" in TWIST:
+        answer.update(broken={"product//core:core": "a select in deps"}, layout=None)
+    if "broken-package" in TWIST:
+        answer.update(broken={"product//core": "it does not parse"})
+    if "no-broken" in TWIST:
+        del answer["broken"]
+    if stage == "later" and {"broken-target", "broken-package", "no-layout"} & set(TWIST) and {"fuzz", "sim", "oracle", "mutants"} & set(gates):
+        return 1   # as the script does
     print("[]" if "odd-answer" in TWIST else json.dumps(answer))
     return 0
 

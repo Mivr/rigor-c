@@ -10,6 +10,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import zlib
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -65,6 +66,11 @@ CASES = {
     "an answer to another plan": ("stale-plan", STOP, "read another plan"),
     "an answer that is not an object": ("odd-answer", STOP, "did not answer with a JSON object"),
     "a layout that is not one": ("odd-layout", STOP, "odd layout"),
+    "a target does not load": ("broken-target", STOP, "buck2 uquery failed: a select in deps"),
+    "a target does not load, and the layout gates need no build": ("broken-target fails:buckfiles", FAIL, "mutants        NOT_RUN"),
+    "a package does not load, and everything else passes": ("broken-package", FAIL, "mutants        NOT_RUN"),
+    "no layout of a product that loads": ("no-layout", STOP, "buck2 uquery failed: no layout"),
+    "an answer that does not say what is broken": ("no-broken", STOP, "what of the product does not load"),
     "no event log": ("no-log", STOP, "No such file"),
     "a cut event log": ("cut-log", STOP, "cut short"),
     "an event log without its end": ("no-result", STOP, "it is not whole"),
@@ -317,8 +323,72 @@ TOOLCHAIN = {
     "a verification that did not run in the daemon of the witness": witness_tree("witness-unverified:jdk_verified", STOP, "did not say that it verified"),
     "a cut log of the verification": toolchain("cut-verify-log", STOP, "cannot trust the Buck2 event log"),
 }
+
+
+def odd_directories(make):
+    for place in ("core/x\\y/notes.txt", "core/x\\y/BUCK", "core/x\\/deep/er/a.c"):
+        world = make("")
+        world.write("repo/" + place, "x")
+        world.head = world.commit("repo")
+        expect(world, world.grade(), *STOP, "cannot read a directory with a backslash in its name: " + place)
+        assert world.tries("first") == 0, "Buck2 was asked about a tree that is not whole"
+
+
+def odd_file(make):
+    world = make("")
+    world.write("repo/core/x\\y.txt", "x")
+    world.head = world.commit("repo")
+    expect(world, world.grade(), *PASS)
+    with open(world.at("work/results/assemble.json"), encoding="utf-8") as file:
+        assert "core/x\\y.txt" in dict(json.load(file)["metadata"]["manifest"]), "the file is not in the manifest"
+
+
+def forge(objects, name, kind, text):
+    """Put other bytes under the name of a loose object: git reads them without a word."""
+    path = os.path.join(objects, name[:2], name[2:])
+    os.chmod(path, 0o644)
+    with open(path, "wb") as file:
+        file.write(zlib.compress(b"%s %d\0" % (kind, len(text)) + text))
+
+
+def forged_objects(make):
+    """The grade reads its own clone, for which git hashes every object again."""
+    for revision, kind, text in (("HEAD:core/core.c", b"blob", b"int good;\n"), ("HEAD~1:core/core.c", b"blob", b"int good;\n"),
+                                 ("HEAD^{tree}", b"tree", b""), ("HEAD", b"commit", None)):
+        world = make("")
+        objects, name = world.at("repo/.git/objects"), world.git("repo", "rev-parse", revision)
+        text = world.git("repo", "cat-file", "commit", "HEAD").replace("\n\nx", "\n\ny").encode() + b"\n" if text is None else text
+        forge(objects, name, kind, text)
+        assert world.git("repo", "cat-file", kind.decode(), name) == text.decode().strip() or kind == b"tree", "git noticed, so this tests nothing"
+        expect(world, world.grade(), *STOP, "git clone failed")
+
+
+def borrowed_objects(make):
+    """A repository whose objects are another's: the clone has its own, and a forged one is found there too."""
+    world = make("")
+    shutil.move(world.at("repo/.git/objects"), world.at("store"))
+    world.write("repo/.git/objects/info/alternates", world.at("store") + "\n")
+    name = world.git("repo", "rev-parse", "HEAD:core/core.c")
+    expect(world, world.grade(), *PASS)
+    own = world.at("work/src/.git/objects")
+    assert not os.path.exists(own + "/info/alternates"), "the clone borrows its objects"
+    os.rename(world.at("store"), world.at("away"))
+    assert world.git("work/src", "cat-file", "blob", name) == "int core = 1;", "the clone has not all objects"
+    os.rename(world.at("away"), world.at("store"))
+    forge(world.at("store"), name, b"blob", b"int good;\n")
+    expect(world, world.grade(), *STOP, "git clone failed")
+
+
+def odd_witness(make):
+    world = make("with-module")
+    world.write_tree("given/witness", {**WITNESS, "files/core/x\\y/a.c": "int a;\n"})
+    world.write("given/TASK.toml", PRODUCT["TASK.toml"] + 'role = "audit"\n')
+    world.write("given/policy.toml", PRODUCT["policy.toml"] + '\n[module."//core:core"]\nimpl = ["core/**"]\nallow = []\nexports = []\n')
+    expect(world, world.grade("--witness", world.at("given/witness")), *STOP, "cannot read a directory with a backslash in its name: core/x\\y/a.c")
+
+
 OTHERS = [retried_once, later_is_repeated, product_failures_are_not_repeated, earlier_verdict, earlier_verdict_without_a_grade, earlier_work, dirty_gate,
-          signed, not_signed, no_key, only_some, unknown_gate, no_judge_binary, own_rules, verified_toolchain]
+          signed, not_signed, no_key, only_some, unknown_gate, no_judge_binary, own_rules, verified_toolchain, odd_witness, odd_directories, odd_file, forged_objects, borrowed_objects]
 
 
 def run_one(name, case, rigor):

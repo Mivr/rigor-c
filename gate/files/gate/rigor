@@ -4,7 +4,7 @@
 # A build is kept in gate/programs and used again only when nothing can tell it from a new one: the checkout is clean and at the commit
 # the programs were built from, and each program has the sha256 that was recorded then. A command holds a lock on it until it ends, so nobody can put another
 # build in its place meanwhile. A checkout with changes and a grade with --uncached get a build of their own, which goes when the command ends.
-# With --uncached nothing of it comes from the cache. (`bash -p` reads no BASH_ENV and takes no functions from the environment.)
+# With --uncached nothing of it comes from the cache but the toolchain trees, and these are compared with their manifests first, as in a grade. (`bash -p` reads no BASH_ENV and takes no functions from the environment.)
 set -Eeuo pipefail
 trap 'exit 2' ERR # 1 would say that the product failed
 shopt -s inherit_errexit
@@ -21,8 +21,10 @@ git_here() { # git without the configuration of the user, the host and the envir
     git -c core.fsmonitor=false -c core.hooksPath=/dev/null "$@"
 }
 
-buck2() {
-  (cd "$scratch/gate" && exec env -i HOME="$scratch/home" TMPDIR="$scratch/tmp" PATH="$PATH" ${BUCK2_BIN:+BUCK2_BIN="$BUCK2_BIN"} tools/buck2 "$@") >> "$scratch/log" 2>&1 9>&-
+failed() { tail -n 40 "$scratch/log" >&2; refuse "$1"; }
+
+buck2() { # its standard output goes to $scratch/ran
+  (cd "$scratch/gate" && exec env -i HOME="$scratch/home" TMPDIR="$scratch/tmp" PATH="$PATH" ${BUCK2_BIN:+BUCK2_BIN="$BUCK2_BIN"} tools/buck2 "$@") >> "$scratch/ran" 2>> "$scratch/log" 9>&-
 }
 
 remove() { # Buck2 writes files and directories without the write permission
@@ -50,6 +52,19 @@ outside() { # the programs and their build are in no tree that a grade reads or 
   done
 }
 
+verify() { # the toolchain trees may come from the cache, for this daemon, when workers compared every byte with the manifests, and did it now
+  local tree trees=(llvm sysroot ndk android_build_tools android_platform jdk) base=(build --target-platforms toolchains//:linux_release --materializations none) ran refs checks
+  refs=("${trees[@]/%/_ref}") checks=("${trees[@]/%/_verified}")
+  refs=("${refs[@]/#/toolchains//:}") checks=("${checks[@]/#/toolchains//:}")
+  buck2 "${base[@]}" "${refs[@]}" && buck2 "${base[@]}" --no-remote-cache "${checks[@]}" || failed "cannot verify the toolchain"
+  : > "$scratch/ran"
+  buck2 log what-ran || failed "cannot say what verified the toolchain"
+  for tree in "${trees[@]}"; do
+    ran=$(awk -F '\t' -v what="(verify_tree ${tree}_verified)" 'index($2, what) { print $3 == "" || $3 == "cache" ? "cache" : "ran" }' "$scratch/ran")
+    [ "$ran" = ran ] || refuse "the toolchain tree $tree was not verified by a worker"
+  done
+}
+
 build() { # build OUT [FLAG...]
   local out=$1
   shift
@@ -59,7 +74,8 @@ build() { # build OUT [FLAG...]
   git_here clone --quiet --template= --shared --no-checkout -- "$root" "$scratch/gate"
   git_here -C "$scratch/gate" checkout --quiet --detach "$commit"
   [ "$(git_here -C "$scratch/gate" rev-parse --verify HEAD)" = "$commit" ] || refuse "the clone is not at $commit"
-  buck2 build "$@" gate//native:programs --out "$out" || { tail -n 40 "$scratch/log" >&2; refuse "cannot build the programs"; }
+  [ "$#" = 0 ] || verify
+  buck2 build "$@" gate//native:programs --out "$out" || failed "cannot build the programs"
   [ -x "$out/rigor" ] || refuse "the build made no programs"
   close
 }

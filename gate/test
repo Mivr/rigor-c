@@ -37,7 +37,20 @@ cat > "$gate/tools/buck2" <<END
 seen=$seen
 END
 cat >> "$gate/tools/buck2" <<'END'
-if [ "$1" = kill ]; then kill "$(cat buck-out/daemon)"; echo "$PWD" >> "$seen/killed"; exit 0; fi
+if [ "$1" = kill ]; then [ ! -e buck-out/daemon ] || kill "$(cat buck-out/daemon)"; echo "$PWD" >> "$seen/killed"; exit 0; fi
+if [ "$1" = log ]; then cat buck-out/ran; exit 0; fi
+if [[ "$*" = *toolchains//:llvm_* ]]; then # the two commands that verify the toolchain
+  mkdir -p buck-out
+  [ ! -e "$seen/differs" ] || [[ "$*" != *_verified* ]] || { echo "TOOLCHAIN TREE DIFFERS"; exit 3; } >&2
+  : > buck-out/ran
+  for word; do
+    how='re(x)'
+    [ "$word" != toolchains//:jdk_verified ] || [ ! -e "$seen/from-cache" ] || how=cache
+    [ "$word" != toolchains//:jdk_verified ] || [ ! -e "$seen/not-run" ] || continue
+    [[ "$word" != toolchains//:*_* ]] || printf 'build\t%s (toolchains//:linux_release#1) (verify_tree %s)\t%s\tcommand\n' "$word" "${word#*:}" "$how" >> buck-out/ran
+  done
+  exit 0
+fi
 mkdir -p buck-out
 sleep 300 > /dev/null 2>&1 &
 echo "$!" > buck-out/daemon
@@ -50,7 +63,7 @@ pwd > "$seen/place"
 git rev-parse HEAD > "$seen/commit"
 cp source "$seen/source"
 [ ! -e "$seen/slow" ] || sleep 1
-[ ! -e "$seen/broken" ] || { echo "it does not compile"; exit 3; }
+[ ! -e "$seen/broken" ] || { echo "it does not compile" >&2; exit 3; }
 mkdir "$out"
 cp source "$out/tool"
 [ ! -e "$seen/empty" ] || exit 0
@@ -104,6 +117,13 @@ exit 0, 1 builds' run grade --uncached
 check 'the flag reaches the build' 'build --no-remote-cache gate//native:programs --out *' cat "$seen/builds"
 check 'a cached grade without programs builds them' '*exit 0, 1 builds' tamper 'rm programs.sha256'
 check 'with the cache' 'build gate//native:programs --out *' cat "$seen/builds"
+broken_toolchain() { touch "$seen/$1"; run grade --uncached; rm "$seen/$1"; }
+check 'an uncached grade with another toolchain' '*TOOLCHAIN TREE DIFFERS*cannot verify the toolchain
+exit 2, 0 builds' broken_toolchain differs
+check 'an uncached grade whose toolchain was verified by the cache' '*the toolchain tree jdk was not verified by a worker
+exit 2, 0 builds' broken_toolchain from-cache
+check 'an uncached grade whose toolchain was verified in part' '*the toolchain tree jdk was not verified by a worker
+exit 2, 0 builds' broken_toolchain not-run
 
 # the caller's environment and configuration do not
 mkdir "$scratch/user/template" "$scratch/user/template/hooks"

@@ -21,7 +21,7 @@ static const char *const known_ends[] = {
     "LoadPackage", "MatchDepFiles", "Materialization", "ReUpload",
     "ResolveQueries", "SpanCancelled"};
 
-enum { KNOWN_ENDS = sizeof known_ends / sizeof known_ends[0] };
+enum { KNOWN_ENDS = sizeof known_ends / sizeof known_ends[0], VERIFICATIONS = 16 };
 
 struct log_reader {
     struct arena *arena;
@@ -31,6 +31,7 @@ struct log_reader {
     struct event_summary *summary;
     size_t line;
     size_t open_spans;
+    enum event_command command;
     bool has_result;
 };
 
@@ -102,13 +103,23 @@ static bool is_boolean(const struct json_value *value)
     return value != NULL && (value->kind == JSON_TRUE || value->kind == JSON_FALSE);
 }
 
+static const struct json_value *member_at(const struct json_value *value, const char *const *way, size_t count)
+{
+    for (size_t i = 0; i < count; i++) {
+        value = value == NULL || value->kind != JSON_OBJECT ? NULL : json_get_literal(value, way[i]);
+    }
+    return value;
+}
+
+static bool is_string(const struct json_value *value)
+{
+    return value != NULL && value->kind == JSON_STRING;
+}
+
 static struct text platform_of(const struct json_value *action)
 {
     static const char *const way[] = {"key", "owner", "TargetLabel", "configuration", "full_name"};
-    const struct json_value *value = action;
-    for (size_t i = 0; i < sizeof way / sizeof way[0]; i++) {
-        value = value == NULL || value->kind != JSON_OBJECT ? NULL : json_get_literal(value, way[i]);
-    }
+    const struct json_value *value = member_at(action, way, sizeof way / sizeof way[0]);
     struct text name = value == NULL || value->kind != JSON_STRING ? text_of("") : text_after_last(value->string, ':');
     const char *hash = name.length == 0 ? NULL : memchr(name.bytes, '#', name.length);
     return hash == NULL ? name : (struct text){name.bytes, (size_t)(hash - name.bytes)};
@@ -136,6 +147,29 @@ static void count_command(struct log_reader *reader, const struct json_value *ac
     }
 }
 
+static bool keep_verification(struct log_reader *reader, const struct json_value *action, const struct json_value *command)
+{
+    static const char *const category[] = {"name", "category"};
+    static const char *const owner[] = {"key", "owner", "TargetLabel", "label", "name"};
+    static const char *const exit_code[] = {"details", "signed_exit_code"};
+    static const char *const errors[] = {"details", "stderr"};
+    struct event_summary *summary = reader->summary;
+    const struct json_value *what = member_at(action, category, sizeof category / sizeof category[0]);
+    const struct json_value *target = member_at(action, owner, sizeof owner / sizeof owner[0]);
+    const struct json_value *code = member_at(command, exit_code, sizeof exit_code / sizeof exit_code[0]);
+    const struct json_value *said = member_at(command, errors, sizeof errors / sizeof errors[0]);
+    if (command == NULL || what == NULL || !json_is_string(what, "verify_tree")) {
+        return true;
+    }
+    if (!is_string(target) || !is_string(said) || summary->verification_count == VERIFICATIONS) {
+        return refuse(reader, "an odd verification of a tree");
+    }
+    summary->verifications[summary->verification_count++] = (struct verification){
+        buffer_wrapped(reader->arena, "", target->string, ""), buffer_wrapped(reader->arena, "", said->string, ""),
+        code != NULL && code->kind == JSON_INTEGER ? code->integer : 0, !is_cache_hit(command), json_is_truthy(json_get_literal(action, "failed"))};
+    return true;
+}
+
 static bool read_action(struct log_reader *reader, const struct json_value *action)
 {
     const struct json_value *commands = json_get_literal(action, "commands");
@@ -148,7 +182,10 @@ static bool read_action(struct log_reader *reader, const struct json_value *acti
         return refuse(reader, "an odd command");
     }
     count_command(reader, action, last);
-    return failed->kind == JSON_FALSE || is_programs_failure(last) || note_farm_failure(reader, action, last);
+    if (failed->kind == JSON_TRUE && !is_programs_failure(last) && !note_farm_failure(reader, action, last)) {
+        return false;
+    }
+    return keep_verification(reader, action, last);
 }
 
 static bool read_materialization(struct log_reader *reader, const struct json_value *end)
@@ -203,8 +240,10 @@ static bool read_result(struct log_reader *reader, const struct json_value *resu
 {
     const struct json_member *response = result->kind == JSON_OBJECT ? only_member(json_get_literal(result, "result")) : NULL;
     const struct json_value *errors = response == NULL || response->value->kind != JSON_OBJECT ? NULL : json_get_literal(response->value, "errors");
+    bool is_bxl = reader->command == EVENT_BXL;
     reader->has_result = true;
-    if (response == NULL || !text_is(response->key, "bxl_response") || errors == NULL || errors->kind != JSON_ARRAY || errors->count > 0) {
+    if (errors == NULL || errors->kind != JSON_ARRAY || !text_is(response->key, is_bxl ? "bxl_response" : "build_response") ||
+        (is_bxl && errors->count > 0)) {
         return refuse(reader, "the command did not end well");
     }
     return true;
@@ -246,13 +285,14 @@ static bool read_lines(struct log_reader *reader, FILE *stream)
     return good;
 }
 
-bool event_log_read(struct arena *arena, const char *path, struct event_summary *summary, struct failure *failure)
+bool event_log_read(struct arena *arena, const struct event_log *log, struct event_summary *summary, struct failure *failure)
 {
-    struct log_reader reader = {.arena = arena, .path = path, .failure = failure, .summary = summary};
-    FILE *stream = fopen(path, "rb");
-    *summary = (struct event_summary){0, 0, json_new(arena, JSON_OBJECT), {"", 0}};
+    struct log_reader reader = {.arena = arena, .path = log->path, .failure = failure, .summary = summary, .command = log->command};
+    FILE *stream = fopen(log->path, "rb");
+    *summary = (struct event_summary){.platforms = json_new(arena, JSON_OBJECT), .farm_failure = {"", 0}};
+    summary->verifications = arena_allocate(arena, VERIFICATIONS * sizeof *summary->verifications);
     if (stream == NULL) {
-        return file_os_error(arena, errno, path, failure);
+        return file_os_error(arena, errno, log->path, failure);
     }
     bool good = read_lines(&reader, stream);
     bool unread = ferror(stream) != 0;

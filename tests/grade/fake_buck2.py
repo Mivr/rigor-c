@@ -111,9 +111,43 @@ def touch_product(stage):
         os.unlink(os.path.join(product, "core", "core.c"))
 
 
+def verification(name, status, hit, errors=""):
+    command = {"details": {"command_kind": {"command": {"RemoteCommand": {"cache_hit": hit}}}, "signed_exit_code": 1 if errors else 0, "stderr": errors},
+               "status": {status: {}}}
+    owner = {"TargetLabel": {"label": {"name": name, "package": "toolchains//"}, "configuration": {"full_name": "toolchains//:linux_release#1"}}}
+    return span(2, "ActionExecution", {"name": {"category": "verify_tree"}, "key": {"owner": owner}, "failed": status != "Success", "commands": [command]})
+
+
+def build():
+    """The two commands that verify the toolchain."""
+    step = "verify" if "--no-remote-cache" in sys.argv else "fetch"
+    targets = [word.rpartition(":")[2] for word in sys.argv if word.startswith("toolchains//:") and word != "toolchains//:linux_release"]
+    lines, code = [{"trace_id": "t"}], 0
+    if step + "-fails" in TWIST:
+        code = 3
+    for target in targets if step == "verify" else []:
+        if "differs:" + target in TWIST:
+            lines += verification(target, "Failure", False, "TREE DIFFERS\nchanged: lib/a b.so (manifest x, tree y)\nextra: z\n")
+            code = 3
+        elif "lost-farm:" + target in TWIST:
+            lines += verification(target, "Error", False)
+            code = 3
+        elif "unverified:" + target not in TWIST:
+            lines += verification(target, "Success", "from-cache:" + target in TWIST)
+        if "twice:" + target in TWIST:
+            lines += verification(target, "Success", False)
+    lines.append({"Result": {"result": {"build_response": {"errors": [{"message": "x"}] if code else []}}}})
+    with open(sys.argv[sys.argv.index("--event-log") + 1], "w") as log:
+        log.write("".join(json.dumps(line) + "\n" for line in lines)[:-9 if "cut-%s-log" % step in TWIST else None])
+    print("BUILD FAILED" if code else "BUILD SUCCEEDED", file=sys.stderr)
+    return code
+
+
 def main():
     if sys.argv[1] == "kill":
         return 0
+    if sys.argv[1] == "build":
+        return build()
     stage = sys.argv[-1].rpartition(":")[2]
     with open(os.path.join(TREE, "grade", "inputs", "plan.bzl")) as plan:
         plan = json.loads(json.loads(plan.read().partition(" = ")[2]))

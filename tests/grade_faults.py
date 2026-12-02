@@ -3,6 +3,7 @@ They need no farm: the gate of each case is a small repository whose tools/buck2
 
   grade_faults.py run --rigor RIGOR"""
 import argparse
+import hashlib
 import json
 import os
 import shutil
@@ -29,6 +30,7 @@ GATE = {
     "third_party/ALLOWED_TEST_LABELS": "",
     "third_party/RESERVED_PREFIXES": "",
 }
+GATE.update({"toolchains/%s.manifest" % name: name + "\n" for name in ("llvm", "sysroot", "ndk", "android_build_tools", "android_platform", "jdk")})
 PRODUCT = {
     "product.toml": 'name = "fake"\n\n[layout]\ninclude = ["core/**"]\nexclude = []\n',
     "policy.toml": '[global]\ndeny = []\ntrusted = []\n',
@@ -258,8 +260,43 @@ def own_rules(make):
     expect(world, world.grade(), *FAIL, "assemble       FAIL")
 
 
+def toolchain(twist, wanted, text, **finding):
+    """An uncached grade; FINDING is what the `toolchain` result says."""
+    def case(make):
+        world = make(twist)
+        expect(world, world.grade("--uncached"), *wanted, text)
+        if finding:
+            with open(world.at("work/results/toolchain.json"), encoding="utf-8") as file:
+                found = json.load(file)["findings"]
+            assert len(found) == 1 and {key: found[0][key] for key in finding} == finding, found
+    return case
+
+
+def verified_toolchain(make):
+    world = make("")
+    expect(world, world.grade("--uncached"), *PASS)
+    with open(world.at("work/results/toolchain.json"), encoding="utf-8") as file:
+        result = json.load(file)
+    assert result["metadata"]["verified"] is True and result["findings"][0]["rule"] == "toolchain-verified", result
+    with open(world.at("work/tree/gate/toolchains/jdk.manifest"), "rb") as file:
+        want = {"path": "toolchains/jdk.manifest", "sha256": hashlib.sha256(file.read()).hexdigest()}
+    assert len(result["findings"][0]["manifests"]) == 6 and result["findings"][0]["manifests"][5] == want, result
+
+
+DIFFERS = {"rule": "toolchain-mismatch", "step": "verify", "exit_code": 3, "verifier_exit_code": 1, "first_difference": "lib/a b.so"}
+TOOLCHAIN = {
+    "a toolchain tree that differs": toolchain("differs:jdk_verified", FAIL, "toolchain      FAIL", manifest="toolchains/jdk.manifest", **DIFFERS),
+    "two toolchain trees that differ": toolchain("differs:ndk_verified differs:jdk_verified", FAIL, "", manifest="toolchains/ndk.manifest", **DIFFERS),
+    "a verification from the cache": toolchain("from-cache:llvm_verified", FAIL, "toolchain      FAIL", step="verify-served-from-cache", exit_code=0),
+    "a toolchain that cannot be fetched": toolchain("fetch-fails", FAIL, "toolchain      FAIL", step="fetch", exit_code=3, manifest=None),
+    "a verification that did not run": toolchain("unverified:sysroot_verified", STOP, "did not say that it verified the toolchain tree sysroot"),
+    "a verification that is there twice": toolchain("twice:sysroot_verified", STOP, "did not say that it verified the toolchain tree sysroot"),
+    "the farm fails while the toolchain is verified": toolchain("lost-farm:llvm_verified", STOP, "the farm failed while the toolchain was verified"),
+    "a cut log of the fetch": toolchain("cut-fetch-log", STOP, "cannot trust the Buck2 event log"),
+    "a cut log of the verification": toolchain("cut-verify-log", STOP, "cannot trust the Buck2 event log"),
+}
 OTHERS = [retried_once, later_is_repeated, product_failures_are_not_repeated, earlier_verdict, earlier_verdict_without_a_grade, earlier_work, dirty_gate,
-          signed, not_signed, no_key, only_some, unknown_gate, no_judge_binary, own_rules]
+          signed, not_signed, no_key, only_some, unknown_gate, no_judge_binary, own_rules, verified_toolchain]
 
 
 def run_one(name, case, rigor):
@@ -285,6 +322,7 @@ def main():
     parser.add_argument("--only")
     args = parser.parse_args()
     cases = {name: twisted(*given) for name, given in CASES.items()}
+    cases.update(TOOLCHAIN)
     cases.update({case.__name__.replace("_", " "): case for case in OTHERS})
     if args.only:
         cases = {name: case for name, case in cases.items() if args.only in name}

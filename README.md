@@ -53,6 +53,9 @@ file (a stale one is removed): judge it with the Python gate.
   snapshots of the baselines, of the grade's inputs and of its witness and perf bundles, the baseline step over a gate result, the grade's verdict and its
   signature) are called by `tests/command/probe.c`.
   `tests/command_fuzz.py` compares the two programs in random worlds.
+- Grade driver (`grade/`, `driver/rules/`, `gate/`): `rigor grade` without Python. The C program runs git and at most three `buck2 bxl` commands and
+  writes the verdict (docs/driver.md). `tests/grade_faults.py` grades a small product with a stand-in for Buck2 that plays one fault at a time
+  (a judge that did not run, a cut event log, a lost farm): none may end as PASS.
 - Style: `python3 -I tools/style_check.py` (no comments, no macros, functions of at most 20 lines, ...).
 - Oracle: `oracle/judges` are the golden judge cases of c-rigor-gate at `oracle/GATE_COMMIT` (refresh with
   `oracle/refresh.sh GATE_CHECKOUT [COMMIT]`). `python3 -I oracle/run.py --rigor BIN --report FILE` (or `buck2 build

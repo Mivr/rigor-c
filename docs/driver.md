@@ -24,23 +24,23 @@ Generated packages remain where a package is the interface: `gate-perf`, `gate-m
 
 | Stage | Python | Done by | State |
 |---|---|---|---|
-| Arguments, gate order, `--only`, tier | `grade` 247, `grade_pipeline` 85, `grade_tier` 24 | new C | to write |
-| Work directory, sealed environment, daemons, written-file check | `grade_context` 351 | new C | to write |
+| Arguments, gate order, `--only`, tier | `grade` 247, `grade_pipeline` 85, `grade_tier` 24 | new C | `grade_command`, `selection`, `turns` |
+| Work directory, sealed environment, daemons, written-file check | `grade_context` 351 | new C | `work_directory`, `tree_daemon`, `untouched` |
 | Snapshots of inputs and bundles | `verdict_inputs` 544 | C commands | in #33, #40, #42 |
-| Clone, tree listing, blobs | `grade_tree` 244, `gitrun` 143 | git, called by C | `git_run`, `git_objects` exist; clone to write |
+| Clone, tree listing, blobs | `grade_tree` 244, `gitrun` 143 | git, called by C | `clone_gate`, `git_run`, `git_objects` |
 | Git facts | `gitfacts` 215 | C command | in #34 |
 | Approvals | `approvals_resolve` 64 | C command | in #29 |
-| Assembly of the tree, `.buckconfig`, manifest | `grade_steps` 197, `cells` 69, `grade_tree` | new C | to write |
+| Assembly of the tree, `.buckconfig`, manifest | `grade_steps` 197, `cells` 69, `grade_tree` | new C | `assemble`, `tree_files`, `tree_config`, `archive` |
 | Product layout (which file is copied) | `product_layout` 221 | C of the judges | exists |
-| Toolchain check (`--uncached` only) | `toolchain_verify` 106, `grade_toolchain` 64 | Buck2 targets, called by C | to write |
-| Query, plan | `graph_layout` 166, `graph_plan` 499, `grade_structure` 377, `grade_sanmodes` 166, `grade_checks` 236, `grade_applicability` 45, `grade_decoupling` 73 | BXL | prototype works |
-| Build of evidence | `grade_build` 246, `graph_evidence` 230 | BXL | prototype works |
-| Judge actions | `graph_judges` 265, `grade_judge` 66, `rules/grade_graph.bzl` 124 | BXL and `rigor judge` | prototype works |
-| Gates after `tests-stub` | `graph_later` 483, `grade_fuzz` 157, `grade_sim` 200, `perf_gate` 88, `grade_mutants` 402, `grade_oracle` 162 | BXL | prototype works; the texts of `gate-mutants` and `gate-oracle` are C to write |
-| Generated packages | `grade_packages` 101, `perf_package` 35 | new C | to write |
-| Witness: scope, overlay, reuse of the head's results | `grade_witness` 231 | `witness_scope` (C) decides, new C assembles, BXL builds | evidence and judges work |
-| Order of stages, gate conditions | `graph_engine` 291 | new C | to write |
-| Action counts, failure kinds | `graph_events` 67 | new C over the event log | to write |
+| Toolchain check (`--uncached` only) | `toolchain_verify` 106, `grade_toolchain` 64 | Buck2 targets, called by C | the cached grade; `--uncached` is refused until the next pull request |
+| Query, plan | `graph_layout` 166, `graph_plan` 499, `grade_structure` 377, `grade_sanmodes` 166, `grade_checks` 236, `grade_applicability` 45, `grade_decoupling` 73 | BXL | works |
+| Build of evidence | `grade_build` 246, `graph_evidence` 230 | BXL | works |
+| Judge actions | `graph_judges` 265, `grade_judge` 66, `rules/grade_graph.bzl` 124 | BXL and `rigor judge` | works |
+| Gates after `tests-stub` | `graph_later` 483, `grade_fuzz` 157, `grade_sim` 200, `perf_gate` 88, `grade_mutants` 402, `grade_oracle` 162 | BXL | works; the C plans and writes the packages (`planner`, `later`) |
+| Generated packages | `grade_packages` 101, `perf_package` 35 | new C | `packages` |
+| Witness: scope, overlay, reuse of the head's results | `grade_witness` 231 | `witness_scope` (C) decides, new C assembles, BXL builds | `witness_files`, `witness_choice`, `later` |
+| Order of stages, gate conditions | `graph_engine` 291 | new C | `grade_run`, `turns` |
+| Action counts, failure kinds | `graph_events` 67 | new C over the event log | `event_log` |
 | Baselines | `baselines` | C command | in #30 |
 | Verdict and its inputs | `verdict` 165, `verdict_inputs` | C command | in #33 |
 | `rigor lane-mutants` | `lane_mutants` 159 | new C over the same parts | to write, last |
@@ -82,17 +82,17 @@ of 2 to 5 s. The same command run again in the same daemon gave the whole answer
 **A limit that stays:** a worker that kills a program (out of memory) reports an exit code, so it counts as the product's failure. It does today.
 
 ## What could end as PASS, and what stops it
-"Tested" is `driver/faults.py` in the pull request of the BXL stage. Every row marked "to test" or "to write" gets its fault test in the pull request that
+"Tested" is `driver/faults.py` (against the farm) or `tests/grade_faults.py` (in CI, with a stand-in for Buck2 that plays the fault). Every row marked "to test" or "to write" gets its fault test in the pull request that
 writes the code, not at the end.
 
 | # | Missing, stale or forged | Stopped by | State |
 |---|---|---|---|
-| 1 | A judge did not run | a gate of the order without a result is NOT_RUN, and the verdict is FAIL | to test |
+| 1 | A judge did not run | a gate of the order without a result is NOT_RUN, and the verdict is FAIL; a gate that may not be absent stops the grade | tested |
 | 2 | A judge crashed, ran out of memory, or wrote no result | its action fails, the command fails: exit 2 | tested |
-| 3 | A judge's exit code and result disagree, or it names another gate | the driver compares both: exit 2 | to test |
+| 3 | A judge's exit code and result disagree, or it names another gate | the driver compares both, the gate and the findings: exit 2 | tested |
 | 4 | A build cut short | the command exits non-zero and its answer is not read | tested (daemon killed) |
 | 5 | A farm outage | the event log: exit 2 | tested |
-| 6 | An event log that is missing, cut, of another Buck2, or with an unknown event that could hide a failure | the reader refuses it: exit 2 | to test |
+| 6 | An event log that is missing, cut, of another Buck2, or with an unknown event that could hide a failure | the reader refuses it: exit 2 | tested |
 | 7 | An input left out | a judge that needs it reports an internal error, and the driver ends with exit 2 | tested for 5 inputs |
 | 8 | An optional file the judge finds by itself, not declared: `ram-budget.toml`, the third-party lists | the driver declares them. The judge keeps the Python's behaviour, so this is the weak point: a file nobody declares is silently absent. CI traces every golden case and refuses an open outside the manifest's roles, so a new file of this kind fails a test | declared; trace to write |
 | 9 | A stale plan or stale tree | plan `id`, crawler, work directory cleared first | plan tested |
@@ -100,18 +100,19 @@ writes the code, not at the end.
 | 11 | A generated package that is broken, empty, or for other modules | it does not load: exit 2. The `mutants` judge plans again and refuses a difference | tested |
 | 12 | An unknown gate in the plan | the script fails | tested |
 | 13 | A product target named like a generated one (`x_structure`) | the names are reserved in `buckfiles`, and a duplicate does not load | to write |
-| 14 | A product file changed after assembly | hash, inode and ctime are compared at the end: exit 2 | to write |
-| 15 | A verdict or result of an earlier run | removed before anything starts | to write |
+| 14 | A product file changed after assembly | hash, inode and ctime are compared at the end: exit 2, and nothing is signed | tested |
+| 15 | A verdict or result of an earlier run | removed before anything starts | tested |
 | 16 | A baseline or approval that is not signed | the C commands verify signatures over the snapshot the judges read | in #29, #30 |
 | 17 | A PASS with an input not bound | the verdict command refuses: exit 2 | in #33 |
-| 18 | A dirty gate, or a daemon left running | never signed; exit 2 | to write |
+| 18 | A dirty gate, or a daemon left running | never signed; exit 2 | tested |
 | 19 | A forged entry in the action cache | nothing in a cached grade, as today. `--uncached` runs every action and verifies the toolchain trees by manifest, and refuses a verification that came from the cache | to write |
 | 20 | A judge or host binary that is not the gate's | built from the gate commit and copied by the driver. An earlier build is used only under the rules of decision 3 below | to write |
 
 ## Differences from the Python graph engine
 The comparison is `canary/twice` (#39): the pack with two gates. It lists these and hides nothing else:
 - `buckconfig_sha256`: the `file_watcher` and `tools` lines. `toolchain_buck_sha256`, the gate commit and the gate manifest: the gate's own files.
-- `seconds`, `executed_actions` and `cached_actions`: the stages are cut differently. They are metadata, outside `core`.
+- `seconds`, `executed_actions` and `cached_actions`: the stages are cut differently. They are metadata, outside `core`. The counts of a gate are now those of its
+  platform in the command that built its evidence, where the Python counts the build of that mode.
 - `stderr_tail`. Paths inside the text of an internal error can differ too. No canary shows one so far.
 - An outage that gave `build-failed` gives exit 2.
 

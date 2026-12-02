@@ -1,0 +1,5 @@
+[workload]
+x = 1
+[fault]
+[constants]
+y = 2.5

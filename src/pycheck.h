@@ -25,5 +25,6 @@ enum pycheck_names pycheck_names(struct arena *arena, const struct json_value *v
 bool json_is_natural(const struct json_value *value);
 int json_integer_compare(const struct json_value *left, const struct json_value *right);
 int pycheck_number_compare(const struct json_value *left, const struct json_value *right);
+bool json_natural_below(const struct json_value *natural, long long limit);
 
 #endif

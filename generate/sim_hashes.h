@@ -22,5 +22,6 @@ bool sim_hashes_parse(struct arena *arena, struct text input, struct sim_hashes 
 void sim_hashes_settle(struct sim_hashes *hashes);
 size_t sim_hashes_distinct_traces(struct arena *arena, const struct sim_hashes *hashes);
 const struct sim_hash_row *sim_hashes_find(const struct sim_hashes *hashes, struct text index);
+struct text sim_hashes_text(struct arena *arena, const struct sim_hashes *hashes);
 
 #endif

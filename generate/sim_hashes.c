@@ -1,5 +1,6 @@
 #include "sim_hashes.h"
 
+#include "buffer.h"
 #include "json_read_number.h"
 #include "pylines.h"
 #include "pyrepr.h"
@@ -163,4 +164,20 @@ const struct sim_hash_row *sim_hashes_find(const struct sim_hashes *hashes, stru
         }
     }
     return NULL;
+}
+
+struct text sim_hashes_text(struct arena *arena, const struct sim_hashes *hashes)
+{
+    struct buffer out;
+    buffer_start(&out, arena);
+    for (size_t i = 0; i < hashes->count; i++) {
+        const struct sim_hash_row *row = &hashes->rows[i];
+        const struct text parts[] = {row->index, row->seed, row->trace, row->state};
+        for (size_t part = 0; part < sizeof parts / sizeof parts[0]; part++) {
+            buffer_add_string(&out, part > 0 ? " " : "");
+            buffer_add_text(&out, parts[part]);
+        }
+        buffer_add_byte(&out, '\n');
+    }
+    return buffer_text(&out);
 }

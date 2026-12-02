@@ -4,12 +4,8 @@
 #include "failure.h"
 #include "json.h"
 #include "regex.h"
+#include "text_list.h"
 #include "text_set.h"
-
-struct text_list {
-    struct text *items;
-    size_t count;
-};
 
 struct layer {
     struct text name;
@@ -32,6 +28,11 @@ struct architecture {
     size_t edge_count;
 };
 
+struct layering_file {
+    const char *path;
+    size_t extra_frames;
+};
+
 struct layering_reader {
     struct arena *arena;
     struct failure *failure;
@@ -42,7 +43,9 @@ struct layering_reader {
     struct architecture *architecture;
 };
 
-bool layering_load(struct arena *arena, const char *path, struct architecture *architecture, struct failure *failure);
+extern const char layering_module_pattern[];
+
+bool layering_load(struct arena *arena, struct layering_file file, struct architecture *architecture, struct failure *failure);
 bool layering_fail(const struct layering_reader *reader, struct text why);
 bool layering_parse_edges(const struct layering_reader *reader, const struct json_value *document);
 bool layering_matches(struct text pattern, struct text label);

@@ -7,7 +7,7 @@ static struct py_node *attribute(struct py_parser *parser, struct py_node *value
     if (!py_take_op(parser, ".") || (name = py_take_name(parser)) == NULL) {
         return py_fail(parser, mark);
     }
-    struct py_node *node = py_add(parser, py_new(parser, PY_ATTRIBUTE, value->line), value);
+    struct py_node *node = py_add(parser, py_new(parser, PY_ATTRIBUTE, value->first_line), value);
     node->has_text = true;
     node->text = name->name;
     return node;
@@ -23,7 +23,7 @@ static struct py_node *subscript(struct py_parser *parser, struct py_node *value
     if (slices == NULL || !py_take_op(parser, "]")) {
         return py_fail(parser, mark);
     }
-    return py_add(parser, py_add(parser, py_new(parser, PY_SUBSCRIPT, value->line), value), slices);
+    return py_add(parser, py_add(parser, py_new(parser, PY_SUBSCRIPT, value->first_line), value), slices);
 }
 
 static struct py_node *generator_call(struct py_parser *parser, struct py_node *value)
@@ -32,7 +32,7 @@ static struct py_node *generator_call(struct py_parser *parser, struct py_node *
     if (generator == NULL) {
         return NULL;
     }
-    struct py_node *call = py_add(parser, py_add(parser, py_new(parser, PY_CALL, value->line), value), generator);
+    struct py_node *call = py_add(parser, py_add(parser, py_new(parser, PY_CALL, value->first_line), value), generator);
     call->split = 1;
     return call;
 }
@@ -43,7 +43,7 @@ static struct py_node *call(struct py_parser *parser, struct py_node *value)
     if (!py_take_op(parser, "(")) {
         return NULL;
     }
-    struct py_node *node = py_add(parser, py_new(parser, PY_CALL, value->line), value);
+    struct py_node *node = py_add(parser, py_new(parser, PY_CALL, value->first_line), value);
     if (py_enter(parser, 2)) {
         py_call_arguments(parser, node);
     }

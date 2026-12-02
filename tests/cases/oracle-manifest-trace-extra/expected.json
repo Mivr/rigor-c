@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: oracle: oracle.toml: trace one must have exactly the keys sha256, steps",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: oracle.toml: trace one must have exactly the keys sha256, steps\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

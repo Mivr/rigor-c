@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"excluded\":1,\"max\":0,\"rule\":\"oracle-excluded-grew\",\"severity\":\"error\"},{\"replayer\":\"\",\"rule\":\"oracle-replay-failed\",\"severity\":\"error\"},{\"rule\":\"oracle-bundle-missing\",\"severity\":\"error\",\"trace\":\"two\"}],\"gate\":\"oracle\",\"metadata\":{\"excluded\":1,\"excluded_sha256\":\"68b8b42848f3828be88ee741d8d619e888e78803b6dd9df65af6208affb9ce56\",\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"989bbbcb923ef1de10d9f16f8a87d96b174e8761ca8e3ce70bde8ddbcb0a282c\",\"replayed\":0,\"steps\":3,\"traces\":1},\"status\":\"FAIL\"}\n",
+ "stdout": "oracle FAIL (3 findings)\n"
+}

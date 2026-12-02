@@ -40,20 +40,10 @@ static bool number_below(struct text digits, size_t limit)
 
 static struct text one_less(struct arena *arena, const struct json_value *natural)
 {
-    struct buffer out;
-    buffer_start(&out, arena);
     if (natural->digits.length == 0) {
-        buffer_add_signed(&out, natural->integer - 1);
-        return buffer_text(&out);
+        return pyint_digits(arena, json_integer(arena, natural->integer - 1));
     }
-    buffer_add_text(&out, natural->digits);
-    size_t last = out.length - 1;
-    while (out.bytes[last] == '0') {
-        out.bytes[last--] = '9';
-    }
-    out.bytes[last]--;
-    size_t zeros = out.bytes[0] == '0' ? 1 : 0;
-    return (struct text){out.bytes + zeros, out.length - zeros};
+    return pyint_subtract(arena, natural->digits, text_of("1"));
 }
 
 static bool check_range(struct sim_run *run, const struct sim_result *result, const struct text *failed)

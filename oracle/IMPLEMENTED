@@ -16,5 +16,6 @@ structure
 perf
 witness-tests
 fuzz
+sim
 mutants
 mutants-witness

@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: sim: @CASE@/results/t0.stats.json: run_ms, salt_sha256 and world_sha256 come together",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"sim\",\"metadata\":{\"error\":\"InternalError: sim: @CASE@/results/t0.stats.json: run_ms, salt_sha256 and world_sha256 come together\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

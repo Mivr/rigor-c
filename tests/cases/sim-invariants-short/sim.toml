@@ -1,0 +1,3 @@
+invariants = ["I1"]
+[coverage]
+min_checked = 5

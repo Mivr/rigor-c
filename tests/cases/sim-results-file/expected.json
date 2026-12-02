@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: sim: @CASE@/plan.json: results path is not a directory",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"sim\",\"metadata\":{\"error\":\"InternalError: sim: @CASE@/plan.json: results path is not a directory\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

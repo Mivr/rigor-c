@@ -1,0 +1,3 @@
+faults = ["f"]
+[coverage]
+min_fired = 3

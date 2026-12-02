@@ -165,14 +165,12 @@ def approve_without_tool(world):
     return [["approve"] + approve(world), ["countersign", "--approval", world.at("a"), "--key", "k"], resolve(world)]
 
 
-def approve_empty_path(world):
-    """An empty PATH is the current directory for Python: a program there would run."""
+def approve_planted(world):
+    """Programs in the current directory never run, whatever else PATH holds."""
     start(world)
-    world.path = None
-    world.program("here", "#!/bin/sh\nexit 3\n")
-    os.rename(world.at("bin/here"), world.at("ssh-keygen"))
-    world.environment = {"PATH": ""}
-    return [["approve"] + approve(world)]
+    safe = world.at("bin") + ":" + world.path
+    return [run for argv in (["approve"] + approve(world), resolve(world))
+            for run in world.planted(argv, (":" + safe, safe + ":", ".:" + safe, "near:" + safe, "./:near/::%s:." % safe))]
 
 
 def approve_refused_tool(world):
@@ -409,7 +407,7 @@ CASES = {
     "approve-into-a-file": approve_into_a_file,
     "approve-signature-is-a-directory": approve_signature_is_a_directory,
     "approve-without-tool": approve_without_tool,
-    "approve-empty-path": approve_empty_path,
+    "approve-planted": approve_planted,
     "approve-refused-tool": approve_refused_tool,
     "approve-unknown-kind": case_approve(kind="anything"),
     "approve-empty-kind": case_approve(kind=""),

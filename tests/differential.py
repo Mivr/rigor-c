@@ -318,9 +318,14 @@ def command(directory, work):
 
 
 def observe(rigor, directory):
-    """What one run did, with the case and scratch directories replaced by @CASE@ and @WORK@."""
+    """What one run did, with the case and scratch directories replaced by @CASE@ and @WORK@. A case with files this
+    repository cannot hold runs in a copy: a build of the same checkout must never meet them."""
     work = tempfile.mkdtemp(prefix="differential-")
     try:
+        with open(os.path.join(directory, "case.json"), encoding="utf-8") as handle:
+            spec = json.load(handle)
+        if spec.get("raw_files") or spec.get("raw_links"):
+            directory = shutil.copytree(directory, os.path.join(work, "case"), symlinks=True)
         out = os.path.join(work, "out.json")
         with open(out, "w", encoding="utf-8") as handle:
             handle.write("stale")
@@ -338,10 +343,6 @@ def observe(rigor, directory):
                 "internal_error": clean(internal[0]) if internal else None, "result": clean(result)}
     finally:
         shutil.rmtree(work, ignore_errors=True)
-        with open(os.path.join(directory, "case.json"), encoding="utf-8") as handle:
-            spec = json.load(handle)
-        for path in [path for path, _ in raw_paths(directory, spec)] + [os.path.join(directory, name) for name in spec.get("raw_links", {})]:
-            os.unlink(path)
 
 
 def record(gate_dir, cases_dir, prefixes=()):

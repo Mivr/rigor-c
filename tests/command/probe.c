@@ -1,5 +1,6 @@
 #include "baselines_apply.h"
 #include "baselines_snapshot.h"
+#include "bundle_snapshot.h"
 #include "child.h"
 #include "command.h"
 #include "cli.h"
@@ -135,11 +136,40 @@ static bool run_inputs(struct command *command, int *exit_code)
            print_snapshot(command, &sources, hashes);
 }
 
+static struct perf_expected expected_of(struct command *command, const struct json_value *request)
+{
+    const struct json_value *listed = json_get_literal(request, "listed");
+    struct perf_expected expected = {text_member(request, "product"), {NULL, 0}};
+    struct text *labels = arena_allocate(command_arena(command), (listed->count + 1) * sizeof *labels);
+    for (size_t i = 0; i < listed->count; i++) {
+        labels[i] = listed->items[i]->string;
+    }
+    text_set_build(command_arena(command), labels, listed->count, &expected.listed);
+    return expected;
+}
+
+static bool run_bundle(struct command *command, int *exit_code)
+{
+    struct json_value *request = NULL;
+    struct json_value *digest = NULL;
+    struct witness_bundle witness;
+    *exit_code = EXIT_PASS;
+    if (!read_request(command, &request)) {
+        return false;
+    }
+    struct copied_file place = {path_of(command, request, "source"), path_of(command, request, "destination")};
+    struct perf_expected expected = expected_of(command, request);
+    bool taken = is_set(request, "perf") ? bundle_snapshot_perf(&command->context, place, &expected, &digest)
+                                         : bundle_snapshot_witness(&command->context, place, &witness, &digest);
+    return taken && (digest->kind == JSON_NULL || print_bytes(command, digest->string));
+}
+
 static const struct command_entry probes[] = {{"baselines-snapshot", NULL, &probe_parser, NULL, run_snapshot},
                                               {"baselines-apply", NULL, &probe_parser, NULL, run_apply},
                                               {"verdict-inputs", NULL, &probe_parser, NULL, run_inputs},
                                               {"verdict-grade", NULL, &probe_parser, NULL, run_grade},
-                                              {"verdict-sign", NULL, &probe_parser, NULL, run_sign}};
+                                              {"verdict-sign", NULL, &probe_parser, NULL, run_sign},
+                                              {"bundle-snapshot", NULL, &probe_parser, NULL, run_bundle}};
 
 int main(int argument_count, char **arguments)
 {

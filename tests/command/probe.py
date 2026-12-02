@@ -46,8 +46,20 @@ def verdict_sign(request):
     grade.sign_verdict(request["path"], request["key"])
 
 
+def bundle_snapshot(request):
+    """One stack frame deeper than the other probes: as deep as in `rigor grade`, for the recursion limit of the TOML reader."""
+    return start_grading(request)
+
+
+def start_grading(request):
+    from rigor_lib import verdict_inputs as library
+    place = (request["source"], request["destination"])
+    _, digest = library.snapshot_perf(*place, request["product"], request["listed"]) if request["perf"] else library.snapshot_witness(*place)
+    return (digest or "").encode()
+
+
 PROBES = {"baselines-snapshot": baselines_snapshot, "baselines-apply": baselines_apply, "verdict-inputs": verdict_inputs,
-          "verdict-grade": verdict_grade, "verdict-sign": verdict_sign}
+          "verdict-grade": verdict_grade, "verdict-sign": verdict_sign, "bundle-snapshot": bundle_snapshot}
 
 
 def main(argv):

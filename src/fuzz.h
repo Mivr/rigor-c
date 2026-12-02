@@ -56,6 +56,7 @@ struct fuzz_run {
     struct fuzz_required required;
     struct facts_set facts;
     struct text cell;
+    bool cell_is_root;
     struct fuzz_results results;
     struct regressions regressions;
 };

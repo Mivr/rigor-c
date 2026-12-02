@@ -34,6 +34,12 @@ removed): judge it with the Python gate.
   (`tests/tool_harvest.py`) and the odd command lines and inputs of `tests/tool_written.py`. `tests/tool_cases.py`
   records and replays them (`buck2 build //tests:bin2c_cases //tests:enum2c_cases`), `tests/tool_fuzz.py` compares the two
   programs on random inputs.
+- Commands (`command/`): the other commands of `rigor`, each with the output files, stdout, stderr and exit code of the
+  Python one: `approve`, `countersign`, `approvals resolve`. They start `git` and `ssh-keygen` with the same arguments,
+  environment and input; nothing here implements cryptography. `tests/command_cases/` holds cases recorded from the Python
+  gate in scratch worlds (throwaway keys, a small git repository: `tests/command_world.py`), replayed by
+  `tests/command_cases.py` with a stand-in `ssh-keygen` that writes down its calls and, where it runs, with the real one
+  (`buck2 build //tests:command_approvals`). `tests/command_fuzz.py` compares the two programs in random worlds.
 - Style: `python3 -I tools/style_check.py` (no comments, no macros, functions of at most 20 lines, ...).
 - Oracle: `oracle/judges` are the golden judge cases of c-rigor-gate at `oracle/GATE_COMMIT` (refresh with
   `oracle/refresh.sh GATE_CHECKOUT [COMMIT]`). `python3 -I oracle/run.py --rigor BIN --report FILE` (or `buck2 build
@@ -42,6 +48,10 @@ removed): judge it with the Python gate.
 - Known divergences of the generators and mutation tools:
   - `--help` prints the usage lines only. The usage is the one of an 80-column terminal, whatever `COLUMNS` says.
   - After an uncaught Python exception, stderr is the last line of the traceback, without the stack.
+- Known divergences of the commands:
+  - `--help` prints the usage lines only, at 80 columns; `rigor` alone lists the commands that exist here.
+  - `approvals resolve` has no `--signer-roles` and no `--ledger`: no gate passes them (`docs/parity.md`).
+  - stdout is encoded as in the C locale (UTF-8 with `surrogateescape`), whatever the locale is.
 - Known divergences from the Python gate (3.12.14):
   - TOML dates and times, and hex, octal or binary integers beyond 64 bits, are refused with `NotImplementedError`.
   - TOML nesting: the reader counts tomllib's Python frames from the depth each file is parsed at (`TASK.toml` and the
@@ -64,7 +74,7 @@ removed): judge it with the Python gate.
     a dozen for a chain of one operator, but up to 5 frames per level differently for some brackets and clauses (a keyword
     argument, a comprehension's condition, a nested format specification), so a file with thousands of nested operators
     inside them may be a `parse-error` on one side only. Nothing such a file holds is allowed: it fails either way.
-  - `buckfiles`: a TOML date as the product name is refused; a read error in the middle of a directory is not emulated.
+  - `buckfiles`: a TOML date as the product name is refused.
   - `suppressions`: an added line whose number is a float, a boolean or an integer beyond 64 bits stops the judge with an
     internal error; Python judges it. The gate's own git facts hold only small integers.
   - `structure`: whether a call through a value may reach an address-taken function is decided over a Python set of

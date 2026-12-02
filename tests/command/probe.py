@@ -54,7 +54,9 @@ def bundle_snapshot(request):
 def start_grading(request):
     from rigor_lib import verdict_inputs as library
     place = (request["source"], request["destination"])
-    _, digest = library.snapshot_perf(*place, request["product"], request["listed"]) if request["perf"] else library.snapshot_witness(*place)
+    if request["kind"] == "oracle":
+        return (library.snapshot_oracle(*place, request["product"]) or "").encode()
+    _, digest = library.snapshot_perf(*place, request["product"], request["listed"]) if request["kind"] == "perf" else library.snapshot_witness(*place)
     return (digest or "").encode()
 
 

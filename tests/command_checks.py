@@ -1,5 +1,5 @@
 """Cases of the standalone checks (`facts`, `buckfiles`, `structure`, `policy-check`, `fuzz`, `guards`, `sim`,
-`suppressions`): the inputs of the judges' own cases (`differential_*.py`) given to the commands, and what only the
+`oracle`, `suppressions`): the inputs of the judges' own cases (`differential_*.py`) given to the commands, and what only the
 commands do."""
 
 import hashlib
@@ -7,11 +7,13 @@ import hashlib
 import command_approvals as approvals
 import command_baselines as baselines
 import command_gitfacts as gitfacts
+import command_judged
 import differential_applicability
 import differential_buckfiles
 import differential_facts as facts
 import differential_fuzz
 import differential_modes
+import differential_oracle
 import differential_sim
 import differential_structure
 import differential_structure_data as data
@@ -68,6 +70,11 @@ def sim(world, case):
     return [given + out(world), given + ["--tier", "merge"] + out(world, "merge.json")]
 
 
+def oracle(world, case):
+    given = ["oracle"] + [word for name in ("results", "policy", "bundle", "normalise", "excluded") for word in option(world, case, name)]
+    return [given + out(world)]
+
+
 def tables(world, case):
     """`policy-check` and `guards` read the third-party lists of the gate they belong to."""
     world.installed = True
@@ -86,14 +93,16 @@ def judged(command, case):
 
 # The README's differences: the recursion limit is the judges', and the warnings of Python's own parser are not printed.
 DIFFERENT = {"appl-policy-arrays-495", "policy-nested-495", "policy-ram-budget-empty-tables-493", "policy-ram-budget-nested-494", "policy-ram-budget-strings-493",
-             "policy-ram-budget-tables-329", "symbols-ram-budget-strings-493", "buckfiles-parse-number-keyword", "sim-spec-depth-as-494"}
-COMMANDS = {"semantic-suppressions": facts_gate, "symbols": facts_gate, "mode-divergence": modes, "structure": structure, "fuzz": fuzz, "sim": sim, "buckfiles": buckfiles, "applicability": tables}
+             "policy-ram-budget-tables-329", "symbols-ram-budget-strings-493", "buckfiles-parse-number-keyword", "sim-spec-depth-as-494",
+             "oracle-excluded-depth-as-494", "oracle-manifest-depth-as-494", "oracle-policy-depth-as-494", "oracle-table-depth-as-494", "oracle-walk-nested-989",
+             "oracle-walk-nested-dropped", "oracle-walk-nested-kept"}
+COMMANDS = {"semantic-suppressions": facts_gate, "symbols": facts_gate, "mode-divergence": modes, "structure": structure, "fuzz": fuzz, "sim": sim, "oracle": oracle, "buckfiles": buckfiles, "applicability": tables}
 
 
 def of_the_judges():
     """{name: case} of every judge's case whose inputs a command can take."""
     found = {}
-    for module in (facts, differential_modes, differential_structure, differential_buckfiles, differential_applicability, differential_fuzz, differential_sim):
+    for module in (facts, differential_modes, differential_structure, differential_buckfiles, differential_applicability, differential_fuzz, differential_sim, differential_oracle):
         for name, case in module.CASES.items():
             usable = case.get("manifest") is None and case.get("inputs_path") is None and case.get("root", "@CASE@") == "@CASE@"
             needed = [role for role in ("facts", "policy", "third_party", "view", "results") if role in (case.get("inputs") or {})]
@@ -193,6 +202,22 @@ def sim_options(world):
     broken = ["--policy", world.at("none"), "--applicability", world.at("none"), "--spec", world.at("none"), "--salt", world.at("none"), "--salt-id", "x", "--facts", world.at("none"), "--results", world.at("none"),
               "--regressions", world.at("none")]
     return runs + [given + broken[2 * first:] for first in range(8)] + [given + ["--tier", "bad"], given + ["--tier", ""], given + ["--tier", "bad", "--tier", "merge"]]
+
+
+@alone
+def oracle_options(world):
+    case = differential_oracle.oracle_case(normalise=differential_oracle.row(field='"n"'), excluded="")
+    placed(world, case)
+    world.hidden += ["link", "linked"]
+    world.link("linked", "bundle")
+    world.link("link", "results")
+    given = oracle(world, case)[0][:-2]
+    results, policy = ["oracle", "--results", world.at("results")], ["--policy", world.at("policy.toml")]
+    broken = [word for name in ("policy", "bundle", "normalise", "excluded", "results") for word in ("--" + name, world.at("none"))]
+    return [results, results + policy, given, given + ["--results", world.at("none")], given + ["--results", world.at("link")], given + ["--results", world.at("policy.toml")],
+            given + ["--bundle", world.at("linked")], results + ["--bundle", world.at("bundle")], ["oracle", "--results", world.at("none")], ["oracle", "--results", ""], ["oracle"],
+            *(given + ["--" + name, ""] for name in ("policy", "bundle", "normalise", "excluded", "results", "out")), *(given + broken[2 * first:] for first in range(5)), given + ["x"],
+            *(results + policy + ["--" + name, world.at(name + ".toml")] for name in ("normalise", "excluded"))]
 
 
 @alone
@@ -346,6 +371,7 @@ CASES = {
     "check-no-gate-lists": no_gate_lists,
     "check-fuzz-options": fuzz_options,
     "check-sim-options": sim_options,
+    "check-oracle-options": oracle_options,
     "check-structure-cast-module": structure_policy(CORE, with_global('cast_module = "//core:core"'), with_global('cast_module = "//no:no"'), with_global('cast_module = ""'),
                                                     with_global("cast_module = 1"), with_global("cast_module = []"), with_global("cast_module = {a = 1}"), structures=POINTER),
     "check-structure-trusted": structure_policy(CORE, with_global('trusted = ["//lib:lib"]'), with_global('trusted = ["//lib:lib", "//other:other", "//lib:lib"]'),
@@ -388,5 +414,5 @@ CASES = {
     "check-profiles-floors": profiles('[module."//core:core"]\nprofile = ["pure"]\n[module."//app:app"]\n',
                                       [facts.fact(units=[facts.unit(undefined=["read", "pthread_create", "lv_x"])]), facts.fact("//app:app", "c_binary", units=[])]),
     **SUPPRESSIONS,
-    **of_the_judges(),
+    **command_judged.kept("checks", of_the_judges()),
 }

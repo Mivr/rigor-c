@@ -2,6 +2,7 @@
 
 #include "bundle_copy.h"
 #include "json_write.h"
+#include "oracle.h"
 #include "pyrepr.h"
 #include "sha256.h"
 
@@ -56,11 +57,12 @@ bool bundle_snapshot_witness(struct judge_context *context, struct copied_file p
     return digest_bundle(context, &digested, digest);
 }
 
-static bool refuse_product(struct judge_context *context, struct text given, struct text expected)
+static bool refuse_product(struct judge_context *context, const char *what, struct text given, struct text expected)
 {
     struct buffer message;
     buffer_start(&message, context->arena);
-    buffer_add_string(&message, "perf bundle is for product ");
+    buffer_add_string(&message, what);
+    buffer_add_string(&message, " is for product ");
     pyrepr_text(&message, given);
     buffer_add_string(&message, ", not ");
     pyrepr_text(&message, expected);
@@ -70,7 +72,7 @@ static bool refuse_product(struct judge_context *context, struct text given, str
 static bool check_perf(struct judge_context *context, const struct perf_bundle *bundle, const struct perf_expected *expected)
 {
     if (!text_equal(bundle->product, expected->product)) {
-        return refuse_product(context, bundle->product, expected->product);
+        return refuse_product(context, "perf bundle", bundle->product, expected->product);
     }
     for (size_t i = 0; i < bundle->count; i++) {
         if (!text_set_has(&expected->listed, bundle->targets[i].module)) {
@@ -101,4 +103,25 @@ bool bundle_snapshot_perf(struct judge_context *context, struct copied_file plac
     }
     const struct digested digested = {"perf.toml", "", bundle.manifest, &bundle.files};
     return digest_bundle(context, &digested, digest);
+}
+
+bool bundle_snapshot_oracle(struct judge_context *context, struct copied_file place, struct text product, struct json_value **digest)
+{
+    struct oracle_run *run = oracle_start(context);
+    struct text hash;
+    *digest = json_new(context->arena, JSON_NULL);
+    if (place.source == NULL) {
+        return true;
+    }
+    if (run == NULL || !bundle_copy_tree(judge_access(context), place, "oracle bundle") || !oracle_load_bundle(run, place.destination, 0)) {
+        return false;
+    }
+    if (!text_equal(run->product, product)) {
+        return refuse_product(context, "oracle bundle", run->product, product);
+    }
+    if (!oracle_digest(run, &hash)) {
+        return false;
+    }
+    *digest = json_string(context->arena, hash);
+    return true;
 }

@@ -16,7 +16,7 @@ struct json_value *history_document(struct arena *arena, const struct history *h
     json_put_literal(arena, document, "merge_base", json_string(arena, history->merge_base));
     json_put_literal(arena, document, "changed", history->changed);
     json_put_literal(arena, document, "tree", history->tree);
-    json_put_literal(arena, document, "frozen", json_new(arena, JSON_NULL));
+    json_put_literal(arena, document, "frozen", history->frozen);
     return document;
 }
 

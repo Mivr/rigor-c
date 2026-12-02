@@ -103,7 +103,7 @@ static bool read_facts(struct command *command, struct history *history, struct 
     struct git git = {command_arena(command), command_failure(command), command_option(command, REPOSITORY)};
     struct git_range range;
     if (!git_resolve_commit(&git, command_option(command, HEAD), &range.head) ||
-        !git_resolve_commit(&git, command_option(command, BASE), &range.base) || !history_read(&git, range, NULL, history)) {
+        !git_resolve_commit(&git, command_option(command, BASE), &range.base) || !history_read(&git, range, (struct history_scope){NULL, NULL}, history)) {
         return false;
     }
     facts->directory = NULL;

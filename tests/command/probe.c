@@ -148,20 +148,26 @@ static struct perf_expected expected_of(struct command *command, const struct js
     return expected;
 }
 
+static bool take_bundle(struct command *command, const struct json_value *request, struct json_value **digest)
+{
+    struct copied_file place = {path_of(command, request, "source"), path_of(command, request, "destination")};
+    struct perf_expected expected = expected_of(command, request);
+    const struct json_value *kind = json_get_literal(request, "kind");
+    struct witness_bundle witness;
+    if (json_is_string(kind, "oracle")) {
+        return bundle_snapshot_oracle(&command->context, place, expected.product, digest);
+    }
+    return json_is_string(kind, "perf") ? bundle_snapshot_perf(&command->context, place, &expected, digest)
+                                        : bundle_snapshot_witness(&command->context, place, &witness, digest);
+}
+
 static bool run_bundle(struct command *command, int *exit_code)
 {
     struct json_value *request = NULL;
     struct json_value *digest = NULL;
-    struct witness_bundle witness;
     *exit_code = EXIT_PASS;
-    if (!read_request(command, &request)) {
-        return false;
-    }
-    struct copied_file place = {path_of(command, request, "source"), path_of(command, request, "destination")};
-    struct perf_expected expected = expected_of(command, request);
-    bool taken = is_set(request, "perf") ? bundle_snapshot_perf(&command->context, place, &expected, &digest)
-                                         : bundle_snapshot_witness(&command->context, place, &witness, &digest);
-    return taken && (digest->kind == JSON_NULL || print_bytes(command, digest->string));
+    return read_request(command, &request) && take_bundle(command, request, &digest) &&
+           (digest->kind == JSON_NULL || print_bytes(command, digest->string));
 }
 
 static const struct command_entry probes[] = {{"baselines-snapshot", NULL, &probe_parser, NULL, run_snapshot},

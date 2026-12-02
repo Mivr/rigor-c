@@ -99,6 +99,23 @@ static struct text with_suffix(struct arena *arena, struct text value, const cha
     return buffer_text(&out);
 }
 
+static bool is_ascii_space(unsigned char byte)
+{
+    return byte == ' ' || (byte >= '\t' && byte <= '\r') || (byte >= 0x1C && byte <= 0x1F);
+}
+
+static struct text without_ascii_space(struct text raw)
+{
+    while (raw.length > 0 && is_ascii_space((unsigned char)raw.bytes[0])) {
+        raw.bytes++;
+        raw.length--;
+    }
+    while (raw.length > 0 && is_ascii_space((unsigned char)raw.bytes[raw.length - 1])) {
+        raw.length--;
+    }
+    return raw;
+}
+
 static bool refuse_revision(const struct git *git, const char *revision)
 {
     struct buffer message;
@@ -116,7 +133,7 @@ bool git_resolve_commit(const struct git *git, const char *revision, struct text
     if (!git_output(git, (struct git_words){words, sizeof words / sizeof words[0]}, &output)) {
         return false;
     }
-    *commit = spelling_strip(output, true);
+    *commit = without_ascii_space(output);
     return git_is_commit_id(*commit) || refuse_revision(git, revision);
 }
 
@@ -136,7 +153,7 @@ bool git_merge_base(const struct git *git, struct text base, struct text head, s
         buffer_add_text(&message, head);
         return failure_raise(git->failure, "InternalError", buffer_text(&message));
     }
-    *commit = spelling_strip(result.output, true);
+    *commit = without_ascii_space(result.output);
     return git_is_commit_id(*commit) || failure_raise(git->failure, "InternalError", text_of("git returned an odd merge base"));
 }
 

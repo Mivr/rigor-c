@@ -85,6 +85,12 @@ CASES = {
 }
 
 
+WITNESS = {
+    "witness.toml": 'product = "fake"\n\n[module."//core:core"]\norigin = "t"\nwritten_against = "%s"\n' % ("0" * 40),
+    "files/core/core.c": "int core = 2;\n",
+}
+
+
 class World:
     """One gate, one product repository and one work directory."""
 
@@ -272,6 +278,18 @@ def toolchain(twist, wanted, text, **finding):
     return case
 
 
+def witness_tree(twist, wanted, text):
+    """An uncached grade that builds the witness tree, in a daemon of its own."""
+    def case(make):
+        world = make("with-module " + twist)
+        world.write_tree("given/witness", WITNESS)
+        world.write("given/TASK.toml", PRODUCT["TASK.toml"] + 'role = "audit"\n')
+        world.write("given/policy.toml", PRODUCT["policy.toml"] + '\n[module."//core:core"]\nimpl = ["core/core.c"]\nallow = []\nexports = []\n')
+        expect(world, world.grade("--uncached", "--witness", world.at("given/witness")), *wanted, text)
+        assert os.path.isdir(world.at("work/tree-witness")), "no witness tree was assembled"
+    return case
+
+
 def verified_toolchain(make):
     world = make("")
     expect(world, world.grade("--uncached"), *PASS)
@@ -293,6 +311,10 @@ TOOLCHAIN = {
     "a verification that is there twice": toolchain("twice:sysroot_verified", STOP, "did not say that it verified the toolchain tree sysroot"),
     "the farm fails while the toolchain is verified": toolchain("lost-farm:llvm_verified", STOP, "the farm failed while the toolchain was verified"),
     "a cut log of the fetch": toolchain("cut-fetch-log", STOP, "cannot trust the Buck2 event log"),
+    "a witness tree": witness_tree("", PASS, ""),
+    "a toolchain tree that differs in the daemon of the witness": witness_tree("witness-differs:jdk_verified", STOP, "re-check failed after the toolchain gate"),
+    "a verification from the cache in the daemon of the witness": witness_tree("witness-from-cache:jdk_verified", STOP, "re-check failed after the toolchain gate"),
+    "a verification that did not run in the daemon of the witness": witness_tree("witness-unverified:jdk_verified", STOP, "did not say that it verified"),
     "a cut log of the verification": toolchain("cut-verify-log", STOP, "cannot trust the Buck2 event log"),
 }
 OTHERS = [retried_once, later_is_repeated, product_failures_are_not_repeated, earlier_verdict, earlier_verdict_without_a_grade, earlier_work, dirty_gate,

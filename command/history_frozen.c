@@ -60,7 +60,7 @@ static struct text_list listed_paths(const struct history_frozen *frozen)
 static bool load_model(const struct history_frozen *frozen, const struct gitfacts_blobs *blobs, struct decoupling_model *model)
 {
     struct merge_base base = {frozen, blobs};
-    const struct decoupling_tree tree = {listed_paths(frozen), read_build_file, &base, frozen->git->failure};
+    const struct decoupling_tree tree = {listed_paths(frozen), read_build_file, &base, frozen->git->failure, 0, false};
     return decoupling_model_load(frozen->git->arena, &tree, model);
 }
 

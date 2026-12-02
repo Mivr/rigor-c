@@ -36,7 +36,7 @@ static bool load_head(struct decoupling_run *run)
     struct judge_context *context = run->context;
     struct pyaccess access = judge_access(context);
     struct head_files *head = arena_allocate(context->arena, sizeof *head);
-    struct decoupling_tree tree = {{NULL, 0}, read_head, head, context->failure};
+    struct decoupling_tree tree = {{NULL, 0}, read_head, head, context->failure, 0, false};
     const char *path = NULL;
     struct json_value *plan = NULL;
     struct json_value *paths = NULL;

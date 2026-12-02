@@ -259,15 +259,16 @@ def manifest_bytes(case):
     return json.dumps({"gate": case["gate"], "inputs": case["inputs"], "schema": 1}, sort_keys=True).encode()
 
 
-def refused_by_buck2(name):
-    """Buck2 lists no directory that holds a name that is not UTF-8, and a build file in one makes it a package of ours."""
-    return any("\udc80" <= letter <= "\udcff" for letter in name) or os.path.basename(name) in ("TARGETS", "TARGETS.v2")
+def unfit_name(name):
+    """Buck2 lists no directory that holds a name that is not UTF-8, a build file in one makes it a package of ours, and a
+    line break in a name breaks whatever reads a list of files line by line."""
+    return any(letter < " " or "\udc80" <= letter <= "\udcff" for letter in name) or os.path.basename(name) in ("TARGETS", "TARGETS.v2")
 
 
 def raw_files(case):
-    """The files this repository cannot hold (`refused_by_buck2`), as {hex of the name: hex of the bytes}: case.json
+    """The files this repository cannot hold (`unfit_name`), as {hex of the name: hex of the bytes}: case.json
     carries them and `observe` makes them for the run."""
-    return {os.fsencode(name).hex(): data.hex() for name, data in case["files"].items() if refused_by_buck2(name)}
+    return {os.fsencode(name).hex(): data.hex() for name, data in case["files"].items() if unfit_name(name)}
 
 
 def raw_paths(directory, spec):

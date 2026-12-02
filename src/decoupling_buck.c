@@ -5,12 +5,13 @@
 
 #include <string.h>
 
-enum { STRINGS_DEPTH_LIMIT = 988, GLOB_DEPTH_LIMIT = 979 };
+enum { STRINGS_DEPTH_LIMIT = 988, GLOB_DEPTH_LIMIT = 979, FIRST_FILE_HEIGHT = PY_AST_LIMIT - 3 };
 
 struct buck_reader {
     struct arena *arena;
     struct failure *failure;
     const struct buck_file *file;
+    size_t extra_frames;
     const struct py_node *call;
     struct text kind;
 };
@@ -111,7 +112,7 @@ static bool add_glob(const struct buck_reader *reader, const struct py_node *arg
 static bool add_files(const struct buck_reader *reader, const struct py_node *node, size_t depth, struct buffer *found)
 {
     struct text_list names;
-    if (depth > (is_glob(node) ? GLOB_DEPTH_LIMIT : STRINGS_DEPTH_LIMIT)) {
+    if (depth + reader->extra_frames > (is_glob(node) ? GLOB_DEPTH_LIMIT : STRINGS_DEPTH_LIMIT)) {
         return failure_raise(reader->failure, "RecursionError", text_of("maximum recursion depth exceeded"));
     }
     if (node->kind == PY_BIN_OP && node->detail == PY_ADD) {
@@ -270,7 +271,7 @@ static bool read_statements(struct buck_reader *reader, const struct py_node *mo
 bool decoupling_buck_targets(struct arena *arena, const struct decoupling_tree *tree, const struct buck_file *file,
                              struct buffer *targets)
 {
-    struct buck_reader reader = {arena, tree->failure, file, NULL, {"", 0}};
+    struct buck_reader reader = {arena, tree->failure, file, tree->extra_frames, NULL, {"", 0}};
     struct arena scratch;
     struct text bytes;
     struct py_node *module = NULL;
@@ -279,7 +280,8 @@ bool decoupling_buck_targets(struct arena *arena, const struct decoupling_tree *
     }
     arena_open(&scratch);
     bool named = memchr(file->path.bytes, '\0', file->path.length) == NULL;
-    enum py_parse_result parsed = named ? py_parse(&scratch, bytes, PY_AST_LIMIT - 1, &module) : PY_PARSE_ERROR;
+    size_t height = tree->builds_read ? PY_AST_LIMIT : FIRST_FILE_HEIGHT;
+    enum py_parse_result parsed = named ? py_parse(&scratch, bytes, height, &module) : PY_PARSE_ERROR;
     bool valid = parsed == PY_PARSE_OK ? read_statements(&reader, module, targets) : parse_failure(&reader, parsed);
     arena_close(&scratch);
     return valid;

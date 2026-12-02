@@ -7,6 +7,8 @@
 
 #include <string.h>
 
+enum { BASE_FRAMES = 1 };
+
 struct base_files {
     struct judge_context *context;
     struct gitfacts facts;
@@ -82,11 +84,11 @@ static bool frozen_model(struct judge_context *context, struct base_files *base,
     return !failed || raise_stored(context, *frozen);
 }
 
-bool decoupling_base_model(struct judge_context *context, struct decoupling_model *model)
+bool decoupling_base_model(struct judge_context *context, bool builds_read, struct decoupling_model *model)
 {
     struct pyaccess access = judge_access(context);
     struct base_files *base = arena_allocate(context->arena, sizeof *base);
-    struct decoupling_tree tree = {{NULL, 0}, read_base, base, context->failure};
+    struct decoupling_tree tree = {{NULL, 0}, read_base, base, context->failure, BASE_FRAMES, builds_read};
     const struct json_value *frozen = NULL;
     struct json_value *files = NULL;
     struct json_value *paths = NULL;

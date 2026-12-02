@@ -26,6 +26,8 @@ struct decoupling_tree {
     decoupling_read *read;
     void *state;
     struct failure *failure;
+    size_t extra_frames;
+    bool builds_read;
 };
 
 struct decoupling_include {

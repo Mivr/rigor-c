@@ -112,8 +112,10 @@ file (a stale one is removed): judge it with the Python gate.
     argument, a comprehension's condition, a nested format specification), so a file with thousands of nested operators
     inside them may be a `parse-error` on one side only. Nothing such a file holds is allowed: it fails either way.
   - `decoupling`: a `srcs` or `headers` value that joins more than 979 lists with `+`, a glob among the innermost, is a
-    `RecursionError`. In Python that limit is a few lists higher when the pattern was compiled for an earlier glob.
-    A file at the limit of 6000 rule frames above is an internal error on both sides, with another message.
+    `RecursionError` (978 in the merge base). In Python that limit is a few lists higher when the pattern was compiled for an
+    earlier glob, so C refuses a little more.
+    A file near the limit of 6000 rule frames above, in an argument this judge does not read, may stop one side only;
+    `buckfiles` fails it on both.
   - `buckfiles`: a TOML date as the product name is refused.
   - `suppressions`: an added line whose number is a float, a boolean or an integer beyond 64 bits stops the judge with an
     internal error; Python judges it. The gate's own git facts hold only small integers.

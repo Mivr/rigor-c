@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""The C style bar of rigor-c, checked roughly over src/, scan/ and tests/ (no C parser: a tokenizer and brace counting).
+"""The C style bar of rigor-c, checked roughly over src/, generate/, mutate/, scan/ and tests/
+(no C parser: a tokenizer and brace counting).
 
     python3 -I tools/style_check.py [FILE ...]
 
@@ -18,8 +19,8 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DIRECTORIES = ("src", "generate", "mutate", "scan", "tests", "tests/scan")
 LIMITS = {"lines": 20, "statements": 20, "parameters": 4, "nesting": 3, "complexity": 10}
-DIRECTORIES = ("src", "scan", "tests", "tests/scan")
 KEYWORDS = {"if", "do"}
 TOKEN = re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|//|/\*|[A-Za-z_]\w*|\d[\w.]*|&&|\|\||\S')
 BRANCHES = {"if", "for", "while", "case", "&&", "||", "?"}

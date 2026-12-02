@@ -332,7 +332,7 @@ changed 'another file of the product in the manifest of the verdict' 1 'the pack
 changed 'a changed result of the control' 1 'the packs differ' 'sed -i "s/PASS/FAIL/" control/control/results/tests.json'
 changed 'a changed verdict of the control' 1 'the packs differ' 'sed -i "s/nightly/merge/" control/control.json'
 changed 'a changed overall' 1 'the packs differ' 'sed -i "s/\"overall\":\"FAIL\"/\"overall\":\"PASS\"/" weak-test/verdict.json'
-changed 'something new in the core of a verdict' 1 'the packs differ' 'sed -i "s/\"core\":{/\"core\":{\"a\":[],/" weak-test/verdict.json'
+changed 'something new in the core of a verdict' 1 'the packs differ' 'sed -i "s/\"uncached\":true/&,\"unused_approvals\":[]/" weak-test/verdict.json'
 changed 'a time in a finding' 1 'the packs differ' 'sed -i "s/\"severity\":/\"seconds\":1,\"severity\":/" weak-test/grade/results/tests.json'
 changed 'a changed status in a verdict' 1 'the packs differ' 'sed -i 0,/PASS/s//FAIL/ control/verdict.json'
 changed 'a result file that is not there' 1 'the packs differ' 'mv control/grade/results/build.json control/'

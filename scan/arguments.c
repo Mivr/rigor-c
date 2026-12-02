@@ -34,19 +34,33 @@ static struct option *find_option(const struct argument_parser *parser, struct t
     return NULL;
 }
 
+static size_t digit_length(struct text value, size_t offset)
+{
+    return offset < value.length && value.bytes[offset] >= '0' && value.bytes[offset] <= '9' ? 1 : 0;
+}
+
+static size_t digits_end(struct text value, size_t offset)
+{
+    size_t length = digit_length(value, offset);
+    while (length > 0) {
+        offset += length;
+        length = digit_length(value, offset);
+    }
+    return offset;
+}
+
 static bool is_negative_number(struct text argument)
 {
-    size_t dots = 0;
-    size_t digits = 0;
-    for (size_t i = 1; i < argument.length; i++) {
-        bool digit = argument.bytes[i] >= '0' && argument.bytes[i] <= '9';
-        if (!digit && argument.bytes[i] != '.') {
-            return false;
-        }
-        dots += digit ? 0 : 1;
-        digits = digit ? digits + 1 : 0;
-    }
-    return digits > 0 && dots <= 1;
+    size_t end = argument.length - (argument.bytes[argument.length - 1] == '\n' ? 1 : 0);
+    struct text number = text_slice(argument, 0, end);
+    size_t whole = digits_end(number, 1);
+    bool pointed = whole < end && number.bytes[whole] == '.';
+    return pointed ? whole + 1 < end && digits_end(number, whole + 1) == end : whole > 1 && whole == end;
+}
+
+static bool is_help(struct text argument)
+{
+    return argument.bytes[1] == 'h' || text_is(argument, "--help") || text_starts_with(argument, text_of("--help="));
 }
 
 static bool is_positional(const struct argument_walk *walk, int index)
@@ -56,7 +70,7 @@ static bool is_positional(const struct argument_walk *walk, int index)
         return true;
     }
     struct text name = text_slice(argument, 0, text_find(argument, text_of("="), 0));
-    if (text_is(argument, "--") || find_option(walk->parser, argument) != NULL || find_option(walk->parser, name) != NULL) {
+    if (text_is(argument, "--") || is_help(argument) || find_option(walk->parser, name) != NULL) {
         return false;
     }
     return is_negative_number(argument) || text_contains(argument, " ");
@@ -88,10 +102,17 @@ static bool fail_count(const struct argument_walk *walk, const struct option *op
     return fail_usage(walk->work, walk->parser->program, buffer_text(&problem));
 }
 
+static bool is_value(const struct argument_walk *walk, const struct option *option)
+{
+    bool grouped = option->value_count > 1;
+    return walk->index < walk->count &&
+           (grouped ? strcmp(walk->arguments[walk->index], "--") != 0 : is_positional(walk, walk->index));
+}
+
 static bool read_values(struct argument_walk *walk, struct option *option)
 {
     for (size_t i = 0; i < option->value_count; i++) {
-        if (walk->index >= walk->count || !is_positional(walk, walk->index)) {
+        if (!is_value(walk, option)) {
             return fail_count(walk, option);
         }
         list_add_text(walk->work.arena, &option->values, text_of(walk->arguments[walk->index++]));

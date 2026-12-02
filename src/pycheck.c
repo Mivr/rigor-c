@@ -2,8 +2,14 @@
 
 #include "pyrepr.h"
 
+#include <math.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+enum { FLOAT_DIGITS_CAPACITY = 312 };
+
+static const double two_to_the_63 = 9223372036854775808.0;
 
 void pycheck_texts(struct buffer *out, const struct text *items, size_t count)
 {
@@ -171,25 +177,31 @@ enum pycheck_names pycheck_names(struct arena *arena, const struct json_value *v
     return text_set_build(arena, items, count, set) ? PYCHECK_NAMES_VALID : PYCHECK_NAMES_DUPLICATED;
 }
 
-static long double digits_value(struct text digits)
+static int compare_big_to_float(const struct json_value *big, double real)
 {
-    bool negative = digits.length > 0 && digits.bytes[0] == '-';
-    long double value = 0.0L;
-    for (size_t i = negative ? 1 : 0; i < digits.length; i++) {
-        value = value * 10.0L + (long double)(digits.bytes[i] - '0');
+    if (isnan(real) || isinf(real)) {
+        return isnan(real) ? 0 : real > 0 ? -1 : 1;
     }
-    return negative ? -value : value;
+    if (fabs(real) < two_to_the_63 || real == -two_to_the_63) {
+        return is_negative(big) ? -1 : 1;
+    }
+    char digits[FLOAT_DIGITS_CAPACITY];
+    int length = snprintf(digits, sizeof digits, "%.0f", real);
+    struct json_value whole = {.kind = JSON_INTEGER, .digits = {digits, (size_t)length}};
+    return json_integer_compare(big, &whole);
 }
 
-static long double number_value(const struct json_value *value)
+static bool is_big(const struct json_value *value)
+{
+    return value->kind == JSON_INTEGER && value->digits.length > 0;
+}
+
+static long double small_number(const struct json_value *value)
 {
     if (value->kind == JSON_FLOAT) {
         return (long double)value->real;
     }
-    if (value->kind == JSON_INTEGER) {
-        return value->digits.length > 0 ? digits_value(value->digits) : (long double)value->integer;
-    }
-    return value->kind == JSON_TRUE ? 1.0L : 0.0L;
+    return value->kind == JSON_INTEGER ? (long double)value->integer : value->kind == JSON_TRUE ? 1.0L : 0.0L;
 }
 
 int pycheck_number_compare(const struct json_value *left, const struct json_value *right)
@@ -197,7 +209,12 @@ int pycheck_number_compare(const struct json_value *left, const struct json_valu
     if (left->kind == JSON_INTEGER && right->kind == JSON_INTEGER) {
         return json_integer_compare(left, right);
     }
-    long double first = number_value(left);
-    long double second = number_value(right);
+    if (is_big(left) || is_big(right)) {
+        const struct json_value *other = is_big(left) ? right : left;
+        int order = compare_big_to_float(is_big(left) ? left : right, (double)small_number(other));
+        return is_big(left) ? order : -order;
+    }
+    long double first = small_number(left);
+    long double second = small_number(right);
     return (first > second) - (first < second);
 }

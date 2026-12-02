@@ -47,26 +47,13 @@ enum tool_exit tool_report(const struct failure *failure)
     return misused ? TOOL_MISUSED : TOOL_FAILED;
 }
 
-static int write_all(int descriptor, struct text contents)
-{
-    size_t written = 0;
-    while (written < contents.length) {
-        ssize_t count = write(descriptor, contents.bytes + written, contents.length - written);
-        if (count < 0 && errno != EINTR) {
-            return errno;
-        }
-        written += count > 0 ? (size_t)count : 0;
-    }
-    return 0;
-}
-
 bool tool_write_output(struct work work, const char *path, struct text contents)
 {
     int descriptor = open(path, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, OUTPUT_MODE);
     if (descriptor < 0) {
         return file_os_error(work.arena, errno, path, work.failure);
     }
-    int problem = write_all(descriptor, contents);
+    int problem = file_write_all(descriptor, contents) ? 0 : errno;
     if (close(descriptor) != 0 && problem == 0) {
         problem = errno;
     }

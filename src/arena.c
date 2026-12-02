@@ -29,7 +29,7 @@ void arena_close(struct arena *arena)
 
 static struct arena_block *add_block(struct arena *arena, size_t size)
 {
-    size_t capacity = size > ARENA_BLOCK_SIZE ? size : ARENA_BLOCK_SIZE;
+    size_t capacity = size > ARENA_BLOCK_SIZE ? 2 * size : ARENA_BLOCK_SIZE;
     struct arena_block *block = malloc(sizeof *block + capacity);
     if (block == NULL) {
         fputs("rigor: internal error: MemoryError: out of memory\n", stderr);
@@ -42,9 +42,14 @@ static struct arena_block *add_block(struct arena *arena, size_t size)
     return block;
 }
 
+static size_t round_up(size_t size)
+{
+    return (size + ARENA_ALIGNMENT - 1) / ARENA_ALIGNMENT * ARENA_ALIGNMENT;
+}
+
 void *arena_allocate(struct arena *arena, size_t size)
 {
-    size_t rounded = (size + ARENA_ALIGNMENT - 1) / ARENA_ALIGNMENT * ARENA_ALIGNMENT;
+    size_t rounded = round_up(size);
     struct arena_block *block = arena->newest;
     if (block == NULL || block->capacity - block->used < rounded) {
         block = add_block(arena, rounded);
@@ -52,6 +57,21 @@ void *arena_allocate(struct arena *arena, size_t size)
     void *start = block->bytes + block->used;
     block->used += rounded;
     return start;
+}
+
+bool arena_resize(struct arena *arena, const void *start, size_t size, size_t wanted)
+{
+    struct arena_block *block = arena->newest;
+    size_t rounded = round_up(size);
+    if (block == NULL || block->used < rounded || (const unsigned char *)start != block->bytes + (block->used - rounded)) {
+        return false;
+    }
+    size_t before = block->used - rounded;
+    if (block->capacity - before < round_up(wanted)) {
+        return false;
+    }
+    block->used = before + round_up(wanted);
+    return true;
 }
 
 char *arena_copy(struct arena *arena, const char *bytes, size_t length)

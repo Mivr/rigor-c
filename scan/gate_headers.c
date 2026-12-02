@@ -3,8 +3,8 @@
 #include "directives.h"
 #include "file_io.h"
 #include "header_names.h"
+#include "layout_text.h"
 #include "lexer.h"
-#include "paths.h"
 #include "pyrepr.h"
 #include "pytext.h"
 #include "tokens.h"
@@ -27,7 +27,7 @@ static size_t skip_spaces(struct cursor *cursor)
 static bool take(struct cursor *cursor, const char *literal)
 {
     struct text wanted = text_of(literal);
-    if (!text_starts(text_from(cursor->text, cursor->offset), wanted)) {
+    if (!text_starts_with(text_from(cursor->text, cursor->offset), wanted)) {
         return false;
     }
     cursor->offset += wanted.length;
@@ -138,7 +138,7 @@ static bool read_header(struct work work, struct names *names, struct text path,
                            text_of(" has no include guard (its first directives must be `#ifndef X`, `#define X`)"));
     }
     struct gate_header *header = header_of_guard(names, headers, names_add(names, guard));
-    list_add_text(work.arena, &header->paths, path_normal(work.arena, path));
+    list_add_text(work.arena, &header->paths, layout_normpath(work.arena, path));
     header_names_in_lines(names, &lines, &header->names);
     header_late_names_in_lines(names, &lines, &header->late_names);
     return true;

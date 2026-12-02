@@ -1,5 +1,6 @@
 #include "macro_facts.h"
 
+#include "layout_text.h"
 #include "macro_shape.h"
 #include "paths.h"
 #include "pytext.h"
@@ -21,7 +22,7 @@ static const struct product_macro *current_macro(const struct macro_walk *walk)
 
 static bool is_own_header(const struct macro_walk *walk, const struct gate_header *header, const struct product_macro *macro)
 {
-    return macro->gate || gate_header_is_at(header, path_normal(walk->collector->work.arena, macro->file->path));
+    return macro->gate || gate_header_is_at(header, layout_normpath(walk->collector->work.arena, macro->file->path));
 }
 
 static bool is_foreign_guard(const struct macro_walk *walk, const struct product_macro *macro)
@@ -100,7 +101,7 @@ static bool has_reserved_prefix(const struct macro_walk *walk)
     const struct list *prefixes = walk->rules->prefixes;
     struct text spelling = names_spelling(walk->collector->names, current_macro(walk)->name);
     for (size_t i = 0; i < prefixes->count && !current_macro(walk)->gate; i++) {
-        if (text_starts(spelling, list_text(prefixes, i))) {
+        if (text_starts_with(spelling, list_text(prefixes, i))) {
             return true;
         }
     }

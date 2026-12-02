@@ -146,7 +146,7 @@ static bool read_cells(struct text line, struct text *cells)
 
 static bool is_read_only_after_relocation(struct text section)
 {
-    return text_starts(section, text_of(".data.rel.ro")) || text_starts(section, text_of(".tdata.rel.ro"));
+    return text_starts_with(section, text_of(".data.rel.ro")) || text_starts_with(section, text_of(".tdata.rel.ro"));
 }
 
 bool object_mutable_read(struct work work, const struct object_file *object, struct object_symbols *symbols)
@@ -180,7 +180,7 @@ static const char *class_of_section(struct text section, bool thread_local_objec
         return "tls";
     }
     for (size_t i = 0; i < sizeof section_classes / sizeof section_classes[0]; i++) {
-        if (text_starts(section, text_of(section_classes[i].prefix))) {
+        if (text_starts_with(section, text_of(section_classes[i].prefix))) {
             return section_classes[i].name;
         }
     }

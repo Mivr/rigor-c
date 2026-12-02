@@ -16,6 +16,7 @@ struct file_rules {
 
 struct scanned_file {
     struct text path;
+    struct text normal;
     struct text shown;
     unsigned path_name;
     unsigned index;

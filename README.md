@@ -59,7 +59,7 @@ file (a stale one is removed): judge it with the Python gate.
     with another exception, or not look at that member.
   - `mutate_tool`: a list of pairs where a JSON object belongs (`dict.update` takes both) and a number as a file name (a
     descriptor to `open`) are refused with a `TypeError`.
-  - JSON files are UTF-8. Python's `json.loads` also reads UTF-16 and UTF-32.
+  - JSON files are UTF-8. Python's `json.loads` also reads UTF-16, UTF-32 and surrogates encoded as three bytes.
   - The scratch directories of `mutate_tool` have names of another length (`mutant-` and 6 characters); only the messages of
     a compiler or linker that failed the action show them.
   - With no locale in its environment, Python sets `LC_CTYPE=C.UTF-8` (PEP 538), and the compilers, linkers and test binaries

@@ -16,7 +16,8 @@ file (a stale one is removed): judge it with the Python gate.
   anything outside that subset (`\A`, `\Z`, a repeated assertion, a repeated capturing group, lookarounds other than a
   one-character `(?<!...)`, flags, ...).
 - The parser of BUCK files (`src/pytoken*.c`, `src/pyparse*.c`) is checked against CPython 3.12's `ast.parse`
-  (`tests/pyparse_vectors.py`), the Unicode tables against `unicodedata` and `str` (`tests/unicode_vectors.py`).
+  (`tests/pyparse_vectors.py`), the Unicode tables against `unicodedata` and `str` (`tests/unicode_vectors.py`),
+  the arithmetic on integers of any size (`src/pyint.c`) against Python's `int` (`tests/pyint_vectors.py`).
 - Edge cases: `tests/differential.py` records malformed manifests, refused roles and outputs, odd statuses, contracts
   and git facts, malformed facts, policies and third-party lists (`tests/differential_facts.py`), test results, id
   lists, resolved approvals and sanitizer plans (`tests/differential_tests.py`), mode plans, facts and calls directories

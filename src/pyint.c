@@ -98,11 +98,11 @@ static unsigned long long remainder_of(struct text digits, unsigned long long di
     return rest;
 }
 
-static struct text less(struct arena *arena, struct text digits, struct text smaller)
+struct text pyint_subtract(struct arena *arena, struct text larger, struct text smaller)
 {
-    char *rest = arena_copy(arena, digits.bytes, digits.length);
-    subtract(rest, digits.length, smaller);
-    return without_leading_zeros(rest, digits.length);
+    char *rest = arena_copy(arena, larger.bytes, larger.length);
+    subtract(rest, larger.length, smaller);
+    return without_leading_zeros(rest, larger.length);
 }
 
 struct text pyint_round_up(struct arena *arena, struct text signed_digits, long long multiple)
@@ -116,7 +116,7 @@ struct text pyint_round_up(struct arena *arena, struct text signed_digits, long 
     if (!negative) {
         return pyint_add(arena, digits, buffer_text(&out));
     }
-    struct text magnitude = less(arena, digits, buffer_text(&out));
+    struct text magnitude = pyint_subtract(arena, digits, buffer_text(&out));
     if (magnitude.bytes[0] == '0') {
         return magnitude;
     }

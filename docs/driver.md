@@ -67,8 +67,26 @@ one that did not build is followed by the reason.
 - **Out:** one JSON document: the plan's `id`, per gate the output directory of its judge and the driver's metadata, the packages that do not load,
   the modes that built clean, and the mutants layout.
 - **File watcher:** `fs_hash_crawler`. Buck2's default, `notify`, missed a file in a directory made between two commands (seen with `gate-mutants`).
-- **Odd names:** the crawler refuses a path with a backslash. Such a product file stays in the manifest and in the tar the judges read,
-  but not in the directory Buck2 reads. The C assembly must do the same (canary `odd-file-names`).
+- **Odd names:** the crawler refuses a path with a backslash. See the next section.
+
+## Product files that Buck2 does not see
+Code that is not in the tree is code that no gate grades. Every way a file of the commit can stay out of it, and why nothing hides there:
+
+| File | What happens |
+|---|---|
+| In a directory with a backslash in its name | exit 2, as under Python, also in a witness. The directory could hold a whole package |
+| With a backslash in its own name | it is in the manifest and in the tar the judges read, but Buck2 does not get it. No target can use it: the package that names it does not load, and `buckfiles` refuses a `glob`. A build file `BUCK.x\y` is `forbidden-file` |
+| Not in `layout.include` | `ungraded-path` |
+| Taken out by the product, or always | `excluded-code`, `ignored-code` |
+| Not UTF-8, or an unsafe path | `bad-path` |
+| A symlink or a submodule | `unsupported-entry` or `ungraded-path` |
+
+Twenty-seven other odd directory names (a dot, a space, a line break, `...`, 250 letters, `cache`) with a BUCK file that does not parse all end with `query-failed`,
+so Buck2 reads them. `TARGETS`, `PACKAGE`, `BUCK.v2` and `buck` are `forbidden-file`.
+
+## The caller's repository
+The driver reads the product's repository once, with `git clone --no-local --no-hardlinks` and without alternates. Git hashes every object again on this way, so
+an object that is not what its name says ends the grade with exit 2. All that follows reads the clone.
 
 ## Exit codes and farm failures
 0 is PASS, 1 is FAIL, 2 is an internal error, as today. The driver reads a command's answer only when all of these hold:
@@ -104,7 +122,7 @@ writes the code, not at the end.
 | 10 | A product package that does not load | it is in `broken`, and `build` fails with `query-failed` | in the canaries |
 | 11 | A generated package that is broken, empty, or for other modules | it does not load: exit 2. The `mutants` judge plans again and refuses a difference | tested |
 | 12 | An unknown gate in the plan | the script fails | tested |
-| 13 | A product target named like a generated one (`x_structure`) | the rules generate the same name, so the package does not load, and `build` fails with `query-failed` | tested |
+| 13 | A product target named like a generated one (`x_structure`) | `buckfiles` reserves the name, which the Python does not. The package does not load either: `build` fails with `query-failed` | tested |
 | 14 | A product file changed after assembly | hash, inode and ctime are compared at the end: exit 2, and nothing is signed | tested |
 | 15 | A verdict or result of an earlier run | removed before anything starts | tested |
 | 16 | A baseline or approval that is not signed | the C commands verify signatures over the snapshot the judges read | in #29, #30 |
@@ -116,21 +134,25 @@ writes the code, not at the end.
 
 ## Differences from the Python graph engine
 The comparison is `canary/twice` (#39): the pack with two gates. It lists these and hides nothing else:
-- `buckconfig_sha256`: the `file_watcher` and `tools` lines. It is in three places, which `canary/accepted` lists. `canary/compare` computes the value of each side from
-  that side's gate and refuses any other. `toolchain_buck_sha256` is equal today, because no patch touches `toolchains/BUCK`.
+- `buckconfig_sha256`: the `file_watcher` and `tools` lines. It is in three places.
+- `toolchain_buck_sha256`, the hashes of the six toolchain manifests in an uncached grade, and the digest of the finding that lists them: `package/` changes these files.
+  `canary/accepted` lists all these fields. `canary/compare` computes the value of each side from that side's gate and refuses any other.
 - The gate commit and the gate's own files in the manifest.
 - `seconds`, `executed_actions` and `cached_actions`: the stages are cut differently. They are metadata, outside `core`. The counts of a gate are now those of its
   platform in the command that built its evidence, where the Python counts the build of that mode.
 - `stderr_tail`. Paths inside the text of an internal error can differ too. No canary shows one so far.
 - An outage that gave `build-failed` gives exit 2, and so does one while the toolchain is verified, which gave `toolchain-mismatch`.
+- A toolchain archive that is not what its manifest says now fails while it is unpacked (`package/`). The driver finds that action in the event log and writes the finding
+  of the Python: step `verify`, manifest, first path. But `gate/rigor --uncached` checks the toolchain before it compiles the programs, so there such a gate ends with exit 2
+  and Buck2's text, without a verdict. The Python ended with exit 1 and a FAIL. The driver's own check is for the daemons of the grade.
 
 ## Rules and the gate tree
 Nothing is pushed to c-rigor-gate before parity. `gate/` in this repository will hold patches against `64b6e93` and new files. `gate/make_tree.sh CHECKOUT OUT`
 will apply them, add the C sources, and fail when the checkout is another commit or a patch does not apply exactly. It needs the two repositories and the pinned
 downloads, nothing else. Its output is the later pull request.
 
-Rules that called Python and now call C: `facts`, `structure`, `third_party`, `catalog`, `embed`, `enum`, `sim`, `mutate` and `third_party/tls_peer`. `android`, `apk`,
-`toolchains/fetch.bzl` and `third_party/extract.py` need the helpers of #37. The tools are compiled by the pinned toolchain.
+Rules that called Python and now call C: `facts`, `structure`, `third_party`, `catalog`, `embed`, `enum`, `sim` and `mutate`. `package/`
+replaces the rest (`android`, `apk`, `toolchains/`, `third_party/extract.py`, `third_party/tls_peer`) with shell and Starlark. The tools are compiled by the pinned toolchain.
 The host binary is the same source, built once per gate commit. `gate/rigor` is a shell wrapper that builds all programs with the pinned Buck2 in a temporary clone of the gate's
 commit, keeps them in `gate/programs` with their hashes, and starts `gate/programs/rigor`. The pinned Buck2 allows no isolation directory of its own (ADR 0039), so the clone is
 what separates this build from others. A command holds a lock on the programs until it ends.

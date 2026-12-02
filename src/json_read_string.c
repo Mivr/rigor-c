@@ -6,6 +6,11 @@ enum { HEX_DIGIT_COUNT = 4, SURROGATE_PAIR_LENGTH = 6 };
 
 static const char invalid_unicode_escape[] = "Invalid \\uXXXX escape";
 
+static bool at_end(const struct json_reader *reader)
+{
+    return reader->offset >= reader->input.length;
+}
+
 static char byte_at(const struct json_reader *reader, size_t offset)
 {
     return reader->input.bytes[offset];
@@ -78,7 +83,7 @@ static char simple_escape(char letter)
 static bool read_escape(struct json_reader *reader, struct buffer *out, size_t begin)
 {
     size_t backslash = reader->offset++;
-    if (json_reader_at_end(reader)) {
+    if (at_end(reader)) {
         return json_reader_error(reader, "Unterminated string starting at", begin);
     }
     char letter = byte_at(reader, reader->offset);
@@ -96,22 +101,28 @@ static bool read_escape(struct json_reader *reader, struct buffer *out, size_t b
 
 static void skip_plain(struct json_reader *reader)
 {
-    while (!json_reader_at_end(reader)) {
-        unsigned char byte = (unsigned char)byte_at(reader, reader->offset);
-        if (byte == '"' || byte == '\\' || byte < 0x20) {
-            return;
-        }
-        reader->offset++;
+    const unsigned char *bytes = (const unsigned char *)reader->input.bytes;
+    size_t offset = reader->offset;
+    while (offset < reader->input.length && bytes[offset] != '"' && bytes[offset] != '\\' && bytes[offset] >= 0x20) {
+        offset++;
+    }
+    reader->offset = offset;
+}
+
+static void add_plain(struct json_reader *reader, struct buffer *out)
+{
+    size_t start = reader->offset;
+    skip_plain(reader);
+    if (reader->offset > start) {
+        buffer_add(out, reader->input.bytes + start, reader->offset - start);
     }
 }
 
 static bool read_pieces(struct json_reader *reader, struct buffer *out, size_t begin)
 {
     for (;;) {
-        size_t chunk = reader->offset;
-        skip_plain(reader);
-        buffer_add(out, reader->input.bytes + chunk, reader->offset - chunk);
-        if (json_reader_at_end(reader)) {
+        add_plain(reader, out);
+        if (at_end(reader)) {
             return json_reader_error(reader, "Unterminated string starting at", begin);
         }
         char stop = byte_at(reader, reader->offset);

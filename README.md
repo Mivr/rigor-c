@@ -77,7 +77,3 @@ file (a stale one is removed): judge it with the Python gate.
     an unknown type, which Python nearly always meets first, the function is reachable on both sides.
   - `structure`: a header path behind a chain of symbolic links deeper than Python's recursion limit resolves in rigor-c,
     where `os.path.realpath` raises `RecursionError`.
-  - `perf`: counts and sizes are Python integers of any size. rigor-c compares and adds them exactly, but divides two
-    integers beyond 2^53 (a size ratio, a count ratio) and takes `log2` of a size beyond the float range in `long
-    double`; Python rounds both exactly once, so the last bit of the float (and, rarely, a limit or a printed ratio)
-    can differ.

@@ -31,15 +31,20 @@ objects=""
 for source in "$here"/src/*.c; do
   objects="$objects $out/obj/$(basename "$source" .c).o"
 done
+compile "scan-" "$here"/scan/*.c
+scan_objects=""
+for source in "$here"/scan/*.c; do
+  scan_objects="$scan_objects $out/obj/scan-$(basename "$source" .c).o"
+done
 # shellcheck disable=SC2086
 "$cc" $link -o "$out/rigor" $objects -lm
 library_objects="$(echo "$objects" | tr ' ' '\n' | grep -v '/main\.o$' | tr '\n' ' ')"
+scan_library_objects="$(echo "$scan_objects" | tr ' ' '\n' | grep -v '/scan-main\.o$' | tr '\n' ' ')"
 tool_objects=""
 tool_mains=""
-for directory in scan generate mutate; do
+for directory in generate mutate; do
   sources=""
   for source in "$here/$directory"/*.c; do
-    case "$source" in */scan/main.c) continue ;; esac
     [ -e "$source" ] || continue
     sources="$sources $source"
     object="$out/obj/$directory-$(basename "$source" .c).o"
@@ -51,8 +56,12 @@ done
 for main_object in $tool_mains; do
   name="$(basename "$main_object" _main.o)"
   # shellcheck disable=SC2086
-  "$cc" $link -o "$out/${name#*-}" "$main_object" $tool_objects $library_objects -lm
+  "$cc" $link -o "$out/${name#*-}" "$main_object" $tool_objects $scan_library_objects $library_objects -lm
 done
+# shellcheck disable=SC2086
+"$cc" $link -o "$out/rigor-scan" $scan_objects $library_objects -lm
+# shellcheck disable=SC2086
+"$cc" $flags $sealed $link -I"$here/src" -I"$here/scan" -o "$out/scan-probe" "$here/tests/scan/probe.c" $scan_library_objects $library_objects -lm
 helpers=""
 for helper in "$here"/tests/*.c; do
   case "$helper" in *_test.c) continue ;; esac

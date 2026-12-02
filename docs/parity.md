@@ -1,0 +1,54 @@
+# Parity with the Python gate, and deleting it
+
+Owner decision, 2026-12-02: work on the Python gate has stopped. All effort goes to this port, and the Python is deleted
+as soon as the C version reaches parity.
+
+The Python is frozen at c-rigor-gate commit `64b6e93`, about 37,000 lines plus 43,000 lines of unit tests. Nothing
+merges to it any more, so every recording and comparison uses that commit. `oracle/GATE_COMMIT` moves to it once the
+open judge PRs are merged; the golden cases are the same files at both commits.
+
+## What parity means
+All of these hold, on one commit, with the output of each run kept:
+1. **Nothing is left over.** Every Python file at the frozen commit is in the ledger below as ported, or as dropped with
+   a reason the owner can read.
+2. **Same bytes.** Every judge, fact scanner, generator and command gives the same output and exit code as Python on the
+   golden cases and the recorded edge cases.
+3. **Same verdicts.** The whole canary pack, the tripwires and every selftest that `tools/validate.sh` runs pass with the
+   C gate. `pack_compare` finds the pack's results equal to the Python gate's.
+4. **No Python needed.** Point 3 is run with no `python3` on the farm workers or the host. A missed call then fails
+   loudly. The farm runs each action in a pinned worker image, so this needs a worker image without Python.
+5. **At least as fast.** No grade is slower than under the Python graph engine: 4.5 to 4.9 s for a warm grade, 405 s for
+   the pack.
+
+A difference from Python that is accepted on purpose is written down in the README, and no canary may depend on it.
+
+## Deleting it
+1. The C sources move into c-rigor-gate, and its Buck2 rules call the C binaries, built from source by the pinned
+   toolchain.
+2. One PR deletes every Python file of the gate, its unit tests included. The commit before it is tagged.
+3. The test harness here (`oracle/run.py`, `tests/*.py`, `tools/*.py`) is Python too. The recorders go with the gate they
+   record from. What replays the cases and checks style becomes C or shell.
+4. Products pin a gate commit, so they keep working and move when they bump the pin.
+5. Only after the deletion do the behaviours copied from Python on purpose get fixed: c-rigor-gate #421, #422 and #424.
+
+## Ledger
+Lines are code lines at the frozen commit, unit tests excluded. "Own directory" is where the C goes.
+
+| Area | Python | Lines | Own directory | State |
+|---|---|---|---|---|
+| Judges and the readers they use | `*_judge.py`, `fuzz_gate`, `jsonio`, `facts_*`, `approvals`, `buckfiles`, ... | about 10,500 | `src/` | 11 of 23 gates merged, 4 in review, 8 in progress |
+| Fact scanners, run as build actions | `cscan`, `structure_scan`, `facts_modes`, `facts_inert`, `third_party/tp_facts` | about 4,100 | `scan/` | started 2026-12-02 |
+| Generators and mutation, run as build actions | `bin2c`, `enum2c`, `po2c`, `sim_merge`, `mutate/gen`, `mutate/tool` | about 2,400 | `generate/`, `mutate/` | started 2026-12-02 |
+| Verdict and signing commands | `verdict`, `verdict_inputs`, `baselines`, `approve`, `ratchet`, `ledger`, `verify`, `gitfacts`, ... | about 3,500 | `command/` | not started |
+| Grade driver, graph engine only | `grade*`, `graph_*`, `cells`, `product_layout`, `profiles`, `toolchain_verify`, ... | about 6,000 | `driver/` | not started |
+| Agent trajectory check | `trajectory*` | 6,181 | `trajectory/` | not started |
+| Android, toolchain and third-party helpers | `rules/*.py`, `toolchains/*.py`, `third_party/*.py` | about 1,600 | `package/` | not started |
+| Canary runner, witness and perf tools | `canaries/*.py`, `gate/tools/*.py`, `tools/sim`, `tools/lanes` | about 2,500 | `canary/` | not started |
+| Development helpers | `tools/pydeps.py`, `tools/agents`, `tools/backlog_fold.py`, `tools/affected*.py`, ... | about 1,500 | none | decide per file: most exist only to manage the Python |
+
+The graph engine is the only engine ported. The in-process engine exists to check the graph engine against, and goes
+with the Python.
+
+Order: the judges, the scanners and the generators do not depend on each other and run in parallel. The verdict and
+signing commands come next, then the driver, which calls all of them, then the canary runner. The trajectory check is
+on no grade's path and can be done at any time.

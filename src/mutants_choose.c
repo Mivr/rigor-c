@@ -222,6 +222,8 @@ static bool choose_module(struct chooser *chooser, struct text label, struct pla
     }
     *chosen = unresolved->count == 0;
     module->target = mutants_target_label(arena, label);
+    module->tests = roots.tests;
+    module->deps = mutants_links_order(&chooser->graph);
     return true;
 }
 
@@ -246,10 +248,10 @@ static bool choose_modules(struct chooser *chooser, const struct text_set *wante
 
 bool mutants_choose(struct judge_context *context, const struct plan_inputs *inputs, struct planned_modules *modules)
 {
-    struct chooser chooser;
-    memset(&chooser, 0, sizeof chooser);
-    chooser.context = context;
-    chooser.inputs = inputs;
+    struct chooser *chooser = arena_allocate(context->arena, sizeof *chooser);
+    memset(chooser, 0, sizeof *chooser);
+    chooser->context = context;
+    chooser->inputs = inputs;
     if (!unlisted_modules(context, inputs)) {
         return false;
     }
@@ -260,5 +262,5 @@ bool mutants_choose(struct judge_context *context, const struct plan_inputs *inp
         judge_finding(context, "no-mutated-modules", SEVERITY_ERROR);
         return true;
     }
-    return choose_modules(&chooser, &wanted, modules);
+    return choose_modules(chooser, &wanted, modules);
 }

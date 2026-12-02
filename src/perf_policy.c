@@ -13,14 +13,14 @@ struct target_list {
     struct buffer items;
 };
 
-static void add_target(struct target_list *list, struct text name, struct text module, struct text cost_class)
+static void add_target(struct target_list *list, struct perf_target target)
 {
     struct buffer label;
     buffer_start(&label, list->arena);
     buffer_add_string(&label, "//gate-perf:");
-    buffer_add_text(&label, name);
+    buffer_add_text(&label, target.name);
     buffer_add_string(&label, "_perf");
-    struct perf_target target = {name, module, cost_class, buffer_text(&label)};
+    target.label = buffer_text(&label);
     buffer_add(&list->items, (const char *)&target, sizeof target);
 }
 
@@ -28,7 +28,9 @@ static void module_targets(struct target_list *list, struct text label, const st
 {
     const struct json_member *sorted = json_sorted_members(list->arena, perf);
     for (size_t i = 0; i < perf->count; i++) {
-        add_target(list, sorted[i].key, label, json_get_literal(sorted[i].value, "class")->string);
+        const struct json_value *entry = sorted[i].value;
+        struct text cost_class = json_get_literal(entry, "class")->string;
+        add_target(list, (struct perf_target){.name = sorted[i].key, .module = label, .cost_class = cost_class, .declared = entry});
     }
 }
 
@@ -78,8 +80,8 @@ static void bundle_targets(struct target_list *list, const struct perf_bundle *b
         buffer_start(&full, list->arena);
         buffer_add_string(&full, "bundle_");
         buffer_add_string(&full, name);
-        bool linear = text_is(target->cost_class, "linear");
-        add_target(list, buffer_text(&full), target->module, text_of(linear ? "O(n)" : "O(n log n)"));
+        struct text cost_class = text_of(text_is(target->cost_class, "linear") ? "O(n)" : "O(n log n)");
+        add_target(list, (struct perf_target){.name = buffer_text(&full), .module = target->module, .cost_class = cost_class, .bundled = target});
     }
 }
 

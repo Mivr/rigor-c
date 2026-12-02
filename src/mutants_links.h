@@ -16,6 +16,7 @@ struct link_graph {
     struct buffer wanted;
     struct buffer unresolved;
     struct buffer visits;
+    struct buffer finished;
     size_t module;
     struct pyset external;
     unsigned generation;
@@ -28,6 +29,7 @@ struct link_roots {
 };
 
 void mutants_links_start(struct judge_context *context, const struct layout *layout, struct link_graph *graph);
+struct text_list mutants_links_order(const struct link_graph *graph);
 bool mutants_links_unresolved(struct link_graph *graph, const struct link_roots *roots, struct json_value **unresolved);
 
 #endif

@@ -217,8 +217,8 @@ judgements came out, and no action called `python3`.
 5. The pack, the tripwires, and timings against 4.5 to 4.9 s warm.
 
 ## Measured
-On 2026-12-02, against `64b6e93`, on a busy machine, with the helpers of `package/` in the gate tree: the pack (223 canaries, 5,640 files) and the 5 tripwires (130 files) are
-equal, apart from the fields in `canary/accepted`. The pack of Python is that of its in-process engine. Before `package/` came in, both engines of the Python were compared
+On 2026-12-02, against `64b6e93`, on a busy machine, on the gate tree that `gate/make_tree.sh` builds: the pack (223 canaries, 5,640 files) and the 5 tripwires (130 files) are
+equal, apart from the fields in `canary/accepted`. No grade called `python3`: every one of the machine logged its caller and failed. The pack of Python is that of its in-process engine. Before `package/` came in, both engines of the Python were compared
 with both packs and were equal.
 
 Seconds for the Python graph engine and C, before `package/`: control from the cache 5.4 and 4.2, control with a new comment in two files 14.5 and 12.1, pack with 2 jobs and

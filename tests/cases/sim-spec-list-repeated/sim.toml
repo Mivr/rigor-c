@@ -1,0 +1,2 @@
+invariants = ["a", "a"]
+faults = 1

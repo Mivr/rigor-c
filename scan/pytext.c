@@ -1,5 +1,6 @@
 #include "pytext.h"
 
+#include "pysplit.h"
 #include "unicode_classes.h"
 #include "unicode_normal.h"
 #include "utf8.h"
@@ -55,42 +56,12 @@ struct text pytext_strip(struct text value)
     return text_slice(value, start, end);
 }
 
-static bool breaks_line(unsigned long code_point)
-{
-    bool control = (code_point >= 0x0A && code_point <= 0x0D) || (code_point >= 0x1C && code_point <= 0x1E);
-    return control || code_point == 0x85 || code_point == 0x2028 || code_point == 0x2029;
-}
-
-static size_t line_break_length(struct text value, size_t offset, size_t *length)
-{
-    unsigned char first = (unsigned char)value.bytes[offset];
-    if (first >= ' ' && first < 0x80) {
-        *length = 1;
-        return 0;
-    }
-    bool breaks = breaks_line(utf8_decode(value, offset, length));
-    bool pair = value.bytes[offset] == '\r' && offset + 1 < value.length && value.bytes[offset + 1] == '\n';
-    return !breaks ? 0 : pair ? 2 : *length;
-}
-
 struct list pytext_splitlines(struct arena *arena, struct text value)
 {
     struct list lines = {NULL, 0, 0};
-    size_t start = 0;
-    size_t offset = 0;
-    while (offset < value.length) {
-        size_t length = 0;
-        size_t line_break = line_break_length(value, offset, &length);
-        if (line_break == 0) {
-            offset += length;
-            continue;
-        }
-        list_add_text(arena, &lines, text_slice(value, start, offset));
-        offset += line_break;
-        start = offset;
-    }
-    if (start < value.length) {
-        list_add_text(arena, &lines, text_from(value, start));
+    struct text line;
+    while (pysplit_next_line(&value, &line)) {
+        list_add_text(arena, &lines, line);
     }
     return lines;
 }

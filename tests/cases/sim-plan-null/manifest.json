@@ -1,0 +1,1 @@
+{"gate": "sim", "inputs": {"applicability": null, "facts": "facts", "plan": null, "policy": "policy.toml", "regressions": null, "results": "results", "salt": null, "spec": null, "task": "TASK.toml"}, "schema": 1}

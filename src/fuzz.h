@@ -4,6 +4,7 @@
 #include "facts.h"
 #include "judge.h"
 #include "regex.h"
+#include "regressions.h"
 #include "results_dir.h"
 #include "text_set.h"
 
@@ -47,16 +48,6 @@ struct fuzz_results {
     size_t count;
 };
 
-struct fuzz_regression {
-    struct text label;
-    struct text_set shas;
-};
-
-struct fuzz_regressions {
-    struct fuzz_regression *items;
-    size_t count;
-};
-
 struct fuzz_run {
     struct judge_context *context;
     struct fuzz_patterns patterns;
@@ -67,7 +58,7 @@ struct fuzz_run {
     struct text cell;
     bool cell_is_root;
     struct fuzz_results results;
-    struct fuzz_regressions regressions;
+    struct regressions regressions;
 };
 
 bool fuzz_fail(struct judge_context *context, struct text where, const char *why);

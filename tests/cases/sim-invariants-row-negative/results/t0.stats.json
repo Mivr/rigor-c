@@ -1,0 +1,1 @@
+{"count": 12, "distinct_hashes": 12, "failures": [], "run_ms": 1000, "salt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "schema": "sim-stats/1", "seeds_run": 12, "shards": 2, "world_sha256": "486ea46224d1bb4fb680f34f7c9ad96a8f24ec88be73ea8e5a6c65260e9cb8a7", "invariants": {"I1": {"checked": 0, "violated": -1}}}

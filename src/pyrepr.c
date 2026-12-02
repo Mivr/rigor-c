@@ -63,22 +63,42 @@ void pyrepr_bytes(struct buffer *out, struct text value)
     buffer_add_byte(out, quote);
 }
 
+static size_t plain_run(struct text value, size_t offset)
+{
+    size_t end = offset;
+    while (end < value.length) {
+        unsigned char byte = (unsigned char)value.bytes[end];
+        if (byte < ' ' || byte >= 0x7F || byte == '\\' || byte == '\'' || byte == '"') {
+            break;
+        }
+        end++;
+    }
+    return end - offset;
+}
+
+static size_t add_special(struct buffer *out, struct text value, size_t offset, char quote)
+{
+    size_t length = 1;
+    unsigned long code_point = utf8_decode(value, offset, &length);
+    if (code_point < 0x80) {
+        add_ascii(out, (char)code_point, quote);
+    } else if (unicode_is_printable(code_point)) {
+        buffer_add(out, value.bytes + offset, length);
+    } else {
+        add_escaped(out, code_point);
+    }
+    return length;
+}
+
 void pyrepr_text(struct buffer *out, struct text value)
 {
     char quote = contains_byte(value, '\'') && !contains_byte(value, '"') ? '"' : '\'';
     buffer_add_byte(out, quote);
     size_t offset = 0;
     while (offset < value.length) {
-        size_t length = 1;
-        unsigned long code_point = utf8_decode(value, offset, &length);
-        if (code_point < 0x80) {
-            add_ascii(out, (char)code_point, quote);
-        } else if (unicode_is_printable(code_point)) {
-            buffer_add(out, value.bytes + offset, length);
-        } else {
-            add_escaped(out, code_point);
-        }
-        offset += length;
+        size_t length = plain_run(value, offset);
+        buffer_add(out, value.bytes + offset, length);
+        offset += length > 0 ? length : add_special(out, value, offset, quote);
     }
     buffer_add_byte(out, quote);
 }

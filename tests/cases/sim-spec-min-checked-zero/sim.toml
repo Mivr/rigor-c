@@ -1,0 +1,3 @@
+[coverage]
+min_fired = 0
+min_checked = 0

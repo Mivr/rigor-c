@@ -94,3 +94,11 @@ void sha256_hex(struct buffer *out, struct text data)
         buffer_add_hex(out, state[i], 8);
     }
 }
+
+struct text sha256_text(struct arena *arena, struct text data)
+{
+    struct buffer digest;
+    buffer_start(&digest, arena);
+    sha256_hex(&digest, data);
+    return buffer_text(&digest);
+}

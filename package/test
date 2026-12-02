@@ -90,15 +90,17 @@ check 'the manifest of a tree when one find fails' 1 '' replace find '[ "$2" != 
 
 # toolchains/unpack.sh
 unpack() { # unpack ARCHIVE KIND MEMBER...: into a new directory, against $work/manifest
+  if [ "$#" -gt 2 ]; then printf '%s\n' "${@:3}"; fi > "$work/members"
   rm -rf "${work:?}/place"
   mkdir "$work/place"
-  bash "$files/toolchains/unpack.sh" "$files/toolchains/tree_manifest.sh" "$1" "$work/place/out" "$work/manifest" "$2" 1 "${@:3}"
+  bash "$files/toolchains/unpack.sh" "$files/toolchains/tree_manifest.sh" "$1" "$work/place/out" "$work/manifest" "$2" 1 "$work/members"
 }
 outside() { find "$work/place" -mindepth 1 -maxdepth 1 ! -name out; }
 while IFS='|' read -r name archive; do
   base64 -d <<< "$archive" > "$work/a.zip"
   if [ "$name" = honest ]; then
-    bash "$files/toolchains/unpack.sh" "$files/toolchains/tree_manifest.sh" "$work/a.zip" - "$work/manifest" zip 0 '**'
+    echo '**' > "$work/members"
+    bash "$files/toolchains/unpack.sh" "$files/toolchains/tree_manifest.sh" "$work/a.zip" - "$work/manifest" zip 0 "$work/members"
     check 'the manifest of an honest archive' 0 'link to run  t/link' cat "$work/manifest"
     check 'an honest archive' 0 '' unpack "$work/a.zip" zip '**'
     check 'a member that is not there' 11 'filename not matched' unpack "$work/a.zip" zip 't/**' gone

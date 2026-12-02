@@ -178,12 +178,14 @@ check 'find fails' 1 '' replace find 'exit 1' release ''
 echo 'mkdir -p "$out/org/x" && touch "$out/org/x/A.class"' > "$work/compile"
 cat > "$work/javac" <<'JAVAC'
 #!/bin/bash
+[[ "$*" = "-source 8 -target 8 -bootclasspath android.jar -Xlint:all,-options -Werror -proc:none -implicit:none -sourcepath "* ]] || exit 9
 while [ "$1" != -d ]; do shift; done
 out=$2
 . "${0%/*}/compile"
 JAVAC
 cat > "$work/d8" <<'D8'
 #!/bin/bash
+[[ "$*" = "--min-api 28 --lib android.jar --output "* ]] || exit 9
 while [ "$1" != --output ]; do shift; done
 out=$2
 . "${0%/*}/dex"
@@ -269,8 +271,8 @@ tools() {
   tool elf_check.sh 'cat "$4" > "$5"'
   tool readelf true
   tool dexdump 'echo "  Class descriptor  : '"'Lorg/x/A;'"'"'
-  tool zipalign 'sed "s/.*/  64 & (OK)/" "${0%/*}/entries"'
-  tool apksigner 'printf "%s\n" "Verified using v2 scheme (x): true" "Number of signers: 1" "Signer #1 certificate SHA-256 digest: 00ff"'
+  tool zipalign '[[ "$*" = "-c -P 16 -v 4 "*/app.apk ]] && sed "s/.*/  64 & (OK)/" "${0%/*}/entries"'
+  tool apksigner '[[ "$*" = "verify --verbose --print-certs --min-sdk-version 28 "*/app.apk ]] && printf "%s\n" "Verified using v2 scheme (x): true" "Number of signers: 1" "Signer #1 certificate SHA-256 digest: 00ff"'
   tool aapt2 'echo "E: manifest"'
 }
 apk() { # apk [OPTION VALUE]...

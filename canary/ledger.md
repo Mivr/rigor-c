@@ -108,6 +108,13 @@ The lines are those of 64b6e93. `gate/patches/4-selftests.patch` changes the scr
 | `selftest/grade.sh:234` | `gate/tools/witness.py from-commit` | `git show` and `printf` |
 | `selftest/grade_engine.sh:256` | `tools/engine_compare.py --jobs 6 --only ...` | left: it goes with the in-process engine |
 
+### The edit scripts of the canaries
+Done: `gate/patches/3-canaries.patch`. 29 scripts called `python3` to change the product or to make a secret's text, and one named it in a comment. The 26 that
+changed the product now show the change as a patch, for `canaries/_edit/change` (`gate/files/canaries/_edit/change`). It is `git apply`, and stops when the old lines
+and those around them are not in their file exactly once. The old scripts replaced the first text or every one, and some did not look whether there was one.
+The three `secret-*` scripts use `sha256sum`, `basenc` and `base64`. The products are the same, byte for byte and with the modes, for all 227 canaries and tripwires
+that make their product themselves. `canary/test` has the cases in which `change` has to stop.
+
 ### The selection
 | Place | Called | Calls |
 |---|---|---|

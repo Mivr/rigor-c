@@ -6858,7 +6858,7 @@
    },
    {
     "exit": 2,
-    "stderr": "rigor: internal error: InternalError: git rev-parse --verify failed (1): hint: Support for <GIT_DIR>/info/grafts is deprecated\nhint: and will be removed in a future Git version.\nhint:\nhint: Please use \"git replace --convert-graft-file\"\nhint: to convert the grafts into replace refs.\nhint:\nhint: Turn this message off by running\nhint: \"git config set advice.graftFileDeprecated false\"\nerror: main^{tree}^{commit}: expected commit type, but the object dereferences to tree type\n",
+    "stderr": "rigor: internal error: InternalError: git rev-parse --verify failed (1): @HINTS@error: main^{tree}^{commit}: expected commit type, but the object dereferences to tree type\n",
     "stdout": ""
    },
    {

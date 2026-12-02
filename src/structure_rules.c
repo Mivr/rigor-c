@@ -1,8 +1,8 @@
 #include "structure_model.h"
-#include "json_write.h"
 #include "structure_types.h"
 
 #include "buffer.h"
+#include "json_write.h"
 #include "pycheck.h"
 
 int structure_line_compare(const struct json_value *left, const struct json_value *right)
@@ -141,11 +141,6 @@ static void file_over(struct structure_model *model, const struct structure_file
     structure_put(model, finding, "file", entry->fact->path);
 }
 
-static bool ends_with_header(struct text path)
-{
-    return path.length >= 2 && path.bytes[path.length - 2] == '.' && path.bytes[path.length - 1] == 'h';
-}
-
 static void include_findings(struct structure_model *model, size_t module)
 {
     const struct structure *structure = model->graded[module];
@@ -153,7 +148,7 @@ static void include_findings(struct structure_model *model, size_t module)
         const struct structure_unit *unit = &structure->units[i];
         for (size_t j = 0; j < unit->file_count; j++) {
             struct text path = unit->files[j].path;
-            if (!text_equal(path, unit->src) && !ends_with_header(path)) {
+            if (!text_equal(path, unit->src) && !text_ends_with(path, text_of(".h"))) {
                 struct json_value *finding = structure_finding(model, "included-non-header", SEVERITY_ERROR);
                 structure_put(model, finding, "module", structure->label);
                 structure_put(model, finding, "source", unit->src);

@@ -144,7 +144,7 @@ static bool msan_scope(struct judge_context *context, struct sanitizer_plan *pla
 {
     struct json_value *module = NULL;
     if (blockers->kind != JSON_OBJECT) {
-        return pyaccess_no_attribute((struct pyaccess){context->arena, context->failure}, blockers, "get");
+        return pyaccess_no_attribute(judge_access(context), blockers, "get");
     }
     if (!attribute(context, plan, index, &module)) {
         return false;

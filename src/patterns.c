@@ -109,8 +109,7 @@ struct text patterns_latin1(struct arena *arena, struct text raw)
     buffer_start(&out, arena);
     buffer_add(&out, "", 0);
     for (size_t i = 0; i < raw.length; i++) {
-        char encoded[4];
-        buffer_add(&out, encoded, utf8_encode((unsigned char)raw.bytes[i], encoded));
+        buffer_add_code_point(&out, (unsigned char)raw.bytes[i]);
     }
     return buffer_text(&out);
 }

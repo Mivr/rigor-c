@@ -90,8 +90,7 @@ static struct text folded_prefix(struct arena *arena, struct text name)
     struct buffer out;
     buffer_start(&out, arena);
     for (size_t i = 0; i < lowered.count; i++) {
-        char encoded[4];
-        buffer_add(&out, encoded, utf8_encode(lowered.items[i], encoded));
+        buffer_add_code_point(&out, lowered.items[i]);
     }
     return buffer_text(&out);
 }

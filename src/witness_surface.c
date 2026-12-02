@@ -166,11 +166,6 @@ static bool start_stack(struct surface_state *state, struct text module, struct 
     return true;
 }
 
-static bool starts_twice_slash(struct text value)
-{
-    return value.length >= 2 && value.bytes[0] == '/' && value.bytes[1] == '/';
-}
-
 static bool visit(struct surface_state *state, const struct json_value *label, struct buffer *stack, struct buffer *seen)
 {
     struct pyaccess access = judge_access(state->context);
@@ -181,7 +176,7 @@ static bool visit(struct surface_state *state, const struct json_value *label, s
         return pyaccess_no_attribute(access, label, "startswith");
     }
     size_t position = text_set_position(&state->names, label->string);
-    if (state->stamps[position] == state->generation || !starts_twice_slash(label->string)) {
+    if (state->stamps[position] == state->generation || !text_starts_with(label->string, text_of("//"))) {
         return true;
     }
     state->stamps[position] = state->generation;
@@ -254,8 +249,8 @@ static struct text_set edge_names(struct arena *arena, const struct json_value *
 bool witness_surface(struct judge_context *context, const struct scope_inputs *inputs, struct surface *surface)
 {
     const struct layout *layout = inputs->layout;
-    struct surface_state state = {context, inputs, surface, layout->links != NULL ? layout->links : layout->deps, {NULL, 0}, NULL, 0,
-                                  {NULL, 0}, {NULL, 0, NULL}};
+    struct surface_state state = {.context = context, .inputs = inputs, .surface = surface};
+    state.edges = layout->links != NULL ? layout->links : layout->deps;
     struct text_set packages;
     if (!check_layout(context, layout) || !bundle_label_pattern(context->arena, &state.label) || !all_packages(&state, &packages)) {
         return false;

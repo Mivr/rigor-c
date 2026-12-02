@@ -49,11 +49,6 @@ bool bundle_parse_toml(struct judge_context *context, const char *name, struct t
     return grade_policy_toml(context, &wrap, input, document);
 }
 
-static bool is_int(const struct json_value *value)
-{
-    return value->kind == JSON_INTEGER;
-}
-
 static bool string_value(const struct target_where *where, const struct json_value *value, const char *what, struct text *text)
 {
     if (value->kind != JSON_STRING || value->string.length == 0) {
@@ -120,7 +115,7 @@ static bool check_sizes(const struct target_where *where, const struct json_valu
         return where_problem(where, " sizes must be exactly two integers");
     }
     for (size_t i = 0; i < 2; i++) {
-        if (!is_int(sizes->items[i])) {
+        if (!json_is_integer(sizes->items[i])) {
             return where_problem(where, " sizes must be an integer");
         }
     }
@@ -131,12 +126,6 @@ static bool check_sizes(const struct target_where *where, const struct json_valu
     buffer_start(&detail, where->context->arena);
     pystr_value(&detail, sizes);
     return manifest_problem(where->context, where->where, " sizes must be [n, k*n] with n >= 1 and k >= 2, got ", buffer_text(&detail));
-}
-
-static bool seed_fits(const struct json_value *seed)
-{
-    struct text limit = text_of("18446744073709551616");
-    return json_is_natural(seed) && (seed->digits.length == 0 || pyint_compare(seed->digits, limit) < 0);
 }
 
 static bool check_ident(struct target_where *where, const struct json_value *table, struct perf_bundle_target *target)
@@ -176,10 +165,10 @@ static bool check_module(const struct target_where *where, const struct json_val
 static bool check_seed_and_class(const struct target_where *where, const struct json_value *table, struct perf_bundle_target *target)
 {
     target->seed = json_get_literal(table, "seed");
-    if (!is_int(target->seed)) {
+    if (!json_is_integer(target->seed)) {
         return where_problem(where, " seed must be an integer");
     }
-    if (!seed_fits(target->seed)) {
+    if (!pyint_is_unsigned_word(target->seed)) {
         return where_problem(where, " seed must be in [0, 2^64)");
     }
     const struct json_value *cost = json_get_literal(table, "class");
@@ -214,7 +203,7 @@ static bool check_top(struct judge_context *context, const struct json_value *do
         return judge_internal_error(context, text_of("perf.toml must have exactly the keys version, product and [[target]]"));
     }
     const struct json_value *version = json_get_literal(document, "version");
-    if (!is_int(version)) {
+    if (!json_is_integer(version)) {
         return where_problem(&top, "version must be an integer");
     }
     if (!json_number_equals(version, 1)) {

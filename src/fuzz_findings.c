@@ -1,5 +1,7 @@
 #include "fuzz.h"
 
+#include "pycheck.h"
+
 #include <stdlib.h>
 #include <string.h>
 
@@ -118,11 +120,6 @@ static long long target_budget(const struct fuzz_target *target)
     return budget;
 }
 
-static bool runs_short(const struct json_value *runs_done, long long budget)
-{
-    return runs_done->digits.length == 0 && runs_done->integer < budget;
-}
-
 static void run_findings(struct fuzz_run *run, const struct fuzz_result *result, long long budget)
 {
     struct arena *arena = run->context->arena;
@@ -134,7 +131,7 @@ static void run_findings(struct fuzz_run *run, const struct fuzz_result *result,
         if (result->frame_refused.length > 0) {
             json_put_literal(arena, finding, "frame_refused", json_string(arena, result->frame_refused));
         }
-    } else if (runs_short(result->runs_done, budget)) {
+    } else if (json_natural_below(result->runs_done, budget)) {
         target_finding(run, "fuzz-short", SEVERITY_ERROR, result->label);
     }
     if (json_number_equals(result->corpus_files, 0)) {

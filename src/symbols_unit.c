@@ -15,17 +15,12 @@ struct json_value *symbols_finding(struct judge_context *context, const char *ru
     return finding;
 }
 
-static void put_text(struct judge_context *context, struct json_value *finding, const char *key, struct text value)
-{
-    json_put_literal(context->arena, finding, key, json_string(context->arena, value));
-}
-
 static struct json_value *unit_finding(const struct symbols_target *target, const char *rule, const struct facts_unit *unit,
                                        struct text symbol)
 {
     struct json_value *finding = symbols_finding(target->context, rule, target->facts->label);
-    put_text(target->context, finding, "unit", unit->name);
-    put_text(target->context, finding, "symbol", symbol);
+    json_put_text(target->context->arena, finding, "unit", unit->name);
+    json_put_text(target->context->arena, finding, "symbol", symbol);
     return finding;
 }
 
@@ -110,14 +105,14 @@ static void unused_entries(const struct symbols_target *target, const char *list
             continue;
         }
         struct json_value *finding = judge_finding(context, "unused-allow", SEVERITY_INFO);
-        put_text(context, finding, "target", target->facts->label);
-        put_text(context, finding, "list", text_of(list));
-        put_text(context, finding, "symbol", symbol);
+        json_put_text(context->arena, finding, "target", target->facts->label);
+        json_put_text(context->arena, finding, "list", text_of(list));
+        json_put_text(context->arena, finding, "symbol", symbol);
         struct buffer reason;
         buffer_start(&reason, context->arena);
         buffer_add_string(&reason, unused ? "not referenced" : "covered by ");
         buffer_add_text(&reason, unused ? text_of("") : owner->dep);
-        put_text(context, finding, "reason", buffer_text(&reason));
+        json_put_text(context->arena, finding, "reason", buffer_text(&reason));
     }
 }
 
@@ -155,7 +150,7 @@ static void system_lib_side(const struct symbols_target *target, const char *rul
     struct text_set missing = text_set_minus(target->context->arena, left, right);
     for (size_t i = 0; i < missing.count; i++) {
         struct json_value *finding = symbols_finding(target->context, rule, target->facts->label);
-        put_text(target->context, finding, "lib", missing.items[i]);
+        json_put_text(target->context->arena, finding, "lib", missing.items[i]);
     }
 }
 
@@ -183,7 +178,7 @@ static void mutable_data_unit(const struct symbols_target *target, const struct 
         }
         struct json_value *finding = unit_finding(target, "mutable-data", unit, sorted[i].name);
         json_put_literal(context->arena, finding, "size", sorted[i].size);
-        put_text(context, finding, "section", sorted[i].section);
+        json_put_text(context->arena, finding, "section", sorted[i].section);
         json_put_literal(context->arena, finding, "local", json_boolean(context->arena, sorted[i].local));
     }
 }
@@ -205,7 +200,7 @@ static struct fact_site *sorted_sites(struct arena *arena, const struct fact_sit
 
 static void put_site(struct judge_context *context, struct json_value *finding, const struct fact_site *site)
 {
-    put_text(context, finding, "file", site->file);
+    json_put_text(context->arena, finding, "file", site->file);
     json_put_literal(context->arena, finding, "line", site->line);
 }
 
@@ -224,7 +219,7 @@ static void lifetime_unit(const struct symbols_target *target, const struct fact
         struct text name = {space + 1, stored[i].name.length - storage.length - 1};
         if (text_set_has(&target->third->lifetime_types, name)) {
             struct json_value *finding = unit_finding(target, "third-party-pointer-stored", unit, name);
-            put_text(target->context, finding, "storage", storage);
+            json_put_text(target->context->arena, finding, "storage", storage);
             put_site(target->context, finding, &stored[i]);
         }
     }
@@ -243,9 +238,9 @@ static void escape_unit(const struct symbols_target *target, const struct facts_
         }
         struct json_value *finding = symbols_finding(context, "stack-address-escape", target->facts->label);
         struct text kind = {site.bytes, call ? 4 : site.length};
-        put_text(context, finding, "unit", unit->name);
-        put_text(context, finding, "site", kind);
-        put_text(context, finding, "callee", callee);
+        json_put_text(context->arena, finding, "unit", unit->name);
+        json_put_text(context->arena, finding, "site", kind);
+        json_put_text(context->arena, finding, "callee", callee);
         put_site(context, finding, &escapes[i]);
     }
 }

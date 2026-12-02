@@ -1,6 +1,7 @@
 #include "buckfiles.h"
 
 #include "layout_text.h"
+#include "pycheck.h"
 
 #include <string.h>
 
@@ -31,16 +32,6 @@ static bool is_macro(struct text name)
 {
     for (size_t i = 0; i < sizeof macros / sizeof macros[0]; i++) {
         if (text_is(name, macros[i])) {
-            return true;
-        }
-    }
-    return false;
-}
-
-static bool one_of(struct text value, const char *const *words, size_t count)
-{
-    for (size_t i = 0; i < count; i++) {
-        if (text_is(value, words[i])) {
             return true;
         }
     }
@@ -84,21 +75,23 @@ static bool third_party_label(struct text label)
            (label.bytes[length] == '/' || label.bytes[length] == ':');
 }
 
-static int label_problem(const struct buck_site *site, struct text macro, struct text label)
+enum dep_issue { DEP_FINE, DEP_TEST_ONLY, DEP_REFUSED };
+
+static enum dep_issue label_issue(const struct buck_site *site, struct text macro, struct text label)
 {
     static const char *const runtime_labels[] = {"gate//rt:require", "gate//rt:conv"};
     static const char *const require_macros[] = {"c_library", "c_binary", "c_test"};
     const struct buck_walk *walk = site->walk;
-    if (one_of(label, runtime_labels, 2) && one_of(macro, require_macros, 3)) {
-        return 0;
+    if (pycheck_name_in(label, (struct name_list){runtime_labels, 2}) && pycheck_name_in(macro, (struct name_list){require_macros, 3})) {
+        return DEP_FINE;
     }
     if (text_set_has(walk->allowed, label) || (text_is(macro, "c_test") && text_set_has(walk->test_allowed, label))) {
-        return 0;
+        return DEP_FINE;
     }
     if (text_set_has(walk->test_allowed, label)) {
-        return 1;
+        return DEP_TEST_ONLY;
     }
-    return !regex_fullmatch(&walk->patterns.dep_label, label) || third_party_label(label) ? 2 : 0;
+    return !regex_fullmatch(&walk->patterns.dep_label, label) || third_party_label(label) ? DEP_REFUSED : DEP_FINE;
 }
 
 static const char *dep_problem(const struct buck_site *site, struct text macro, const struct py_node *keyword)
@@ -109,15 +102,15 @@ static const char *dep_problem(const struct buck_site *site, struct text macro, 
         return "dep";
     }
     size_t count = runtime ? 1 : value->count;
-    int problem = 0;
+    bool test_only = false;
     for (size_t i = 0; i < count; i++) {
-        int found = label_problem(site, macro, runtime ? value->text : value->items[i]->text);
-        if (found == 2) {
+        enum dep_issue found = label_issue(site, macro, runtime ? value->text : value->items[i]->text);
+        if (found == DEP_REFUSED) {
             return "dep";
         }
-        problem = found == 1 ? 1 : problem;
+        test_only = test_only || found == DEP_TEST_ONLY;
     }
-    return problem == 1 ? "test-only-dep" : NULL;
+    return test_only ? "test-only-dep" : NULL;
 }
 
 static const char *keyword_problem(const struct buck_site *site, struct text macro, const struct py_node *keyword)
@@ -215,7 +208,7 @@ static void register_call(const struct buck_site *site, const struct py_node *ca
     struct buck_walk *walk = site->walk;
     struct text macro = call->items[0]->text;
     struct text directory = layout_dirname(site->path);
-    if (one_of(macro, outputs, 4)) {
+    if (pycheck_name_in(macro, (struct name_list){outputs, 4})) {
         add_owners(&walk->tests, directory, call);
     }
     if (text_is(macro, "c_android_so")) {

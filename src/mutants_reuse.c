@@ -109,11 +109,6 @@ static bool reused_findings(struct witness_plan *plan)
     return true;
 }
 
-static void put(struct witness_plan *plan, const char *key, struct json_value *value)
-{
-    json_set_literal(plan->base.context->arena, plan->base.context->result->metadata, key, value);
-}
-
 static bool reuse_head(struct witness_plan *plan, const struct json_value *summaries)
 {
     struct judge_context *context = plan->base.context;
@@ -130,10 +125,10 @@ static bool reuse_head(struct witness_plan *plan, const struct json_value *summa
         json_put(context->arena, modules, label, redacted);
     }
     judge_finding(context, "witness-equals-head", SEVERITY_INFO);
-    put(plan, "modules", modules);
-    put(plan, "executed_actions", json_integer(context->arena, 0));
-    put(plan, "cached_actions", json_integer(context->arena, 0));
-    put(plan, "equals_head", json_boolean(context->arena, true));
+    witness_put(plan, "modules", modules);
+    witness_put(plan, "executed_actions", json_integer(context->arena, 0));
+    witness_put(plan, "cached_actions", json_integer(context->arena, 0));
+    witness_put(plan, "equals_head", json_boolean(context->arena, true));
     plan->base.modules.count = 0;
     return true;
 }
@@ -171,8 +166,8 @@ static bool skip_same(struct witness_plan *plan)
     if (!witness_same(plan, &same) || !head_summaries(plan, &metadata, &summaries)) {
         return false;
     }
-    put(plan, "equals_head", json_boolean(plan->base.context->arena, false));
-    put(plan, "equal_to_head", skip_modules(plan, &same, summaries));
+    witness_put(plan, "equals_head", json_boolean(plan->base.context->arena, false));
+    witness_put(plan, "equal_to_head", skip_modules(plan, &same, summaries));
     return true;
 }
 

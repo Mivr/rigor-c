@@ -2,10 +2,8 @@
 
 A C rewrite of the judges of [c-rigor-gate](https://github.com/Mivr/c-rigor-gate) (`rigor judge GATE --inputs
 MANIFEST --out RESULT`), one gate at a time, byte for byte against the Python gate's golden cases (`oracle/`).
-Implemented: `build`, `contract`, `semantic-suppressions`, `symbols`, `layering`, `tests-stub`, `tests-release`,
-`tests-san`, `tests-msan`, `tests-tsan`, `mode-divergence`, `applicability`, `buckfiles`, `suppressions`, `structure`,
-`perf`, `witness-tests`, `fuzz`, `mutants`, `mutants-witness`, `sim`. A gate that is not implemented yet exits 3 and leaves no
-result file (a stale one is removed): judge it with the Python gate.
+The implemented gates are listed in `oracle/IMPLEMENTED`. A gate that is not implemented yet exits 3 and leaves no result
+file (a stale one is removed): judge it with the Python gate.
 
 - Build on the RE farm with the pinned LLVM 19 and sysroot: `buck2 build //src:rigor` (`--target-platforms
   toolchains//:linux_san` for ASan/UBSan). Without the farm: `buck2 build --config-file .buckconfig.local-exec ...`,
@@ -15,25 +13,45 @@ result file (a stale one is removed): judge it with the Python gate.
   Python gate's `jsonio` and `tomllib` (`tests/json_vectors.py`, `tests/toml_vectors.py`), error messages included. The
   small regular-expression engine (`src/regex.c`: the subset of Python's `re` the judges' patterns use, no third-party
   library) is checked against Python's `re` on generated inputs (`tests/regex_vectors.py`); it refuses to compile
-  anything outside that subset (`^`, `\A`, `\Z`, `\b`, a repeated `$`, a repeated group, class escapes, flags, ...).
+  anything outside that subset (`\A`, `\Z`, a repeated assertion, a repeated capturing group, lookarounds other than a
+  one-character `(?<!...)`, flags, ...).
+- The parser of BUCK files (`src/pytoken*.c`, `src/pyparse*.c`) is checked against CPython 3.12's `ast.parse`
+  (`tests/pyparse_vectors.py`), the Unicode tables against `unicodedata` and `str` (`tests/unicode_vectors.py`).
 - Edge cases: `tests/differential.py` records malformed manifests, refused roles and outputs, odd statuses, contracts
   and git facts, malformed facts, policies and third-party lists (`tests/differential_facts.py`), test results, id
-  lists, resolved approvals and sanitizer plans (`tests/differential_tests.py`), mode plans, facts and calls
-  directories (`tests/differential_modes.py`), structure facts, profiles and the applicability table
-  (`tests/differential_applicability.py`, `tests/differential_structure_data.py`), every rule of `structure`, its plans,
-  policies and the lexed headers of header-only modules (`tests/differential_structure.py`), perf records, plans,
-  policies and bundles (`tests/differential_perf.py`), the layouts, scopes, witness bundles and results of `witness-tests`
+  lists, resolved approvals and sanitizer plans (`tests/differential_tests.py`), mode plans, facts and calls directories
+  (`tests/differential_modes.py`), structure facts, profiles and the applicability table
+  (`tests/differential_applicability.py`, `tests/differential_structure_data.py`), BUCK files, product views and layouts
+  (`tests/differential_buckfiles.py`), every rule of `structure`, its plans, policies and the lexed headers of
+  header-only modules (`tests/differential_structure.py`), perf records, plans, policies and bundles
+  (`tests/differential_perf.py`), the layouts, scopes, witness bundles and results of `witness-tests`
   (`tests/differential_witness.py`), the plans, policies, applicability tables, results directories, crash frames and
   regressions of `fuzz` (`tests/differential_fuzz.py`), the layouts, build plans, reports, verdicts, perf evidence,
-  approvals and reused head results of `mutants` and `mutants-witness` (`tests/differential_mutants.py`), the plans, policies,
-  specs, salts, stats, seed hashes and soaks of `sim` (`tests/differential_sim.py`), and internal errors
-  from the Python gate (`tests/cases/`), and replays them against rigor-c: exit code, stdout, the internal-error line
-  and the result file must match (`buck2 build //tests:differential`).
+  approvals and reused head results of `mutants` and `mutants-witness` (`tests/differential_mutants.py`), the plans,
+  policies, specs, salts, stats, seed hashes and soaks of `sim` (`tests/differential_sim.py`), and internal errors from
+  the Python gate (`tests/cases/`), and replays them against rigor-c: exit code, stdout, the internal-error line and the
+  result file must match (`buck2 build //tests:differential`).
+- Generators and mutation tools (`generate/`, `mutate/`): programs that the gate's Buck2 rules run as build actions, each
+  with the arguments, output bytes, exit code and messages of its Python original. `bin2c`, `enum2c`, `sim_merge` and `po2c` are done.
+  `tests/tool_cases/` holds cases recorded from the Python programs: every call the gate's own unit tests make
+  (`tests/tool_harvest.py`) and the odd command lines and inputs of `tests/tool_written.py`. `tests/tool_cases.py`
+  records and replays them (`buck2 build //tests:sim_merge_cases`, and so on), `tests/tool_fuzz.py` compares the two
+  programs on random inputs.
 - Style: `python3 -I tools/style_check.py` (no comments, no macros, functions of at most 20 lines, ...).
 - Oracle: `oracle/judges` are the golden judge cases of c-rigor-gate at `oracle/GATE_COMMIT` (refresh with
   `oracle/refresh.sh GATE_CHECKOUT [COMMIT]`). `python3 -I oracle/run.py --rigor BIN --report FILE` (or `buck2 build
   //oracle:report`) runs every case: implemented gates must match byte for byte and by exit code, the rest must
   refuse, and every gate listed in `oracle/IMPLEMENTED` must be judged. The report lists implemented and pending gates.
+- Known divergences of the generators and mutation tools:
+  - `--help` prints the usage lines only. The usage is the one of an 80-column terminal, whatever `COLUMNS` says.
+  - After an uncaught Python exception, stderr is the last line of the traceback, without the stack.
+  - `sim_merge`: a `NaN` among `screens` comes last, and a `TypeError` about `screens` of mixed types names the types in the
+    order of their first use. Python sorts a set there, whose order differs from run to run.
+  - `sim_merge`: 64 or more failures whose `index` is a `NaN` or of mixed types may be ordered, or refused, by other
+    comparisons than those of Python's merges.
+  - A JSON syntax error within a few brackets of the nesting limit (9,997 levels) is reported as the `JSONDecodeError`, where
+    Python runs out of frames while raising it and reports `RecursionError`.
+  - `po2c`: `--cscan` is accepted and not read: the path helper it names is in C (`scan/product_root.c`).
 - Known divergences from the Python gate (3.12.14):
   - TOML dates and times, and hex, octal or binary integers beyond 64 bits, are refused with `NotImplementedError`.
   - TOML nesting: the reader counts tomllib's Python frames from the depth each file is parsed at (`TASK.toml` and the
@@ -48,13 +66,21 @@ result file (a stale one is removed): judge it with the Python gate.
   - A `tests-msan`/`tests-tsan` plan whose `attributes` is a list of 64 or more non-strings: rigor-c follows CPython's
     `list.sort` comparisons (one run, then binary insertion) exactly below 64 items; above, a `TypeError` may name a
     different pair of types than Python's merges would.
-  - An integer beyond 64 bits against a float (a stem, a label in a plan list) is compared in `long double`; Python
-    compares the two exactly, so values within that precision of each other may compare differently.
+  - BUCK files: whether Python knows a `\N{...}` name outside Latin-1, Hangul syllables and CJK ideographs is not decided
+    (there is no full name table): the judge stops with an internal error.
+  - BUCK files: CPython's parser gives up at 6000 nested rule frames. rigor-c counts the frames of each construct, within
+    a dozen for a chain of one operator, but up to 5 frames per level differently for some brackets and clauses (a keyword
+    argument, a comprehension's condition, a nested format specification), so a file with thousands of nested operators
+    inside them may be a `parse-error` on one side only. Nothing such a file holds is allowed: it fails either way.
+  - `buckfiles`: a TOML date as the product name is refused; a read error in the middle of a directory is not emulated.
+  - `suppressions`: an added line whose number is a float, a boolean or an integer beyond 64 bits stops the judge with an
+    internal error; Python judges it. The gate's own git facts hold only small integers.
   - `structure`: whether a call through a value may reach an address-taken function is decided over a Python set of
-    types, in hash order, stopping at the first compatible one; when that set also holds a malformed type (no `(`
-    token), Python raises its `ValueError` or not depending on the hash seed. rigor-c always raises it. A header path
-    behind a chain of symbolic links deeper than Python's recursion limit resolves in rigor-c, where `os.path.realpath`
-    raises `RecursionError`.
+    types, in hash order, stopping at the first compatible one. When that set also holds a malformed type (no `(` token)
+    and no unknown type, Python raises its `ValueError` or not depending on the hash seed; rigor-c always raises it. With
+    an unknown type, which Python nearly always meets first, the function is reachable on both sides.
+  - `structure`: a header path behind a chain of symbolic links deeper than Python's recursion limit resolves in rigor-c,
+    where `os.path.realpath` raises `RecursionError`.
   - `perf`: counts and sizes are Python integers of any size. rigor-c compares and adds them exactly, but divides two
     integers beyond 2^53 (a size ratio, a count ratio) and takes `log2` of a size beyond the float range in `long
     double`; Python rounds both exactly once, so the last bit of the float (and, rarely, a limit or a printed ratio)

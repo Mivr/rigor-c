@@ -22,12 +22,6 @@ struct chooser {
     struct link_graph graph;
 };
 
-static bool starts_with(struct text value, const char *prefix)
-{
-    size_t length = strlen(prefix);
-    return value.length >= length && memcmp(value.bytes, prefix, length) == 0;
-}
-
 static bool is_word(unsigned long code_point)
 {
     return (code_point >= '0' && code_point <= '9') || (code_point >= 'A' && code_point <= 'Z') ||
@@ -98,7 +92,7 @@ static bool unlisted_modules(struct judge_context *context, const struct plan_in
     }
     struct text_set labels = text_set_join(context->arena, &layout->libs.strings, &layout->binaries.strings);
     for (size_t i = 0; i < labels.count; i++) {
-        if (!text_set_has(inputs->listed, labels.items[i]) && !starts_with(labels.items[i], perf_package)) {
+        if (!text_set_has(inputs->listed, labels.items[i]) && !text_starts_with(labels.items[i], text_of(perf_package))) {
             label_finding(context, "module-not-in-policy", labels.items[i]);
         }
     }

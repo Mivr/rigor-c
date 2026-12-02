@@ -27,18 +27,6 @@ static const char *const forbidden_names[] = {"TARGETS", "PACKAGE", ".buckconfig
 static const char *const forbidden_prefixes[] = {"BUCK.", "TARGETS.", "PACKAGE.", ".buckconfig"};
 static const char *const forbidden_suffixes[] = {".bzl", ".bxl"};
 
-static bool starts_with(struct text value, const char *prefix)
-{
-    size_t length = strlen(prefix);
-    return value.length >= length && memcmp(value.bytes, prefix, length) == 0;
-}
-
-static bool ends_with(struct text value, const char *suffix)
-{
-    size_t length = strlen(suffix);
-    return value.length >= length && memcmp(value.bytes + value.length - length, suffix, length) == 0;
-}
-
 static bool lowers_to(unsigned long code_point, char letter)
 {
     bool upper = code_point == (unsigned long)(letter - 'a' + 'A');
@@ -66,10 +54,10 @@ static bool forbidden_name(struct text name)
         found = found || text_is(name, forbidden_names[i]);
     }
     for (size_t i = 0; i < sizeof forbidden_prefixes / sizeof forbidden_prefixes[0]; i++) {
-        found = found || starts_with(name, forbidden_prefixes[i]);
+        found = found || text_starts_with(name, text_of(forbidden_prefixes[i]));
     }
     for (size_t i = 0; i < sizeof forbidden_suffixes / sizeof forbidden_suffixes[0]; i++) {
-        found = found || ends_with(name, forbidden_suffixes[i]);
+        found = found || text_ends_with(name, text_of(forbidden_suffixes[i]));
     }
     return found;
 }
@@ -81,7 +69,7 @@ static bool forbidden_path(struct text shown)
         if (shown.bytes[i] != '/') {
             continue;
         }
-        if (starts_with((struct text){shown.bytes + start, i - start}, ".buckconfig")) {
+        if (text_starts_with((struct text){shown.bytes + start, i - start}, text_of(".buckconfig"))) {
             return true;
         }
         start = i + 1;

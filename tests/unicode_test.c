@@ -3,9 +3,9 @@
 
 #include <string.h>
 
-enum unicode_mode { MODE_NFC, MODE_NFKC, MODE_CASEFOLD, MODE_LOWER, MODE_XID_START, MODE_XID_CONTINUE, MODE_UPPER, MODE_DIGIT, MODE_UNKNOWN };
+enum unicode_mode { MODE_NFC, MODE_NFKC, MODE_CASEFOLD, MODE_LOWER, MODE_DECIMAL, MODE_XID_START, MODE_XID_CONTINUE, MODE_UPPER, MODE_DIGIT, MODE_UNKNOWN };
 
-static const char *const mode_names[] = {"nfc", "nfkc", "casefold", "lower", "xid_start", "xid_continue", "upper", "digit"};
+static const char *const mode_names[] = {"nfc", "nfkc", "casefold", "lower", "decimal", "xid_start", "xid_continue", "upper", "digit"};
 
 static struct text split_at(struct text *rest, char separator)
 {
@@ -53,21 +53,28 @@ static struct json_value *integers(struct arena *arena, struct code_points value
     return array;
 }
 
+static struct code_points decimal_digits(struct arena *arena, struct code_points input)
+{
+    struct code_points digits = {arena_allocate(arena, (input.count + 1) * sizeof *digits.items), input.count};
+    for (size_t i = 0; i < input.count; i++) {
+        int digit = unicode_decimal_digit(input.items[i]);
+        digits.items[i] = digit < 0 ? input.items[i] : (unsigned long)digit;
+    }
+    return digits;
+}
+
 static struct code_points transform(struct arena *arena, enum unicode_mode mode, struct code_points input)
 {
     if (mode == MODE_CASEFOLD || mode == MODE_LOWER) {
         return mode == MODE_CASEFOLD ? unicode_casefold(arena, input) : unicode_lower(arena, input);
     }
-    return unicode_normalize(arena, input, mode == MODE_NFKC);
+    return mode == MODE_DECIMAL ? decimal_digits(arena, input) : unicode_normalize(arena, input, mode == MODE_NFKC);
 }
 
 static bool answer(enum unicode_mode mode, unsigned long code_point)
 {
-    if (mode == MODE_UPPER) {
-        return unicode_is_upper(code_point);
-    }
-    if (mode == MODE_DIGIT) {
-        return unicode_is_digit(code_point);
+    if (mode == MODE_UPPER || mode == MODE_DIGIT) {
+        return mode == MODE_UPPER ? unicode_is_upper(code_point) : unicode_is_digit(code_point);
     }
     return mode == MODE_XID_START ? unicode_is_xid_start(code_point) : unicode_is_xid_continue(code_point);
 }

@@ -11,7 +11,7 @@ static bool check_records(const struct report_reader *reader, const struct json_
     for (size_t i = 0; valid && i < value->count; i++) {
         valid = value->items[i]->kind == JSON_OBJECT;
     }
-    return valid || report_fail(reader, report_part_of(what), " must be a list of objects");
+    return valid || mutants_report_fail(reader, mutants_report_part_of(what), " must be a list of objects");
 }
 
 static bool check_target(const struct report_reader *reader, const struct json_member *target)
@@ -19,7 +19,7 @@ static bool check_target(const struct report_reader *reader, const struct json_m
     struct name_list keys = {target_keys, sizeof target_keys / sizeof target_keys[0]};
     const struct json_value *mutants = json_get_literal(target->value, "mutants");
     if (!regex_fullmatch(&reader->patterns->label, target->key) || !pycheck_exact_keys(target->value, keys) || mutants->kind != JSON_OBJECT) {
-        return report_refuse_value(reader, "bad target ", json_string(reader->context->arena, target->key));
+        return mutants_report_refuse_value(reader, "bad target ", json_string(reader->context->arena, target->key));
     }
     if (!check_records(reader, json_get_literal(target->value, "baseline"), "baseline")) {
         return false;
@@ -37,12 +37,12 @@ static bool check_evidence(const struct report_reader *reader, const struct json
     struct name_list keys = {evidence_keys, sizeof evidence_keys / sizeof evidence_keys[0]};
     const struct json_value *schema = json_get_literal(document, "schema");
     if (!pycheck_exact_keys(document, keys) || schema->kind != JSON_INTEGER || !json_number_equals(schema, 1)) {
-        return report_refuse(reader, "not a perf evidence file (schema 1)");
+        return mutants_report_refuse(reader, "not a perf evidence file (schema 1)");
     }
     const struct json_value *label = json_get_literal(document, "label");
     const struct json_value *targets = json_get_literal(document, "targets");
     if (label->kind != JSON_STRING || !regex_fullmatch(&reader->patterns->label, label->string) || targets->kind != JSON_OBJECT) {
-        return report_refuse(reader, "bad label or targets");
+        return mutants_report_refuse(reader, "bad label or targets");
     }
     for (size_t i = 0; i < targets->count; i++) {
         if (!check_target(reader, &targets->members[i])) {
@@ -55,7 +55,7 @@ static bool check_evidence(const struct report_reader *reader, const struct json
 static bool load_file(struct report_reader *reader, const struct report_place *place, struct text name, struct json_value *evidence)
 {
     struct report_file file;
-    if (!report_open(reader->context, place, name, &file)) {
+    if (!mutants_report_open(reader->context, place, name, &file)) {
         return false;
     }
     reader->path = file.path;
@@ -65,7 +65,7 @@ static bool load_file(struct report_reader *reader, const struct report_place *p
     struct text label = json_get_literal(file.document, "label")->string;
     if (json_get(evidence, label) != NULL) {
         struct report_part part = {"second perf evidence for ", label, ""};
-        return report_fail(reader, part, "");
+        return mutants_report_fail(reader, part, "");
     }
     json_put(reader->context->arena, evidence, label, json_get_literal(file.document, "targets"));
     return true;
@@ -81,7 +81,7 @@ bool mutants_load_evidence(struct judge_context *context, const char *directory,
     if (directory == NULL || !directory_exists(directory)) {
         return true;
     }
-    if (!report_compile(context->arena, &patterns) || !directory_list(context->arena, directory, &listing, context->failure)) {
+    if (!mutants_report_compile(context->arena, &patterns) || !directory_list(context->arena, directory, &listing, context->failure)) {
         return false;
     }
     for (size_t i = 0; i < listing.count; i++) {

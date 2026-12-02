@@ -24,18 +24,9 @@ static void add_target(struct target_list *list, struct text name, struct text m
     buffer_add(&list->items, (const char *)&target, sizeof target);
 }
 
-static int compare_members(const void *left, const void *right)
-{
-    return text_compare(((const struct json_member *)left)->key, ((const struct json_member *)right)->key);
-}
-
 static void module_targets(struct target_list *list, struct text label, const struct json_value *perf)
 {
-    struct json_member *sorted = arena_allocate(list->arena, (perf->count + 1) * sizeof *sorted);
-    if (perf->count > 0) {
-        memcpy(sorted, perf->members, perf->count * sizeof *sorted);
-        qsort(sorted, perf->count, sizeof *sorted, compare_members);
-    }
+    const struct json_member *sorted = json_sorted_members(list->arena, perf);
     for (size_t i = 0; i < perf->count; i++) {
         add_target(list, sorted[i].key, label, json_get_literal(sorted[i].value, "class")->string);
     }

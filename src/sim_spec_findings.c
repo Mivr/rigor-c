@@ -81,14 +81,14 @@ static void invariant_findings(struct sim_run *run, const struct sim_result *res
     const struct json_value *table = json_get_literal(result->stats, "invariants");
     struct json_value *checked = count_at(arena, table, name, "checked");
     struct json_value *violated = count_at(arena, table, name, "violated");
-    if (text_set_has(&run->spec.lists[SIM_INVARIANTS], name) && sim_below(checked, run->spec.min_checked)) {
-        struct json_value *finding = sim_finding(run, "sim-vacuous", result->label);
-        json_put_literal(arena, finding, "invariant", json_string(arena, name));
+    if (text_set_has(&run->spec.lists[SIM_INVARIANTS], name) && json_natural_below(checked, run->spec.min_checked)) {
+        struct json_value *finding = judge_target_finding(run->context, "sim-vacuous", result->label);
+        json_put_text(arena, finding, "invariant", name);
         json_put_literal(arena, finding, "count", checked);
     }
-    if (!sim_below(violated, 1) && !text_set_has(seen, name)) {
-        struct json_value *finding = sim_finding(run, "sim-invariant-violated", result->label);
-        json_put_literal(arena, finding, "invariant", json_string(arena, name));
+    if (!json_natural_below(violated, 1) && !text_set_has(seen, name)) {
+        struct json_value *finding = judge_target_finding(run->context, "sim-invariant-violated", result->label);
+        json_put_text(arena, finding, "invariant", name);
         json_put_literal(arena, finding, "count", violated);
     }
 }
@@ -124,9 +124,9 @@ static bool check_faults(struct sim_run *run, const struct sim_result *result)
         }
         struct json_value *fired = count_at(arena, table, name, "fired");
         struct json_value *observed = count_at(arena, table, name, "observed");
-        if (sim_below(fired, run->spec.min_fired) || sim_below(observed, 1)) {
-            struct json_value *finding = sim_finding(run, "fault-not-observed", result->label);
-            json_put_literal(arena, finding, "fault", json_string(arena, name));
+        if (json_natural_below(fired, run->spec.min_fired) || json_natural_below(observed, 1)) {
+            struct json_value *finding = judge_target_finding(run->context, "fault-not-observed", result->label);
+            json_put_text(arena, finding, "fault", name);
             json_put_literal(arena, finding, "fired", fired);
             json_put_literal(arena, finding, "observed", observed);
         }
@@ -164,8 +164,8 @@ static bool check_screens(struct sim_run *run, const struct sim_result *result)
     }
     for (size_t i = 0; i < screens->count; i++) {
         if (!text_set_has(&reached, screens->items[i])) {
-            struct json_value *finding = sim_finding(run, "sim-vacuous", result->label);
-            json_put_literal(arena, finding, "screen", json_string(arena, screens->items[i]));
+            struct json_value *finding = judge_target_finding(run->context, "sim-vacuous", result->label);
+            json_put_text(arena, finding, "screen", screens->items[i]);
             json_put_literal(arena, finding, "count", json_integer(arena, 0));
         }
     }
@@ -192,8 +192,8 @@ static bool check_counters(struct sim_run *run, const struct sim_result *result)
     for (size_t i = 0; i < zero->count; i++) {
         struct json_value *value = json_get(counters, zero->items[i]);
         if (value == NULL || !json_number_equals(value, 0)) {
-            struct json_value *finding = sim_finding(run, "sim-stats-counter", result->label);
-            json_put_literal(arena, finding, "counter", json_string(arena, zero->items[i]));
+            struct json_value *finding = judge_target_finding(run->context, "sim-stats-counter", result->label);
+            json_put_text(arena, finding, "counter", zero->items[i]);
             json_put_literal(arena, finding, "value", value != NULL ? value : json_integer(arena, -1));
         }
     }

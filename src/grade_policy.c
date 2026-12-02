@@ -5,16 +5,6 @@
 
 #include <string.h>
 
-static bool problem(struct judge_context *context, const char *first, const char *second, struct text third)
-{
-    struct buffer message;
-    buffer_start(&message, context->arena);
-    buffer_add_string(&message, first);
-    buffer_add_string(&message, second);
-    buffer_add_text(&message, third);
-    return judge_internal_error(context, buffer_text(&message));
-}
-
 static bool caught(const struct toml_wrap *wrap, const struct failure *inner)
 {
     if (!wrap->decode_errors_only) {
@@ -34,7 +24,7 @@ bool grade_policy_toml(struct judge_context *context, const struct toml_wrap *wr
     if (!caught(wrap, &inner)) {
         return failure_raise(context->failure, inner.kind, inner.message);
     }
-    return problem(context, wrap->name, wrap->what, inner.message);
+    return judge_error_joined(context, wrap->name, wrap->what, inner.message);
 }
 
 bool grade_policy_load(struct judge_context *context, struct grade_policy_source source, struct json_value **document)
@@ -42,7 +32,7 @@ bool grade_policy_load(struct judge_context *context, struct grade_policy_source
     struct toml_input input = {{"", 0}, source.extra_frames};
     struct toml_wrap wrap = {source.path, " is not valid TOML: ", false};
     if (!file_is_regular(source.path)) {
-        return problem(context, "missing ", source.path, text_of(""));
+        return judge_error_joined(context, "missing ", source.path, text_of(""));
     }
     return file_read(context->arena, source.path, &input.bytes, context->failure) &&
            grade_policy_toml(context, &wrap, input, document);

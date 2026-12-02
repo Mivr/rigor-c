@@ -2,6 +2,7 @@
 
 #include "buffer.h"
 
+#include <stdint.h>
 #include <string.h>
 
 enum { SURROGATE_LEAD = 0xED, SURROGATE_SECOND = 0xA0, SURROGATE_LENGTH = 3 };
@@ -70,15 +71,29 @@ static size_t check_sequence(struct text input, size_t offset, struct utf8_probl
     return needed;
 }
 
+static size_t skip_ascii(struct text input, size_t offset)
+{
+    static const uint64_t high_bits = 0x8080808080808080u;
+    uint64_t word = 0;
+    while (input.length - offset >= sizeof word) {
+        memcpy(&word, input.bytes + offset, sizeof word);
+        if ((word & high_bits) != 0) {
+            break;
+        }
+        offset += sizeof word;
+    }
+    return offset;
+}
+
 bool utf8_find_problem(struct text input, struct utf8_problem *problem)
 {
-    size_t offset = 0;
+    size_t offset = skip_ascii(input, 0);
     while (offset < input.length) {
         size_t length = check_sequence(input, offset, problem);
         if (length == 0) {
             return true;
         }
-        offset += length;
+        offset = length > 1 ? offset + length : skip_ascii(input, offset + length);
     }
     return false;
 }

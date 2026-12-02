@@ -122,7 +122,7 @@ static bool assertion_findings(struct sim_run *run, const struct sim_result *res
             json_get_literal(item, "assertion")->kind != JSON_STRING) {
             return sim_fail(run->context, sim_word("stats"), sim_word("a soak failure is {assertion, day}"));
         }
-        struct json_value *finding = sim_finding(run, "soak-assertion", result->label);
+        struct json_value *finding = judge_target_finding(run->context, "soak-assertion", result->label);
         json_put_literal(run->context->arena, finding, "assertion", json_get_literal(item, "assertion"));
         json_put_literal(run->context->arena, finding, "day", json_get_literal(item, "day"));
     }
@@ -137,8 +137,8 @@ static void vacuous_checks(struct sim_run *run, const struct sim_result *result)
         bool capacity = run->policy.has_capacity && text_is(name, "I12");
         bool required = capacity || text_set_has(&run->spec.lists[SIM_INVARIANTS], name);
         if (required && json_number_equals(json_get(checked, name), 0)) {
-            struct json_value *finding = sim_finding(run, "sim-vacuous", result->label);
-            json_put_literal(run->context->arena, finding, "soak", json_string(run->context->arena, name));
+            struct json_value *finding = judge_target_finding(run->context, "sim-vacuous", result->label);
+            json_put_text(run->context->arena, finding, "soak", name);
             json_put_literal(run->context->arena, finding, "count", json_integer(run->context->arena, 0));
         }
     }
@@ -162,8 +162,8 @@ bool sim_soak_findings(struct sim_run *run, const struct sim_result *result)
         return false;
     }
     struct json_value *days = soak == NULL ? json_integer(arena, 0) : json_get_literal(soak, "days");
-    if (sim_below(days, need)) {
-        struct json_value *finding = sim_finding(run, "soak-too-short", result->label);
+    if (json_natural_below(days, need)) {
+        struct json_value *finding = judge_target_finding(run->context, "soak-too-short", result->label);
         json_put_literal(arena, finding, "required_days", json_integer(arena, need));
         json_put_literal(arena, finding, "days", days);
     }

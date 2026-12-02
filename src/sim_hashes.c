@@ -1,8 +1,8 @@
 #include "sim.h"
 
 #include "buffer.h"
-#include "pydigits.h"
-#include "pylines.h"
+#include "pynumeral.h"
+#include "pysplit.h"
 #include "pyrepr.h"
 #include "results_dir.h"
 
@@ -45,10 +45,10 @@ static bool bad_line(struct judge_context *context, const char *path, struct tex
 static bool read_line(struct judge_context *context, const char *path, struct text line, struct sim_row *row)
 {
     struct text parts[HASH_PARTS];
-    if (!split_parts(line, parts) || !pydigits_are(parts[0])) {
+    if (!split_parts(line, parts) || !pynumeral_is_digits(parts[0])) {
         return bad_line(context, path, line);
     }
-    if (!pydigits_integer(judge_access(context), parts[0], &row->index)) {
+    if (!pynumeral_integer(judge_access(context), parts[0], &row->index)) {
         return false;
     }
     for (size_t i = 1; i < HASH_PARTS; i++) {
@@ -80,7 +80,7 @@ static bool read_lines(struct judge_context *context, const char *path, struct t
     bool valid = true;
     failure_clear(&later);
     inner.failure = &later;
-    while (valid && pylines_next(&text, &line)) {
+    while (valid && pysplit_next_line(&text, &line)) {
         struct sim_row row;
         valid = read_line(&inner, path, line, &row);
         if (valid) {

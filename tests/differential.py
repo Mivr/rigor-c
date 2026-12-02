@@ -248,13 +248,51 @@ def manifest_bytes(case):
     return json.dumps({"gate": case["gate"], "inputs": case["inputs"], "schema": 1}, sort_keys=True).encode()
 
 
+def refused_by_buck2(name):
+    """Buck2 lists no directory that holds a name that is not UTF-8, and a build file in one makes it a package of ours."""
+    return any("\udc80" <= letter <= "\udcff" for letter in name) or os.path.basename(name) in ("TARGETS", "TARGETS.v2")
+
+
+def raw_files(case):
+    """The files this repository cannot hold (`refused_by_buck2`), as {hex of the name: hex of the bytes}: case.json
+    carries them and `observe` makes them for the run."""
+    return {os.fsencode(name).hex(): data.hex() for name, data in case["files"].items() if refused_by_buck2(name)}
+
+
+def raw_paths(directory, spec):
+    return [(os.path.join(os.fsencode(directory), bytes.fromhex(name)), bytes.fromhex(data))
+            for name, data in (spec.get("raw_files") or {}).items()]
+
+
+def raw_links(case):
+    """The links Buck2 cannot take as part of a source directory: one that leads back to itself (it overflows its stack)
+    and one to nowhere (file not found). case.json carries them too."""
+    links = case.get("links", {})
+    made = set(case["files"]) | set(links) | set(case.get("dirs", []))
+
+    def leads_nowhere(name):
+        seen = set()
+        while name in links and name not in seen:
+            seen.add(name)
+            name = os.path.normpath(os.path.join(os.path.dirname(name), links[name]))
+        held = name == "." or name.startswith(("/", "..")) or any(path == name or path.startswith(name + "/") for path in made)
+        return name in seen or not held
+    return {name: target for name, target in links.items() if leads_nowhere(name)}
+
+
 def write_case(directory, case):
     for name in case.get("dirs", []):
         os.makedirs(os.path.join(directory, name), exist_ok=True)
+    looping = raw_links(case)
     for name, target in case.get("links", {}).items():
+        if name in looping:
+            continue
         os.makedirs(os.path.dirname(os.path.join(directory, name)), exist_ok=True)
         os.symlink(target, os.path.join(directory, name))
+    raw = raw_files(case)
     for name, data in case["files"].items():
+        if os.fsencode(name).hex() in raw:
+            continue
         path = os.path.join(directory, name)
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "wb") as handle:
@@ -263,7 +301,8 @@ def write_case(directory, case):
         handle.write(manifest_bytes(case))
     with open(os.path.join(directory, "case.json"), "w", encoding="utf-8") as handle:
         spec = {key: case.get(key) for key in ("gate", "inputs_path", "out", "extra")} | {"root": case.get("root", "@CASE@")}
-        json.dump(spec | ({"dirs": case["dirs"]} if case.get("dirs") else {}), handle, sort_keys=True)
+        made = {"dirs": case.get("dirs"), "raw_files": raw, "raw_links": looping}
+        json.dump(spec | {key: value for key, value in made.items() if value}, handle, sort_keys=True)
 
 
 def command(directory, work):
@@ -271,6 +310,13 @@ def command(directory, work):
         spec = json.load(handle)
     for name in spec.get("dirs", []):
         os.makedirs(os.path.join(directory, name), exist_ok=True)
+    for path, data in raw_paths(directory, spec):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "wb") as handle:
+            handle.write(data)
+    for name, target in spec.get("raw_links", {}).items():
+        os.makedirs(os.path.dirname(os.path.join(directory, name)), exist_ok=True)
+        os.symlink(target, os.path.join(directory, name))
     inputs = os.path.join(directory, spec.get("inputs_path") or "manifest.json")
     if os.path.exists(inputs) and b"@CASE@" in open(inputs, "rb").read():
         rendered = os.path.join(work, "manifest.json")
@@ -285,9 +331,14 @@ def command(directory, work):
 
 
 def observe(rigor, directory):
-    """What one run did, with the case and scratch directories replaced by @CASE@ and @WORK@."""
+    """What one run did, with the case and scratch directories replaced by @CASE@ and @WORK@. A case with files this
+    repository cannot hold runs in a copy: a build of the same checkout must never meet them."""
     work = tempfile.mkdtemp(prefix="differential-")
     try:
+        with open(os.path.join(directory, "case.json"), encoding="utf-8") as handle:
+            spec = json.load(handle)
+        if spec.get("raw_files") or spec.get("raw_links"):
+            directory = shutil.copytree(directory, os.path.join(work, "case"), symlinks=True)
         out = os.path.join(work, "out.json")
         with open(out, "w", encoding="utf-8") as handle:
             handle.write("stale")

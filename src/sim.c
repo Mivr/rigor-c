@@ -69,15 +69,3 @@ bool sim_is_hex(const struct json_value *value, size_t length)
 {
     return value->kind == JSON_STRING && sim_hex_digits(value->string, length);
 }
-
-bool sim_below(const struct json_value *natural, long long limit)
-{
-    return natural->digits.length == 0 && natural->integer < limit;
-}
-
-struct json_value *sim_finding(struct sim_run *run, const char *rule, struct text target)
-{
-    struct json_value *finding = judge_finding(run->context, rule, SEVERITY_ERROR);
-    json_put_literal(run->context->arena, finding, "target", json_string(run->context->arena, target));
-    return finding;
-}

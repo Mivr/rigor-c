@@ -13,21 +13,6 @@ static const char *const tier_names[] = {"merge", "nightly"};
 static const char *const sim_keys[] = {"required", "target", "profiles", "seeds", "soak_days"};
 static const char *const row_keys[] = {"event", "bound", "rate_per_day"};
 
-static int compare_members(const void *left, const void *right)
-{
-    return text_compare(((const struct json_member *)left)->key, ((const struct json_member *)right)->key);
-}
-
-static const struct json_member *sorted_members(struct arena *arena, const struct json_value *object)
-{
-    struct json_member *members = arena_allocate(arena, (object->count + 1) * sizeof *members);
-    for (size_t i = 0; i < object->count; i++) {
-        members[i] = object->members[i];
-    }
-    qsort(members, object->count, sizeof *members, compare_members);
-    return members;
-}
-
 static bool row_shape(struct sim_run *run, const struct json_member *row)
 {
     struct name_list keys = {row_keys, sizeof row_keys / sizeof row_keys[0]};
@@ -77,7 +62,7 @@ static bool load_capacity(struct sim_run *run)
     if (rows != NULL && rows->kind != JSON_OBJECT) {
         return sim_fail(run->context, sim_word("[soak.capacity]"), sim_word("must be a table of tables"));
     }
-    const struct json_member *members = rows == NULL ? NULL : sorted_members(run->context->arena, rows);
+    const struct json_member *members = rows == NULL ? NULL : json_sorted_members(run->context->arena, rows);
     for (size_t i = 0; members != NULL && i < rows->count; i++) {
         if (!capacity_row(run, &members[i])) {
             return false;
@@ -192,7 +177,7 @@ static bool declared_modules(struct sim_run *run, struct text_set *declared)
     if (!grade_policy_module_tables(run->context, run->document, &tables)) {
         return false;
     }
-    const struct json_member *modules = sorted_members(run->context->arena, tables);
+    const struct json_member *modules = json_sorted_members(run->context->arena, tables);
     declared->items = arena_allocate(run->context->arena, (tables->count + 1) * sizeof *declared->items);
     declared->count = 0;
     for (size_t i = 0; i < tables->count; i++) {

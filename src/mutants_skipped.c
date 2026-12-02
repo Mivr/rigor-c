@@ -13,12 +13,6 @@ struct output_path {
     struct text tail;
 };
 
-static bool starts_with(struct text value, const char *prefix)
-{
-    size_t length = strlen(prefix);
-    return value.length >= length && memcmp(value.bytes, prefix, length) == 0;
-}
-
 static struct text after(struct text value, size_t offset)
 {
     struct text rest = {value.bytes + offset, value.length - offset};
@@ -30,7 +24,7 @@ static struct output_path output_path_of(struct arena *arena, struct text file)
     static const char root[] = "buck-out/v2/gen/";
     struct output_path path = {false, {"", 0}, {"", 0}};
     struct text normal = layout_normpath(arena, file);
-    if (!starts_with(normal, root) && !starts_with(normal, "buck-out/v2/art/")) {
+    if (!text_starts_with(normal, text_of(root)) && !text_starts_with(normal, text_of("buck-out/v2/art/"))) {
         return path;
     }
     struct text rest = after(normal, sizeof root - 1);
@@ -46,13 +40,13 @@ static struct output_path output_path_of(struct arena *arena, struct text file)
 static bool in_package(struct text path)
 {
     size_t length = sizeof package_dir - 1;
-    return starts_with(path, package_dir) && (path.length == length || path.bytes[length] == '/');
+    return text_starts_with(path, text_of(package_dir)) && (path.length == length || path.bytes[length] == '/');
 }
 
 static bool next_reading(struct text *rest, struct text *reading)
 {
     while (rest->length > 0) {
-        bool found = starts_with(*rest, header_dir);
+        bool found = text_starts_with(*rest, text_of(header_dir));
         const char *slash = memchr(rest->bytes, '/', rest->length);
         *rest = slash != NULL ? after(*rest, (size_t)(slash - rest->bytes) + 1) : after(*rest, rest->length);
         if (found) {
@@ -84,8 +78,8 @@ static struct header_readings readings_of(const struct output_path *path)
 
 static bool outside_product(struct text file, const struct output_path *path, const struct json_value *product_cell)
 {
-    if (starts_with(file, "/")) {
-        return starts_with(file, "/usr/");
+    if (text_starts_with(file, text_of("/"))) {
+        return text_starts_with(file, text_of("/usr/"));
     }
     if (!path->inside) {
         return false;

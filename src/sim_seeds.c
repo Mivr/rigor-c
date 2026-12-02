@@ -115,8 +115,8 @@ static void count_findings(struct sim_run *run, const struct sim_result *result)
     struct json_value *count = json_get_literal(result->stats, "count");
     struct json_value *seeds_run = json_get_literal(result->stats, "seeds_run");
     long long required = run->policy.seeds[run->tier];
-    if (sim_below(count, required) || json_integer_compare(count, seeds_run) != 0) {
-        struct json_value *finding = sim_finding(run, "sim-seeds-short", result->label);
+    if (json_natural_below(count, required) || json_integer_compare(count, seeds_run) != 0) {
+        struct json_value *finding = judge_target_finding(run->context, "sim-seeds-short", result->label);
         json_put_literal(arena, finding, "required", json_integer(arena, required));
         json_put_literal(arena, finding, "count", count);
         json_put_literal(arena, finding, "seeds_run", seeds_run);
@@ -143,7 +143,7 @@ bool sim_seed_findings(struct sim_run *run, const struct sim_result *result)
         return wrong_distinct(run, result, distinct);
     }
     if (result->rows.count >= 2 && distinct < result->rows.count) {
-        struct json_value *finding = sim_finding(run, "sim-vacuous", result->label);
+        struct json_value *finding = judge_target_finding(run->context, "sim-vacuous", result->label);
         json_put_literal(arena, finding, "what", json_literal(arena, "seeds"));
         json_put_literal(arena, finding, "seeds", json_integer(arena, (long long)result->rows.count));
         json_put_literal(arena, finding, "distinct", json_integer(arena, (long long)distinct));
@@ -167,7 +167,7 @@ void sim_mode_findings(struct sim_run *run, const struct sim_result *result)
         if (san == NULL || (release != NULL && rows_equal(san, release))) {
             continue;
         }
-        struct json_value *finding = sim_finding(run, "sim-nondeterministic", result->label);
+        struct json_value *finding = judge_target_finding(run->context, "sim-nondeterministic", result->label);
         const char *why = release != NULL ? "release and san differ" : "missing in the release run";
         json_put_literal(arena, finding, "index", json_integer(arena, (long long)i));
         json_put_literal(arena, finding, "why", json_literal(arena, why));

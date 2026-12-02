@@ -53,6 +53,11 @@ def random_floats(generator, count):
     return found
 
 
+def powers_of_two():
+    """Floats whose neighbour below is nearer than the one above: the shortest text is not always the nearest one."""
+    return [repr(2.0 ** exponent).encode() for exponent in range(-1074, 1024)]
+
+
 def random_strings(generator, count):
     alphabet = ["a", "~", " ", "\\\"", "\\\\", "\\n", "\\u0001", "\\u00e9", "é", " ", "😀", "\\ud83d", "\\ude00",
                 "中", "\\u007f", "\x7f", "/", "\\/"]
@@ -71,7 +76,7 @@ def main(argv):
     sys.path[:0] = [argv[0]]
     from rigor_lib import jsonio
     generator = random.Random(359)
-    inputs = HAND_WRITTEN + random_floats(generator, 300) + random_strings(generator, 200)
+    inputs = HAND_WRITTEN + random_floats(generator, 300) + random_strings(generator, 200) + powers_of_two()
     for data in inputs:
         line = "%s %s" % (data.hex() or "-", describe(jsonio, data))
         sys.stdout.write(line.replace("\n", "\\n") + "\n")

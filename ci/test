@@ -1,0 +1,92 @@
+#!/bin/bash
+# ci/test: ci/local against a small repository and a stand-in for gh. What must be red is red, and nothing red or moved is merged. Needs Docker.
+# shellcheck disable=SC2016 # expressions of the workflows, in single quotes
+set -euo pipefail
+shopt -s inherit_errexit
+here=$(dirname "$(realpath "$0")")
+box=$(mktemp -d "${TMPDIR:?set TMPDIR to a directory with space}/ci-test.XXXXXX")
+trap 'rm -rf -- "${box:?}"' EXIT
+export GIT_CONFIG_GLOBAL=/dev/null GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
+export LOCAL_CI_URL=file://$box/origin LOCAL_CI_DIR=$box/work LOCAL_CI_CPUS=0-1
+number=0 failures=0
+mkdir -p "$box/bin" "$box/origin/.github/workflows"
+cat > "$box/bin/gh" <<'GH'
+#!/bin/bash
+case "$1 $2" in
+  "pr view") jq -r "${@: -1}" "$BOX/pr.json" ;;
+  "pr merge") [ ! -e "$BOX/refuse" ] || exit 1; echo "$*" > "$BOX/merged" ;;
+  "api -X") echo "$*" > "$BOX/status" ;;
+  *) exit 9 ;;
+esac
+GH
+chmod +x "$box/bin/gh"
+export BOX=$box PATH=$box/bin:$PATH
+origin() { git -C "$box/origin" "$@"; }
+workflow() { # workflow STEP_YAML [JOB_YAML]: one job with the checkout and this step
+  printf '%s\n' 'name: w' 'on: {pull_request: {}}' 'jobs:' '  j:' '    runs-on: ubuntu-24.04' ${2+"$2"} '    steps:' \
+    '      - name: Check out the commit (plain git, no third-party action)' '        run: "false"' "$1" > "$box/origin/.github/workflows/w.yml"
+}
+step() { printf '      - name: s\n        run: |\n'; sed 's/^/          /'; }
+check() { # check NAME EXIT MERGED TEXT [ARGUMENT...]: after the branch "change" is committed
+  local name=$1 want=$2 merged=$3 text=$4 code=0 did=no
+  shift 4
+  number=$((number + 1))
+  rm -f "$box/merged" "$box/status"
+  "$here/local" "${@:-7}" "${NO_MERGE---merge}" > "$box/out" 2>&1 < /dev/null || code=$?
+  [ ! -e "$box/merged" ] || did=yes
+  if [ "$code $did" = "$want $merged" ] && grep -qF -- "$text" "$box/out"; then echo "ok $number - $name"; return; fi
+  echo "not ok $number - $name: exit $code (expected $want), merged $did (expected $merged), text '$text'"
+  sed 's/^/# /' "$box/out" | tail -n 20
+  failures=$((failures + 1))
+}
+pull() { # pull: commit what is there as the branch of the pull request
+  origin add -A
+  origin commit -q --allow-empty -m change
+}
+start() { origin checkout -q -f main; origin checkout -q -B change; echo '{"state":"OPEN","headRefName":"change","baseRefName":"main","isDraft":false}' > "$box/pr.json"; }
+origin init -q -b main
+origin config receive.denyCurrentBranch ignore
+echo one > "$box/origin/file"
+echo 'true' | { workflow "$(step)"; }
+origin add -A
+origin commit -q -m main
+
+start; echo two > "$box/origin/new"; echo 'grep one file && grep two new' | { workflow "$(step)"; }; pull
+check 'green, and merged' 0 yes 'merged #7'
+if ! grep -q 'state=success' "$box/status" || ! grep -q "match-head-commit $(origin rev-parse change)" "$box/merged"; then
+  echo 'not ok - status or head'; failures=$((failures + 1))
+fi
+NO_MERGE='' check 'green without --merge' 0 no 'ok   w-j'
+start; echo 'false' | { workflow "$(step)"; }; pull; check 'a step that fails' 1 no 'FAIL w-j: exit 1'
+grep -q 'state=failure' "$box/status" || { echo 'not ok - status of a failure'; failures=$((failures + 1)); }
+start; printf 'false\ntrue\n' | { workflow "$(step)"; }; pull; check 'a command that fails before the last one' 1 no 'FAIL w-j'
+start; echo 'kill -9 $$' | { workflow "$(step)"; }; pull; check 'a step that is killed' 1 no 'FAIL w-j'
+start; echo 'kill -9 $PPID; sleep 5' | { workflow "$(step)"; }; pull; check 'a runner that is killed' 1 no 'FAIL w-j'
+start; echo 'head -c 7G /dev/zero | tail' | { workflow "$(step)"; }; pull; check 'more memory than allowed' 1 no 'FAIL w-j'
+start; echo 'timeout 5 bash -c "exec 3<>/dev/tcp/1.1.1.1/443"' | { workflow "$(step)"; }; pull; check 'there is no network' 1 no 'FAIL w-j'
+start; echo 'touch /usr/planted' | { workflow "$(step)"; }; pull; check 'the system is read-only' 1 no 'FAIL w-j'
+start; echo 'test -z "$(env | grep -iE "token|secret|ssh_|gh_")" && test ! -e /home/mihail && test ! -S /var/run/docker.sock' | { workflow "$(step)"; }; pull
+check 'nothing of the host is inside' 0 yes 'merged #7'
+start; echo 'test "${{ matrix.n }}" = 1' | { workflow "$(step)" '    strategy: {matrix: {include: [{n: 1}, {n: 2}]}}'; }; pull
+check 'one job of a matrix fails' 1 no 'FAIL w-j-2'
+start; echo 'echo ${{ github.sha }}' | { workflow "$(step)"; }; pull; check 'an expression it does not know' 2 no 'cannot be read'
+start; workflow '      - uses: actions/checkout@v4'; pull; check 'an action' 2 no 'cannot be read'
+start; echo 'false' | { workflow "$(step)
+        if: never"; }; pull; check 'a condition' 2 no 'cannot be read'
+start; echo 'false' | { workflow "$(step)
+        continue-on-error: true"; }; pull; check 'an allowed failure' 2 no 'cannot be read'
+start; echo 'x: [' > "$box/origin/.github/workflows/w.yml"; pull; check 'a workflow that does not parse' 2 no 'cannot be read'
+start; origin rm -q -r .github; pull; check 'no workflow' 2 no 'cannot be read'
+start; echo other > "$box/origin/file"; pull; origin checkout -q main; echo third > "$box/origin/file"; origin commit -qam third
+check 'a conflict with main' 2 no 'conflicts with main'
+start; echo 'true' | { workflow "$(step)"; }; pull; jq '.isDraft = true' "$box/pr.json" > "$box/p" && mv "$box/p" "$box/pr.json"; check 'a draft' 2 no 'is a draft'
+start; pull; jq '.baseRefName = "other"' "$box/pr.json" > "$box/p" && mv "$box/p" "$box/pr.json"; check 'another base' 2 no 'not main'
+start; pull; jq '.state = "MERGED"' "$box/pr.json" > "$box/p" && mv "$box/p" "$box/pr.json"; check 'merged already' 2 no 'is not open'
+start; pull; touch "$box/refuse"; check 'GitHub refuses, as for a head that moved' 2 no 'did not merge'; rm "$box/refuse"
+start; echo 'sleep 12' | { workflow "$(step)"; }; pull
+(sleep 6; git clone -q "$box/origin" "$box/second"; cd "$box/second"; git commit -q --allow-empty -m moved; git push -q origin HEAD:main) &
+check 'main moves during the run' 2 no 'main moved'
+wait
+check 'no number' 2 no 'usage' abc
+echo "1..$number"
+[ "$failures" = 0 ] || { echo "$failures failed"; exit 1; }

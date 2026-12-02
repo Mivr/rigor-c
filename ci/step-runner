@@ -1,0 +1,21 @@
+#!/bin/bash
+# In the container. step-runner plan: the jobs of every workflow. step-runner run: the steps of the job on stdin, like GitHub (bash -e).
+set -euo pipefail
+case "$1" in
+  plan)
+    shopt -s nullglob
+    workflows=(.github/workflows/*)
+    [ "${#workflows[@]}" -gt 0 ] || { echo "no workflow" >&2; exit 2; }
+    for workflow in "${workflows[@]}"; do yq . "$workflow" | jq -c -f /ci/plan.jq; done | jq -cs 'add'
+    ;;
+  run)
+    job=$(cat)
+    count=$(jq '.steps | length' <<< "$job")
+    for ((number = 0; number < count; number++)); do
+      echo "##### $(jq -r ".steps[$number].name" <<< "$job")"
+      jq -r ".steps[$number].run" <<< "$job" > "$HOME/step.sh"
+      bash -e "$HOME/step.sh" < /dev/null
+    done
+    echo "##### every step passed"
+    ;;
+esac

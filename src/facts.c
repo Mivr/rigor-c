@@ -223,32 +223,61 @@ static bool load_file(struct facts_reader *reader, struct facts_set *set)
     if (!file_read(reader->arena, reader->path, &bytes, reader->failure) || !facts_parse_bytes(reader, bytes, facts)) {
         return false;
     }
+    set->count++;
+    return true;
+}
+
+static bool second_file(struct facts_reader *reader, const struct facts_set *set, const char **paths)
+{
+    struct text *labels = arena_allocate(reader->arena, (set->count + 1) * sizeof *labels);
     for (size_t i = 0; i < set->count; i++) {
-        if (text_equal(set->items[i].label, facts->label)) {
-            struct buffer why;
-            buffer_start(&why, reader->arena);
-            buffer_add_string(&why, "second facts file for ");
-            buffer_add_text(&why, facts->label);
-            return facts_fail_text(reader, buffer_text(&why));
+        labels[i] = set->items[i].label;
+    }
+    size_t repeat = text_first_repeat(reader->arena, labels, set->count);
+    if (repeat == set->count) {
+        return false;
+    }
+    failure_clear(reader->failure);
+    reader->path = paths[repeat];
+    struct buffer why;
+    buffer_start(&why, reader->arena);
+    buffer_add_string(&why, "second facts file for ");
+    buffer_add_text(&why, labels[repeat]);
+    facts_fail_text(reader, buffer_text(&why));
+    return true;
+}
+
+struct facts_walk {
+    const char *directory;
+    const struct directory_listing *listing;
+    struct facts_set *set;
+    const char **paths;
+};
+
+static bool load_each(struct facts_reader *reader, const struct facts_walk *walk)
+{
+    for (size_t i = 0; i < walk->listing->count; i++) {
+        reader->path = directory_join(reader->arena, walk->directory, walk->listing->names[i]);
+        walk->paths[i] = reader->path;
+        if (!is_facts_name(walk->listing->names[i]) || !file_is_regular(reader->path) || path_is_link(reader->path)) {
+            return fail_path(reader, "", ": not a facts file (only regular *.json files belong here)");
+        }
+        if (!load_file(reader, walk->set)) {
+            return false;
         }
     }
-    set->count++;
     return true;
 }
 
 static bool load_entries(struct facts_reader *reader, const char *directory, const struct directory_listing *listing,
                          struct facts_set *set)
 {
-    for (size_t i = 0; i < listing->count; i++) {
-        reader->path = directory_join(reader->arena, directory, listing->names[i]);
-        if (!is_facts_name(listing->names[i]) || !file_is_regular(reader->path) || path_is_link(reader->path)) {
-            return fail_path(reader, "", ": not a facts file (only regular *.json files belong here)");
-        }
-        if (!load_file(reader, set)) {
-            return false;
-        }
+    struct facts_walk walk = {directory, listing, set, arena_allocate(reader->arena, (listing->count + 1) * sizeof *walk.paths)};
+    bool loaded = load_each(reader, &walk);
+    if (second_file(reader, set, walk.paths)) {
+        return false;
     }
-    return true;
+    return loaded;
 }
 
 bool facts_load_directory(struct arena *arena, const char *directory, struct facts_set *set, struct failure *failure)

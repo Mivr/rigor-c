@@ -1,0 +1,4 @@
+load("@gate//rules:c.bzl", "c_library", "c_binary", "c_test", "c_sim", "c_apk", "c_android_so", "c_catalog")
+c_library(name = "core", srcs = ["src/a.c", "data/x.txt", "../app/y.dat", ":lab", "/abs", "", "./src/../src/b.c", "q's"])
+# 'notes.txt' "unterminated
+"x\\y"

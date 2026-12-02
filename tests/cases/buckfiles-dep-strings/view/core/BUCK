@@ -1,0 +1,8 @@
+load("@gate//rules:c.bzl", "c_library", "c_binary", "c_test", "c_sim", "c_apk", "c_android_so", "c_catalog")
+c_test(name = "t")
+c_library(name = "a", deps = "t")
+c_library(name = "b", deps = [":t", 1])
+c_library(name = "c", deps = 1, deps = [":t"])
+c_library(name = "d", exported_deps = [":t"])
+c_catalog(name = "e", runtime = ":t")
+c_library(name = "f", runtime = ":t")

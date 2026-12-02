@@ -23,7 +23,9 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.dont_write_bytecode = True
 sys.path.insert(0, HERE)
-import differential_facts  # noqa: E402  (a sibling module: python3 -I leaves the script's directory off sys.path)
+import differential_applicability  # noqa: E402  (a sibling module: python3 -I leaves the script's directory off sys.path)
+import differential_buckfiles  # noqa: E402
+import differential_facts  # noqa: E402
 import differential_modes  # noqa: E402
 import differential_tests  # noqa: E402
 STATUS_OK = {"query": "ok", "targets": ["//a:t"], "modes": {"release": {"exit_code": 0, "outcomes": [["//a:t", "built"]]},
@@ -218,6 +220,8 @@ CASES = {
 CASES.update(differential_facts.CASES)
 CASES.update(differential_tests.CASES)
 CASES.update(differential_modes.CASES)
+CASES.update(differential_applicability.CASES)
+CASES.update(differential_buckfiles.CASES)
 
 
 def render(value, case_dir, work):
@@ -230,13 +234,32 @@ def manifest_bytes(case):
     return json.dumps({"gate": case["gate"], "inputs": case["inputs"], "schema": 1}, sort_keys=True).encode()
 
 
+def refused_by_buck2(name):
+    """Buck2 lists no directory that holds a name that is not UTF-8, and a build file in one makes it a package of ours."""
+    return any("\udc80" <= letter <= "\udcff" for letter in name) or os.path.basename(name) in ("TARGETS", "TARGETS.v2")
+
+
+def raw_files(case):
+    """The files this repository cannot hold (`refused_by_buck2`), as {hex of the name: hex of the bytes}: case.json
+    carries them and `observe` makes them for the run."""
+    return {os.fsencode(name).hex(): data.hex() for name, data in case["files"].items() if refused_by_buck2(name)}
+
+
+def raw_paths(directory, spec):
+    return [(os.path.join(os.fsencode(directory), bytes.fromhex(name)), bytes.fromhex(data))
+            for name, data in (spec.get("raw_files") or {}).items()]
+
+
 def write_case(directory, case):
     for name in case.get("dirs", []):
         os.makedirs(os.path.join(directory, name), exist_ok=True)
     for name, target in case.get("links", {}).items():
         os.makedirs(os.path.dirname(os.path.join(directory, name)), exist_ok=True)
         os.symlink(target, os.path.join(directory, name))
+    raw = raw_files(case)
     for name, data in case["files"].items():
+        if os.fsencode(name).hex() in raw:
+            continue
         path = os.path.join(directory, name)
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "wb") as handle:
@@ -245,7 +268,8 @@ def write_case(directory, case):
         handle.write(manifest_bytes(case))
     with open(os.path.join(directory, "case.json"), "w", encoding="utf-8") as handle:
         spec = {key: case.get(key) for key in ("gate", "inputs_path", "out", "extra")} | {"root": case.get("root", "@CASE@")}
-        json.dump(spec | ({"dirs": case["dirs"]} if case.get("dirs") else {}), handle, sort_keys=True)
+        json.dump(spec | ({"dirs": case["dirs"]} if case.get("dirs") else {}) | ({"raw_files": raw} if raw else {}), handle,
+                  sort_keys=True)
 
 
 def command(directory, work):
@@ -253,6 +277,10 @@ def command(directory, work):
         spec = json.load(handle)
     for name in spec.get("dirs", []):
         os.makedirs(os.path.join(directory, name), exist_ok=True)
+    for path, data in raw_paths(directory, spec):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "wb") as handle:
+            handle.write(data)
     inputs = os.path.join(directory, spec.get("inputs_path") or "manifest.json")
     if os.path.exists(inputs) and b"@CASE@" in open(inputs, "rb").read():
         rendered = os.path.join(work, "manifest.json")
@@ -287,6 +315,9 @@ def observe(rigor, directory):
                 "internal_error": clean(internal[0]) if internal else None, "result": clean(result)}
     finally:
         shutil.rmtree(work, ignore_errors=True)
+        with open(os.path.join(directory, "case.json"), encoding="utf-8") as handle:
+            for path, _ in raw_paths(directory, json.load(handle)):
+                os.unlink(path)
 
 
 def record(gate_dir, cases_dir, prefixes=()):
@@ -307,9 +338,17 @@ def record(gate_dir, cases_dir, prefixes=()):
     return 0
 
 
+def unrecorded(names, cases_dir):
+    """The cases above that the committed directory lacks, or holds without a definition here."""
+    committed = os.path.realpath(cases_dir) == os.path.realpath(os.path.join(HERE, "cases"))
+    return sorted(set(CASES) ^ set(names)) if committed else []
+
+
 def replay(rigor, cases_dir):
-    failures = 0
     names = sorted(os.listdir(cases_dir))
+    failures = len(unrecorded(names, cases_dir))
+    for name in unrecorded(names, cases_dir):
+        print("FAIL %s is not recorded (or no longer defined)" % name)
     for name in names:
         directory = os.path.join(os.path.abspath(cases_dir), name)
         with open(os.path.join(directory, "expected.json"), encoding="utf-8") as handle:

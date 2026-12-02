@@ -1,0 +1,6 @@
+[global]
+deny = []
+[module."//core:core"]
+allow = []
+[module."//core:core_test"]
+profile = 1

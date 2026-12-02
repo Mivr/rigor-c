@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: @CASE@/structure/000.json: declared name kind must be one of function, object, type, tag, enumerator, member",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"applicability\",\"metadata\":{\"error\":\"InternalError: @CASE@/structure/000.json: declared name kind must be one of function, object, type, tag, enumerator, member\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

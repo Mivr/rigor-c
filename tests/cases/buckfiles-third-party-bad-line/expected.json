@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: @CASE@/third_party/ALLOWED_LABELS: not a valid label: 'zlib'",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"buckfiles\",\"metadata\":{\"error\":\"InternalError: @CASE@/third_party/ALLOWED_LABELS: not a valid label: 'zlib'\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

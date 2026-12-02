@@ -32,7 +32,7 @@ static const char *const world_keys[WORLD_PARTS] = {"world_sha256", "salt_sha256
 
 struct merge {
     struct pyaccess access;
-    const struct json_value *expect;
+    struct json_value *expect;
     struct sim_stats stats;
     struct text *hashes;
     struct text *verdicts;
@@ -197,8 +197,7 @@ static bool merged_stats(struct merge *merge, struct text *contents)
         return false;
     }
     struct json_value *stats = json_new(arena, JSON_OBJECT);
-    struct json_value count = *merge->expect;
-    json_put_literal(arena, stats, "count", &count);
+    json_put_literal(arena, stats, "count", merge->expect);
     json_put_literal(arena, stats, "distinct_hashes", json_integer(arena, (long long)merge->distinct));
     json_put_literal(arena, stats, "failures", merge->failures);
     json_put_literal(arena, stats, "schema", json_literal(arena, "sim-stats/1"));
@@ -211,22 +210,6 @@ static bool merged_stats(struct merge *merge, struct text *contents)
         json_put_literal(arena, stats, world_keys[i], merge->world[i]);
     }
     return json_canonical_bytes(arena, stats, contents, NULL);
-}
-
-static struct text merged_hashes(const struct merge *merge)
-{
-    struct buffer out;
-    buffer_start(&out, merge->access.arena);
-    for (size_t i = 0; i < merge->rows.count; i++) {
-        const struct sim_hash_row *row = &merge->rows.rows[i];
-        const struct text parts[] = {row->index, row->seed, row->trace, row->state};
-        for (size_t part = 0; part < sizeof parts / sizeof parts[0]; part++) {
-            buffer_add_string(&out, part > 0 ? " " : "");
-            buffer_add_text(&out, parts[part]);
-        }
-        buffer_add_byte(&out, '\n');
-    }
-    return buffer_text(&out);
 }
 
 static struct text merged_verdict(const struct merge *merge, struct text rule)
@@ -254,7 +237,8 @@ static void write_merged(struct merge *merge, const struct options *options)
     if (!merged_stats(merge, &stats)) {
         return;
     }
-    if (write_output(merge, options, OPTION_OUT_STATS, stats) && write_output(merge, options, OPTION_OUT_HASHES, merged_hashes(merge))) {
+    struct text hashes = sim_hashes_text(merge->access.arena, &merge->rows);
+    if (write_output(merge, options, OPTION_OUT_STATS, stats) && write_output(merge, options, OPTION_OUT_HASHES, hashes)) {
         write_output(merge, options, OPTION_OUT_VERDICT, verdict);
     }
 }

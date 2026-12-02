@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"path\":\"app/**\",\"reason\":\"no file at the product head matches this include\",\"rule\":\"stale-include\",\"severity\":\"error\"},{\"path\":\"core/sub\",\"reason\":\"a submodule holds code the gate cannot read\",\"rule\":\"ungraded-path\",\"severity\":\"error\"},{\"path\":\"vendor/lib\",\"reason\":\"a submodule holds code the gate cannot read\",\"rule\":\"ungraded-path\",\"severity\":\"error\"}],\"gate\":\"buckfiles\",\"metadata\":{\"files\":3},\"status\":\"FAIL\"}\n",
+ "stdout": "buckfiles FAIL (3 findings)\n"
+}

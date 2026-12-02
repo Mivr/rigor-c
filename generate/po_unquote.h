@@ -3,6 +3,6 @@
 
 #include "po_error.h"
 
-bool po_unquote(struct work work, struct po_place place, struct text token, struct buffer *out);
+bool po_unquote(struct work work, const struct po_place *place, struct text token, struct buffer *out);
 
 #endif

@@ -15,7 +15,7 @@ static char escape_meaning(char letter)
     return '\0';
 }
 
-static bool refuse_escape(struct work work, struct po_place place, struct text body, size_t offset)
+static bool refuse_escape(struct work work, const struct po_place *place, struct text body, size_t offset)
 {
     size_t length = 0;
     if (offset + 1 < body.length) {
@@ -24,7 +24,7 @@ static bool refuse_escape(struct work work, struct po_place place, struct text b
     return po_fail_showing(work, place, "unsupported escape ", text_slice(body, offset, offset + 1 + length));
 }
 
-static bool read_body(struct work work, struct po_place place, struct text body, struct buffer *out)
+static bool read_body(struct work work, const struct po_place *place, struct text body, struct buffer *out)
 {
     for (size_t i = 0; i < body.length; i++) {
         char byte = body.bytes[i];
@@ -43,7 +43,7 @@ static bool read_body(struct work work, struct po_place place, struct text body,
     return true;
 }
 
-bool po_unquote(struct work work, struct po_place place, struct text token, struct buffer *out)
+bool po_unquote(struct work work, const struct po_place *place, struct text token, struct buffer *out)
 {
     if (token.length < 2 || token.bytes[0] != '"' || token.bytes[token.length - 1] != '"') {
         return po_fail_literal(work, place, "expected a quoted string");

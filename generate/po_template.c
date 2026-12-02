@@ -15,7 +15,7 @@ static char byte_at(struct text value, size_t offset)
     return offset < value.length ? value.bytes[offset] : '\0';
 }
 
-static bool refuse_brace(struct work work, struct po_place place, struct text template, size_t offset)
+static bool refuse_brace(struct work work, const struct po_place *place, struct text template, size_t offset)
 {
     struct buffer why;
     po_message_start(&why, work.arena, "malformed template: ");
@@ -30,7 +30,7 @@ static bool is_index_at(struct text template, size_t offset)
     return template.bytes[offset] == '{' && after >= '0' && after <= '9' && byte_at(template, offset + 2) == '}';
 }
 
-static bool read_placeholders(struct work work, struct po_place place, struct text template, struct placeholders *found)
+static bool read_placeholders(struct work work, const struct po_place *place, struct text template, struct placeholders *found)
 {
     memset(found, 0, sizeof *found);
     for (size_t i = 0; i < template.length; i++) {
@@ -64,7 +64,7 @@ static void add_indices(struct buffer *out, const struct placeholders *found)
     buffer_add_byte(out, ']');
 }
 
-bool po_count_arguments(struct work work, struct po_place place, struct text msgid, size_t *count)
+bool po_count_arguments(struct work work, const struct po_place *place, struct text msgid, size_t *count)
 {
     struct placeholders found;
     if (!read_placeholders(work, place, msgid, &found)) {
@@ -95,11 +95,11 @@ static bool same_indices(const struct placeholders *left, const struct placehold
     return true;
 }
 
-static bool refuse_indices(struct work work, struct po_place place, const struct placeholders *found, const struct placeholders *source)
+static bool refuse_indices(struct work work, const struct po_place *place, const struct placeholders *found, const struct placeholders *source)
 {
     struct buffer why;
     po_message_start(&why, work.arena, "");
-    buffer_add_text(&why, place.subject);
+    buffer_add_text(&why, place->subject);
     buffer_add_string(&why, " uses placeholders ");
     add_indices(&why, found);
     buffer_add_string(&why, ", the source uses ");
@@ -107,11 +107,11 @@ static bool refuse_indices(struct work work, struct po_place place, const struct
     return po_fail(work, place, &why);
 }
 
-static bool refuse_count(struct work work, struct po_place place, size_t index, size_t uses)
+static bool refuse_count(struct work work, const struct po_place *place, size_t index, size_t uses)
 {
     struct buffer why;
     po_message_start(&why, work.arena, "");
-    buffer_add_text(&why, place.subject);
+    buffer_add_text(&why, place->subject);
     buffer_add_string(&why, " uses {");
     buffer_add_unsigned(&why, index);
     buffer_add_string(&why, "} ");
@@ -120,7 +120,7 @@ static bool refuse_count(struct work work, struct po_place place, size_t index, 
     return po_fail(work, place, &why);
 }
 
-bool po_check_translation(struct work work, struct po_place place, struct text msgid, struct text translation)
+bool po_check_translation(struct work work, const struct po_place *place, struct text msgid, struct text translation)
 {
     struct placeholders source;
     struct placeholders found;

@@ -3,7 +3,7 @@
 
 #include "po_error.h"
 
-bool po_count_arguments(struct work work, struct po_place place, struct text msgid, size_t *count);
-bool po_check_translation(struct work work, struct po_place place, struct text msgid, struct text translation);
+bool po_count_arguments(struct work work, const struct po_place *place, struct text msgid, size_t *count);
+bool po_check_translation(struct work work, const struct po_place *place, struct text msgid, struct text translation);
 
 #endif

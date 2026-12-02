@@ -80,7 +80,7 @@ bool po_header_check(struct work work, struct text path, const struct po_entry *
             po_message_start(&why, work.arena, "charset ");
             buffer_add_text(&why, charset);
             buffer_add_string(&why, " is not UTF-8");
-            return po_fail(work, place, &why);
+            return po_fail(work, &place, &why);
         }
         start = end + 1;
     }

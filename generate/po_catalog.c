@@ -50,7 +50,7 @@ static bool read_translation(const struct po_catalog *catalog, const struct pot 
     for (size_t i = 0; i < table->count; i++) {
         if (po_find(&pot->entries, table->items[i].msgid) == NULL) {
             struct po_place place = {file->name, table->items[i].line, &table->items[i].msgid, pot->file.name};
-            return po_fail_with_subject(catalog->work, place, "not in ", "");
+            return po_fail_with_subject(catalog->work, &place, "not in ", "");
         }
     }
     return true;
@@ -77,16 +77,16 @@ static bool translate(const struct po_catalog *catalog, const struct pot *pot, s
     place.path = translated == NULL ? pot->file.name : file_of(catalog, pot, language)->name;
     place.line = translated == NULL ? po_find(&pot->entries, message->msgid)->line : translated->line;
     if (translated == NULL || translated->msgstr.length == 0) {
-        return po_fail_with_subject(catalog->work, place, "no ", " translation (empty or missing msgstr)");
+        return po_fail_with_subject(catalog->work, &place, "no ", " translation (empty or missing msgstr)");
     }
     message->texts[language] = translated->msgstr;
-    return po_check_translation(catalog->work, place, message->msgid, translated->msgstr);
+    return po_check_translation(catalog->work, &place, message->msgid, translated->msgstr);
 }
 
 static bool read_message(const struct po_catalog *catalog, const struct pot *pot, const struct po_entry *entry, struct po_message *message)
 {
     struct po_place place = {.path = pot->file.name, .line = entry->line, .msgid = &entry->msgid};
-    if (!po_count_arguments(catalog->work, place, entry->msgid, &message->arguments)) {
+    if (!po_count_arguments(catalog->work, &place, entry->msgid, &message->arguments)) {
         return false;
     }
     message->msgid = entry->msgid;
@@ -100,7 +100,7 @@ static bool read_message(const struct po_catalog *catalog, const struct pot *pot
     return true;
 }
 
-static bool check_same(const struct po_catalog *catalog, const struct po_message *known, const struct po_message *message, struct po_place place)
+static bool check_same(const struct po_catalog *catalog, const struct po_message *known, const struct po_message *message, struct po_place *place)
 {
     size_t changed = catalog->languages.count;
     for (size_t language = 0; language < catalog->languages.count; language++) {
@@ -113,7 +113,7 @@ static bool check_same(const struct po_catalog *catalog, const struct po_message
     if (changed == catalog->languages.count) {
         return true;
     }
-    place.subject = list_text(&catalog->languages, changed);
+    place->subject = list_text(&catalog->languages, changed);
     return po_fail_with_subject(catalog->work, place, "also in an earlier pot, with a different ", " translation");
 }
 
@@ -127,7 +127,7 @@ static bool add_message(struct po_catalog *catalog, const struct pot *pot, const
     if (position != NULL) {
         const struct po_message *messages = catalog->messages.items;
         struct po_place place = {.path = pot->file.name, .line = entry->line, .msgid = &entry->msgid};
-        return check_same(catalog, &messages[position->integer], &message, place);
+        return check_same(catalog, &messages[position->integer], &message, &place);
     }
     struct json_value *next = json_integer(catalog->work.arena, (long long)catalog->messages.count);
     json_put(catalog->work.arena, catalog->positions, entry->msgid, next);

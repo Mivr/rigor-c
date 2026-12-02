@@ -25,33 +25,33 @@ void po_message_start(struct buffer *message, struct arena *arena, const char *b
     buffer_add_string(message, before);
 }
 
-bool po_fail(struct work work, struct po_place place, const struct buffer *why)
+bool po_fail(struct work work, const struct po_place *place, const struct buffer *why)
 {
     struct buffer message;
     buffer_start(&message, work.arena);
-    buffer_add_text(&message, place.path);
-    if (place.line > 0) {
+    buffer_add_text(&message, place->path);
+    if (place->line > 0) {
         buffer_add_byte(&message, ':');
-        buffer_add_unsigned(&message, place.line);
+        buffer_add_unsigned(&message, place->line);
     }
     buffer_add_string(&message, ": ");
-    if (place.msgid != NULL) {
+    if (place->msgid != NULL) {
         buffer_add_string(&message, "msgid ");
-        po_show(&message, *place.msgid);
+        po_show(&message, *place->msgid);
         buffer_add_string(&message, ": ");
     }
     buffer_add_text(&message, buffer_text(why));
     return report_refuse(work.failure, &message);
 }
 
-bool po_fail_literal(struct work work, struct po_place place, const char *why)
+bool po_fail_literal(struct work work, const struct po_place *place, const char *why)
 {
     struct buffer message;
     po_message_start(&message, work.arena, why);
     return po_fail(work, place, &message);
 }
 
-bool po_fail_about(struct work work, struct po_place place, struct text subject, const char *why)
+bool po_fail_about(struct work work, const struct po_place *place, struct text subject, const char *why)
 {
     struct buffer message;
     buffer_start(&message, work.arena);
@@ -60,7 +60,7 @@ bool po_fail_about(struct work work, struct po_place place, struct text subject,
     return po_fail(work, place, &message);
 }
 
-bool po_fail_showing(struct work work, struct po_place place, const char *why, struct text shown)
+bool po_fail_showing(struct work work, const struct po_place *place, const char *why, struct text shown)
 {
     struct buffer message;
     po_message_start(&message, work.arena, why);
@@ -68,11 +68,11 @@ bool po_fail_showing(struct work work, struct po_place place, const char *why, s
     return po_fail(work, place, &message);
 }
 
-bool po_fail_with_subject(struct work work, struct po_place place, const char *before, const char *after)
+bool po_fail_with_subject(struct work work, const struct po_place *place, const char *before, const char *after)
 {
     struct buffer message;
     po_message_start(&message, work.arena, before);
-    buffer_add_text(&message, place.subject);
+    buffer_add_text(&message, place->subject);
     buffer_add_string(&message, after);
     return po_fail(work, place, &message);
 }

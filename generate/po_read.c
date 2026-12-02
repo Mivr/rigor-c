@@ -1,7 +1,6 @@
 #include "po_read.h"
 
 #include "po_error.h"
-#include "po_header.h"
 #include "po_unquote.h"
 #include "pytext.h"
 #include "utf8.h"
@@ -20,11 +19,13 @@ struct po_reader {
     const struct po_file *file;
     struct list drafts;
     size_t line;
+    struct po_place place;
 };
 
-static struct po_place place_of(const struct po_reader *reader, const struct text *msgid)
+static const struct po_place *place_of(struct po_reader *reader, const struct text *msgid)
 {
-    return (struct po_place){.path = reader->file->name, .line = reader->line, .msgid = msgid};
+    reader->place = (struct po_place){.path = reader->file->name, .line = reader->line, .msgid = msgid};
+    return &reader->place;
 }
 
 static struct draft *last_draft(const struct po_reader *reader)
@@ -33,7 +34,7 @@ static struct draft *last_draft(const struct po_reader *reader)
     return reader->drafts.count == 0 ? NULL : &drafts[reader->drafts.count - 1];
 }
 
-static bool check_utf8(const struct po_reader *reader)
+static bool check_utf8(struct po_reader *reader)
 {
     struct utf8_problem problem;
     if (!utf8_find_problem(reader->file->data, &problem)) {
@@ -43,7 +44,7 @@ static bool check_utf8(const struct po_reader *reader)
     for (size_t i = 0; i < problem.start; i++) {
         place.line += reader->file->data.bytes[i] == '\n' ? 1 : 0;
     }
-    return po_fail_literal(reader->work, place, "invalid UTF-8");
+    return po_fail_literal(reader->work, &place, "invalid UTF-8");
 }
 
 static bool is_blank(char byte)
@@ -87,7 +88,7 @@ static bool is_fuzzy(struct text flags)
     return false;
 }
 
-static bool read_comment(const struct po_reader *reader, struct text line)
+static bool read_comment(struct po_reader *reader, struct text line)
 {
     bool fuzzy = text_starts(line, text_of("#,")) && is_fuzzy(text_from(line, 2));
     return !fuzzy || po_fail_literal(reader->work, place_of(reader, NULL), "fuzzy entries are not supported");
@@ -98,14 +99,14 @@ static bool is_unsupported(struct text line)
     return text_starts(line, text_of("msgctxt")) || text_starts(line, text_of("msgid_plural")) || text_starts(line, text_of("msgstr["));
 }
 
-static bool refuse_unsupported(const struct po_reader *reader, struct text line)
+static bool refuse_unsupported(struct po_reader *reader, struct text line)
 {
     struct text word = text_slice(line, 0, text_find(line, text_of(" "), 0));
     word = text_slice(word, 0, text_find(word, text_of("["), 0));
     return po_fail_about(reader->work, place_of(reader, NULL), word, " is not supported");
 }
 
-static bool read_continuation(const struct po_reader *reader, struct text line)
+static bool read_continuation(struct po_reader *reader, struct text line)
 {
     struct draft *draft = last_draft(reader);
     if (draft == NULL) {
@@ -115,7 +116,7 @@ static bool read_continuation(const struct po_reader *reader, struct text line)
     return po_unquote(reader->work, place_of(reader, &msgid), line, draft->has_msgstr ? &draft->msgstr : &draft->msgid);
 }
 
-static bool check_finished(const struct po_reader *reader)
+static bool check_finished(struct po_reader *reader)
 {
     const struct draft *draft = last_draft(reader);
     if (draft == NULL || draft->has_msgstr) {
@@ -123,7 +124,7 @@ static bool check_finished(const struct po_reader *reader)
     }
     struct text msgid = buffer_text(&draft->msgid);
     struct po_place place = {.path = reader->file->name, .line = draft->line, .msgid = &msgid};
-    return po_fail_literal(reader->work, place, "msgid without a msgstr");
+    return po_fail_literal(reader->work, &place, "msgid without a msgstr");
 }
 
 static bool read_msgid(struct po_reader *reader, struct text token)
@@ -138,7 +139,7 @@ static bool read_msgid(struct po_reader *reader, struct text token)
     return po_unquote(reader->work, place_of(reader, NULL), token, &draft->msgid);
 }
 
-static bool read_msgstr(const struct po_reader *reader, struct text token)
+static bool read_msgstr(struct po_reader *reader, struct text token)
 {
     struct draft *draft = last_draft(reader);
     struct text msgid = draft == NULL ? text_of("") : buffer_text(&draft->msgid);
@@ -149,7 +150,7 @@ static bool read_msgstr(const struct po_reader *reader, struct text token)
     return po_unquote(reader->work, place_of(reader, &msgid), token, &draft->msgstr);
 }
 
-static bool refuse_syntax(const struct po_reader *reader, struct text line)
+static bool refuse_syntax(struct po_reader *reader, struct text line)
 {
     size_t end = 0;
     for (size_t shown = 0; shown < SHOWN_CHARACTERS && end < line.length; shown++) {
@@ -159,7 +160,7 @@ static bool refuse_syntax(const struct po_reader *reader, struct text line)
     }
     const struct draft *draft = last_draft(reader);
     struct text msgid = draft == NULL ? text_of("") : buffer_text(&draft->msgid);
-    struct po_place place = place_of(reader, draft == NULL ? NULL : &msgid);
+    const struct po_place *place = place_of(reader, draft == NULL ? NULL : &msgid);
     return po_fail_showing(reader->work, place, "syntax error: ", text_slice(line, 0, end));
 }
 
@@ -188,31 +189,13 @@ static bool read_line(struct po_reader *reader, struct text line)
     return line.bytes[0] == '"' ? read_continuation(reader, line) : read_keyword(reader, line);
 }
 
-static bool keep_entry(const struct po_reader *reader, const struct draft *draft, struct po_entries *entries)
-{
-    struct po_entry *entry = &entries->items[entries->count];
-    *entry = (struct po_entry){buffer_text(&draft->msgid), buffer_text(&draft->msgstr), draft->line};
-    if (json_get(entries->positions, entry->msgid) != NULL) {
-        struct po_place place = {.path = reader->file->name, .line = entry->line, .msgid = &entry->msgid};
-        return po_fail_literal(reader->work, place, "msgid repeated in the same file");
-    }
-    struct json_value *position = json_integer(reader->work.arena, (long long)entries->count);
-    json_put(reader->work.arena, entries->positions, entry->msgid, position);
-    if (entry->msgid.length == 0) {
-        return po_header_check(reader->work, reader->file->name, entry);
-    }
-    entries->count++;
-    return true;
-}
-
-static bool keep_entries(const struct po_reader *reader, struct po_entries *entries)
+static bool keep_entries(struct po_reader *reader, struct po_entries *entries)
 {
     const struct draft *drafts = reader->drafts.items;
-    entries->items = arena_allocate(reader->work.arena, (reader->drafts.count + 1) * sizeof *entries->items);
-    entries->count = 0;
-    entries->positions = json_new(reader->work.arena, JSON_OBJECT);
+    po_entries_start(reader->work.arena, entries, reader->drafts.count);
     for (size_t i = 0; i < reader->drafts.count; i++) {
-        if (!keep_entry(reader, &drafts[i], entries)) {
+        struct po_entry entry = {buffer_text(&drafts[i].msgid), buffer_text(&drafts[i].msgstr), drafts[i].line};
+        if (!po_entries_add(reader->work, reader->file->name, entries, &entry)) {
             return false;
         }
     }
@@ -221,7 +204,7 @@ static bool keep_entries(const struct po_reader *reader, struct po_entries *entr
 
 bool po_read(struct work work, const struct po_file *file, struct po_entries *entries)
 {
-    struct po_reader reader = {work, file, {NULL, 0, 0}, 0};
+    struct po_reader reader = {.work = work, .file = file};
     if (!check_utf8(&reader)) {
         return false;
     }
@@ -234,10 +217,4 @@ bool po_read(struct work work, const struct po_file *file, struct po_entries *en
         }
     }
     return check_finished(&reader) && keep_entries(&reader, entries);
-}
-
-const struct po_entry *po_find(const struct po_entries *entries, struct text msgid)
-{
-    const struct json_value *position = msgid.length > 0 ? json_get(entries->positions, msgid) : NULL;
-    return position == NULL ? NULL : &entries->items[position->integer];
 }

@@ -50,5 +50,5 @@ python_check(
         args = ["run", "--rigor", "$(location //src:rigor)", "--probe", "$(location //tests/command:command-probe)", group],
         data = ["command_world.py", "command_cases/{}.json".format(group)] + glob(["command_*.py"], exclude = ["command_world.py", "command_fuzz.py"]),
     )
-    for group in ["approvals", "baselines", "ratchet", "verdict", "verify"]
+    for group in ["approvals", "baselines", "ratchet", "verdict", "verify", "gitfacts"]
 ]

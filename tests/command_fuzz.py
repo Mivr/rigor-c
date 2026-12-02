@@ -19,11 +19,12 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, HERE)
 import command_cases  # noqa: E402  (a sibling module: python3 -I leaves the script's directory off sys.path)
 import command_random  # noqa: E402
+import command_random_gitfacts  # noqa: E402
 import command_random_verdict  # noqa: E402
 from command_world import python_program  # noqa: E402
 
 KILLED = (137, -9)
-GROUPS = {**command_random.GROUPS, **command_random_verdict.GROUPS}
+GROUPS = {**command_random.GROUPS, **command_random_verdict.GROUPS, **command_random_gitfacts.GROUPS}
 
 
 def work_on(job):

@@ -45,7 +45,7 @@ file (a stale one is removed): judge it with the Python gate.
   inputs.
 - Commands (`command/`): the other commands of `rigor`, each with the output files, stdout, stderr and exit code of the
   Python one: `approve`, `countersign`, `approvals resolve`, `baseline seed`, `baseline digest`, `ratchet`, `verdict`,
-  `verify`. They start `git` and `ssh-keygen` with the same arguments, environment and input; nothing here implements
+  `verify`, `gitfacts`. They start `git` and `ssh-keygen` with the same arguments, environment and input; nothing here implements
   cryptography. `tests/command_cases/` holds cases recorded from the Python
   gate in scratch worlds (throwaway keys, a small git repository: `tests/command_world.py`), replayed by
   `tests/command_cases.py` with a stand-in `ssh-keygen` that writes down its calls and, where it runs, with the real one
@@ -82,9 +82,21 @@ file (a stale one is removed): judge it with the Python gate.
 - Known divergences of the commands:
   - `--help` prints the usage lines only, at 80 columns; `rigor` alone lists the commands that exist here.
   - `approvals resolve` and `ratchet` have no `--signer-roles` and no `--ledger`: no gate passes them (`docs/parity.md`).
+  - `gitfacts --product P` refuses a product with a `decoupling.toml` beside `product.toml` (`NotImplementedError`, exit
+    2), until the decoupling judge and its model are in C.
   - stdout is encoded as in the C locale (UTF-8 with `surrogateescape`), whatever the locale is.
   - When the caller left `SIGCHLD` ignored, Python cannot learn how `ssh-keygen` ended and takes that for success: a signature
     over other bytes counts, also in `verify`. The C programs restore the signal first, and a lost exit code is a failure.
+  - `git` and `ssh-keygen` are searched in the absolute directories of `PATH` only, in `/usr/bin:/bin` when it names none, and
+    get that `PATH`. Python also runs a program of the current directory or below it when `PATH` is unset, is empty or has an empty
+    or a relative entry, and whoever controls that directory then decides which signatures are valid.
+  - `gitfacts` passes `--no-relative` to `git diff`. With `core.worktree` and `diff.relative` in its configuration, a repository
+    can hide its changes from Python.
+  - `git` gets `GIT_NO_LAZY_FETCH=1`, so a missing object is an error. In Python, a repository that says it is a partial clone has
+    git run a command of the repository's own configuration to fetch the object.
+  - Git does not check an object against its name when it reads it. So the `--repo` of a grade is the grade's own clone, as in
+    Python, and never the product's repository.
+  - `gitfacts` takes a line number of more than 18 digits in a hunk header, which git cannot print, as an unparseable header.
   - stdout that cannot be written is exit 120, as in Python, without Python's `Exception ignored in` on stderr.
 - Known divergences from the Python gate (3.12.14):
   - TOML dates and times, and hex, octal or binary integers beyond 64 bits, are refused with `NotImplementedError`.

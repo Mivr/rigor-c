@@ -2412,6 +2412,29 @@
    }
   ]
  },
+ "sign-path": {
+  "calls": [],
+  "files": {
+   "git": "755 #!/bin/sh\necho git >> '@WORK@/planted.log'\necho x\n",
+   "near/git": "755 #!/bin/sh\necho git >> '@WORK@/planted.log'\necho x\n",
+   "near/ssh-keygen": "755 #!/bin/sh\necho ssh-keygen >> '@WORK@/planted.log'\necho x\n",
+   "request-1.json": "644 {\"path\": \"@WORK@/verdict.json\", \"key\": \"k\"}",
+   "ssh-keygen": "755 #!/bin/sh\necho ssh-keygen >> '@WORK@/planted.log'\necho x\n",
+   "verdict.json": "644 {}\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: signing failed: @WORK@/bin:/usr/bin:/bin\n",
+    "stdout": ""
+   },
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: signing failed: @WORK@/bin:/usr/bin:/bin\n",
+    "stdout": ""
+   }
+  ]
+ },
  "sign-tool-dies": {
   "calls": [],
   "files": {

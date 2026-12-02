@@ -1,6 +1,6 @@
 # Fact scanners
 
-`rigor-scan TOOL ARGUMENT...` is the gate's fact scanners in C (TOOL is `cscan`, `facts_modes`, `tp_facts`),
+`rigor-scan TOOL ARGUMENT...` is the gate's fact scanners in C (TOOL is `cscan`, `facts_modes`, `facts_inert`, `tp_facts`),
 with the arguments, output files, exit codes and error lines of the Python scripts of c-rigor-gate at 64b6e93 (`--cscan PATH`
 is taken and not read).
 Build it with `buck2 build //scan:rigor-scan` or `tools/cc_build.sh`.

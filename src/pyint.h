@@ -13,5 +13,6 @@ bool pyint_to_double(struct pyaccess access, struct text digits, double *value);
 bool pyint_true_divide(struct pyaccess access, struct text dividend, struct text divisor, double *quotient);
 bool pyint_floor(struct pyaccess access, double value, struct text *digits);
 double pyint_log2(struct arena *arena, struct text digits);
+bool pyint_is_unsigned_word(const struct json_value *integer);
 
 #endif

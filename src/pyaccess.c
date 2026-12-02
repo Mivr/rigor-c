@@ -19,18 +19,6 @@ bool pyaccess_raise_typed(struct pyaccess access, const char *before, const stru
     return pyaccess_raise(access, "TypeError", buffer_text(&message));
 }
 
-bool pyaccess_no_attribute(struct pyaccess access, const struct json_value *value, const char *attribute)
-{
-    struct buffer message;
-    buffer_start(&message, access.arena);
-    buffer_add_byte(&message, '\'');
-    buffer_add_string(&message, json_type_name(value));
-    buffer_add_string(&message, "' object has no attribute '");
-    buffer_add_string(&message, attribute);
-    buffer_add_byte(&message, '\'');
-    return pyaccess_raise(access, "AttributeError", buffer_text(&message));
-}
-
 bool pyaccess_key_text(struct pyaccess access, const struct json_value *container, struct text key, struct json_value **value)
 {
     if (container->kind == JSON_ARRAY) {

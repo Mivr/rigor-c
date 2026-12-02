@@ -45,6 +45,8 @@ void json_clear(struct json_value *object);
 struct json_value *json_get_literal(const struct json_value *object, const char *key);
 bool json_is_string(const struct json_value *value, const char *literal);
 bool json_number_equals(const struct json_value *value, long long number);
+int json_member_compare(const void *left, const void *right);
+struct json_member *json_sorted_members(struct arena *arena, const struct json_value *object);
 bool json_is_truthy(const struct json_value *value);
 bool json_is_integer(const struct json_value *value);
 bool json_is_string_list(const struct json_value *value);

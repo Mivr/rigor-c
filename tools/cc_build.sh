@@ -17,33 +17,33 @@ case "$mode" in
   *) echo "cc_build.sh: mode must be release or san" >&2; exit 2 ;;
 esac
 mkdir -p "$out/obj"
+# compile PREFIX SOURCE...: one object per source, at most JOBS compilers at a time (default 6).
+compile() {
+  prefix="$1"
+  shift
+  export cc flags sealed here out prefix
+  printf '%s\n' "$@" | xargs -P "${JOBS:-6}" -I '{}' sh -c \
+    '"$cc" $flags $sealed -I"$here/src" -I"$here/generate" -I"$here/mutate" -c "$1" -o "$out/obj/$prefix$(basename "$1" .c).o"' sh '{}' ||
+    { echo "cc_build.sh: compilation failed" >&2; exit 1; }
+}
+compile "" "$here"/src/*.c
 objects=""
 for source in "$here"/src/*.c; do
   objects="$objects $out/obj/$(basename "$source" .c).o"
 done
-# At most JOBS compilers at a time (default 6).
-export cc flags sealed here out
-printf '%s\n' "$here"/src/*.c | xargs -P "${JOBS:-6}" -I '{}' \
-  sh -c '"$cc" $flags $sealed -I"$here/src" -c "$1" -o "$out/obj/$(basename "$1" .c).o"' sh '{}' ||
-  { echo "cc_build.sh: compilation failed" >&2; exit 1; }
 # shellcheck disable=SC2086
 "$cc" $link -o "$out/rigor" $objects -lm
 library_objects="$(echo "$objects" | tr ' ' '\n' | grep -v '/main\.o$' | tr '\n' ' ')"
 tool_objects=""
 tool_mains=""
-jobs=""
-for source in "$here"/generate/*.c "$here"/mutate/*.c; do
-  [ -e "$source" ] || continue
-  object="$out/obj/$(basename "$(dirname "$source")")-$(basename "$source" .c).o"
-  # shellcheck disable=SC2086
-  "$cc" $flags $sealed -I"$here/src" -I"$here/generate" -I"$here/mutate" -c "$source" -o "$object" &
-  jobs="$jobs $!"
-  case "$source" in *_main.c) tool_mains="$tool_mains $object" ;; *) tool_objects="$tool_objects $object" ;; esac
+for directory in generate mutate; do
+  [ -d "$here/$directory" ] || continue
+  compile "$directory-" "$here/$directory"/*.c
+  for source in "$here/$directory"/*.c; do
+    object="$out/obj/$directory-$(basename "$source" .c).o"
+    case "$source" in *_main.c) tool_mains="$tool_mains $object" ;; *) tool_objects="$tool_objects $object" ;; esac
+  done
 done
-for job in $jobs; do
-  wait "$job" || failed=1
-done
-[ "$failed" -eq 0 ] || { echo "cc_build.sh: compilation failed" >&2; exit 1; }
 for main_object in $tool_mains; do
   name="$(basename "$main_object" _main.o)"
   # shellcheck disable=SC2086

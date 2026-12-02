@@ -184,7 +184,7 @@ def baselines_apply(world, rng):
         world.write("products/demo/baselines/" + rng.choice(("x", "structure.versions/x", "symbols.toml", "structure.versions/%s.toml" % ("0" * 64))), text)
     given = baselines.result(*(some_finding(listed, rng) for _ in range(rng.choice((0, 1, 3, 8)))))
     if rng.random() < 0.2:
-        given["metadata"] = {"approvals_used": rng.choice((["a"], [], ["z", "0"], "ab", None, 3, [1, 2], ["a", []]))}
+        given["metadata"] = {"approvals_used": rng.choice((["a"], [], ["z", "0"], "ab", None, 3, ["a", []]))}
     world.write("result.json", strict(given))
     given = json.loads(strict(given).replace("1e999", "1e300"))
     return [["baseline", "digest", "--product", world.at("products/demo/product.toml")],

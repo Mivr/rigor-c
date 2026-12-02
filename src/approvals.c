@@ -207,25 +207,23 @@ static size_t unique_stems(struct arena *arena, const struct approval_stems *use
     return kept;
 }
 
-static bool comparable(const struct placed_stem *unique, size_t count)
+static size_t first_incomparable(const struct placed_stem *unique, size_t count)
 {
-    for (size_t i = 1; i < count; i++) {
-        enum stem_class class = class_of(unique[i].stem);
-        if (class == STEM_NULL || class != class_of(unique[0].stem)) {
-            return false;
-        }
+    size_t place = 1;
+    while (place < count && class_of(unique[place].stem) != STEM_NULL && class_of(unique[place].stem) == class_of(unique[place - 1].stem)) {
+        place++;
     }
-    return true;
+    return place;
 }
 
-static bool refuse_order(struct judge_context *context, const struct placed_stem *unique)
+static bool refuse_order(struct judge_context *context, const struct placed_stem *unique, size_t place)
 {
     struct buffer message;
     buffer_start(&message, context->arena);
     buffer_add_string(&message, "'<' not supported between instances of '");
-    buffer_add_string(&message, json_type_name(unique[1].stem));
+    buffer_add_string(&message, json_type_name(unique[place].stem));
     buffer_add_string(&message, "' and '");
-    buffer_add_string(&message, json_type_name(unique[0].stem));
+    buffer_add_string(&message, json_type_name(unique[place - 1].stem));
     buffer_add_byte(&message, '\'');
     return failure_raise(context->failure, "TypeError", buffer_text(&message));
 }
@@ -234,8 +232,9 @@ bool approvals_sorted_stems(struct judge_context *context, const struct approval
 {
     struct placed_stem *unique = NULL;
     size_t count = unique_stems(context->arena, used, &unique);
-    if (!comparable(unique, count)) {
-        return refuse_order(context, unique);
+    size_t place = first_incomparable(unique, count);
+    if (place < count) {
+        return refuse_order(context, unique, place);
     }
     qsort(unique, count, sizeof *unique, compare_placed);
     *list = json_new(context->arena, JSON_ARRAY);

@@ -77,12 +77,12 @@ static bool check_file_counts(const struct po_catalog *catalog)
 {
     const struct po_language *translations = catalog->translations.items;
     for (size_t i = 0; i < catalog->translations.count; i++) {
-        if (translations[i].file_count != catalog->pots.count) {
+        if (translations[i].files.count != catalog->pots.count) {
             struct buffer message;
             buffer_start(&message, catalog->work.arena);
             buffer_add_text(&message, translations[i].name);
             buffer_add_string(&message, ": ");
-            buffer_add_unsigned(&message, translations[i].file_count);
+            buffer_add_unsigned(&message, translations[i].files.count);
             buffer_add_string(&message, " po files for ");
             buffer_add_unsigned(&message, catalog->pots.count);
             buffer_add_string(&message, " pots");

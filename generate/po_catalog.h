@@ -5,8 +5,7 @@
 
 struct po_language {
     struct text name;
-    struct po_file *files;
-    size_t file_count;
+    struct list files;
 };
 
 struct po_message {

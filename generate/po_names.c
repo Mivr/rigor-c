@@ -15,22 +15,12 @@ struct naming {
     struct json_value *shared;
 };
 
-static bool is_digit(char byte)
-{
-    return byte >= '0' && byte <= '9';
-}
-
-static bool is_word_byte(char byte)
-{
-    return is_digit(byte) || (byte >= 'A' && byte <= 'Z') || (byte >= 'a' && byte <= 'z');
-}
-
 static struct text joined_words(struct arena *arena, struct text msgid)
 {
     struct buffer words;
     buffer_start(&words, arena);
     for (size_t i = 0; i < msgid.length && words.length <= MAX_WORDS; i++) {
-        if (is_word_byte(msgid.bytes[i])) {
+        if (c_name_is_alphanumeric(msgid.bytes[i])) {
             c_name_add_upper(&words, text_slice(msgid, i, i + 1));
         } else if (words.length > 0 && words.bytes[words.length - 1] != '_') {
             buffer_add_byte(&words, '_');
@@ -64,10 +54,10 @@ static bool refuse_msgid(const struct naming *naming, const char *before, struct
 
 static bool check_words(const struct naming *naming, const struct po_name_override *override)
 {
-    bool valid = override->words.length > 0 && override->words.length <= MAX_WORDS && !is_digit(override->words.bytes[0]);
+    bool valid = override->words.length > 0 && override->words.length <= MAX_WORDS && !c_name_is_digit(override->words.bytes[0]);
     for (size_t i = 0; valid && i < override->words.length; i++) {
         char byte = override->words.bytes[i];
-        valid = is_digit(byte) || (byte >= 'A' && byte <= 'Z') || byte == '_';
+        valid = c_name_is_digit(byte) || (byte >= 'A' && byte <= 'Z') || byte == '_';
     }
     if (valid) {
         return true;
@@ -131,7 +121,7 @@ static bool derive_name(struct naming *naming, struct po_message *message)
     if (words.length == 0) {
         return refuse_msgid(naming, "msgid ", message->msgid, text_of(": no letter or digit to name it by"));
     }
-    message->name = full_name(naming, is_digit(words.bytes[0]) ? text_concat(arena, text_of("N"), words) : words);
+    message->name = full_name(naming, c_name_is_digit(words.bytes[0]) ? text_concat(arena, text_of("N"), words) : words);
     struct json_value *uses = json_get(naming->shared, message->name);
     if (uses == NULL) {
         json_put(arena, naming->shared, message->name, json_integer(arena, 1));

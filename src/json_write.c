@@ -102,7 +102,7 @@ static bool add_members(struct buffer *out, const struct json_value *object, str
     return true;
 }
 
-static void add_integer(struct buffer *out, const struct json_value *value)
+void json_add_integer(struct buffer *out, const struct json_value *value)
 {
     if (value->digits.length > 0) {
         buffer_add_text(out, value->digits);
@@ -117,7 +117,7 @@ bool json_write_canonical(struct buffer *out, const struct json_value *value, st
     if (value->kind <= JSON_TRUE) {
         buffer_add_string(out, constant_spellings[value->kind]);
     } else if (value->kind == JSON_INTEGER) {
-        add_integer(out, value);
+        json_add_integer(out, value);
     } else if (value->kind == JSON_FLOAT) {
         return add_float(out, value->real, failure);
     } else if (value->kind == JSON_STRING) {

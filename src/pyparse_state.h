@@ -72,6 +72,9 @@ size_t py_line(const struct py_parser *parser);
 
 struct py_node *py_expression(struct py_parser *parser);
 struct py_node *py_tail_expression(struct py_parser *parser);
+bool py_gather(struct py_parser *parser, struct py_list *list, py_rule *element);
+struct py_node *py_annotated_rhs(struct py_parser *parser);
+struct py_node *py_unmemoized_named_expression(struct py_parser *parser);
 struct py_node *py_named_expression(struct py_parser *parser);
 struct py_node *py_star_expressions(struct py_parser *parser);
 struct py_node *py_star_expression(struct py_parser *parser);

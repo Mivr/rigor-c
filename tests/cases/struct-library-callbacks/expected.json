@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"caller\":\"redraw\",\"caller_file\":\"core/core.c\",\"file\":\"core/core.c\",\"function\":\"tick\",\"line\":3,\"module\":\"//core:core\",\"path\":[\"tick\",\"redraw\"],\"rule\":\"indirect-cycle-possible\",\"severity\":\"error\",\"sites\":[\"core/core.c:10 callback:lv_obj_invalidate (library gate//third_party/lvgl:lvgl)\",\"core/core.c:11 callback:lv_obj_invalidate (library gate//third_party/lvgl:lvgl)\"]},{\"caller\":\"redraw\",\"caller_file\":\"core/core.c\",\"file\":\"core/core.c\",\"function\":\"tick\",\"line\":3,\"module\":\"//core:core\",\"path\":[\"tick\",\"redraw\"],\"rule\":\"indirect-cycle-possible\",\"severity\":\"error\",\"sites\":[\"core/core.c:12 callback:mbedtls_x (library gate//third_party/mbedtls:mbedtls)\"]}],\"gate\":\"structure\",\"metadata\":{\"address_taken\":[],\"calls\":1,\"functions\":3,\"indirect_sites\":{},\"library_callbacks\":{\"gate//third_party/lvgl:lvgl\":[\"tick\"],\"gate//third_party/mbedtls:mbedtls\":[\"tick\"]},\"limits\":{\"cyclomatic\":10,\"file_lines\":500,\"function_lines\":20,\"line_length\":160,\"nesting\":3,\"params\":4,\"statements\":20},\"modules\":{\"//core:core\":{\"functions\":3}},\"typing\":{\"converted\":[],\"enabled\":false,\"untyped\":null}},\"status\":\"FAIL\"}\n",
+ "stdout": "structure FAIL (2 findings)\n"
+}

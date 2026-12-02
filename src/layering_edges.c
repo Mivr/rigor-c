@@ -181,20 +181,14 @@ static struct text package_of(struct text label)
     return package;
 }
 
-static bool ends_with(struct text value, const char *suffix)
-{
-    size_t length = strlen(suffix);
-    return value.length >= length && memcmp(value.bytes + value.length - length, suffix, length) == 0;
-}
-
 bool layering_matches(struct text pattern, struct text label)
 {
     struct text package = package_of(label);
-    if (ends_with(pattern, ":*")) {
+    if (text_ends_with(pattern, text_of(":*"))) {
         struct text stem = {pattern.bytes, pattern.length - 2};
         return text_equal(package, stem);
     }
-    if (!ends_with(pattern, "/**")) {
+    if (!text_ends_with(pattern, text_of("/**"))) {
         return text_equal(pattern, label);
     }
     struct text root = {pattern.bytes, pattern.length - 3};

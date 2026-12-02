@@ -12,15 +12,6 @@
 static const char *const document_keys[] = {"schema", "label", "kind", "deps", "srcs", "units"};
 static const char *const structure_kinds[] = {"c_library", "c_binary", "c_test", "c_fuzz", "c_sim", "c_android_so"};
 
-static bool fail_repr(const struct facts_reader *reader, const char *why, const struct json_value *value)
-{
-    struct buffer message;
-    buffer_start(&message, reader->arena);
-    buffer_add_string(&message, why);
-    pyrepr_value(&message, value);
-    return facts_fail_text(reader, buffer_text(&message));
-}
-
 static bool identity(const struct facts_reader *reader, const struct json_value *document, struct structure *parsed)
 {
     const struct json_value *schema = json_get_literal(document, "schema");
@@ -31,10 +22,10 @@ static bool identity(const struct facts_reader *reader, const struct json_value 
         return facts_fail(reader, "unsupported schema");
     }
     if (label->kind != JSON_STRING || !regex_fullmatch(&reader->patterns.label, label->string)) {
-        return fail_repr(reader, "bad label ", label);
+        return facts_fail_repr(reader, "bad label ", label);
     }
     if (kind->kind != JSON_STRING || !pycheck_name_in(kind->string, kinds)) {
-        return fail_repr(reader, "bad kind ", kind);
+        return facts_fail_repr(reader, "bad kind ", kind);
     }
     parsed->label = label->string;
     parsed->kind = kind->string;
@@ -145,21 +136,6 @@ static bool parse_structure(const struct facts_reader *reader, struct text bytes
            parse_sources(reader, srcs, parsed);
 }
 
-static bool is_json_name(struct text name)
-{
-    return name.length >= 5 && memcmp(name.bytes + name.length - 5, ".json", 5) == 0;
-}
-
-static bool fail_path(struct facts_reader *reader, const char *before, const char *after)
-{
-    struct buffer message;
-    buffer_start(&message, reader->arena);
-    buffer_add_string(&message, before);
-    buffer_add_string(&message, reader->path);
-    buffer_add_string(&message, after);
-    return failure_raise(reader->failure, "InternalError", buffer_text(&message));
-}
-
 struct loaded {
     struct structure_set *set;
     const char **paths;
@@ -173,13 +149,14 @@ static bool load_entries(struct facts_reader *reader, const char *directory, con
         reader->path = directory_join(reader->arena, directory, listing->names[i]);
         loaded->paths[i] = reader->path;
         loaded->failed_at = i;
-        if (!is_json_name(listing->names[i]) || !file_is_regular(reader->path) || path_is_link(reader->path)) {
-            return fail_path(reader, "", ": not a structure file (only regular *.json files belong here)");
+        if (!text_ends_with(listing->names[i], text_of(".json")) || !file_is_regular(reader->path) || path_is_link(reader->path)) {
+            return facts_fail_path(reader, "", ": not a structure file (only regular *.json files belong here)");
         }
         if (!file_read(reader->arena, reader->path, &bytes, reader->failure) ||
             !parse_structure(reader, bytes, &loaded->set->items[i])) {
             return false;
         }
+        loaded->set->items[i].position = i;
         loaded->set->count++;
     }
     loaded->failed_at = listing->count;
@@ -236,14 +213,14 @@ bool structure_load_directory(struct arena *arena, const char *directory, struct
     reader.failure = failure;
     reader.path = directory;
     if (!directory_exists(directory)) {
-        return fail_path(&reader, "structure facts path is not a directory: ", "");
+        return facts_fail_path(&reader, "structure facts path is not a directory: ", "");
     }
     if (!facts_patterns_compile(arena, &reader.patterns) || !load_all(&reader, directory, set)) {
         return false;
     }
     if (set->count == 0) {
         reader.path = directory;
-        return fail_path(&reader, "no structure facts in ", "");
+        return facts_fail_path(&reader, "no structure facts in ", "");
     }
     qsort(set->items, set->count, sizeof *set->items, compare_structures);
     return true;

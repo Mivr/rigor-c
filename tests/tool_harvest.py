@@ -12,9 +12,10 @@ import os
 import sys
 import unittest
 
-from tool_cases import pack
+from tool_cases import CSCAN, pack
 
-TESTS = {"bin2c": ["tests.test_embed"], "enum2c": ["tests.test_enum2c"], "sim_merge": ["tests.test_sim_merge"]}
+TESTS = {"bin2c": ["tests.test_embed"], "enum2c": ["tests.test_enum2c"], "sim_merge": ["tests.test_sim_merge"],
+         "po2c": ["tests.test_po2c"]}
 
 
 def is_text(*values):
@@ -60,8 +61,39 @@ def sim_compare_case(release, san):
     return {"args": ["compare", "release", "san"], "files": {"release": pack(release.encode("utf-8")), "san": pack(san.encode("utf-8"))}}
 
 
+def po2c_args(langs, source_lang, symbol):
+    return ["--cscan", CSCAN, "--product-cell", "product", "--product-root", "./product", "--symbol=%s" % symbol,
+            "--langs=" + ",".join(langs), "--source-lang=" + source_lang, "--header", "cat/m.h", "--runtime-header", "i18n/i18n.h",
+            "--out-h", "o.h", "--out-c", "o.c"]
+
+
+def po2c_case(pots, pos, langs, source_lang, symbol, names=None):
+    args, files = po2c_args(langs, source_lang, symbol), {}
+    for index, (path, data) in enumerate(pots):
+        files["pot%d/%s" % (index, path)] = pack(data)
+        args += ["--pot", "pot%d/%s" % (index, path)]
+    for lang, translations in pos.items():
+        for index, (path, data) in enumerate(translations):
+            files["%s%d/%s" % (lang, index, path)] = pack(data)
+            args += ["--po", lang, "%s%d/%s" % (lang, index, path)]
+    for msgid, words in (names or {}).items():
+        args += ["--name", msgid, words]
+    return {"args": args, "files": files} if is_text(*args) else None
+
+
+def po2c_file_case(path, data):
+    return po2c_case([(path, data)], {}, ["en"], "en", "cat")
+
+
+def po2c_text_case(text):
+    quoted = text.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n").replace("\t", "\\t")
+    return po2c_file_case("f.pot", ('msgid "%s"\nmsgstr ""\n' % quoted).encode("utf-8", "surrogatepass"))
+
+
 WRAPPED = {"bin2c": [("rigor_lib.bin2c", "build", bin2c_case)], "enum2c": [("rigor_lib.enum2c", "build", enum2c_case)],
-           "sim_merge": [("rigor_lib.sim_merge", "merge", sim_merge_case), ("rigor_lib.sim_merge", "compare_modes", sim_compare_case)]}
+           "sim_merge": [("rigor_lib.sim_merge", "merge", sim_merge_case), ("rigor_lib.sim_merge", "compare_modes", sim_compare_case)],
+           "po2c": [("rigor_lib.po2c", "build", po2c_case), ("rigor_lib.po2c", "parse_po", po2c_file_case),
+                    ("rigor_lib.po2c", "placeholders", po2c_text_case), ("rigor_lib.po2c", "enum_words", po2c_text_case)]}
 
 
 def wrap(module, name, make, found):

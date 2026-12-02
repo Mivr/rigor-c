@@ -51,12 +51,11 @@ def grade(gate, scratch, case):
     subprocess.run(["git", "-c", "advice.detachedHead=false", "clone", "-q", "--shared", gate, scratch + "/gate"], check=True)
     programs = scratch + "/gate/gate/programs"
     shutil.copytree(gate + "/gate/programs", programs)
-    shutil.copy(programs + "/rigor", scratch + "/gate/gate/rigor-bin")
     break_tool(os.path.join(programs, tool), what, how)
     shutil.copytree(os.path.join(gate, "canaries/_base/product"), scratch + "/product")
     head = commit(scratch + "/product")
     given = os.path.join(gate, CONTROL)
-    call = [scratch + "/gate/gate/rigor-bin", "grade", "--product-repo", scratch + "/product", "--base", head, "--head", head, "--task", given + "task.toml",
+    call = [programs + "/rigor", "grade", "--product-repo", scratch + "/product", "--base", head, "--head", head, "--task", given + "task.toml",
             "--product", given + "product.toml", "--work", scratch + "/work", "--out", scratch + "/verdict.json"]
     done = subprocess.run(call, capture_output=True, text=True, errors="replace")
     with open(scratch + "/verdict.json", encoding="utf-8") as file:

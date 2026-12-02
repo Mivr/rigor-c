@@ -154,6 +154,9 @@ class World:
         with open(self.at(name), "rb") as handle:
             return handle.read()
 
+    def missing(self, name):
+        return not os.path.lexists(self.at(name))
+
     def mkdir(self, name):
         os.makedirs(self.at(name), exist_ok=True)
         return self.at(name)

@@ -4,6 +4,7 @@
 #include "baselines_snapshot.h"
 #include "directory.h"
 #include "files.h"
+#include "gate_files.h"
 #include "native_text.h"
 #include "verdict_copy.h"
 
@@ -140,6 +141,14 @@ static bool copy_trust_file(const struct snapshot *snapshot, const char *name, c
     return true;
 }
 
+static bool copy_human_signers(const struct snapshot *snapshot)
+{
+    const char **source = &snapshot->sources->human_signers;
+    bool given = *source != NULL && (*source)[0] != '\0';
+    return (given || gate_files_path((struct signing){snapshot->access.arena, snapshot->access.failure}, "human_signers", source)) &&
+           copy_trust_file(snapshot, "human_signers", source, NULL);
+}
+
 bool verdict_snapshot(struct pyaccess access, const char *work, struct verdict_sources *sources, struct json_value **hashes)
 {
     struct snapshot snapshot = {access, directory_join(access.arena, work, text_of("inputs")), sources, json_new(access.arena, JSON_OBJECT)};
@@ -149,5 +158,5 @@ bool verdict_snapshot(struct pyaccess access, const char *work, struct verdict_s
            copy_product(&snapshot, product_directory) && copy_baselines(&snapshot, product_directory) && copy_salt(&snapshot) &&
            copy_approvals(&snapshot) && copy_trust_file(&snapshot, "allowed_signers", &sources->allowed_signers, "allowed_signers_sha256") &&
            copy_trust_file(&snapshot, "order.txt", &sources->order_file, "order_sha256") &&
-           copy_trust_file(&snapshot, "human_signers", &sources->human_signers, NULL);
+           copy_human_signers(&snapshot);
 }

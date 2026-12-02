@@ -4,8 +4,8 @@ Owner decision, 2026-12-02: work on the Python gate has stopped. All effort goes
 as soon as the C version reaches parity.
 
 The Python is frozen at c-rigor-gate commit `64b6e93`, about 37,000 lines plus 43,000 lines of unit tests. Nothing
-merges to it any more, so every recording and comparison uses that commit. `oracle/GATE_COMMIT` moves to it once the
-open judge PRs are merged; the golden cases are the same files at both commits.
+merges to it any more, so every recording and comparison uses that commit. `oracle/GATE_COMMIT` names it since
+2026-12-02, when all 23 judges were merged.
 
 ## What parity means
 All of these hold, on one commit, with the output of each run kept:

@@ -22,13 +22,6 @@ static unsigned ends_with(struct text spelling, const char *ending, unsigned fla
     return text_ends(spelling, text_of(ending)) ? flags : 0;
 }
 
-static void read_kind(struct node *node, struct text spelling)
-{
-    node->kind = node_kind_of(spelling);
-    node->flags |= ends_with(spelling, "Expr", NODE_EXPRESSION | NODE_EXPRESSION_NAME) |
-                   ends_with(spelling, "Operator", NODE_EXPRESSION) | ends_with(spelling, "Literal", NODE_EXPRESSION);
-}
-
 static void read_type(struct work work, struct node *node, const struct json_value *value)
 {
     if (value->kind != JSON_OBJECT) {
@@ -98,21 +91,53 @@ static bool read_plain_member(struct work work, struct node *node, const struct 
     return false;
 }
 
-static void read_word_member(struct ast *ast, struct node *node, const struct json_member *member)
+static void set_kind(struct node *node, struct text word)
 {
-    struct text word = text_of("");
-    if (text_is(member->key, "kind") && read_text(ast->files->work, member->value, "kind", &word)) {
-        read_kind(node, word);
-    } else if (text_is(member->key, "storageClass") && read_text(ast->files->work, member->value, "storageClass", &word)) {
-        node->flags |= text_is(word, "static") ? NODE_STATIC : text_is(word, "extern") ? NODE_EXTERN : 0;
-    } else if (text_is(member->key, "tagUsed") && read_text(ast->files->work, member->value, "tagUsed", &word)) {
-        node->tag = word;
-        node->flags |= text_is(word, "struct") ? NODE_STRUCT : text_is(word, "union") ? NODE_UNION : 0;
-    } else if (text_is(member->key, "castKind") && read_text(ast->files->work, member->value, "castKind", &word)) {
-        node->cast = cast_kind_of(word);
-    } else if (text_is(member->key, "init")) {
+    node->kind = node_kind_of(word);
+    node->flags |= ends_with(word, "Expr", NODE_EXPRESSION | NODE_EXPRESSION_NAME) | ends_with(word, "Operator", NODE_EXPRESSION) |
+                   ends_with(word, "Literal", NODE_EXPRESSION);
+}
+
+static void set_storage(struct node *node, struct text word)
+{
+    node->flags |= text_is(word, "static") ? NODE_STATIC : text_is(word, "extern") ? NODE_EXTERN : 0;
+}
+
+static void set_tag(struct node *node, struct text word)
+{
+    node->tag = word;
+    node->flags |= text_is(word, "struct") ? NODE_STRUCT : text_is(word, "union") ? NODE_UNION : 0;
+}
+
+static void set_cast(struct node *node, struct text word)
+{
+    node->cast = cast_kind_of(word);
+}
+
+struct word_field {
+    const char *key;
+    void (*set)(struct node *node, struct text word);
+};
+
+static const struct word_field word_fields[] = {
+    {"kind", set_kind},
+    {"storageClass", set_storage},
+    {"tagUsed", set_tag},
+    {"castKind", set_cast},
+};
+
+static void read_word_member(struct work work, struct node *node, const struct json_member *member)
+{
+    for (size_t i = 0; i < sizeof word_fields / sizeof word_fields[0]; i++) {
+        struct text word = {NULL, 0};
+        if (text_is(member->key, word_fields[i].key) && read_text(work, member->value, word_fields[i].key, &word) && word.bytes != NULL) {
+            word_fields[i].set(node, word);
+        }
+    }
+    if (text_is(member->key, "init")) {
         node->flags |= NODE_HAS_INITIALIZER;
-    } else if (text_is(member->key, "aliasee") && member->value->kind == JSON_STRING) {
+    }
+    if (text_is(member->key, "aliasee") && member->value->kind == JSON_STRING) {
         node->linked_name = member->value->string;
         node->flags |= NODE_HAS_ALIAS;
     }
@@ -162,7 +187,7 @@ static void read_members(struct ast *ast, struct node *node, const struct json_v
         } else if (text_is(member->key, "cleanup_function")) {
             node->cleanup = read_stub(ast, member->value);
         } else if (!read_plain_member(work, node, member)) {
-            read_word_member(ast, node, member);
+            read_word_member(work, node, member);
         }
     }
 }

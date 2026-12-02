@@ -109,6 +109,19 @@ static size_t unnamed_end(struct text type, size_t start)
     return end < type.length && type.bytes[end] == ')' ? end + 1 : 0;
 }
 
+static size_t attribute_body_end(struct text type, size_t offset)
+{
+    size_t depth = 0;
+    for (; offset < type.length && depth <= 2; offset++) {
+        if (type.bytes[offset] == ')' && depth == 0) {
+            return offset + 1 < type.length && type.bytes[offset + 1] == ')' ? offset + 2 : 0;
+        }
+        depth += type.bytes[offset] == '(' ? 1 : 0;
+        depth -= type.bytes[offset] == ')' ? 1 : 0;
+    }
+    return 0;
+}
+
 static size_t attribute_end(struct text type, size_t start)
 {
     static const char word[] = "__attribute__";
@@ -117,21 +130,7 @@ static size_t attribute_end(struct text type, size_t start)
     while (offset < type.length && unicode_is_space(utf8_decode(type, offset, &length))) {
         offset += length;
     }
-    if (!text_starts(text_from(type, offset), text_of("(("))) {
-        return 0;
-    }
-    size_t depth = 0;
-    for (offset += 2; offset < type.length; offset++) {
-        if (type.bytes[offset] == ')' && depth == 0) {
-            return offset + 1 < type.length && type.bytes[offset + 1] == ')' ? offset + 2 : 0;
-        }
-        depth += type.bytes[offset] == '(' ? 1 : 0;
-        depth -= type.bytes[offset] == ')' ? 1 : 0;
-        if (depth > 2) {
-            return 0;
-        }
-    }
-    return 0;
+    return text_starts(text_from(type, offset), text_of("((")) ? attribute_body_end(type, offset + 2) : 0;
 }
 
 struct type_cut {
@@ -257,27 +256,36 @@ bool starts_alphabetic(struct text spelling)
     return spelling.length > 0 && unicode_is_alphabetic(utf8_decode(spelling, 0, &length));
 }
 
+struct unified {
+    const struct type_vocabulary *vocabulary;
+    struct type_tokens tokens;
+    bool tag;
+};
+
+static void add_unified(struct unified *out, unsigned token)
+{
+    unsigned enum_word = out->vocabulary->words[WORD_ENUM];
+    bool after_enum = out->tag && out->tokens.items[out->tokens.count - 1] == enum_word;
+    bool dropped = after_enum && starts_alphabetic(names_spelling(out->vocabulary->names, token));
+    out->tag = !dropped && token == enum_word;
+    if (!dropped) {
+        out->tokens.items[out->tokens.count++] = token;
+    }
+}
+
 struct type_tokens type_unify(const struct type_vocabulary *vocabulary, struct arena *arena, const struct type_tokens *tokens)
 {
-    struct type_tokens out = {arena_allocate(arena, (tokens->count + 1) * sizeof(unsigned)), 0, true};
+    struct unified out = {vocabulary, {arena_allocate(arena, (tokens->count + 1) * sizeof(unsigned)), 0, true}, false};
     size_t seen[INTEGER_WORD_COUNT];
-    unsigned enum_word = vocabulary->words[WORD_ENUM];
-    bool tag = false;
     size_t place = 0;
     while (place < tokens->count) {
         size_t after = integer_run(vocabulary, tokens, place, seen);
         if (after > place) {
-            out.items[out.count++] = integer_token(vocabulary, seen);
+            out.tokens.items[out.tokens.count++] = integer_token(vocabulary, seen);
             place = after;
-            continue;
-        }
-        unsigned token = tokens->items[place++];
-        bool named = starts_alphabetic(names_spelling(vocabulary->names, token));
-        bool dropped = tag && out.items[out.count - 1] == enum_word && named;
-        tag = !dropped && token == enum_word;
-        if (!dropped) {
-            out.items[out.count++] = token;
+        } else {
+            add_unified(&out, tokens->items[place++]);
         }
     }
-    return out;
+    return out.tokens;
 }

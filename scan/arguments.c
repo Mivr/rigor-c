@@ -139,7 +139,7 @@ static struct text joined(struct arena *arena, const struct list *texts, const c
     return buffer_text(&out);
 }
 
-static bool check_complete(const struct argument_walk *walk)
+static struct list missing_names(const struct argument_walk *walk)
 {
     const struct argument_parser *parser = walk->parser;
     struct list missing = {NULL, 0, 0};
@@ -151,6 +151,13 @@ static bool check_complete(const struct argument_walk *walk)
     if (parser->positional_name != NULL && parser->positionals.count == 0) {
         list_add_text(walk->work.arena, &missing, text_of(parser->positional_name));
     }
+    return missing;
+}
+
+static bool check_complete(const struct argument_walk *walk)
+{
+    const struct argument_parser *parser = walk->parser;
+    struct list missing = missing_names(walk);
     const struct list *problems = missing.count > 0 ? &missing : &walk->unrecognized;
     const char *reason = missing.count > 0 ? "the following arguments are required: " : "unrecognized arguments: ";
     if (problems->count == 0) {

@@ -181,30 +181,38 @@ struct type_set c_type_functions(struct c_types *types, struct text type)
     return set;
 }
 
+struct record_walk {
+    struct list pending;
+    struct list found;
+    struct id_map seen;
+};
+
+static bool visit_member_type(struct c_types *types, struct record_walk *walk, unsigned type)
+{
+    const struct type_facts *facts = c_type_shape(types, type);
+    const struct record_types *records = types->records.items;
+    const unsigned *index = facts->shape == SHAPE_RECORD ? id_map_value(&types->record_index, facts->shape_name) : NULL;
+    if (facts->shape == SHAPE_FUNCTION) {
+        add_type(types->work.arena, &walk->found, facts->shape_name);
+    }
+    if (index != NULL && id_map_add(types->work.arena, &walk->seen, *index, 0)) {
+        add_types(types->work.arena, &walk->pending, &records[*index].types);
+    }
+    return facts->shape != SHAPE_UNKNOWN;
+}
+
 struct type_set c_type_member_functions(struct c_types *types, const struct type_member *member)
 {
-    struct arena *arena = types->work.arena;
-    struct list pending = {NULL, 0, 0};
-    struct list found = {NULL, 0, 0};
-    struct id_map seen = {{NULL, 0, 0}, NULL, 0};
-    const struct type_set unknown = {false, NULL, 0};
-    add_types(arena, &pending, &member->types);
-    for (size_t i = 0; i < pending.count; i++) {
-        const unsigned *items = pending.items;
-        const struct type_facts *facts = c_type_shape(types, items[i]);
-        const unsigned *index = facts->shape == SHAPE_RECORD ? id_map_value(&types->record_index, facts->shape_name) : NULL;
-        const struct record_types *records = types->records.items;
-        if (facts->shape == SHAPE_UNKNOWN) {
+    struct record_walk walk = {{NULL, 0, 0}, {NULL, 0, 0}, {{NULL, 0, 0}, NULL, 0}};
+    add_types(types->work.arena, &walk.pending, &member->types);
+    for (size_t i = 0; i < walk.pending.count; i++) {
+        const unsigned *pending = walk.pending.items;
+        if (!visit_member_type(types, &walk, pending[i])) {
+            const struct type_set unknown = {false, NULL, 0};
             return unknown;
         }
-        if (facts->shape == SHAPE_FUNCTION) {
-            add_type(arena, &found, facts->shape_name);
-        }
-        if (index != NULL && id_map_add(arena, &seen, *index, 0)) {
-            add_types(arena, &pending, &records[*index].types);
-        }
     }
-    return sorted_set(types, &found);
+    return sorted_set(types, &walk.found);
 }
 
 bool type_tokens_equal(const struct type_tokens *left, const struct type_tokens *right)

@@ -99,18 +99,21 @@ static bool is_product_place(const struct node *node)
     return placed && !place->file->system && !place->file->gate;
 }
 
-static void visit_child(struct type_rows *rows, const struct declared_child *child)
+static void visit_child(struct type_rows *rows, const struct scope_visit *parent, const struct node *node)
 {
-    const struct node *node = child->node;
+    if (node == NULL) {
+        return;
+    }
+    struct declared_child child = {node, declared_scope(parent->node, node, parent->scope)};
     struct scope_visit *next = list_add(rows->facts.arena, &rows->stack, sizeof *next);
     next->node = node;
-    next->scope = child->scope;
+    next->scope = child.scope;
     if (node_is(node, NODE_IMPLICIT) || node->kind == KIND_PARAMETER || !is_product_place(node)) {
         return;
     }
     rows->site = site_of_point(rows->files, &node->location.expansion);
     if (node->name.length > 0 || node->kind == KIND_FIELD) {
-        add_declaration(rows, child);
+        add_declaration(rows, &child);
     }
 }
 
@@ -124,11 +127,7 @@ struct json_value *declared_types(struct unit_files *files, const struct node *r
         const struct scope_visit *visits = rows.stack.items;
         struct scope_visit visit = visits[--rows.stack.count];
         for (size_t i = 0; i < visit.node->inner_count; i++) {
-            const struct node *node = visit.node->inner[i];
-            if (node != NULL) {
-                struct declared_child child = {node, declared_scope(visit.node, node, visit.scope)};
-                visit_child(&rows, &child);
-            }
+            visit_child(&rows, &visit, visit.node->inner[i]);
         }
     }
     return fact_rows_unique_json(&rows.facts);

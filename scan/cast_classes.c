@@ -44,6 +44,23 @@ static bool points_to_plain(const struct type_vocabulary *vocabulary, const stru
     return false;
 }
 
+static const char *object_cast_class(const struct type_vocabulary *vocabulary, const struct type_tokens *from,
+                                     const struct type_tokens *into)
+{
+    if (!is_pointer(vocabulary, from) || !is_pointer(vocabulary, into) || points_to_plain(vocabulary, into)) {
+        return NULL;
+    }
+    if (points_to_plain(vocabulary, from)) {
+        return "byte-to-object";
+    }
+    return type_tokens_equal(from, into) ? NULL : "unrelated-object";
+}
+
+static bool has_parenthesis(const struct type_vocabulary *vocabulary, const struct type_tokens *tokens)
+{
+    return find_mark(vocabulary, tokens, MARK_OPEN_PARENTHESIS) < tokens->count;
+}
+
 static const char *bit_cast_class(const struct type_vocabulary *vocabulary, const struct type_tokens *from, const struct type_tokens *into)
 {
     if (!from->known || !into->known) {
@@ -52,17 +69,8 @@ static const char *bit_cast_class(const struct type_vocabulary *vocabulary, cons
     if (is_function_pointer(vocabulary, from) || is_function_pointer(vocabulary, into)) {
         return "function-pointer";
     }
-    if (find_mark(vocabulary, from, MARK_OPEN_PARENTHESIS) < from->count ||
-        find_mark(vocabulary, into, MARK_OPEN_PARENTHESIS) < into->count) {
-        return "unrelated-object";
-    }
-    if (!is_pointer(vocabulary, from) || !is_pointer(vocabulary, into) || points_to_plain(vocabulary, into)) {
-        return NULL;
-    }
-    if (points_to_plain(vocabulary, from)) {
-        return "byte-to-object";
-    }
-    return type_tokens_equal(from, into) ? NULL : "unrelated-object";
+    bool array = has_parenthesis(vocabulary, from) || has_parenthesis(vocabulary, into);
+    return array ? "unrelated-object" : object_cast_class(vocabulary, from, into);
 }
 
 const char *pointer_cast_class(struct c_types *types, const struct node *cast, const struct node *source)

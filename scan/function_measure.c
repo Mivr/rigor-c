@@ -18,20 +18,14 @@ static bool is_control(enum node_kind kind)
 static bool is_decision(const struct node *node)
 {
     static const char *const operators[] = {"&&", "||"};
-    switch (node->kind) {
-    case KIND_IF:
-    case KIND_WHILE:
-    case KIND_FOR:
-    case KIND_DO:
-    case KIND_CASE:
-    case KIND_CONDITIONAL:
-    case KIND_BINARY_CONDITIONAL:
-    case KIND_GOTO:
-    case KIND_INDIRECT_GOTO:
-        return true;
-    default:
-        return node->kind == KIND_BINARY && node_operator_is(node, operators, 2);
+    static const enum node_kind kinds[] = {KIND_IF,          KIND_WHILE,              KIND_FOR,  KIND_DO,           KIND_CASE,
+                                           KIND_CONDITIONAL, KIND_BINARY_CONDITIONAL, KIND_GOTO, KIND_INDIRECT_GOTO};
+    for (size_t i = 0; i < sizeof kinds / sizeof kinds[0]; i++) {
+        if (node->kind == kinds[i]) {
+            return true;
+        }
     }
+    return node->kind == KIND_BINARY && node_operator_is(node, operators, 2);
 }
 
 static void reach_depth(struct function_measure *measure, long long depth)

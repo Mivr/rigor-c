@@ -1,132 +1,19 @@
 #include "c_types.h"
 
 #include "pytext.h"
+#include "type_expand.h"
 
-#include <stdlib.h>
 #include <string.h>
-
-enum { EXPANSION_LIMIT = 200 };
-
-static const struct type_tokens unknown_tokens = {NULL, 0, false};
-
-static struct type_tokens joined_tokens(struct arena *arena, const struct type_tokens *parts, size_t count)
-{
-    struct type_tokens out = {NULL, 0, true};
-    size_t total = 0;
-    for (size_t i = 0; i < count; i++) {
-        total += parts[i].count;
-    }
-    out.items = arena_allocate(arena, total * sizeof *out.items);
-    for (size_t i = 0; i < count; i++) {
-        if (parts[i].count > 0) {
-            memcpy(out.items + out.count, parts[i].items, parts[i].count * sizeof *out.items);
-        }
-        out.count += parts[i].count;
-    }
-    return out;
-}
-
-static struct type_tokens part(const struct type_tokens *tokens, size_t start, size_t end)
-{
-    struct type_tokens slice = {tokens->items + start, end - start, true};
-    return slice;
-}
-
-static size_t next_typedef(const struct c_types *types, const struct type_tokens *tokens)
-{
-    const unsigned *words = types->vocabulary.words;
-    for (size_t i = 0; i < tokens->count; i++) {
-        unsigned previous = i == 0 ? NAME_NONE : tokens->items[i - 1];
-        bool tag = previous == words[WORD_STRUCT] || previous == words[WORD_UNION] || previous == words[WORD_ENUM];
-        if (!tag && id_map_has(&types->typedefs, tokens->items[i]) && !is_type_word(&types->vocabulary, tokens->items[i])) {
-            return i;
-        }
-    }
-    return tokens->count;
-}
-
-struct expansion {
-    struct type_tokens before;
-    struct type_tokens under;
-    struct type_tokens stars;
-    struct type_tokens after;
-};
-
-static struct type_tokens expand_function(struct c_types *types, struct arena *arena, const struct expansion *expansion)
-{
-    const struct type_vocabulary *vocabulary = &types->vocabulary;
-    const struct type_tokens *under = &expansion->under;
-    size_t open = find_mark(vocabulary, under, MARK_OPEN_PARENTHESIS);
-    bool starred = open + 1 < under->count && is_mark(vocabulary, under->items[open + 1], MARK_STAR);
-    if (starred && open + 2 < under->count && is_mark(vocabulary, under->items[open + 2], MARK_CLOSE_PARENTHESIS)) {
-        struct type_tokens parts[] = {expansion->before, part(under, 0, open + 2), expansion->stars,
-                                      part(under, open + 2, under->count), expansion->after};
-        return joined_tokens(arena, parts, sizeof parts / sizeof parts[0]);
-    }
-    if (expansion->stars.count == 0 || starred) {
-        return unknown_tokens;
-    }
-    unsigned opening = vocabulary->marks[MARK_OPEN_PARENTHESIS];
-    unsigned closing = vocabulary->marks[MARK_CLOSE_PARENTHESIS];
-    struct type_tokens parts[] = {expansion->before,
-                                  part(under, 0, open),
-                                  {&opening, 1, true},
-                                  expansion->stars,
-                                  {&closing, 1, true},
-                                  part(under, open, under->count),
-                                  expansion->after};
-    return joined_tokens(arena, parts, sizeof parts / sizeof parts[0]);
-}
-
-static struct type_tokens expand(struct c_types *types, struct arena *arena, const struct type_tokens *tokens, size_t place)
-{
-    const struct type_vocabulary *vocabulary = &types->vocabulary;
-    unsigned written = *id_map_value(&types->typedefs, tokens->items[place]);
-    size_t end = place + 1;
-    if (written == NAME_NONE) {
-        return unknown_tokens;
-    }
-    while (end < tokens->count && is_mark(vocabulary, tokens->items[end], MARK_STAR)) {
-        end++;
-    }
-    struct text under = type_without_attributes(arena, names_spelling(types->names, written));
-    struct expansion expansion = {part(tokens, 0, place), type_split(vocabulary, arena, under), part(tokens, place + 1, end),
-                                  part(tokens, end, tokens->count)};
-    if (find_mark(vocabulary, &expansion.under, MARK_OPEN_BRACKET) < expansion.under.count) {
-        return unknown_tokens;
-    }
-    if (find_mark(vocabulary, &expansion.under, MARK_OPEN_PARENTHESIS) < expansion.under.count) {
-        return expand_function(types, arena, &expansion);
-    }
-    struct type_tokens parts[] = {expansion.before, expansion.under, expansion.stars, expansion.after};
-    return joined_tokens(arena, parts, sizeof parts / sizeof parts[0]);
-}
-
-static struct type_tokens expand_all(struct c_types *types, struct arena *arena, struct text type)
-{
-    struct text plain = type_without_unnamed(arena, type_without_attributes(arena, type));
-    struct type_tokens tokens = type_split(&types->vocabulary, arena, plain);
-    for (size_t i = 0; i < EXPANSION_LIMIT; i++) {
-        size_t place = next_typedef(types, &tokens);
-        if (place == tokens.count) {
-            return tokens;
-        }
-        tokens = expand(types, arena, &tokens, place);
-        if (!tokens.known) {
-            return tokens;
-        }
-    }
-    return unknown_tokens;
-}
 
 static struct type_tokens read_tokens(struct c_types *types, struct text type)
 {
     struct arena scratch;
     arena_open(&scratch);
-    struct type_tokens tokens = expand_all(types, &scratch, type);
+    const struct typedef_rules rules = {&types->vocabulary, &types->typedefs};
+    struct type_tokens tokens = type_expand(&rules, &scratch, type);
     if (tokens.known) {
         tokens = type_unify(&types->vocabulary, &scratch, &tokens);
-        tokens = joined_tokens(types->work.arena, &tokens, 1);
+        tokens = tokens_join(types->work.arena, &tokens, 1);
     }
     arena_close(&scratch);
     return tokens;
@@ -174,26 +61,29 @@ static bool holds_pointer(const struct type_vocabulary *vocabulary, const struct
     return true;
 }
 
+static size_t function_start(const struct type_vocabulary *vocabulary, const struct type_tokens *tokens, bool pointer)
+{
+    size_t open = find_mark(vocabulary, tokens, MARK_OPEN_PARENTHESIS);
+    bool starred = open + 1 < tokens->count && is_mark(vocabulary, tokens->items[open + 1], MARK_STAR);
+    bool readable = open > 0 && open < tokens->count && find_mark(vocabulary, tokens, MARK_OPEN_BRACKET) == tokens->count &&
+                    find_mark(vocabulary, tokens, MARK_UNNAMED) == tokens->count;
+    bool wanted = pointer ? holds_pointer(vocabulary, tokens, open) : !starred;
+    return readable && wanted ? open : 0;
+}
+
 static unsigned read_function(struct c_types *types, const struct type_tokens *tokens, bool pointer)
 {
+    enum { POINTER_TOKENS = 3 };
     const struct type_vocabulary *vocabulary = &types->vocabulary;
-    size_t open = find_mark(vocabulary, tokens, MARK_OPEN_PARENTHESIS);
-    bool readable = tokens->known && open > 0 && open < tokens->count &&
-                    find_mark(vocabulary, tokens, MARK_OPEN_BRACKET) == tokens->count &&
-                    find_mark(vocabulary, tokens, MARK_UNNAMED) == tokens->count;
-    if (!readable) {
+    size_t open = tokens->known ? function_start(vocabulary, tokens, pointer) : 0;
+    if (open == 0) {
         return NAME_NONE;
     }
-    bool starred = open + 1 < tokens->count && is_mark(vocabulary, tokens->items[open + 1], MARK_STAR);
-    if (pointer ? !holds_pointer(vocabulary, tokens, open) : starred) {
-        return NAME_NONE;
-    }
-    size_t parameters = pointer ? open + 3 : open;
-    struct type_tokens parts[] = {part(tokens, 0, open), part(tokens, parameters, tokens->count)};
+    struct type_tokens parts[] = {tokens_part(tokens, 0, open), tokens_part(tokens, pointer ? open + POINTER_TOKENS : open, tokens->count)};
     if (!is_balanced(vocabulary, &parts[1])) {
         return NAME_NONE;
     }
-    struct type_tokens whole = joined_tokens(types->work.arena, parts, 2);
+    struct type_tokens whole = tokens_join(types->work.arena, parts, 2);
     return names_add(types->names, tokens_joined(vocabulary, types->work.arena, &whole));
 }
 
@@ -239,8 +129,8 @@ static void read_function_shape(struct c_types *types, struct type_facts *facts,
     if (!pointer) {
         return;
     }
-    struct type_tokens parts[] = {part(tokens, 0, open + 2), part(tokens, end, tokens->count)};
-    struct type_tokens whole = joined_tokens(types->work.arena, parts, 2);
+    struct type_tokens parts[] = {tokens_part(tokens, 0, open + 2), tokens_part(tokens, end, tokens->count)};
+    struct type_tokens whole = tokens_join(types->work.arena, parts, 2);
     unsigned name = names_add(types->names, tokens_joined(vocabulary, types->work.arena, &whole));
     facts->shape_name = function_of(types, name, true);
     facts->shape = facts->shape_name == NAME_NONE ? SHAPE_UNKNOWN : SHAPE_FUNCTION;

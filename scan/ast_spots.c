@@ -69,21 +69,24 @@ static void find_line(struct ast *ast, const struct json_value *location, const 
     check_line(ast, last_member(location, "line"), point, offset);
 }
 
-static struct point read_point(struct ast *ast, const struct json_value *location)
+static bool enter_file(struct ast *ast, const struct json_value *location)
 {
-    struct point point = {NULL, NO_LINE};
-    if (location->kind != JSON_OBJECT) {
-        fail_shape(ast->files->work, "a location");
-        return point;
-    }
-    const struct json_value *file = last_member(location, "file");
-    const struct json_value *offset = last_member(location, "offset");
-    if (file != NULL && file->kind != JSON_STRING) {
-        fail_shape(ast->files->work, "file");
-        return point;
+    const struct json_value *file = location->kind == JSON_OBJECT ? last_member(location, "file") : NULL;
+    if (location->kind != JSON_OBJECT || (file != NULL && file->kind != JSON_STRING)) {
+        return fail_shape(ast->files->work, "a location");
     }
     ast->current = file == NULL ? ast->current : unit_files_find(ast->files, file->string);
     ast->current->located = true;
+    return true;
+}
+
+static struct point read_point(struct ast *ast, const struct json_value *location)
+{
+    struct point point = {NULL, NO_LINE};
+    if (!enter_file(ast, location)) {
+        return point;
+    }
+    const struct json_value *offset = last_member(location, "offset");
     if (offset == NULL || offset->kind == JSON_NULL) {
         return point;
     }

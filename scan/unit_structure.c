@@ -88,31 +88,42 @@ static void put_names(struct unit_scan *scan, const struct text_set *paths, stru
     json_put_literal(arena, facts, "gate_files", gate_file_names(scan->files, paths));
 }
 
-bool unit_structure(struct unit_scan *scan, const struct unit_request *request, struct json_value **facts)
+static struct text_set read_names(struct arena *arena, struct text main_path, const struct list *included)
+{
+    struct list names = {NULL, 0, 0};
+    struct text_set read;
+    list_add_text(arena, &names, main_path);
+    for (size_t i = 0; i < included->count; i++) {
+        list_add_text(arena, &names, list_text(included, i));
+    }
+    text_set_build(arena, names.items, names.count, &read);
+    return read;
+}
+
+static bool finish_unit(struct unit_scan *scan, const struct included_text *included, struct json_value *facts)
 {
     struct arena *arena = scan->work.arena;
-    struct text main_path = path_normal(arena, request->source_path);
-    struct included_text included = {request->source_path, include_names(scan->files, request->include_text)};
-    struct list read_names = {NULL, 0, 0};
-    struct text_set read;
+    struct text main_path = path_normal(arena, included->source_path);
+    struct text_set read = read_names(arena, main_path, &included->names);
     bool main_located = false;
-    *facts = json_new(arena, JSON_OBJECT);
-    list_add_text(arena, &read_names, main_path);
-    for (size_t i = 0; i < included.names.count; i++) {
-        list_add_text(arena, &read_names, list_text(&included.names, i));
-    }
-    text_set_build(arena, read_names.items, read_names.count, &read);
-    if (!check_read_files(scan->files, &read) || !read_dump(scan, request->document) || !scan_functions(scan, *facts)) {
-        return false;
-    }
     struct text_set located = located_names(scan->files, main_path, &main_located);
     struct text_set new_names = text_set_minus(arena, &located, &read);
     struct text_set every = text_set_join(arena, &located, &read);
-    if ((!main_located && !check_wrapper(scan->files, &included)) || !check_read_files(scan->files, &new_names)) {
+    if ((!main_located && !check_wrapper(scan->files, included)) || !check_read_files(scan->files, &new_names)) {
         return false;
     }
-    struct text shown = unit_files_show(scan->files, unit_files_find(scan->files, request->source_path));
-    json_put_literal(arena, *facts, "src", json_string(arena, shown));
-    put_names(scan, &every, *facts);
+    struct text shown = unit_files_show(scan->files, unit_files_find(scan->files, included->source_path));
+    json_put_literal(arena, facts, "src", json_string(arena, shown));
+    put_names(scan, &every, facts);
     return !scan->work.failure->raised;
+}
+
+bool unit_structure(struct unit_scan *scan, const struct unit_request *request, struct json_value **facts)
+{
+    struct arena *arena = scan->work.arena;
+    struct included_text included = {request->source_path, include_names(scan->files, request->include_text)};
+    struct text_set read = read_names(arena, path_normal(arena, request->source_path), &included.names);
+    *facts = json_new(arena, JSON_OBJECT);
+    return check_read_files(scan->files, &read) && read_dump(scan, request->document) && scan_functions(scan, *facts) &&
+           finish_unit(scan, &included, *facts);
 }

@@ -37,21 +37,26 @@ bool union_functions(struct c_types *types, const struct node *node, struct type
     return known;
 }
 
+static bool is_union_definition(const struct node *node)
+{
+    return node->kind == KIND_RECORD && node_is(node, NODE_UNION) && node_is(node, NODE_COMPLETE);
+}
+
+static bool is_tagged_by(const struct node *field, const struct node *previous)
+{
+    return previous != NULL && text_starts(node_type(field), text_of("union")) && text_starts(node_type(previous), text_of("enum "));
+}
+
 void tag_unions(struct node *record)
 {
     const struct node *previous = NULL;
     struct node *pending = NULL;
     for (size_t i = 0; i < record->inner_count; i++) {
         struct node *child = record->inner[i];
-        if (child == NULL) {
-            continue;
-        }
-        if (child->kind == KIND_RECORD && node_is(child, NODE_UNION) && node_is(child, NODE_COMPLETE)) {
+        if (child != NULL && is_union_definition(child)) {
             pending = child;
-        } else if (child->kind == KIND_FIELD) {
-            bool holds_union = pending != NULL && text_starts(node_type(child), text_of("union"));
-            bool after_enum = previous != NULL && text_starts(node_type(previous), text_of("enum "));
-            if (holds_union && after_enum) {
+        } else if (child != NULL && child->kind == KIND_FIELD) {
+            if (pending != NULL && is_tagged_by(child, previous)) {
                 pending->flags |= NODE_TAGGED;
             }
             pending = NULL;

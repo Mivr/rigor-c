@@ -92,18 +92,25 @@ static void note_cast(struct fact_rows *facts, struct unit_files *files, const s
     fact_rows_add(facts, &key, fact);
 }
 
+static bool is_pointer_cast(enum cast_kind cast)
+{
+    return cast == CAST_BITS || cast == CAST_INTEGER_TO_POINTER || cast == CAST_POINTER_TO_INTEGER;
+}
+
+static bool is_integer_cast(enum cast_kind cast)
+{
+    return cast == CAST_INTEGER || cast == CAST_FLOAT_TO_INTEGER || cast == CAST_INTEGER_TO_BOOLEAN || cast == CAST_FLOAT_TO_BOOLEAN;
+}
+
 static void note_explicit_cast(struct conversions *conversions, const struct node *node, const struct node *source)
 {
     struct c_types *types = &conversions->scan->types;
     const struct unit_file *origin = node->begin.expansion.file;
-    bool pointer = node->cast == CAST_BITS || node->cast == CAST_INTEGER_TO_POINTER || node->cast == CAST_POINTER_TO_INTEGER;
-    bool integer = node->cast == CAST_INTEGER || node->cast == CAST_FLOAT_TO_INTEGER || node->cast == CAST_INTEGER_TO_BOOLEAN ||
-                   node->cast == CAST_FLOAT_TO_BOOLEAN;
-    if (pointer && !is_null_constant(source)) {
+    if (is_pointer_cast(node->cast) && !is_null_constant(source)) {
         struct change change = {node, pointer_cast_class(types, node, source)};
         note_cast(&conversions->pointer_casts, conversions->scan->files, &change, source);
     }
-    if (integer && (origin == NULL || !origin->gate)) {
+    if (is_integer_cast(node->cast) && (origin == NULL || !origin->gate)) {
         struct change change = {node, integer_cast_class(types, node, source)};
         note_cast(&conversions->integer_casts, conversions->scan->files, &change, source);
     }
@@ -192,7 +199,7 @@ static void note_union_types(struct conversions *conversions, const struct node 
     }
 }
 
-static void note_union(struct conversions *conversions, const struct node *node)
+static void note_union_kind(struct conversions *conversions, const struct node *node)
 {
     struct arena *arena = conversions->scan->work.arena;
     struct site site = site_of(conversions->scan->files, node);
@@ -205,6 +212,19 @@ static void note_union(struct conversions *conversions, const struct node *node)
     fact_rows_add(&conversions->unions, &key, fact);
 }
 
+static void note_record(struct conversions *conversions, struct node *node)
+{
+    if (!node_is(node, NODE_COMPLETE)) {
+        return;
+    }
+    if (node_is(node, NODE_UNION)) {
+        note_union_kind(conversions, node);
+        note_union_types(conversions, node);
+    } else if (node_is(node, NODE_STRUCT)) {
+        tag_unions(node);
+    }
+}
+
 void conversions_note(struct conversions *conversions, struct node *node)
 {
     if (node->kind == KIND_IMPLICIT_CAST || node->kind == KIND_EXPLICIT_CAST) {
@@ -214,11 +234,8 @@ void conversions_note(struct conversions *conversions, struct node *node)
         note_retyped(conversions, &change, text_of("int"), node_type(node));
     } else if (node->kind == KIND_CALL) {
         note_copy(conversions, node);
-    } else if (node->kind == KIND_RECORD && node_is(node, NODE_COMPLETE) && node_is(node, NODE_UNION)) {
-        note_union(conversions, node);
-        note_union_types(conversions, node);
-    } else if (node->kind == KIND_RECORD && node_is(node, NODE_COMPLETE) && node_is(node, NODE_STRUCT)) {
-        tag_unions(node);
+    } else if (node->kind == KIND_RECORD) {
+        note_record(conversions, node);
     }
 }
 

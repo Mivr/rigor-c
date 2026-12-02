@@ -102,21 +102,9 @@ static void note_indirect_call(struct function_measure *measure, const struct no
     json_append(scan->work.arena, measure->indirect, fact);
 }
 
-void measure_call(struct function_measure *measure, struct node *node)
+static void note_direct_call(struct function_measure *measure, struct node *node, const struct node *function)
 {
     struct unit_scan *scan = measure->scan;
-    struct node *callee = node_first_child(node);
-    if (callee == NULL) {
-        work_fail_literal(scan->work, "ScanError", "a call without a callee");
-        return;
-    }
-    struct node *named = peel(callee);
-    const struct node *function = function_reference(named);
-    if (function == NULL) {
-        note_indirect_call(measure, node, callee);
-        return;
-    }
-    named->flags |= NODE_CALLED;
     struct text key = function_key(&scan->keys, function);
     struct call_site site = {key, passes_function(node), site_of(scan->files, node).line};
     struct call *call = find_call(measure, &site);
@@ -126,6 +114,23 @@ void measure_call(struct function_measure *measure, struct node *node)
         call->library = library;
         note_vendor_call(measure, call, node);
     }
+}
+
+void measure_call(struct function_measure *measure, struct node *node)
+{
+    struct node *callee = node_first_child(node);
+    if (callee == NULL) {
+        work_fail_literal(measure->scan->work, "ScanError", "a call without a callee");
+        return;
+    }
+    struct node *named = peel(callee);
+    const struct node *function = function_reference(named);
+    if (function == NULL) {
+        note_indirect_call(measure, node, callee);
+        return;
+    }
+    named->flags |= NODE_CALLED;
+    note_direct_call(measure, node, function);
 }
 
 void measure_cleanup(struct function_measure *measure, const struct node *node)

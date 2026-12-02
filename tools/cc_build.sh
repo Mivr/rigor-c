@@ -78,6 +78,8 @@ done
 if [ "$mode" = release ]; then
   # shellcheck disable=SC2086
   "$cc" $flags $sealed -D_GNU_SOURCE -fPIC -shared -o "$out/opens.so" "$here/tests/trace/opens.c" -ldl
+  # shellcheck disable=SC2086
+  "$cc" $flags $sealed -D_GNU_SOURCE -fPIC -shared -o "$out/failing.so" "$here/tests/trace/failing.c" -ldl
 fi
 helpers=""
 for helper in "$here"/tests/*.c; do

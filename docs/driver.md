@@ -139,6 +139,7 @@ pull request that writes the code, not at the end.
 | 26 | A full disk, few descriptors, files that may not grow, closed standard descriptors | every failed call ends the grade with exit 2 | runs: "few descriptors", "small files", "descriptors that the caller closed", "odd callers"; faults: "nothing of the caller's environment" |
 | 27 | A tool of the rules crashes, writes nothing, writes empty files, or is missing | its action fails, and a gate says so. A missing output counts as a farm failure (point 3 above), and a judge does not read an empty file: exit 2 | farm: "rigor-scan", "mutate_gen" and "mutate_tool", each "exits 3", "is killed", "writes nothing", "writes empty files", "is gone"; `driver/broken_tools.py`: whole grades with a tool that fails for one file or target; faults: "an action that ended well and left an output out" |
 | 28 | The tools of the rules are not the programs of the gate: one too many, one missing, another name. No rule compares their bytes with the gate's commit | the driver takes exactly the programs of `gate//native:programs`, and copies them and the judge from one directory. The wrapper builds that directory from the gate's clean commit and keeps the hashes: after any change it builds again, so a tool that was swapped is never used | faults: "tools of the gate", "other programs"; `gate/test`: "the judge binary and the tools are from one build of the commit", "a tool that was swapped is built again" |
+| 29 | One look at an approval or a baseline fails (`stat`, not "no such file"). Absence can help a product: a second approval of a baseline is an error, and so is an entry that nobody signed | a failed look is exit 2, and only a file that is not there counts as absent | `tests/grade_looks.py`: every look at them fails once, in turn |
 
 **What the driver does not protect against:** forged objects in the gate's own repository. It reads the gate's files from the gate checkout, and the wrapper clones that
 repository with `--shared`, so git does not hash these objects again (the Python did not either). Whoever can forge them can also change the wrapper that would check them, so
@@ -153,6 +154,7 @@ The comparison is `canary/twice` (#39): the pack with two gates. It lists these 
 - `seconds`, `executed_actions` and `cached_actions`: the stages are cut differently. They are metadata, outside `core`. The counts of a gate are now those of its
   platform in the command that built its evidence, where the Python counts the build of that mode.
 - `stderr_tail`. Paths inside the text of an internal error can differ too. No canary shows one so far.
+- A failed `stat` of an approval or a baseline is exit 2. The Python takes it for an absent file.
 - An outage that gave `build-failed` gives exit 2, and so does one while the toolchain is verified, which gave `toolchain-mismatch`.
 - A toolchain archive that is not what its manifest says now fails while it is unpacked (`package/`). The driver finds that action in the event log and writes the finding
   of the Python: step `verify`, manifest, first path.

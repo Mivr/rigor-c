@@ -147,6 +147,8 @@ def build():
     """The two commands that verify the toolchain. A twist for the daemon of the witness tree starts with `witness-`."""
     prefix = "" if TREE.endswith("/tree") else "witness-"
     step = "verify" if "--no-remote-cache" in sys.argv else "fetch"
+    if "wait-" + step in TWIST:
+        wait()
     targets = [word.rpartition(":")[2] for word in sys.argv if word.startswith("toolchains//:") and word != "toolchains//:linux_release"]
     lines, code = [{"trace_id": "t"}], 0
     if step + "-fails" in TWIST:

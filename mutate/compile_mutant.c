@@ -2,6 +2,7 @@
 
 #include "json_files.h"
 #include "latin1.h"
+#include "layout_text.h"
 #include "native_text.h"
 #include "output_file.h"
 #include "process.h"
@@ -144,19 +145,6 @@ static struct text without_escapes(struct arena *arena, struct text value)
     return buffer_text(&out);
 }
 
-static struct text directory_prefix(struct arena *arena, struct text path)
-{
-    size_t length = path.length;
-    while (length > 0 && path.bytes[length - 1] != '/') {
-        length--;
-    }
-    size_t stripped = length;
-    while (stripped > 0 && path.bytes[stripped - 1] == '/') {
-        stripped--;
-    }
-    return text_concat(arena, text_slice(path, 0, stripped > 0 ? stripped : length), text_of("/"));
-}
-
 static struct text first_characters(struct text value, size_t count)
 {
     size_t end = 0;
@@ -172,7 +160,7 @@ static struct json_value *unviable(struct arena *arena, const struct compilation
 {
     struct text source = native_text_decode(arena, compilation->mutated_source);
     struct text detail = without_escapes(arena, pytext_decode(arena, errors));
-    detail = text_replace_all(arena, detail, directory_prefix(arena, source), text_of(""));
+    detail = text_replace_all(arena, detail, text_concat(arena, layout_dirname(source), text_of("/")), text_of(""));
     struct json_value *record = json_new(arena, JSON_OBJECT);
     json_put_literal(arena, record, "status", json_literal(arena, "unviable"));
     json_put_literal(arena, record, "hash", json_literal(arena, ""));

@@ -5296,6 +5296,50 @@
    }
   ]
  },
+ "verify-planted": {
+  "calls": [],
+  "files": {
+   "git": "755 #!/bin/sh\necho git >> '@WORK@/planted.log'\necho x\n",
+   "near/git": "755 #!/bin/sh\necho git >> '@WORK@/planted.log'\necho x\n",
+   "near/ssh-keygen": "755 #!/bin/sh\necho ssh-keygen >> '@WORK@/planted.log'\necho x\n",
+   "signers": "644 grader namespaces=\"c-rigor-gate-verdict\" ssh-ed25519 @KEY gate@\n",
+   "ssh-keygen": "755 #!/bin/sh\necho ssh-keygen >> '@WORK@/planted.log'\necho x\n",
+   "verdict.json": "644 {\"core\":{\"gates\":[{\"findings_count\":0,\"findings_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"id\":\"clone\",\"status\":\"PASS\"}],\"inputs\":{\"allowed_signers_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"approvals_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"base\":\"cccccccccccccccccccccccccccccccccccccccc\",\"baselines_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"buck2_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"buckconfig_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"expected_tests_previous_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"expected_tests_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"fuzz_regressions_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"gate_clean\":true,\"gate_sha\":\"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee\",\"head\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"llvm_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"merge_base\":\"dddddddddddddddddddddddddddddddddddddddd\",\"oracle_excluded_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"oracle_normalise_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"oracle_policy_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"oracle_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"order_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"perf_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"policy_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"product\":\"demo\",\"product_toml_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"ram_budget_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"sim_regressions_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"sim_salt_id\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"sim_seed_digest\":\"5555555555555555555555555555555555555555555555555555555555555555\",\"sim_spec_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"sysroot_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"task_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"tier\":\"nightly\",\"toolchain_buck_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"uncached\":false,\"witness_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"worker_image_sha256\":\"4444444444444444444444444444444444444444444444444444444444444444\"},\"overall\":\"PASS\",\"uncached\":false,\"unused_approvals\":[]},\"core_sha256\":\"963544b6240d0a549afafad4b80f0108c62b7da41d447e16bd364a71849b1476\",\"metadata\":{}}\n",
+   "verdict.json.sig": "644 signature of gate in c-rigor-gate-verdict"
+  },
+  "runs": [
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "rigor verify: tier nightly\nrigor verify: sim_spec_sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nrigor verify: sim_salt_id aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nrigor verify: sim_seed_digest 5555555555555555555555555555555555555555555555555555555555555555\nrigor verify: REJECTED: signature is not valid for an allowed signer in namespace c-rigor-gate-verdict\n"
+   },
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "rigor verify: tier nightly\nrigor verify: sim_spec_sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nrigor verify: sim_salt_id aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nrigor verify: sim_seed_digest 5555555555555555555555555555555555555555555555555555555555555555\nrigor verify: REJECTED: signature is not valid for an allowed signer in namespace c-rigor-gate-verdict\n"
+   },
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "rigor verify: tier nightly\nrigor verify: sim_spec_sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nrigor verify: sim_salt_id aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nrigor verify: sim_seed_digest 5555555555555555555555555555555555555555555555555555555555555555\nrigor verify: REJECTED: signature is not valid for an allowed signer in namespace c-rigor-gate-verdict\n"
+   },
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "rigor verify: tier nightly\nrigor verify: sim_spec_sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nrigor verify: sim_salt_id aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nrigor verify: sim_seed_digest 5555555555555555555555555555555555555555555555555555555555555555\nrigor verify: REJECTED: signature is not valid for an allowed signer in namespace c-rigor-gate-verdict\n"
+   },
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "rigor verify: tier nightly\nrigor verify: sim_spec_sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nrigor verify: sim_salt_id aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nrigor verify: sim_seed_digest 5555555555555555555555555555555555555555555555555555555555555555\nrigor verify: REJECTED: signature is not valid for an allowed signer in namespace c-rigor-gate-verdict\n"
+   },
+   {
+    "exit": 1,
+    "stderr": "",
+    "stdout": "rigor verify: tier nightly\nrigor verify: sim_spec_sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nrigor verify: sim_salt_id aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nrigor verify: sim_seed_digest 5555555555555555555555555555555555555555555555555555555555555555\nrigor verify: REJECTED: signature is not valid for an allowed signer in namespace c-rigor-gate-verdict\n"
+   }
+  ]
+ },
  "verify-repeated-key": {
   "calls": [
    [

@@ -6,6 +6,7 @@ import json
 import command_approvals as approvals
 import command_baselines as baselines
 import command_verdict as verdicts
+from command_world import DEFAULT_PATH, NO_PATHS
 
 SHA = "a" * 64
 NAMESPACE = "c-rigor-gate-verdict"
@@ -75,6 +76,16 @@ def no_tool(world):
     sign(world, document(core()))
     world.environment = {"PATH": world.at("nobin")}
     return [verify(world)]
+
+
+def planted(world):
+    """Without a directory in PATH, the checks use the system's `ssh-keygen`, not one of the current directory that accepts all."""
+    sign(world, document(core()))
+    world.environment = {"PATH": DEFAULT_PATH}
+    return world.planted(verify(world), NO_PATHS)
+
+
+planted.stand_in_only = True
 
 
 def bound(digest):
@@ -166,4 +177,5 @@ CASES = {
     "verify-tampered": tampered,
     "verify-places": places,
     "verify-no-tool": no_tool,
+    "verify-planted": planted,
 }

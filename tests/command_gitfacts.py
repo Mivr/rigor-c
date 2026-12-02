@@ -4,6 +4,7 @@ import json
 import os
 
 import command_baselines as baselines
+from command_world import DEFAULT_PATH, NO_PATHS
 
 PRODUCT = 'name = "p"\n[layout]\ninclude = ["core/**"]\nexclude = ["core/skipped/**"]\n'
 ODD_NAMES = ["tab\tname.c", 'quo"te.c', "back\\slash.c", "new\nline.c", "café.c", "bad\udcff.c", "sp ace.c", "a b/c b.c", "x b/y.c", "del\x7f.c", "bell\x07.c",
@@ -108,6 +109,43 @@ def replaced(world):
 
 
 @stand_in
+def planted(world):
+    base = start(world, {"a.c": "a\n"})
+    world.write("repo/a.c", "b\n")
+    head = world.commit("head")
+    world.environment = {"PATH": DEFAULT_PATH}
+    return world.planted(gitfacts(world, base, head, "facts"), NO_PATHS)
+
+
+@stand_in
+def hiding_config(world):
+    """With this configuration git shows only the changes below `repo/`, so the Python gate sees none."""
+    base = start(world, {"a.c": "a\n", "repo/b.c": "b\n"})
+    world.write("repo/a.c", "// NOLINT\n")
+    head = world.commit("head")
+
+    def hide(_environment):
+        world.git("config", "core.worktree", world.root)
+        world.git("config", "diff.relative", "true")
+    world.worsen = hide
+    return [gitfacts(world, base, head)]
+
+
+@stand_in
+def partial_clone(world):
+    """A file is missing. The configuration of a partial clone names a command that git runs to fetch it."""
+    head = start(world, {"core/a.c": "a\n"})
+    blob = world.git("rev-parse", head + ":core/a.c")
+    os.unlink(world.at("repo/.git/objects/%s/%s" % (blob[:2], blob[2:])))
+
+    def promise(_environment):
+        world.write("repo/.git/config", '[core]\nrepositoryformatversion = 1\n[extensions]\npartialClone = origin\n[remote "origin"]\npromisor = true\n'
+                    'url = %s\nuploadpack = "touch %s; false"\n' % (world.at("repo"), world.at("fetched")))
+    world.worsen = promise
+    return [gitfacts(world, head, head, product=product(world))]
+
+
+@stand_in
 def revisions(world):
     first = start(world, {"a.c": "a\n"})
     world.git("checkout", "-q", "-b", "side")
@@ -209,6 +247,9 @@ CASES = {
     "gitfacts-file-became-a-directory": between({"d": "old\nlines\n"}, {"d/a": "x\n", "d/b": "y\n", "d.c": "z\n", "d/c/d": "w\n"}, ("d",)),
     "gitfacts-hostile-config": between({"a.c": "a\n"}, {"a.c": "a\nb\n", "café.c": "x\n", "tab\there.c": "y\n"}, (), hostile_config),
     "gitfacts-hostile-attributes": between({"a.c": "a\n"}, {"a.c": "a\nb\n", ".gitattributes": "* binary -diff export-ignore\n"}),
+    "gitfacts-hiding-config": hiding_config,
+    "gitfacts-partial-clone": partial_clone,
+    "gitfacts-planted": planted,
     "gitfacts-replaced": replaced,
     "gitfacts-revisions": revisions,
     "gitfacts-products": products,

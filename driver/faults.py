@@ -13,6 +13,7 @@ import stand_in
 
 PROXY = 19092
 PACKAGE = "tree/grade/product/gate-mutants/BUCK"
+FACTS = ("symbols", "semantic-suppressions", "structure", "mode-divergence")
 NUMBERS = b"""load("@gate//rules:grade_evidence.bzl", "index_text")
 
 def _numbers(ctx):
@@ -20,6 +21,10 @@ def _numbers(ctx):
 
 numbers = bxl_main(impl = _numbers, cli_args = {})
 """
+
+
+EMPTY = 'while [ $# -gt 0 ]; do case "$1" in --out | --obj | --info) : > "$2" ;; esac; shift; done'   # every output is there, without a byte
+BROKEN_TOOLS = {"exits 3": "exit 3", "is killed": "kill -9 $$", "writes nothing": "exit 0", "writes empty files": EMPTY, "is gone": None}
 
 
 class Faults:
@@ -118,6 +123,29 @@ class Faults:
         answer = grade.command("tree", "later", plan, [])
         judged = grade.judged("mutants") if answer else None
         self.check(name, expect(answer, judged), judged or grade.refused)
+
+    def break_tool(self, tool, text):
+        """Put a shell script in the place of a tool of the rules, or nothing."""
+        path = self.path("tree/grade/tools/" + tool)
+        os.unlink(path)
+        if text is not None:
+            stand_in.write(path, ("#!/bin/sh\n%s\n" % text).encode())
+            os.chmod(path, 0o755)
+
+    def scanner(self, name, text):
+        """The scanner is broken: no judge of the facts passes, and one gate says why."""
+        grade = self.grade()
+        self.break_tool("rigor-scan", text)
+        answer = grade.command("tree", "first", {}, [])
+        codes = {gate: grade.judged(gate)[0] for gate in ("build", *FACTS) if answer and gate in answer["judged"]}
+        passed = [gate for gate in FACTS if codes.get(gate) == 0]
+        self.check("rigor-scan " + name, answer is None or (not passed and any(codes.values())), codes or grade.refused)
+
+    def tools(self):
+        for name, text in BROKEN_TOOLS.items():
+            self.scanner(name, text)
+            for tool in ("mutate_gen", "mutate_tool"):
+                self.later("%s %s" % (tool, name), lambda: self.break_tool(tool, text), lambda answer, judged: answer is None or judged[0] != 0)
 
     def cut_short(self):
         """The daemon is killed in the middle of the command, which starts cold. (`buck2 kill` is no such fault: it lets the command
@@ -230,6 +258,7 @@ def main():
     faults.missing_input("gitfacts.tar", ["contract", "suppressions", "buckfiles"])
     faults.later("mutants package empty", lambda: stand_in.write(faults.path(PACKAGE), b""), lambda answer, judged: judged and judged[0] == 2)
     faults.later("mutants package does not load", lambda: stand_in.write(faults.path(PACKAGE), b"nonsense("), lambda answer, judged: answer is None)
+    faults.tools()
     grade = faults.grade()
     grade.flags()
     faults.refuses("unknown gate", grade, "later", {"apart": [], "gates": ["no-such-gate"], "soak": None, "witness": {}})

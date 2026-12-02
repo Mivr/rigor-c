@@ -1,0 +1,464 @@
+diff --git a/rules/catalog.bzl b/rules/catalog.bzl
+index 2e70030..a63b99e 100644
+--- a/rules/catalog.bzl
++++ b/rules/catalog.bzl
+@@ -1,7 +1,6 @@
+ """`c_catalog_gen`: gettext `.pot`/`.po` files -> the C source and header of a const message catalog (T105).
+ 
+-One Buck2 action runs the gate-owned, stdlib-only `gate/rigor_lib/po2c.py` (`python3 -I -B`, like the fact
+-scanner). Its output is a pure function of the inputs. The generated files live in buck-out only; the macro
++One Buck2 action runs the gate-owned `po2c` (native/generate, like the fact scanner). Its output is a pure function of the inputs. The generated files live in buck-out only; the macro
+ `c_catalog` (rules/c.bzl) compiles them as a `c_library`. Every bad translation is a build error of this action.
+ """
+ 
+@@ -9,13 +8,9 @@ def _catalog_impl(ctx: AnalysisContext) -> list[Provider]:
+     header = ctx.actions.declare_output(ctx.attrs.stem + ".h")
+     source = ctx.actions.declare_output(ctx.attrs.stem + ".c")
+     cmd = cmd_args(
+-        "/usr/bin/env",
+-        "python3",
+-        "-I",
+-        "-B",
+-        ctx.attrs._po2c,
++        ctx.attrs._po2c[RunInfo],
+         "--cscan",
+-        ctx.attrs._cscan,
++        "unread",
+         "--product-cell",
+         ctx.label.cell,
+         "--product-root",
+@@ -60,7 +55,6 @@ c_catalog_gen = rule(
+         "source_lang": attrs.string(),
+         "stem": attrs.string(),
+         "symbol": attrs.string(),
+-        "_cscan": attrs.source(default = "gate//gate/rigor_lib:cscan.py"),
+-        "_po2c": attrs.source(default = "gate//gate/rigor_lib:po2c.py"),
++        "_po2c": attrs.exec_dep(default = "gate//native:po2c", providers = [RunInfo]),
+     },
+ )
+diff --git a/rules/embed.bzl b/rules/embed.bzl
+index 1db2e93..409ddb4 100644
+--- a/rules/embed.bzl
++++ b/rules/embed.bzl
+@@ -1,7 +1,6 @@
+ """`c_embed_gen`: one binary file -> the C source and header of a const byte array (T112).
+ 
+-One Buck2 action runs the gate-owned, stdlib-only `gate/rigor_lib/bin2c.py` (`python3 -I -B`, like the catalog
+-generator). Its output is a pure function of the inputs. The generated files live in buck-out only; the macro
++One Buck2 action runs the gate-owned `bin2c` (native/generate, like the catalog generator). Its output is a pure function of the inputs. The generated files live in buck-out only; the macro
+ `c_embed` (rules/c.bzl) compiles them as a `c_library`. Every bad input is a build error of this action.
+ """
+ 
+@@ -9,11 +8,7 @@ def _embed_impl(ctx: AnalysisContext) -> list[Provider]:
+     header = ctx.actions.declare_output(ctx.attrs.stem + ".h")
+     source = ctx.actions.declare_output(ctx.attrs.stem + ".c")
+     cmd = cmd_args(
+-        "/usr/bin/env",
+-        "python3",
+-        "-I",
+-        "-B",
+-        ctx.attrs._bin2c,
++        ctx.attrs._bin2c[RunInfo],
+         "--symbol",
+         ctx.attrs.symbol,
+         "--max-bytes",
+@@ -47,6 +42,6 @@ c_embed_gen = rule(
+         "src": attrs.source(),
+         "stem": attrs.string(),
+         "symbol": attrs.string(),
+-        "_bin2c": attrs.source(default = "gate//gate/rigor_lib:bin2c.py"),
++        "_bin2c": attrs.exec_dep(default = "gate//native:bin2c", providers = [RunInfo]),
+     },
+ )
+diff --git a/rules/enum.bzl b/rules/enum.bzl
+index 79208fe..3767d04 100644
+--- a/rules/enum.bzl
++++ b/rules/enum.bzl
+@@ -1,7 +1,6 @@
+ """`c_enum_gen`: an enum's names and values -> the C header and source of the enum and its decoder (T069).
+ 
+-One Buck2 action runs the gate-owned, stdlib-only `gate/rigor_lib/enum2c.py` (`python3 -I -B`, like the catalog
+-generator `po2c.py`). Its output is a pure function of the inputs. The generated files live in buck-out only; the macro
++One Buck2 action runs the gate-owned `enum2c` (native/generate, like the catalog generator `po2c`). Its output is a pure function of the inputs. The generated files live in buck-out only; the macro
+ `c_enum` (rules/c.bzl) compiles them as a `c_library`. Every bad input is a build error of this action.
+ """
+ 
+@@ -9,11 +8,7 @@ def _enum_impl(ctx: AnalysisContext) -> list[Provider]:
+     header = ctx.actions.declare_output(ctx.attrs.stem + ".h")
+     source = ctx.actions.declare_output(ctx.attrs.stem + ".c")
+     cmd = cmd_args(
+-        "/usr/bin/env",
+-        "python3",
+-        "-I",
+-        "-B",
+-        ctx.attrs._enum2c,
++        ctx.attrs._enum2c[RunInfo],
+         "--symbol",
+         ctx.attrs.symbol,
+         "--header",
+@@ -39,6 +34,6 @@ c_enum_gen = rule(
+         "symbol": attrs.string(),
+         # `NAME=VALUE`, in declaration order (a list keeps the order the product wrote).
+         "values": attrs.list(attrs.string()),
+-        "_enum2c": attrs.source(default = "gate//gate/rigor_lib:enum2c.py"),
++        "_enum2c": attrs.exec_dep(default = "gate//native:enum2c", providers = [RunInfo]),
+     },
+ )
+diff --git a/rules/facts.bzl b/rules/facts.bzl
+index 8bbd1c8..f032e1d 100644
+--- a/rules/facts.bzl
++++ b/rules/facts.bzl
+@@ -2,9 +2,9 @@
+ 
+ `<name>_facts` is built in the release mode, `<name>_facts_san` (same rule, same scanner) in the `san`
+ mode (T023). Each also carries the called-function set of the preprocessed text as `[calls]`
+-(`gate/rigor_lib/facts_modes.py`); `rigor facts --modes` compares the two modes. For every source of the target the prelude already produces, with
++(`rigor-scan facts_modes`); `rigor facts --modes` compares the two modes. For every source of the target the prelude already produces, with
+ the very same compile command, the `clang -E` output (`[objects][<unit>][preprocessed]`) and the
+-release object. A gate-owned Python script (`gate/rigor_lib/cscan.py`) scans the former and lists
++release object. A gate-owned program (`rigor-scan cscan`) scans the former and lists
+ the symbols of the latter with the pinned `llvm-nm`. The file is data; `rigor facts` decides.
+ """
+ 
+@@ -53,16 +53,13 @@ def _compile_commands(ctx: AnalysisContext) -> dict[str, cmd_args]:
+     return found
+ 
+ def _inert_run(ctx: AnalysisContext, name: str, preprocessed: Artifact, command: cmd_args, markers: cmd_args) -> Artifact:
+-    """#340: the unit preprocessed again with the same command, where no product macro expands (`facts_inert.py`)."""
++    """#340: the unit preprocessed again with the same command, where no product macro expands (`rigor-scan facts_inert`)."""
+     out = ctx.actions.declare_output("inert/{}.i".format(name))
+     cmd = cmd_args(
+-        "/usr/bin/env",
+-        "python3",
+-        "-I",
+-        "-B",
+-        ctx.attrs._inert,
++        ctx.attrs._scan[RunInfo],
++        "facts_inert",
+         "--cscan",
+-        ctx.attrs._scanner,
++        "unread",
+         ctx.attrs._roots[RunInfo],
+         "--preprocessed",
+         preprocessed,
+@@ -123,11 +120,8 @@ def _facts_impl(ctx: AnalysisContext) -> list[Provider]:
+         ))
+     facts = ctx.actions.declare_output("facts.json")
+     cmd = cmd_args(
+-        "/usr/bin/env",
+-        "python3",
+-        "-I",
+-        "-B",
+-        ctx.attrs._scanner,
++        ctx.attrs._scan[RunInfo],
++        "cscan",
+         "--label",
+         _label_text(ctx.label, product_cell, ctx.attrs.facts_name),
+         "--kind",
+@@ -193,16 +187,13 @@ def _facts_impl(ctx: AnalysisContext) -> list[Provider]:
+     # The called-function set per unit, from the same preprocessed text (for the mode comparison).
+     calls = ctx.actions.declare_output("calls.json")
+     calls_cmd = cmd_args(
+-        "/usr/bin/env",
+-        "python3",
+-        "-I",
+-        "-B",
+-        ctx.attrs._modes_scanner,
++        ctx.attrs._scan[RunInfo],
++        "facts_modes",
+         "scan",
++        "--cscan",
++        "unread",
+         "--label",
+         _label_text(ctx.label, product_cell, ctx.attrs.facts_name),
+-        "--cscan",
+-        ctx.attrs._scanner,
+         ctx.attrs._roots[RunInfo],
+         "--vendor-marker",
+         vendor,
+@@ -235,13 +226,12 @@ _ATTRS = {
+     "unit": attrs.dep(),
+     "_conv": attrs.dep(default = "gate//rt:conv"),
+     "_ctest": attrs.dep(default = "gate//ctest:ctest"),
+-    "_inert": attrs.source(default = "gate//gate/rigor_lib:facts_inert.py"),
+-    "_modes_scanner": attrs.source(default = "gate//gate/rigor_lib:facts_modes.py"),
+     "_require": attrs.dep(default = "gate//rt:require"),
+     "_reserved_prefixes": attrs.source(default = "gate//third_party:RESERVED_PREFIXES"),
+     "_nm": attrs.exec_dep(default = "toolchains//:llvm-nm", providers = [RunInfo]),
+     "_roots": attrs.exec_dep(default = "toolchains//:system-roots", providers = [RunInfo]),
+-    "_scanner": attrs.source(default = "gate//gate/rigor_lib:cscan.py"),
++    # `rigor-scan` holds the five scanners. They take `--cscan`, the path the Python ones import, and do not read it.
++    "_scan": attrs.exec_dep(default = "gate//native:rigor-scan", providers = [RunInfo]),
+ }
+ 
+ c_facts = rule(impl = _facts_impl, attrs = _ATTRS)
+diff --git a/rules/mutate.bzl b/rules/mutate.bzl
+index 7449b55..965c54f 100644
+--- a/rules/mutate.bzl
++++ b/rules/mutate.bzl
+@@ -188,9 +188,6 @@ def _batches(items, function_of, size):
+         out.append(current)
+     return out
+ 
+-def _python(script):
+-    return cmd_args("/usr/bin/env", "python3", "-I", "-B", script)
+-
+ def _compile_variant(actions, spec_value, src, ident):
+     spec = actions.write_json("spec/{}.json".format(ident), spec_value)
+     msrc = actions.declare_output("mutated/{}/{}".format(ident, src.basename))
+@@ -201,7 +198,7 @@ def _compile_variant(actions, spec_value, src, ident):
+ def _run_compile(cfg, actions, spec, src, msrc, obj, info, ident, strict, extra = None):
+     actions.run(
+         cmd_args(
+-            _python(cfg.tool),
++            cfg.tool,
+             "compile",
+             "--spec",
+             spec,
+@@ -234,7 +231,7 @@ def _compile_batch(cfg, actions, batch, specs, ident, extra = None):
+         items.append(cmd_args("--item", cfg.src_by_rel[item[0]], item[1], obj.as_output(), info.as_output()))
+     actions.run(
+         cmd_args(
+-            _python(cfg.tool),
++            cfg.tool,
+             "compile-batch",
+             "--specs",
+             spec,
+@@ -253,7 +250,7 @@ def _link_run(cfg, actions, objects, test, ident):
+     out = actions.declare_output("run/{}.json".format(ident))
+     actions.run(
+         cmd_args(
+-            _python(cfg.tool),
++            cfg.tool,
+             "linkrun",
+             "--out",
+             out.as_output(),
+@@ -290,7 +287,7 @@ def _link_run_batch(cfg, actions, batch, run_objs, group, priors, ident):
+     tests = [cmd_args("--test", t, str(len(cfg.test_objects[t])), [o for _, o in cfg.test_objects[t]]) for t in group]
+     actions.run(
+         cmd_args(
+-            _python(cfg.tool),
++            cfg.tool,
+             "linkrun-batch",
+             "--stop-on",
+             _STOP_ON,
+@@ -397,7 +394,7 @@ def _stage3(dctx, artifacts, outputs, cfg, compiled, ordered, results, baseline_
+         "mutants": manifest_mutants,
+     }, with_inputs = True)
+     actions.run(
+-        cmd_args(_python(cfg.tool), "collect", "--manifest", manifest, "--out", outputs[cfg.report].as_output()),
++        cmd_args(cfg.tool, "collect", "--manifest", manifest, "--out", outputs[cfg.report].as_output()),
+         category = "mutant_report",
+     )
+     if cfg.perf_out != None:
+@@ -447,25 +444,6 @@ _PERF_SCRIPT = [
+     "exit 0",
+ ]
+ 
+-_PERF_COLLECT = """
+-import json, sys
+-manifest = json.load(open(sys.argv[1]))
+-targets = {}
+-def records(path):
+-    found = []
+-    for line in open(path, encoding="utf-8"):
+-        line = line.strip()
+-        if line:
+-            found.append(json.loads(line))
+-    return found
+-for label, entry in manifest["targets"].items():
+-    targets[label] = {"baseline": records(entry["baseline"]),
+-                      "mutants": {key: records(path) for key, path in entry["mutants"].items()}}
+-with open(sys.argv[2], "w", encoding="utf-8") as out:
+-    json.dump({"schema": 1, "label": manifest["label"], "targets": targets}, out, sort_keys=True, separators=(",", ":"))
+-    out.write("\\n")
+-"""
+-
+ def _stage4(dctx, artifacts, outputs, cfg, run_objs, runs):
+     """The perf runs. A mutant is a candidate when every test passed with it (a superset of the survivors that
+     `mutants_verdict` derives: it also needs the results to parse); the baseline is run once per target through
+@@ -490,9 +468,8 @@ def _stage4(dctx, artifacts, outputs, cfg, run_objs, runs):
+             mutants[item[1]] = _perf_run(cfg, actions, script, target, objs, "{}/{}/{}".format(index, item[0], item[1]))
+         entries[target.label] = {"baseline": baseline, "mutants": mutants}
+     manifest = actions.write_json("perf/manifest.json", {"label": cfg.label, "targets": entries}, with_inputs = True)
+-    collect = actions.write("perf/collect.py", _PERF_COLLECT)
+     actions.run(
+-        cmd_args(_python(collect), manifest, outputs[cfg.perf_out].as_output()),
++        cmd_args(cfg.tool, "collect-perf", "--manifest", manifest, "--out", outputs[cfg.perf_out].as_output()),
+         category = "mutant_perf_report",
+     )
+ 
+@@ -583,7 +560,7 @@ def _mutants_impl(ctx: AnalysisContext) -> list[Provider]:
+         "test_groups": _test_groups(ctx.attrs.module.label, tests),
+         "test_names": test_names,
+         "test_objects": {n: sorted(_objects(tests[n]).items()) for n in test_names},
+-        "tool": ctx.attrs._tool,
++        "tool": ctx.attrs._tool[RunInfo],
+     }
+     cfg = struct(**cfg_pieces)
+ 
+@@ -593,7 +570,7 @@ def _mutants_impl(ctx: AnalysisContext) -> list[Provider]:
+         out = ctx.actions.declare_output("gen/{}.json".format(rel))
+         ctx.actions.run(
+             cmd_args(
+-                _python(ctx.attrs._gen),
++                ctx.attrs._gen[RunInfo],
+                 "--src",
+                 src,
+                 "--out",
+@@ -602,7 +579,7 @@ def _mutants_impl(ctx: AnalysisContext) -> list[Provider]:
+                 # The report names the module's sources product-relative, the ids too (#402): the one path helper of
+                 # the fact scanner, with the module's cell and its directory as Buck2 renders it.
+                 "--cscan",
+-                ctx.attrs._cscan,
++                "unread",
+                 "--product-cell",
+                 ctx.attrs.module.label.cell,
+                 "--product-root",
+@@ -644,7 +621,7 @@ def _mutants_impl(ctx: AnalysisContext) -> list[Provider]:
+             fail("{}: no Buck2 object for {}".format(ctx.label, rel))
+         hashed = ctx.actions.declare_output("original/{}.json".format(rel))
+         ctx.actions.run(
+-            cmd_args(_python(ctx.attrs._tool), "hash", "--obj", real, "--out", hashed.as_output()),
++            cmd_args(ctx.attrs._tool[RunInfo], "hash", "--obj", real, "--out", hashed.as_output()),
+             category = "original_hash",
+             identifier = rel,
+         )
+@@ -674,12 +651,11 @@ c_mutants_rule = rule(
+         "module_src": attrs.dep(providers = [MutSources]),
+         "perf": attrs.list(attrs.dep(providers = [PerfInfo]), default = []),
+         "test_targets": attrs.list(attrs.dep()),
+-        "_cscan": attrs.source(default = "gate//gate/rigor_lib:cscan.py"),
+         "_ctest": attrs.dep(default = "gate//ctest:ctest"),
+         "_perfkit": attrs.dep(default = "gate//ctest:perf"),
+-        "_gen": attrs.source(default = "gate//mutate:gen.py"),
++        "_gen": attrs.exec_dep(default = "gate//native:mutate_gen", providers = [RunInfo]),
+         "_toolchain": attrs.toolchain_dep(default = "toolchains//:cxx", providers = [CxxToolchainInfo]),
+         "_roots": attrs.exec_dep(default = "toolchains//:system-roots", providers = [RunInfo]),
+-        "_tool": attrs.source(default = "gate//mutate:tool.py"),
++        "_tool": attrs.exec_dep(default = "gate//native:mutate_tool", providers = [RunInfo]),
+     },
+ )
+diff --git a/rules/sim.bzl b/rules/sim.bzl
+index ad8e05b..3c24205 100644
+--- a/rules/sim.bzl
++++ b/rules/sim.bzl
+@@ -144,11 +144,7 @@ def _sim_merge_impl(ctx: AnalysisContext) -> list[Provider]:
+     verdict = ctx.actions.declare_output("verdict")
+     report = ctx.actions.declare_output("report.txt")
+     cmd = cmd_args(
+-        "/usr/bin/env",
+-        "python3",
+-        "-I",
+-        "-B",
+-        ctx.attrs._merge,
++        ctx.attrs._merge[RunInfo],
+         "--expect",
+         str(ctx.attrs.seeds),
+         "--out-stats",
+@@ -209,7 +205,7 @@ sim_merge = rule(
+         "seeds": attrs.int(),
+         "shards": attrs.list(attrs.dep()),
+         "soak": attrs.dep(),
+-        "_merge": attrs.source(default = "gate//gate/rigor_lib:sim_merge.py"),
++        "_merge": attrs.exec_dep(default = "gate//native:sim_merge", providers = [RunInfo]),
+     },
+ )
+ 
+diff --git a/rules/structure.bzl b/rules/structure.bzl
+index 9ce3540..b43fefb 100644
+--- a/rules/structure.bzl
++++ b/rules/structure.bzl
+@@ -73,9 +73,6 @@ def _compile_prefix(ctx, headers, toolchain):
+         hidden = info.other_outputs + headers,
+     )
+ 
+-def _python(script):
+-    return cmd_args("/usr/bin/env", "python3", "-I", "-B", script)
+-
+ def _structure_impl(ctx: AnalysisContext) -> list[Provider]:
+     sources = ctx.attrs.sources[CSources]
+     srcs = sorted(sources.srcs, key = lambda s: s.short_path)
+@@ -107,7 +104,8 @@ def _structure_impl(ctx: AnalysisContext) -> list[Provider]:
+         out = ctx.actions.declare_output("unit/{}.json".format(src.short_path))
+         ctx.actions.run(
+             cmd_args(
+-                _python(ctx.attrs._scanner),
++                ctx.attrs._scan[RunInfo],
++                "structure_scan",
+                 "unit",
+                 "--label",
+                 label,
+@@ -125,7 +123,7 @@ def _structure_impl(ctx: AnalysisContext) -> list[Provider]:
+                 "--gate-marker",
+                 gate_markers[2],
+                 "--cscan",
+-                ctx.attrs._cscan,
++                "unread",
+                 "--product-cell",
+                 product_cell,
+                 # The module's cell directory as Buck2 renders it (#402): the scanner names its sources product-relative.
+@@ -140,10 +138,11 @@ def _structure_impl(ctx: AnalysisContext) -> list[Provider]:
+         units.append(out)
+     result = ctx.actions.declare_output("structure.json")
+     join = cmd_args(
+-        _python(ctx.attrs._scanner),
++        ctx.attrs._scan[RunInfo],
++        "structure_scan",
+         "combine",
+         "--cscan",
+-        ctx.attrs._cscan,
++        "unread",
+         # The cell Buck resolved the gate's own targets to (#317): `cscan.bind_label` writes `gate//rt:require` and
+         # `gate//rt:conv` only for a dep in that cell, so a product package spelled `//rt:require` or `//rt:conv` stays the
+         # product's.
+@@ -183,11 +182,9 @@ _ATTRS = {
+     "sources": attrs.dep(providers = [CSources]),
+     "_conv": attrs.dep(default = "gate//rt:conv"),
+     "_ctest": attrs.dep(default = "gate//ctest:ctest"),
+-    # The fact scanner holds the one output-layout walk and label binding the structure scanner uses (#317).
+-    "_cscan": attrs.source(default = "gate//gate/rigor_lib:cscan.py"),
+     "_require": attrs.dep(default = "gate//rt:require"),
+     "_roots": attrs.exec_dep(default = "toolchains//:system-roots", providers = [RunInfo]),
+-    "_scanner": attrs.source(default = "gate//gate/rigor_lib:structure_scan.py"),
++    "_scan": attrs.exec_dep(default = "gate//native:rigor-scan", providers = [RunInfo]),
+     "_toolchain": attrs.toolchain_dep(default = "toolchains//:cxx", providers = [CxxToolchainInfo]),
+ }
+ 
+diff --git a/rules/third_party.bzl b/rules/third_party.bzl
+index 6a9d6b7..87d50b6 100644
+--- a/rules/third_party.bzl
++++ b/rules/third_party.bzl
+@@ -54,17 +54,14 @@ def _symbols_impl(ctx: AnalysisContext) -> list[Provider]:
+         ))
+     facts = ctx.actions.declare_output("symbols.json")
+     cmd = cmd_args(
+-        "/usr/bin/env",
+-        "python3",
+-        "-I",
+-        "-B",
+-        ctx.attrs._script,
++        ctx.attrs._scan[RunInfo],
++        "tp_facts",
++        "--cscan",
++        "unread",
+         "--label",
+         _label_text(ctx.label, ctx.attrs.lib_name),
+         "--nm",
+         ctx.attrs._nm[RunInfo],
+-        "--cscan",
+-        ctx.attrs._cscan,
+         # The cell Buck resolved the gate's own targets to (#324, as rules/facts.bzl): `cscan.bind_label` writes the
+         # library's label as `gate//third_party/...` only for that cell, also when the gate is the root cell.
+         "--gate-cell",
+@@ -84,9 +81,8 @@ third_party_symbols = rule(
+         "lib_name": attrs.string(),
+         "unit": attrs.dep(),
+         "_nm": attrs.exec_dep(default = "toolchains//:llvm-nm", providers = [RunInfo]),
+-        "_cscan": attrs.source(default = "gate//gate/rigor_lib:cscan.py"),
+         "_require": attrs.dep(default = "gate//rt:require"),
+-        "_script": attrs.source(default = "gate//third_party:tp_facts.py"),
++        "_scan": attrs.exec_dep(default = "gate//native:rigor-scan", providers = [RunInfo]),
+     },
+ )
+ 

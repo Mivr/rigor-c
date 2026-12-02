@@ -1,6 +1,7 @@
 """C17 rules for rigor-c: the sealed warning profile of c-rigor-gate (rules/c.bzl there) and two modes.
 
 `release` is the default target platform; `san` (--target-platforms toolchains//:linux_san) adds ASan, UBSan and LSan.
+In the gate tree (gate/make_tree.sh) the programs are built as tools, for the execution platform, which has no mode: the default is release.
 tools/cc_build.sh repeats these flags for a plain compiler (CI); keep the two in step.
 """
 
@@ -27,12 +28,12 @@ SEALED_HEAD = [
 _SAN = "-fsanitize=address,undefined,leak"
 
 _COMPILE_BY_MODE = {
-    "toolchains//:release": ["-O2", "-ftrivial-auto-var-init=zero", "-fstrict-flex-arrays=3"],
+    "DEFAULT": ["-O2", "-ftrivial-auto-var-init=zero", "-fstrict-flex-arrays=3"],
     "toolchains//:san": ["-O1", "-g", _SAN, "-fno-sanitize-recover=all", "-fno-omit-frame-pointer"],
 }
 
 _LINK_BY_MODE = {
-    "toolchains//:release": ["-lm"],
+    "DEFAULT": ["-lm"],
     "toolchains//:san": [_SAN, "-lm"],
 }
 

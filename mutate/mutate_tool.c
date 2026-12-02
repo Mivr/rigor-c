@@ -1,6 +1,7 @@
 #include "mutate_tool.h"
 
 #include "collect.h"
+#include "collect_perf.h"
 #include "compile_commands.h"
 #include "json_files.h"
 #include "linkrun_batch.h"
@@ -48,16 +49,29 @@ static int run_hash(struct work work, struct arguments arguments, const struct l
     return tool_error_report(work.arena, work.failure);
 }
 
-static int run_collect(struct work work, struct arguments arguments, const struct list *command)
+typedef bool report_writer(struct work work, const char *manifest_path, const char *out);
+
+static int run_report(struct work work, struct arguments arguments, report_writer *write_report)
 {
-    (void)command;
     struct options options = {.arena = work.arena};
     enum options_outcome outcome = options_parse(&collect_parser, arguments, &options);
     if (outcome != OPTIONS_PARSED) {
         return usage_exit(outcome);
     }
-    collect_report(work, options_last(&options, FIRST_OPTION), options_last(&options, SECOND_OPTION));
+    write_report(work, options_last(&options, FIRST_OPTION), options_last(&options, SECOND_OPTION));
     return tool_error_report(work.arena, work.failure);
+}
+
+static int run_collect(struct work work, struct arguments arguments, const struct list *command)
+{
+    (void)command;
+    return run_report(work, arguments, collect_report);
+}
+
+static int run_collect_perf(struct work work, struct arguments arguments, const struct list *command)
+{
+    (void)command;
+    return run_report(work, arguments, collect_perf);
 }
 
 static int run_linkrun(struct work work, struct arguments arguments, const struct list *command)
@@ -83,6 +97,7 @@ static int run_linkrun_batch(struct work work, struct arguments arguments, const
 static const struct tool_command commands[] = {
     {"compile", true, compile_one_run}, {"compile-batch", true, compile_batch_run},   {"hash", false, run_hash},
     {"linkrun", true, run_linkrun},     {"linkrun-batch", true, run_linkrun_batch}, {"collect", false, run_collect},
+    {"collect-perf", false, run_collect_perf},
 };
 
 static bool prepare(struct work work, const struct tool_command *tool, struct arguments *arguments, struct list *command)

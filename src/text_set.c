@@ -39,6 +39,12 @@ bool text_set_has(const struct text_set *set, struct text value)
     return set->count > 0 && bsearch(&value, set->items, set->count, sizeof *set->items, compare_texts) != NULL;
 }
 
+size_t text_set_position(const struct text_set *set, struct text value)
+{
+    const struct text *found = set->count > 0 ? bsearch(&value, set->items, set->count, sizeof *set->items, compare_texts) : NULL;
+    return found != NULL ? (size_t)(found - set->items) : set->count;
+}
+
 bool text_set_is_subset(const struct text_set *part, const struct text_set *whole)
 {
     for (size_t i = 0; i < part->count; i++) {

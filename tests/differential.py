@@ -31,6 +31,7 @@ import differential_perf  # noqa: E402
 import differential_structure  # noqa: E402
 import differential_suppressions  # noqa: E402
 import differential_tests  # noqa: E402
+import differential_witness  # noqa: E402
 STATUS_OK = {"query": "ok", "targets": ["//a:t"], "modes": {"release": {"exit_code": 0, "outcomes": [["//a:t", "built"]]},
                                                           "san": {"exit_code": 0, "outcomes": [["//a:t", "built"]]}}}
 TREE = [{"blob": "b" * 40, "kind": "blob", "mode": "100644", "path": "core/a.c"}]
@@ -228,6 +229,7 @@ CASES.update(differential_buckfiles.CASES)
 CASES.update(differential_suppressions.CASES)
 CASES.update(differential_structure.CASES)
 CASES.update(differential_perf.CASES)
+CASES.update(differential_witness.CASES)
 
 
 def render(value, case_dir, work):

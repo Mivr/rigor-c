@@ -14,3 +14,4 @@ buckfiles
 suppressions
 structure
 perf
+witness-tests

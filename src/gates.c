@@ -13,6 +13,7 @@
 #include "symbols_judge.h"
 #include "tests_judge.h"
 #include "tests_stub_judge.h"
+#include "witness_judge.h"
 
 #include <string.h>
 
@@ -95,7 +96,18 @@ static const struct gate_spec all_gates[] = {
       {"results", ROLE_REQUIRED},
       {"expected", ROLE_REQUIRED},
       {"approvals", ROLE_REQUIRED}}},
-    {"witness-tests", NULL, {{NULL, ROLE_REQUIRED}}},
+    {"witness-tests",
+     witness_judge,
+     {{"task", ROLE_REQUIRED},
+      {"policy", ROLE_REQUIRED},
+      {"gitfacts", ROLE_REQUIRED},
+      {"witness", ROLE_OPTIONAL},
+      {"plan", ROLE_REQUIRED},
+      {"status", ROLE_OPTIONAL},
+      {"expected", ROLE_OPTIONAL},
+      {"approvals", ROLE_OPTIONAL},
+      {"release", ROLE_OPTIONAL},
+      {"san", ROLE_OPTIONAL}}},
 };
 
 size_t gate_count(void)

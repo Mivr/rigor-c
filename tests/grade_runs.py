@@ -131,6 +131,21 @@ def not_copied(kind):
     return case
 
 
+def all_copied(make):
+    """Every file beside product.toml reaches the judges with its bytes. The salt is for the driver alone."""
+    world = make("")
+    given = {name: PRODUCT.get(name, "# %s\n" % name) for name in NAMES}
+    given["sim-salt.public"] = "0a0b\n"
+    world.write_tree("given", given)
+    world.grade()
+    for name, text in given.items():
+        path = world.at("work/tree/grade/inputs/" + name)
+        assert os.path.exists(path) == (name != "sim-salt.public"), name
+        if os.path.exists(path):
+            with open(path, encoding="utf-8") as file:
+                assert file.read() == text, name
+
+
 def unread(gate, files, twist):
     """The judge reads the same file and fails. When it passes, the driver read something else and planned too little."""
     def grade(world):
@@ -192,6 +207,29 @@ def links_in_the_work_directory(make):
         assert os.listdir(world.at("outside")) == ["kept"], "%s: the grade wrote or removed behind a link" % name
 
 
+def witness_of(labels, files, product="fake"):
+    module = '\n[module."%s"]\norigin = "t"\nwritten_against = "' + "0" * 40 + '"\n'
+    return {"given/witness/witness.toml": 'product = "%s"\n' % product + "".join(module % label for label in labels),
+            **{"given/witness/files/" + name: "int x;\n" for name in files}}
+
+
+def odd_witnesses(make):
+    """What the witness may replace is said by the policy: each of its files belongs to one module, which the bundle lists."""
+    policy = PRODUCT["policy.toml"] + "".join('\n[module."%s"]\nimpl = ["%s"]\nallow = []\nexports = []\n' % given for given in (
+        ("//core:core", "core/*.c"), ("//core:more", "core/more.c"), ("//util:util", "util/*.c")))
+    core, more, util = "//core:core", "//core:more", "//util:util"
+    for labels, files, product, text in (([core], ["core/core.c"], "other", "witness bundle is for product 'other', not 'fake'"),
+                                         ([core, "//core:gone"], ["core/core.c"], "fake", "lists modules without impl paths: //core:gone"),
+                                         ([core, util], ["core/core.c"], "fake", "lists modules with no files: //util:util"),
+                                         ([core], ["core/core.c", "core/core.h"], "fake", "core/core.h matches the impl paths of 0 modules"),
+                                         ([core, more], ["core/more.c"], "fake", "core/more.c matches the impl paths of 2 modules"),
+                                         ([core], ["core/more.c"], "fake", "core/more.c matches the impl paths of 1 modules")):
+        world = make("")
+        world.write_tree(".", {"given/policy.toml": policy, **witness_of(labels, files, product)})
+        expect(world, world.grade("--witness", world.at("given/witness")), *STOP, text)
+        assert world.tries("first") == 0, "Buck2 was asked before the witness was checked"
+
+
 def without_contract(make):
     """The checks of `contract` are those of that gate: `--only` can leave them out, as under Python."""
     author = PRODUCT["TASK.toml"] + 'role = "test-author"\n'
@@ -206,6 +244,7 @@ CASES.update({"a signal that the caller ignores": ignored, "a grade after one th
               "--only without contract": without_contract, "descriptors that the caller closed": closed, "odd callers": odd_callers,
               "links in the work directory": links_in_the_work_directory, "few descriptors": limited(resource.RLIMIT_NOFILE, [*range(3, 20), 32]),
               "small files": limited(resource.RLIMIT_FSIZE, [0, 1, 100, 700, 2000, 4000, 8000, 16000, 64000, 300000, 100000000])})
+CASES.update({"beside product.toml, every file": all_copied, "odd witnesses": odd_witnesses})
 CASES.update({"beside product.toml, %s" % kind: not_copied(kind) for kind in ("link", "directory", "unreadable")})
 CASES.update({"what the planner of %s cannot read" % gate: unread(gate, *given) for gate, given in UNREAD.items()})
 

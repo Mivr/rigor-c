@@ -127,6 +127,11 @@ def touch_product(stage):
     if "product-grew" in TWIST and stage == "first":
         with open(os.path.join(product, "core", "new.c"), "w") as file:
             file.write("int added;\n")
+    if "product-directory" in TWIST and stage == "first":
+        os.mkdir(os.path.join(product, "core", "empty"))
+    if "product-moved" in TWIST and stage == "first":   # the files stay what they are
+        os.rename(os.path.join(product, "core"), os.path.join(TREE, "moved"))
+        os.symlink(os.path.join(TREE, "moved"), os.path.join(product, "core"))
     if "product-shrank" in TWIST and stage == "first":
         os.unlink(os.path.join(product, "core", "core.c"))
 
@@ -194,7 +199,18 @@ def wait():
         time.sleep(0.02)
 
 
+def strange_environment():
+    """What Buck2 would get from the caller."""
+    strange = sorted(set(os.environ) - {"HOME", "LANG", "LC_CTYPE", "OLDPWD", "PATH", "PWD", "SHLVL", "TMPDIR", "_"})
+    work = os.path.dirname(TREE)
+    own = (os.environ["HOME"], os.environ["TMPDIR"]) == (os.path.join(work, "home"), os.path.join(work, "tmp"))
+    return strange if own else strange + ["HOME", "TMPDIR"]
+
+
 def main():
+    if "sealed" in TWIST and strange_environment():
+        print("got", strange_environment(), file=sys.stderr)
+        return 1
     if "daemon" in TWIST:
         daemon(sys.argv[1])
     if sys.argv[1] == "kill":

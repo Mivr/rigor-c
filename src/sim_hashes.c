@@ -5,6 +5,7 @@
 #include "pysplit.h"
 #include "pyrepr.h"
 #include "results_dir.h"
+#include "sha256.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -15,6 +16,7 @@ struct hash_lines {
     struct buffer rows;
     struct buffer lines;
     size_t count;
+    bool bad;
 };
 
 static bool split_parts(struct text line, struct text *parts)
@@ -42,24 +44,28 @@ static bool bad_line(struct judge_context *context, const char *path, struct tex
     return sim_fail(context, sim_word(path), (struct sim_words){"bad hashes line ", buffer_text(&shown), ""});
 }
 
-static bool read_line(struct judge_context *context, const char *path, struct text line, struct sim_row *row)
+static bool hashes_are_hex(const struct text *parts)
 {
-    struct text parts[HASH_PARTS];
-    if (!split_parts(line, parts) || !pynumeral_is_digits(parts[0])) {
-        return bad_line(context, path, line);
-    }
-    if (!pynumeral_integer(judge_access(context), parts[0], &row->index)) {
-        return false;
-    }
     for (size_t i = 1; i < HASH_PARTS; i++) {
         if (!sim_hex_digits(parts[i], SIM_SEED_DIGITS)) {
-            return bad_line(context, path, line);
+            return false;
         }
+    }
+    return true;
+}
+
+static bool read_line(struct judge_context *context, struct text line, struct sim_row *row, bool *bad)
+{
+    struct text parts[HASH_PARTS];
+    *bad = !split_parts(line, parts) || !pynumeral_is_digits(parts[0]);
+    if (*bad || !pynumeral_integer(judge_access(context), parts[0], &row->index)) {
+        return false;
     }
     row->seed = parts[1];
     row->trace = parts[2];
     row->state = parts[3];
-    return true;
+    *bad = !hashes_are_hex(parts);
+    return !*bad;
 }
 
 static size_t first_repeat(struct arena *arena, const struct hash_lines *found)
@@ -72,28 +78,34 @@ static size_t first_repeat(struct arena *arena, const struct hash_lines *found)
     return text_first_repeat(arena, indexes, found->count);
 }
 
-static bool read_lines(struct judge_context *context, const char *path, struct text text, struct hash_lines *found)
+static void read_until_bad(struct judge_context *context, struct text text, struct hash_lines *found)
 {
-    struct failure later;
-    struct judge_context inner = *context;
     struct text line;
     bool valid = true;
-    failure_clear(&later);
-    inner.failure = &later;
     while (valid && pysplit_next_line(&text, &line)) {
-        struct sim_row row;
-        valid = read_line(&inner, path, line, &row);
+        struct sim_row *row = (struct sim_row *)(void *)buffer_reserve(&found->rows, sizeof *row);
+        buffer_add(&found->lines, (const char *)&line, sizeof line);
+        valid = read_line(context, line, row, &found->bad);
         if (valid) {
-            buffer_add(&found->rows, (const char *)&row, sizeof row);
-            buffer_add(&found->lines, (const char *)&line, sizeof line);
+            buffer_commit(&found->rows, sizeof *row);
             found->count++;
         }
     }
+}
+
+static bool read_lines(struct judge_context *context, const char *path, struct text text, struct hash_lines *found)
+{
+    struct failure *outer = context->failure;
+    struct failure later;
+    failure_clear(&later);
+    context->failure = &later;
+    read_until_bad(context, text, found);
+    context->failure = outer;
     size_t repeat = first_repeat(context->arena, found);
-    if (repeat < found->count) {
+    if (repeat < found->count || found->bad) {
         return bad_line(context, path, ((const struct text *)(const void *)found->lines.bytes)[repeat]);
     }
-    return valid || failure_raise(context->failure, later.kind, later.message);
+    return !later.raised || failure_raise(outer, later.kind, later.message);
 }
 
 static int compare_rows(const void *left, const void *right)
@@ -130,6 +142,7 @@ bool sim_load_hashes(struct sim_run *run, const char *path, struct sim_rows *row
     buffer_start(&found.rows, context->arena);
     buffer_start(&found.lines, context->arena);
     found.count = 0;
+    found.bad = false;
     if (!results_text(context, path, &text) || !read_lines(context, path, text, &found)) {
         return false;
     }
@@ -138,7 +151,7 @@ bool sim_load_hashes(struct sim_run *run, const char *path, struct sim_rows *row
     }
     rows->items = (const struct sim_row *)(const void *)found.rows.bytes;
     rows->count = found.count;
-    rows->sha = sim_sha(context->arena, text);
+    rows->sha = sha256_text(context->arena, text);
     sort_rows(context->arena, rows);
     return true;
 }

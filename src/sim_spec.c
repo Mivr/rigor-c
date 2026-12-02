@@ -12,14 +12,6 @@ enum { SPEC_TABLE_COUNT = 4, SEED_INPUT_BYTES = 128, INDEX_BYTES = 8 };
 static const char *const spec_keys[] = {"invariants", "faults", "screens", "zero_counters", "coverage", "workload", "fault", "constants"};
 static const char *const spec_tables[] = {"spec [coverage]", "spec [workload]", "spec [fault]", "spec [constants]"};
 
-struct text sim_sha(struct arena *arena, struct text data)
-{
-    struct buffer digest;
-    buffer_start(&digest, arena);
-    sha256_hex(&digest, data);
-    return buffer_text(&digest);
-}
-
 static bool spec_document(struct sim_run *run, const char *path, size_t extra_frames, struct json_value **document)
 {
     struct toml_input input = {{"", 0}, extra_frames};
@@ -28,7 +20,7 @@ static bool spec_document(struct sim_run *run, const char *path, size_t extra_fr
         !grade_policy_toml(run->context, &wrap, input, document)) {
         return false;
     }
-    run->spec.sha = json_string(run->context->arena, sim_sha(run->context->arena, input.bytes));
+    run->spec.sha = json_string(run->context->arena, sha256_text(run->context->arena, input.bytes));
     return true;
 }
 
@@ -145,7 +137,7 @@ bool sim_load_salt(struct sim_run *run, const char *path)
     run->salt.length = data.length / 2;
     sim_hex_bytes(data, run->salt.bytes);
     struct text bytes = {(const char *)run->salt.bytes, run->salt.length};
-    run->salt.ident = sim_sha(run->context->arena, bytes);
+    run->salt.ident = sha256_text(run->context->arena, bytes);
     return true;
 }
 
@@ -162,7 +154,7 @@ struct text sim_seed(struct arena *arena, const struct sim_salt *salt, const uns
     for (size_t i = 0; i < INDEX_BYTES; i++) {
         input[length + i] = (char)(unsigned char)(index >> (8 * i) & 0xFF);
     }
-    struct text digest = sim_sha(arena, (struct text){input, length + INDEX_BYTES});
+    struct text digest = sha256_text(arena, (struct text){input, length + INDEX_BYTES});
     digest.length = SIM_SEED_DIGITS;
     return digest;
 }

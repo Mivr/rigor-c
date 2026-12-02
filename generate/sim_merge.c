@@ -6,11 +6,14 @@
 #include "pydigits.h"
 #include "pylines.h"
 #include "pynumber.h"
+#include "pytext.h"
 #include "pyvalue.h"
 #include "report.h"
 #include "sim_compare.h"
 #include "sim_extras.h"
 #include "sim_hashes.h"
+#include "unicode_normal.h"
+#include "utf8.h"
 
 #include <string.h>
 
@@ -132,14 +135,31 @@ static bool sum_of(struct merge *merge, const char *key, struct json_value **tot
     return true;
 }
 
+static size_t span_of(struct text value, bool spaces)
+{
+    size_t offset = 0;
+    size_t length = 0;
+    while (offset < value.length && unicode_is_space(utf8_decode(value, offset, &length)) == spaces) {
+        offset += length;
+    }
+    return offset;
+}
+
+static struct text next_word(struct text *rest)
+{
+    struct text words = text_from(*rest, span_of(*rest, true));
+    struct text word = text_slice(words, 0, span_of(words, false));
+    *rest = text_from(words, word.length);
+    return word;
+}
+
 static struct text first_rule(const struct merge *merge)
 {
     for (size_t i = 0; i < merge->stats.count; i++) {
         struct text rest = merge->verdicts[i];
-        struct text word = {"", 0};
-        pylines_next_word(&rest, &word);
-        if (!text_is(word, "pass")) {
-            return pylines_next_word(&rest, &word) ? word : text_of("sim-crash");
+        if (!text_is(next_word(&rest), "pass")) {
+            struct text rule = next_word(&rest);
+            return rule.length > 0 ? rule : text_of("sim-crash");
         }
     }
     return text_of("");

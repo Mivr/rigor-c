@@ -104,7 +104,7 @@ def work_on(job):
     different, exits = {}, collections.Counter()
     for number in range(seed, seed + count):
         args, files = tool_fuzz_inputs.make(tool, random.Random(number))
-        found = compare(module, binary, args, files)
+        found = compare(module, binary, tool_cases.with_cscan(args, os.path.join(gate, "gate/rigor_lib/cscan.py")), files)
         exits[found[0][0]] += 1
         if found[0] == found[1]:
             continue

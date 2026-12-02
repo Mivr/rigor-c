@@ -93,7 +93,21 @@ def cscan():
         yield case("cscan", name, argv, {"a.i": ('# 1 "p/a.c"\n' + text + "\n").encode(), "a.o": b""}, SYMBOLS)
 
 
-WRITTEN = {"cscan": cscan, "facts_modes": facts_modes}
+def facts_inert():
+    """The file the second run names first, also when it is called like the `None` of a run that names none."""
+    for unit in ("None", "p/a.c"):
+        first = '# 1 "%s"\n#define sinf mine\n# 1 "sys/a.h" 1 3\nint mine(int);\n# 3 "%s" 2\n' % (unit, unit)
+        for name, second in {"same": '# 1 "%s"\n' % unit, "none": "int x;\n", "empty": "", "other": '\n# 1 "p/b.c"\n',
+                             "called-none": '# 1 "None"\n', "no-name": '# 1 ""\n'}.items():
+            answer = {"argv": ["./cc", "-c", unit, "-E", "-ivfsoverlay", sandbox.SCRATCH_MARK, "-o", OUT + "a.i"], "code": 0,
+                      "stdout": b"", "stderr": b"", "writes": {OUT + "a.i": second.encode()}, "overlay": sandbox.ANY_OVERLAY}
+            argv = ["--cscan", "{CSCAN}", "--product-cell", "root", "--product-root", ".", "--system-root", "sys",
+                    "--preprocessed", "a.i", "--out", OUT + "a.i", "--", "./cc", "-c", unit]
+            yield case("facts_inert", "%s-then-%s" % (unit.replace("/", "-"), name), argv,
+                       {"a.i": first.encode(), "sys/a.h": b"int sinf(int);\n"}, [answer])
+
+
+WRITTEN = {"cscan": cscan, "facts_inert": facts_inert, "facts_modes": facts_modes}
 
 
 def main(argv):

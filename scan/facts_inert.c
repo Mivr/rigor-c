@@ -98,7 +98,7 @@ static bool find_unit_file(struct work work, const char *path, struct text *unit
 {
     struct text bytes;
     size_t start = 0;
-    *unit = text_of("None");
+    *unit = (struct text){NULL, 0};
     if (!file_read(work.arena, path, &bytes, work.failure)) {
         return false;
     }
@@ -115,6 +115,11 @@ static bool find_unit_file(struct work work, const char *path, struct text *unit
     return true;
 }
 
+static void add_unit(struct buffer *message, struct text unit)
+{
+    buffer_add_text(message, unit.bytes == NULL ? text_of("None") : unit);
+}
+
 static bool check_same_unit(const struct inert_scan *scan)
 {
     struct work work = scan->work;
@@ -124,15 +129,15 @@ static bool check_same_unit(const struct inert_scan *scan)
         !find_unit_file(work, option_string(&scan->options[OUTPUT]), &second)) {
         return false;
     }
-    if (text_equal(first, second)) {
+    if (text_equal(first, second) && (first.bytes == NULL) == (second.bytes == NULL)) {
         return true;
     }
     struct buffer message;
     buffer_start(&message, work.arena);
     buffer_add_string(&message, "facts_inert: the second run preprocessed ");
-    buffer_add_text(&message, second);
+    add_unit(&message, second);
     buffer_add_string(&message, ", the first run ");
-    buffer_add_text(&message, first);
+    add_unit(&message, first);
     buffer_add_string(&message, ": the compile command is not this unit's");
     return work_fail(work, "SystemExit", &message);
 }

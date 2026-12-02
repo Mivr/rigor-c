@@ -95,7 +95,6 @@ struct sim_run {
 };
 
 bool sim_fail(struct judge_context *context, struct sim_words where, struct sim_words why);
-struct text sim_sha(struct arena *arena, struct text data);
 struct sim_words sim_word(const char *word);
 struct sim_words sim_name(struct text name);
 bool sim_only_keys(struct judge_context *context, struct sim_words where, const struct json_value *table, struct name_list names);

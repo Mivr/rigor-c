@@ -5,6 +5,7 @@
 #include "judge_optional.h"
 #include "plan_failed.h"
 #include "role_judge.h"
+#include "sha256.h"
 #include "sim.h"
 
 #include <string.h>
@@ -57,7 +58,7 @@ static bool seed_digest(struct sim_run *run, struct json_value **digest)
     if (!json_canonical_bytes(arena, rows, &bytes, run->context->failure)) {
         return false;
     }
-    *digest = rows->count == 0 ? json_new(arena, JSON_NULL) : json_string(arena, sim_sha(arena, bytes));
+    *digest = rows->count == 0 ? json_new(arena, JSON_NULL) : json_string(arena, sha256_text(arena, bytes));
     return true;
 }
 

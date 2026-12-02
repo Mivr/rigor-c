@@ -2,6 +2,7 @@
 
 #include "file_io.h"
 #include "results_dir.h"
+#include "sha256.h"
 
 const char *const sim_soak_checks[SIM_SOAK_CHECK_COUNT] = {"I11", "I12", "I13"};
 static const char *const soak_keys[] = {"checked", "days", "failures", "salt_sha256", "schema", "seed", "state_hash", "trace_hash", "uploads", "world_sha256"};
@@ -80,7 +81,7 @@ bool sim_load_soak(struct sim_run *run, const char *path, struct sim_result *res
         return false;
     }
     result->soak = soak;
-    result->soak_sha = sim_sha(run->context->arena, bytes);
+    result->soak_sha = sha256_text(run->context->arena, bytes);
     return true;
 }
 

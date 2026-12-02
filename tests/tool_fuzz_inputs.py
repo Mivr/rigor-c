@@ -1,5 +1,7 @@
 """Random inputs for `tool_fuzz.py`: command lines and files near the interesting ones, most of them almost valid."""
 
+import json
+
 from tool_cases import pack
 
 NAMES = ["a", "cmd", "CMD_PING", "x1", "strx", "str", "E9", "int", "raw", "_x", "9a", "a b", "a-b", "", "é", "\udcff", "a" * 24,
@@ -52,7 +54,65 @@ def enum2c_input(rng):
     return noisy(rng, args + ["--out-h", "o.h", "--out-c", "o.c"]), {}
 
 
-MAKERS = {"bin2c": bin2c_input, "enum2c": enum2c_input}
+ODD_VALUES = [None, True, False, 0, 1, 1.0, 2.5, -1, 10 ** 25, "", "ab", [], [1], ["b", "a"], [[1]], {}, {"a": 1}, {"a": {"checked": 1}}, 0.1, 1e16]
+
+
+def number(rng):
+    return pick(rng, [0, 1, 2, 3, 50], [0.1, 0.2, 1e16, True, 10 ** 22, -(10 ** 22), 9223372036854775807, -9223372036854775808, "x", None], 0.97)
+
+
+def sum_table(rng, fields):
+    return {rng.choice("abcde") * rng.randrange(1, 3): {field: number(rng) for field in fields} for _ in range(rng.randrange(5))}
+
+
+def sim_stats(rng, first, count):
+    failures = [{"index": pick(rng, [first + n, rng.randrange(20)], [1.5, "x", None, True, 10 ** 22], 0.97), "rule": "sim-crash"}
+                for n in range(rng.choice([0, 0, 0, 1, 2, 5]))]
+    stats = {"count": count, "failures": failures, "first": first, "run_ms": pick(rng, [5], [5.0, 6, "5", None, [5]], 0.97),
+             "salt_sha256": "s", "seeds_run": pick(rng, [count], [count - 1, 0, float(count)], 0.95), "world_sha256": pick(rng, ["w"], ["x"], 0.97)}
+    extras = {"invariants": lambda: sum_table(rng, ("checked", "violated")), "faults": lambda: sum_table(rng, ("fired", "observed")),
+              "counters": lambda: {rng.choice("abcde\u00e9"): number(rng) for _ in range(rng.randrange(6))},
+              "screens": lambda: [pick(rng, ["open", "welcome", "\u00e9", "a b"], ODD_VALUES, 0.97) for _ in range(rng.randrange(6))]}
+    stats.update((key, make()) for key, make in extras.items() if rng.random() < 0.4)
+    if rng.random() < 0.06:
+        stats[rng.choice(sorted(stats))] = rng.choice(ODD_VALUES)
+    if rng.random() < 0.03:
+        del stats[rng.choice(sorted(stats))]
+    return json.dumps(stats, ensure_ascii=rng.random() < 0.5)
+
+
+def sim_rows(rng, first, count):
+    lines = ["%d s%d t%d e%d" % (index, index, pick(rng, [index], [0, 1], 0.95), index) for index in range(first, first + count)]
+    return pick(rng, ["\n"], ["\r\n", "\r", "\x0b", "\x85", "\u2028", " \n"], 0.96).join(lines) + "\n" * (rng.random() < 0.95)
+
+
+def cut(rng, text, chance):
+    """TEXT as bytes, sometimes with a byte changed, dropped or doubled."""
+    data = bytearray(text.encode("utf-8", "surrogateescape"))
+    while data and rng.random() < chance:
+        place = rng.randrange(len(data))
+        data[place:place + rng.randrange(2)] = rng.choice([b"", b"\xff", b"\0", b" ", b"\n", b"\r", b'"', b"{", b"]", b"9", b"\xc3\xa9", b"\\",
+                                                          bytes([rng.randrange(256)]), bytes(data[place:place + 5]) * 2])
+    return pack(bytes(data))
+
+
+def sim_merge_input(rng):
+    if rng.random() < 0.25:
+        rows = sim_rows(rng, 0, 10)
+        return noisy(rng, ["compare", "a", "b"]), {"a": cut(rng, rows, 0.1), "b": cut(rng, rng.choice([rows, sim_rows(rng, 0, 12)]), 0.2)}
+    count, shards = rng.choice([1, 2, 5]), rng.choice([0, 1, 2, 3, 4])
+    args, files = ["--expect", str(pick(rng, [count * shards], [0, 1, 7, -1, 10 ** 20], 0.93)), "--out-stats", "o.json", "--out-hashes", "o.txt",
+                   "--out-verdict", "o.verdict"], {}
+    for shard in range(shards):
+        names = ["%d.stats" % shard, "%d.hashes" % shard, "%d.verdict" % shard]
+        texts = [sim_stats(rng, shard * count, count), sim_rows(rng, shard * count, count),
+                 pick(rng, ["pass\n"], ["fail sim-crash\n", "fail", "", "\u2003pass x", "fail \u00e9\u3000y"], 0.8)]
+        files.update((name, cut(rng, text, 0.02)) for name, text in zip(names, texts))
+        args += ["--shard"] + names
+    return noisy(rng, args) if rng.random() < 0.1 else args, files
+
+
+MAKERS = {"bin2c": bin2c_input, "enum2c": enum2c_input, "sim_merge": sim_merge_input}
 
 
 def make(tool, rng):

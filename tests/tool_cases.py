@@ -25,7 +25,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.dont_write_bytecode = True
 sys.path.insert(0, HERE)
 CASES = os.path.join(HERE, "tool_cases")
-SCRIPTS = {"bin2c": "gate/rigor_lib/bin2c.py", "enum2c": "gate/rigor_lib/enum2c.py"}
+SCRIPTS = {"bin2c": "gate/rigor_lib/bin2c.py", "enum2c": "gate/rigor_lib/enum2c.py",
+           "sim_merge": "gate/rigor_lib/sim_merge.py"}
 KILLED = (-9, 137)
 PYTHON = "3.12.14"
 

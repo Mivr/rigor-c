@@ -23,6 +23,10 @@ static void reserve(struct buffer *buffer, size_t extra)
     while (capacity - buffer->length <= extra) {
         capacity *= 2;
     }
+    if (buffer->capacity > 0 && arena_resize(buffer->arena, buffer->bytes, buffer->capacity, capacity)) {
+        buffer->capacity = capacity;
+        return;
+    }
     char *bytes = arena_allocate(buffer->arena, capacity);
     if (buffer->length > 0) {
         memcpy(bytes, buffer->bytes, buffer->length);
@@ -53,7 +57,9 @@ void buffer_add_string(struct buffer *buffer, const char *zero_terminated)
 
 void buffer_add_byte(struct buffer *buffer, char byte)
 {
-    buffer_add(buffer, &byte, 1);
+    reserve(buffer, 1);
+    buffer->bytes[buffer->length++] = byte;
+    buffer->bytes[buffer->length] = '\0';
 }
 
 void buffer_add_unsigned(struct buffer *buffer, unsigned long long number)
@@ -80,9 +86,11 @@ void buffer_add_signed(struct buffer *buffer, long long number)
 void buffer_add_hex(struct buffer *buffer, unsigned long number, int digits)
 {
     static const char hex_digits[] = "0123456789abcdef";
+    char *cursor = buffer_reserve(buffer, (size_t)digits);
     for (int shift = (digits - 1) * 4; shift >= 0; shift -= 4) {
-        buffer_add_byte(buffer, hex_digits[(number >> shift) & 0xFu]);
+        *cursor++ = hex_digits[(number >> shift) & 0xFu];
     }
+    buffer_commit(buffer, (size_t)digits);
 }
 
 void buffer_add_code_point(struct buffer *buffer, unsigned long code_point)
@@ -101,6 +109,13 @@ void buffer_commit(struct buffer *buffer, size_t count)
 {
     buffer->length += count;
     buffer->bytes[buffer->length] = '\0';
+}
+
+void buffer_trim(struct buffer *buffer)
+{
+    if (buffer->capacity > 0 && arena_resize(buffer->arena, buffer->bytes, buffer->capacity, buffer->length + 1)) {
+        buffer->capacity = buffer->length + 1;
+    }
 }
 
 struct text buffer_text(const struct buffer *buffer)

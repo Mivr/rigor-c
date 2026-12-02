@@ -18,6 +18,7 @@ import multiprocessing
 import os
 import platform
 import random
+import re
 import shutil
 import subprocess
 import sys
@@ -31,6 +32,8 @@ import tool_cases  # noqa: E402  (a sibling module: python3 -I leaves the script
 import tool_fuzz_inputs  # noqa: E402
 
 C_TIMEOUT = 120
+# Python sorts a set of mixed types in hash order (random for strings), so its TypeError names any two of the types.
+MIXED_ORDER = re.compile(rb"('<' not supported between instances of) '\w+' and '\w+'")
 
 
 def load(gate, tool):
@@ -86,7 +89,8 @@ def compare(module, binary, args, files):
         shutil.rmtree(work, ignore_errors=True)
         os.makedirs(work)
         tool_cases.populate(work, files)
-        seen.append(runner(program, args, work) + (tool_cases.snapshot(work),))
+        code, stdout, stderr = runner(program, args, work)
+        seen.append((code, stdout, MIXED_ORDER.sub(rb"\1", stderr), tool_cases.snapshot(work)))
         os.chdir(HERE)
     return seen
 

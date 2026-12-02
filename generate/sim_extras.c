@@ -52,7 +52,7 @@ static bool add_fields(struct pyaccess access, const struct summed_table *summed
         if (!pyaccess_key(access, row, summed->fields[i], &item)) {
             return false;
         }
-        if (!pynumber_is_number(item)) {
+        if (!pyvalue_is_number(item)) {
             return refuse_operand(access, total->members[i].value, item);
         }
         if (!pynumber_add(access, total->members[i].value, item, &total->members[i].value)) {
@@ -178,15 +178,15 @@ static struct json_value *take_nan(struct json_value *items)
     struct json_value *taken = NULL;
     size_t kept = 0;
     for (size_t i = 0; i < items->count; i++) {
-        if (!pynumber_is_number(items->items[i])) {
+        if (!pyvalue_is_number(items->items[i])) {
             return NULL;
         }
     }
     for (size_t i = 0; i < items->count; i++) {
         struct json_value *item = items->items[i];
-        taken = pynumber_is_nan(item) ? item : taken;
+        taken = pyvalue_is_nan(item) ? item : taken;
         items->items[kept] = item;
-        kept += pynumber_is_nan(item) ? 0 : 1;
+        kept += pyvalue_is_nan(item) ? 0 : 1;
     }
     items->count = kept;
     return taken;
@@ -196,7 +196,7 @@ static void drop_equal_numbers(struct json_value *items)
 {
     size_t kept = 0;
     for (size_t i = 0; i < items->count; i++) {
-        bool numbers = kept > 0 && pynumber_is_number(items->items[kept - 1]) && pynumber_is_number(items->items[i]);
+        bool numbers = kept > 0 && pyvalue_is_number(items->items[kept - 1]) && pyvalue_is_number(items->items[i]);
         if (!numbers || pynumber_compare(items->items[kept - 1], items->items[i]) != PYNUMBER_EQUAL) {
             items->items[kept++] = items->items[i];
         }
@@ -319,7 +319,7 @@ bool sim_sort_failures(struct pyaccess access, struct json_value *failures)
             return false;
         }
         keyed[i] = (struct keyed_failure){*key, failures->items[i], i};
-        numbers = numbers && pynumber_is_number(key) && !pynumber_is_nan(key);
+        numbers = numbers && pyvalue_is_number(key) && !pyvalue_is_nan(key);
     }
     if (!numbers || failures->count == 0) {
         return sort_odd_keys(access, keyed, failures);

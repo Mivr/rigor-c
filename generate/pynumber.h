@@ -13,8 +13,6 @@ struct pynumber_sum {
     enum pynumber_phase phase;
 };
 
-bool pynumber_is_number(const struct json_value *value);
-bool pynumber_is_nan(const struct json_value *value);
 enum pynumber_order pynumber_compare(const struct json_value *left, const struct json_value *right);
 bool pynumber_add(struct pyaccess access, const struct json_value *left, const struct json_value *right, struct json_value **sum);
 void pynumber_sum_start(struct arena *arena, struct pynumber_sum *sum);

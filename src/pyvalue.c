@@ -8,12 +8,12 @@
 
 enum { FIRST_MERGED_COUNT = 64, MERGE_RUN = 32 };
 
-static bool pyvalue_is_number(const struct json_value *value)
+bool pyvalue_is_number(const struct json_value *value)
 {
     return value->kind == JSON_INTEGER || value->kind == JSON_FLOAT || value->kind == JSON_TRUE || value->kind == JSON_FALSE;
 }
 
-static bool is_nan(const struct json_value *value)
+bool pyvalue_is_nan(const struct json_value *value)
 {
     return value->kind == JSON_FLOAT && isnan(value->real);
 }
@@ -35,8 +35,8 @@ static bool members_equal(const struct json_value *left, const struct json_value
 
 bool pyvalue_equal(const struct json_value *left, const struct json_value *right)
 {
-    if (is_nan(left) || is_nan(right)) {
-        return is_nan(left) && is_nan(right);
+    if (pyvalue_is_nan(left) || pyvalue_is_nan(right)) {
+        return pyvalue_is_nan(left) && pyvalue_is_nan(right);
     }
     if (pyvalue_is_number(left) && pyvalue_is_number(right)) {
         return pycheck_number_compare(left, right) == 0;

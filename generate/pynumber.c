@@ -3,24 +3,15 @@
 #include "buffer.h"
 #include "pycheck.h"
 #include "pydigits.h"
+#include "pyvalue.h"
 
 #include <limits.h>
 #include <math.h>
 #include <stdlib.h>
 
-bool pynumber_is_number(const struct json_value *value)
-{
-    return value->kind == JSON_FALSE || value->kind == JSON_TRUE || value->kind == JSON_INTEGER || value->kind == JSON_FLOAT;
-}
-
-bool pynumber_is_nan(const struct json_value *value)
-{
-    return value->kind == JSON_FLOAT && isnan(value->real);
-}
-
 enum pynumber_order pynumber_compare(const struct json_value *left, const struct json_value *right)
 {
-    if (pynumber_is_nan(left) || pynumber_is_nan(right)) {
+    if (pyvalue_is_nan(left) || pyvalue_is_nan(right)) {
         return PYNUMBER_UNORDERED;
     }
     int order = pycheck_number_compare(left, right);
@@ -60,7 +51,7 @@ static long long small_integer(const struct json_value *value)
 
 static bool is_small_integer(const struct json_value *value)
 {
-    return value->kind != JSON_FLOAT && pynumber_is_number(value) && value->digits.length == 0;
+    return value->kind != JSON_FLOAT && pyvalue_is_number(value) && value->digits.length == 0;
 }
 
 static bool sum_fits(long long left, long long right)
@@ -80,7 +71,7 @@ static struct json_value *add_integers(struct arena *arena, const struct json_va
 
 bool pynumber_add(struct pyaccess access, const struct json_value *left, const struct json_value *right, struct json_value **sum)
 {
-    if (!pynumber_is_number(left) || !pynumber_is_number(right)) {
+    if (!pyvalue_is_number(left) || !pyvalue_is_number(right)) {
         return refuse_operands(access, left, right);
     }
     if (left->kind != JSON_FLOAT && right->kind != JSON_FLOAT) {

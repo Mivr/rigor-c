@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: policy: [global] allow_unions must be a list of module labels",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"structure\",\"metadata\":{\"error\":\"InternalError: policy: [global] allow_unions must be a list of module labels\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

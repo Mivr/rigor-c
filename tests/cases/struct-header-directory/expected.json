@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: IsADirectoryError: [Errno 21] Is a directory: '@CASE@/tree/kit'",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"structure\",\"metadata\":{\"error\":\"IsADirectoryError: [Errno 21] Is a directory: '@CASE@/tree/kit'\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

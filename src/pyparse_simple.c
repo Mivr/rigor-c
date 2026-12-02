@@ -2,7 +2,7 @@
 
 static const char *const augmented_operators[] = {"+=", "-=", "*=", "@=", "/=", "%=", "&=", "|=", "^=", "<<=", ">>=", "**=", "//="};
 
-static struct py_node *annotated_rhs(struct py_parser *parser)
+struct py_node *py_annotated_rhs(struct py_parser *parser)
 {
     struct py_node *value = py_yield_expression(parser);
     return value != NULL || py_stopped(parser) ? value : py_star_expressions(parser);
@@ -37,7 +37,7 @@ static struct py_node *annotated_assignment(struct py_parser *parser, size_t lin
     }
     struct py_node *node = py_add(parser, py_add(parser, py_new(parser, PY_ANN_ASSIGN, line), target), annotation);
     size_t before = parser->position;
-    struct py_node *value = py_take_op(parser, "=") ? annotated_rhs(parser) : NULL;
+    struct py_node *value = py_take_op(parser, "=") ? py_annotated_rhs(parser) : NULL;
     if (value == NULL) {
         parser->position = before;
         return node;
@@ -58,7 +58,7 @@ static struct py_node *plain_assignment(struct py_parser *parser, size_t line)
         }
         py_list_add(parser, &targets, target);
     }
-    struct py_node *value = targets.count == 0 ? NULL : py_weighted(parser, annotated_rhs, 2);
+    struct py_node *value = targets.count == 0 ? NULL : py_weighted(parser, py_annotated_rhs, 2);
     if (value == NULL || py_check_op(parser, "=")) {
         return py_fail(parser, mark);
     }
@@ -80,7 +80,7 @@ static struct py_node *augmented_assignment(struct py_parser *parser, size_t lin
     size_t mark = parser->position;
     struct py_node *target = py_single_target(parser);
     struct py_node *value = NULL;
-    if (target == NULL || !augmented_operator(parser) || (value = annotated_rhs(parser)) == NULL) {
+    if (target == NULL || !augmented_operator(parser) || (value = py_annotated_rhs(parser)) == NULL) {
         return py_fail(parser, mark);
     }
     return py_add(parser, py_add(parser, py_new(parser, PY_AUG_ASSIGN, line), target), value);

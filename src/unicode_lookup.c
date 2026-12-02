@@ -118,6 +118,15 @@ struct unicode_mapping unicode_folding(unsigned long code_point)
     return mapping;
 }
 
+struct unicode_mapping unicode_lowering(unsigned long code_point)
+{
+    struct unicode_mapping mapping = {0, code_point, NULL};
+    if (!shift_map(unicode_table_lowering_shifts(), code_point, &mapping)) {
+        expansion_map(unicode_table_lowering_expansions(), code_point, &mapping);
+    }
+    return mapping;
+}
+
 static int compare_pair(const struct unicode_pair *pair, unsigned long first, unsigned long second)
 {
     if (pair->first != first) {

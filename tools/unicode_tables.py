@@ -7,8 +7,9 @@ Run it with the CPython of the gate (3.12, Unicode 15.0.0). Everything comes fro
 decompositions of `unicodedata.decomposition` (canonical and compatibility, Hangul syllables excepted: those are
 algorithmic), `unicodedata.combining`, the composition pairs (the two-code-point canonical decompositions whose
 first code point is a starter and that NFC really recomposes, so the composition exclusions drop out), `str.casefold`
-of each code point, `str.isidentifier` and the classes of `re` (`str.isalnum`, `str.isdecimal`, `str.isspace`). Runs of code points with the same value, or mapped with a constant shift,
-are stored as ranges. Each table sits in one file behind a getter; the searches are in src/unicode_lookup.c.
+and `str.lower` of each code point, `str.isidentifier`, the classes of `re` (`str.isalnum`, `str.isdecimal`,
+`str.isspace`), `str.isupper` and the two properties of the final sigma of `str.lower` (`sigma_flags`). Runs of code
+points with the same value, or mapped with a constant shift, are stored as ranges. Each table sits in one file behind a getter; the searches are in src/unicode_lookup.c.
 """
 
 import os
@@ -85,7 +86,17 @@ def expansions(mapping, data):
 def identifier_flags(code_point):
     character = chr(code_point)
     return ((1 if character.isidentifier() else 0) | (2 if ("a" + character).isidentifier() else 0)
-            | (4 if character.isalnum() else 0) | (8 if character.isdecimal() else 0) | (16 if character.isspace() else 0))
+            | (4 if character.isalnum() else 0) | (8 if character.isdecimal() else 0) | (16 if character.isspace() else 0)
+            | (32 if character.isupper() else 0) | sigma_flags(character))
+
+
+def sigma_flags(character):
+    """The two properties `str.lower` reads around a capital sigma (Final_Sigma): a case-ignorable character is skipped,
+    and the first other one decides by being cased. Read off `lower` itself: after `!` (neither) the sigma is final only
+    when the character is cased and not case-ignorable; after `A` (cased) also when it is case-ignorable."""
+    after_neither = ("!" + character + "\u03a3").lower()[-1] == "\u03c2"
+    after_cased = ("A" + character + "\u03a3").lower()[-1] == "\u03c2"
+    return (64 if after_cased and not after_neither else 0) | (128 if after_neither else 0)
 
 
 def folding_split():
@@ -98,6 +109,19 @@ def folding_split():
             singles[code_point] = ord(folded)
         else:
             multiples[code_point] = [ord(character) for character in folded]
+    return singles, multiples
+
+
+def lowering_split():
+    singles, multiples = {}, {}
+    for code_point in range(LAST + 1):
+        lowered = chr(code_point).lower()
+        if lowered == chr(code_point):
+            continue
+        if len(lowered) == 1:
+            singles[code_point] = ord(lowered)
+        else:
+            multiples[code_point] = [ord(character) for character in lowered]
     return singles, multiples
 
 
@@ -162,6 +186,8 @@ def all_tables():
     canonical = expansions(multiple_decompositions[False], data)
     compatibility = expansions(multiple_decompositions[True], data)
     folding = expansions(multiple_foldings, data)
+    single_lowerings, multiple_lowerings = lowering_split()
+    lowering = expansions(multiple_lowerings, data)
     return {
         "decompose": [("unicode_shift", "canonical_singles", shifts(single_decompositions[False])),
                       ("unicode_expansion", "canonical_expansions", canonical)],
@@ -172,6 +198,8 @@ def all_tables():
                     ("unicode_pair", "compositions", compositions(found))],
         "case": [("unicode_shift", "folding_shifts", shifts(single_foldings)),
                  ("unicode_expansion", "folding_expansions", folding)],
+        "lower": [("unicode_shift", "lowering_shifts", shifts(single_lowerings)),
+                  ("unicode_expansion", "lowering_expansions", lowering)],
         "class": [("unicode_range", "identifier_ranges", constant_ranges(identifier_flags))],
     }
 

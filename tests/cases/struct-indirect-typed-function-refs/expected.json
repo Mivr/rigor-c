@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"caller\":\"disp\",\"caller_file\":\"core/core.c\",\"file\":\"core/core.c\",\"function\":\"cb\",\"line\":3,\"module\":\"//core:core\",\"path\":[\"cb\",\"disp\"],\"rule\":\"indirect-cycle-possible\",\"severity\":\"error\",\"sites\":[\"core/core.c:4 pointer\"]},{\"caller\":\"disp\",\"caller_file\":\"core/core.c\",\"file\":\"core/core.c\",\"function\":\"other\",\"line\":3,\"module\":\"//core:core\",\"path\":[\"other\",\"disp\"],\"rule\":\"indirect-cycle-possible\",\"severity\":\"error\",\"sites\":[\"core/core.c:4 pointer\"]}],\"gate\":\"structure\",\"metadata\":{\"address_taken\":[\"//core:core cb\",\"//core:core other\"],\"calls\":2,\"functions\":3,\"indirect_sites\":{\"disp\":[\"core/core.c:4 pointer\"]},\"library_callbacks\":{},\"limits\":{\"cyclomatic\":10,\"file_lines\":500,\"function_lines\":20,\"line_length\":160,\"nesting\":3,\"params\":4,\"statements\":20},\"modules\":{\"//core:core\":{\"functions\":3}},\"typing\":{\"converted\":[],\"enabled\":true,\"untyped\":null}},\"status\":\"FAIL\"}\n",
+ "stdout": "structure FAIL (2 findings)\n"
+}

@@ -1,0 +1,1 @@
+{"gate": "structure", "inputs": {"plan": "plan.json", "policy": "policy.toml", "structure": "structure", "tree": "nowhere"}, "schema": 1}

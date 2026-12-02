@@ -5,6 +5,7 @@
 #include "judge_optional.h"
 #include "oracle.h"
 #include "role_judge.h"
+#include "sha256.h"
 
 #include <string.h>
 
@@ -38,12 +39,12 @@ static bool bundle_digest(struct oracle_run *run, struct text *digest)
     json_append(arena, entries, pair(arena, text_of("oracle.toml"), run->bundle_sha));
     for (size_t i = 0; i < run->bundle.count; i++) {
         const struct oracle_trace *trace = &run->bundle.items[i];
-        json_append(arena, entries, pair(arena, oracle_join(arena, "files/", trace->ident, ".trace"), trace->sha));
+        json_append(arena, entries, pair(arena, buffer_wrapped(arena, "files/", trace->ident, ".trace"), trace->sha));
     }
     if (!json_canonical_bytes(arena, entries, &bytes, run->context->failure)) {
         return false;
     }
-    *digest = oracle_sha(arena, bytes);
+    *digest = sha256_text(arena, bytes);
     return true;
 }
 

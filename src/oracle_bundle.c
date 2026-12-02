@@ -5,6 +5,7 @@
 #include "file_io.h"
 #include "grade_policy.h"
 #include "pyrepr.h"
+#include "sha256.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -38,7 +39,7 @@ static bool fail(struct oracle_run *run, const char *why)
 
 static bool fail_trace(struct oracle_run *run, const char *before, struct text ident, const char *after)
 {
-    return oracle_fail(run->context, text_of(manifest_name), oracle_join(run->context->arena, before, ident, after));
+    return oracle_fail(run->context, text_of(manifest_name), buffer_wrapped(run->context->arena, before, ident, after));
 }
 
 static bool top_string(struct oracle_run *run, const struct json_value *document, const char *key, const char *why)
@@ -69,7 +70,7 @@ static bool read_listed(struct oracle_run *run, const struct json_member *member
     }
     *listed = (struct listed_trace){member->key, digest->string, json_get_literal(member->value, "steps")};
     return json_is_natural(listed->steps) ||
-           oracle_fail(run->context, oracle_join(run->context->arena, "oracle.toml trace ", member->key, " steps"),
+           oracle_fail(run->context, buffer_wrapped(run->context->arena, "oracle.toml trace ", member->key, " steps"),
                        text_of("must be a non-negative integer"));
 }
 
@@ -181,7 +182,7 @@ static bool check_files(struct bundle_load *load)
         return false;
     }
     for (size_t i = 0; i < load->count; i++) {
-        expected[i] = oracle_join(arena, "", load->listed[i].ident, suffix);
+        expected[i] = buffer_wrapped(arena, "", load->listed[i].ident, suffix);
     }
     text_set_build(arena, listing.names, listing.count, &names);
     text_set_build(arena, expected, load->count, &wanted);
@@ -208,12 +209,12 @@ static bool load_trace(struct bundle_load *load, const struct listed_trace *list
 {
     struct oracle_run *run = load->run;
     struct arena *arena = run->context->arena;
-    struct oracle_source source = {oracle_join(arena, "trace ", listed->ident, ""), {"", 0}, false};
-    const char *path = directory_join(arena, load->root, oracle_join(arena, "", listed->ident, suffix));
+    struct oracle_source source = {buffer_wrapped(arena, "trace ", listed->ident, ""), {"", 0}, false};
+    const char *path = directory_join(arena, load->root, buffer_wrapped(arena, "", listed->ident, suffix));
     if (!bundle_read_regular(&load->reader, path, &source.data)) {
         return false;
     }
-    if (!text_equal(oracle_sha(arena, source.data), listed->sha)) {
+    if (!text_equal(sha256_text(arena, source.data), listed->sha)) {
         return oracle_fail(run->context, listed->ident, text_of("sha256 of the file is not the one oracle.toml lists"));
     }
     trace->ident = listed->ident;
@@ -247,13 +248,13 @@ bool oracle_load_bundle(struct oracle_run *run, const char *path, size_t extra_f
     }
     run->has_bundle = true;
     load.root = directory_join(arena, path, text_of(files_name));
-    if (!require_directory(&load, path, oracle_join(arena, "oracle bundle is not a directory (or is a symlink): ", text_of(path), "")) ||
+    if (!require_directory(&load, path, buffer_wrapped(arena, "oracle bundle is not a directory (or is a symlink): ", text_of(path), "")) ||
         !check_entries(&load, path) ||
         !bundle_read_regular(&load.reader, directory_join(arena, path, text_of(manifest_name)), &input.bytes) ||
         !parse_manifest(&load, input) || !require_directory(&load, load.root, text_of("oracle bundle: files is not a directory"))) {
         return false;
     }
-    run->bundle_sha = oracle_sha(arena, input.bytes);
+    run->bundle_sha = sha256_text(arena, input.bytes);
     return check_files(&load) && load_traces(&load);
 }
 

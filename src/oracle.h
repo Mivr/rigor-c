@@ -94,8 +94,6 @@ struct oracle_difference {
 };
 
 bool oracle_fail(struct judge_context *context, struct text where, struct text why);
-struct text oracle_join(struct arena *arena, const char *before, struct text name, const char *after);
-struct text oracle_sha(struct arena *arena, struct text data);
 const struct oracle_trace *oracle_find(const struct oracle_traces *traces, struct text ident);
 
 bool oracle_load_policy(struct oracle_run *run, const char *path, size_t extra_frames);

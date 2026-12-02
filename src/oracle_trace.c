@@ -3,8 +3,8 @@
 #include "buffer.h"
 #include "json_compact.h"
 #include "json_read.h"
-#include "pynumeral.h"
 #include "pyint.h"
+#include "pynumeral.h"
 #include "pyrepr.h"
 #include "pyvalue.h"
 
@@ -80,7 +80,7 @@ static bool parse_json(struct trace_reader *reader, const char *part, struct tex
     if (json_parse_loose(&reader->scratch, text, value, &inner)) {
         return true;
     }
-    return fail_line(reader, part, oracle_join(reader->context->arena, "not valid JSON: ", inner.message, ""));
+    return fail_line(reader, part, buffer_wrapped(reader->context->arena, "not valid JSON: ", inner.message, ""));
 }
 
 static bool raise_copy(struct judge_context *context, const struct failure *inner)
@@ -251,7 +251,7 @@ static bool split_view(struct text line, struct text *time, struct text *state)
 static bool read_view(struct trace_reader *reader, struct text *state)
 {
     struct text time = pyint_digits(&reader->scratch, reader->time);
-    struct text unsettled = oracle_join(&reader->scratch, "{\"k\":\"ns\",\"t\":", time, "}");
+    struct text unsettled = buffer_wrapped(&reader->scratch, "{\"k\":\"ns\",\"t\":", time, "}");
     struct text given = text_of("");
     struct text number;
     struct json_value *document = NULL;

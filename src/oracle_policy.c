@@ -5,6 +5,7 @@
 #include "grade_policy.h"
 #include "pyrepr.h"
 #include "pyvalue.h"
+#include "sha256.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -46,7 +47,7 @@ static bool load_toml(struct oracle_run *run, struct oracle_file file, struct js
         !grade_policy_toml(run->context, &wrap, input, document)) {
         return false;
     }
-    *sha = json_string(run->context->arena, oracle_sha(run->context->arena, input.bytes));
+    *sha = json_string(run->context->arena, sha256_text(run->context->arena, input.bytes));
     return true;
 }
 
@@ -105,7 +106,7 @@ bool oracle_load_policy(struct oracle_run *run, const char *path, size_t extra_f
 
 static bool fail_at(const struct row_reader *reader, const char *key, const char *why)
 {
-    return oracle_fail(reader->run->context, oracle_join(reader->run->context->arena, "", reader->where, key), text_of(why));
+    return oracle_fail(reader->run->context, buffer_wrapped(reader->run->context->arena, "", reader->where, key), text_of(why));
 }
 
 static bool require_text(const struct row_reader *reader, const char *key, const char *shown)

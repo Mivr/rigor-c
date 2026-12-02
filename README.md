@@ -67,7 +67,7 @@ removed): judge it with the Python gate.
 
 ## Fact scanners (`scan/`)
 
-`rigor-scan TOOL ARGUMENT...` is the gate's fact scanners in C (TOOL is `cscan`, `facts_modes`, `facts_inert`, `tp_facts`),
+`rigor-scan TOOL ARGUMENT...` is the gate's fact scanners in C (TOOL is `cscan`, `facts_modes`, `facts_inert`, `tp_facts`, `structure_scan`),
 with the arguments, output files, exit codes and error lines of the Python scripts of c-rigor-gate at 64b6e93 (`--cscan PATH`
 is taken and not read).
 Build it with `buck2 build //scan:rigor-scan` or `tools/cc_build.sh`.
@@ -79,7 +79,7 @@ Build it with `buck2 build //scan:rigor-scan` or `tools/cc_build.sh`.
   canaries (`actions.py harvest`). The toolchain's answers are recorded too, so nothing of it is needed.
 - `tests/scan/actions.py compare`: the captured actions themselves, with the real llvm-nm and clang, against the files the
   farm wrote.
-- `tests/scan/fuzz.py`: mutated texts, symbol listings and object files against Python in one process.
+- `tests/scan/fuzz.py`: mutated texts, symbol listings, syntax trees, C sources and object files against Python in one process.
 - Known differences from the Python scanners (3.12.14):
   - Of a traceback or of argparse's usage text only the last line is printed (`Kind: message`, `PROG: error: ...`), and there is
     no `-h`.
@@ -87,3 +87,7 @@ Build it with `buck2 build //scan:rigor-scan` or `tools/cc_build.sh`.
   - Arguments that are not UTF-8: Python's `surrogateescape` is not reproduced.
   - A symbol size of more than 4300 decimal digits in an `llvm-nm` listing is refused when it is read; Python refuses it when
     it writes the facts, after any other error.
+  - `structure_scan` refuses (exit 1, no output) a syntax tree that is not shaped as clang writes it, where Python may ignore the
+    odd value or fail with another exception: a field with another JSON type, `NaN` as an offset, a place that expands in text
+    without lines (`<scratch space>`), UTF-16 or UTF-32 JSON, encoded surrogates; in `combine`, a unit with a repeated key or
+    a non-finite number.

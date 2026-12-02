@@ -12,6 +12,7 @@ struct json_reader {
     size_t offset;
     size_t depth;
     struct failure *failure;
+    bool lenient;
 };
 
 bool json_reader_at_end(const struct json_reader *reader);

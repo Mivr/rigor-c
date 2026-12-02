@@ -5,7 +5,8 @@
     python3 -I tests/scan/fuzz.py nm   --gate CHECKOUT --scanner BIN ...
 
 `text` mutates the preprocessed texts of the recorded cases and generates C-like ones, and compares the whole facts file
-of `cscan` and of `facts_modes`. `nm` mutates the symbol listings two scanners read. `objects` (fuzz_objects.py) changes real object
+of `cscan` and of `facts_modes`. `nm` mutates the symbol listings two scanners read. `trees` and `sources` (fuzz_trees.py) are
+for `structure_scan`; `sources` reads the list of C files SCAN_SOURCES and runs clang. `objects` (fuzz_objects.py) changes real object
 files (the list SCAN_OBJECTS) and has the real SCAN_NM read them. A difference is kept in --keep DIR.
 """
 
@@ -25,6 +26,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import fuzz_objects  # noqa: E402
+import fuzz_trees  # noqa: E402
 import probe  # noqa: E402
 import store  # noqa: E402
 
@@ -233,7 +235,8 @@ def scanner_run(scanner, tool, argv):
     return done.returncode, done.stderr.decode("utf-8", "replace")
 
 
-TARGETS = {"text": Text, "nm": Listing, "objects": fuzz_objects.Objects}
+TARGETS = {"text": Text, "nm": Listing, "trees": fuzz_trees.Trees, "sources": fuzz_trees.Sources,
+           "objects": fuzz_objects.Objects}
 SHAPE_ERRORS = ("TypeError: ", "AttributeError: ", "IndexError: ", "KeyError: ")
 STRICTER = "TypeError: a place without a line\n"   # clang writes no such place; Python fails only when it sorts two of them
 STATE = {}

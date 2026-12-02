@@ -12,8 +12,11 @@ import argparse
 import concurrent.futures
 import json
 import os
+import re
+import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -222,6 +225,60 @@ def watch(harvest):
     subprocess.run, cscan.Collector.__init__, cscan.Collector.scan = run, init, scan
 
 
+HOST_HEADERS = re.compile(rb'^# \d+ "(/usr/include/[^"]+)"', re.M)
+
+
+def hermetic(case, gate):
+    """The recorded case with the answers of the program it starts instead of the program, and with the headers of this
+    machine as files of its own; None when it needs something else of this machine."""
+    if b"/usr/lib/" in case["stderr"]:
+        return None
+    program = sandbox.started_program(case["argv"])
+    if program is not None and not program.startswith("buck-out"):
+        case = listened(case, gate, program)
+    headers = {path for data in case["files"].values() for path in HOST_HEADERS.findall(data)}
+    if not headers:
+        return case
+    case = replaced(case, "/usr/include", "{ROOT}/usr/include")
+    for path in headers:
+        with open(path, "rb") as handle:
+            case["files"][path[1:].decode()] = handle.read()
+    for answer in case.get("programs", []):
+        answer["overlay"] = sandbox.ANY_OVERLAY
+    return listened(case, gate, case["programs"][0]["argv"][0]) if case.get("programs") else sandbox.record(case, gate)
+
+
+def listened(case, gate, program):
+    """The case with what its program answers (a program of this machine, a script of the case or recorded answers)."""
+    with sandbox.Sandbox(case) as box, tempfile.TemporaryDirectory() as answers:
+        path = os.path.normpath(os.path.join(box.root, program.replace("{ROOT}", box.root))) if "/" in program else ""
+        inside = path.startswith(box.root)
+        real = path + ".real" if inside else shutil.which(program)
+        name = os.path.relpath(path, box.root) if inside else "program"
+        if real is None or (inside and not os.path.exists(path)):
+            return case
+        if inside:
+            os.rename(path, real)
+        sandbox.write_listener(os.path.join(box.root, name), answers, real)
+        box.case = dict(case, argv=["./" + name if word == program else word for word in case["argv"]])
+        got = box.run(sandbox.python_command(gate, case["tool"]), os.path.join(gate, sandbox.SCRIPTS["cscan"]))
+        programs = [replaced(found, box.root, "{ROOT}") for found in sandbox.heard(answers)]
+        files = {key: data for key, data in case["files"].items() if key != name}
+        made = dict(box.case, files=files, programs=programs, executables=[], **got)
+    return sandbox.record(made, gate)
+
+
+def replaced(value, old, new):
+    """`value` with `old` written as `new` in every text of it."""
+    if isinstance(value, dict):
+        return {replaced(key, old, new): replaced(item, old, new) for key, item in value.items()}
+    if isinstance(value, list):
+        return [replaced(item, old, new) for item in value]
+    if isinstance(value, bytes):
+        return value.replace(old.encode(), new.encode())
+    return value.replace(old, new) if isinstance(value, str) else value
+
+
 class Result(unittest.TextTestResult):
     harvest = None
 
@@ -246,6 +303,7 @@ def main(argv):
     unittest.TextTestRunner(verbosity=0, resultclass=Result).run(suite)
     with concurrent.futures.ProcessPoolExecutor(6) as pool:
         cases = list(pool.map(sandbox.record, harvest.cases.values(), [gate] * len(harvest.cases)))
+        cases = [case for case in pool.map(hermetic, cases, [gate] * len(cases)) if case is not None]
     os.makedirs(options.out, exist_ok=True)
     for tool in sandbox.SCRIPTS:
         of_tool = [case for case in cases if case["tool"] == tool]

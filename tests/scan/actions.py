@@ -221,15 +221,15 @@ def chosen(options, tool):
 
 def case_of(options, digest):
     """The action as a case of replay.py; Python must write what the farm wrote."""
-    with Action(options, digest) as action, tempfile.TemporaryDirectory(dir=options.work) as heard:
-        program = started_program(action.argv)
+    with Action(options, digest) as action, tempfile.TemporaryDirectory(dir=options.work) as answers:
+        program = sandbox.started_program(action.argv)
         if program:
             path = os.path.join(action.root, program)
             real = os.path.realpath(path)
             if real == path:
                 real = path + ".real"
                 os.rename(path, real)
-            sandbox.write_listener(path, heard, real)
+            sandbox.write_listener(path, answers, real)
         command = sandbox.python_command(options.gate, action.tool)
         code, stderr, outputs, _ = action.run([sys.executable, "-I", "-B", "-c", WATCH] + command[3:])
         if "exit" in action.record and (code, outputs) != (action.record["exit"], action.expected()):
@@ -241,21 +241,10 @@ def case_of(options, digest):
             if not name.startswith("/") and os.path.isfile(path) and not name.endswith((".py", ".pyc")) and name not in outputs:
                 with open(path, "rb") as handle:
                     files[name] = handle.read()
-        programs = []
-        for name in sorted(os.listdir(heard)):
-            with open(os.path.join(heard, name), encoding="utf-8") as handle:
-                programs.append(ast.literal_eval(handle.read()))
-        programs.sort(key=lambda found: found["argv"])
         scripts = [word for word in action.argv if word.endswith("/cscan.py")]
         argv = ["{CSCAN}" if word in scripts else word for word in action.argv]
         return {"tool": action.tool, "name": "%s %s" % (action.record["identity"], digest[:12]), "argv": argv, "files": files,
-                "programs": programs, "directories": sorted(os.path.dirname(name) for name in outputs)}
-
-
-def started_program(argv):
-    if "--nm" in argv:
-        return argv[argv.index("--nm") + 1]
-    return argv[argv.index("--") + 1] if "--" in argv else None
+                "programs": sandbox.heard(answers), "directories": sorted(os.path.dirname(name) for name in outputs)}
 
 
 def harvest(options):

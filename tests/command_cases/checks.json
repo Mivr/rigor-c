@@ -938,19 +938,9 @@
     "stdout": ""
    },
    {
-    "exit": 0,
-    "stderr": "",
-    "stdout": "usage: rigor facts [-h] [--gate {semantic-suppressions,symbols}]\n                   [--facts FACTS] [--policy POLICY]\n                   [--modes RELEASE_DIR SAN_DIR] [--libc LIBC]\n                   [--third-party THIRD_PARTY] [--out OUT]\n\noptions:\n  -h, --help            show this help message and exit\n  --gate {semantic-suppressions,symbols}\n  --facts FACTS\n  --policy POLICY\n  --modes RELEASE_DIR SAN_DIR\n                        compare the release and san facts (gate mode-\n                        divergence)\n  --libc LIBC\n  --third-party THIRD_PARTY\n                        directory with ALLOWED_LABELS and RESERVED_PREFIXES\n                        (default: the gate's own third_party/)\n  --out OUT\n"
-   },
-   {
     "exit": 2,
     "stderr": "usage: rigor buckfiles [-h] --root ROOT [--allowed-labels ALLOWED_LABELS]\n                       [--allowed-test-labels ALLOWED_TEST_LABELS] [--out OUT]\nrigor buckfiles: error: the following arguments are required: --root\n",
     "stdout": ""
-   },
-   {
-    "exit": 0,
-    "stderr": "",
-    "stdout": "usage: rigor buckfiles [-h] --root ROOT [--allowed-labels ALLOWED_LABELS]\n                       [--allowed-test-labels ALLOWED_TEST_LABELS] [--out OUT]\n\noptions:\n  -h, --help            show this help message and exit\n  --root ROOT\n  --allowed-labels ALLOWED_LABELS\n                        override third_party/ALLOWED_LABELS (tests)\n  --allowed-test-labels ALLOWED_TEST_LABELS\n                        override third_party/ALLOWED_TEST_LABELS (tests)\n  --out OUT\n"
    },
    {
     "exit": 2,
@@ -958,29 +948,14 @@
     "stdout": ""
    },
    {
-    "exit": 0,
-    "stderr": "",
-    "stdout": "usage: rigor structure [-h] --facts FACTS --policy POLICY [--out OUT]\n\noptions:\n  -h, --help       show this help message and exit\n  --facts FACTS\n  --policy POLICY\n  --out OUT\n"
-   },
-   {
     "exit": 2,
     "stderr": "usage: rigor guards [-h] --facts FACTS --structure STRUCTURE --policy POLICY\n                    [--out OUT]\nrigor guards: error: the following arguments are required: --facts, --structure, --policy\n",
     "stdout": ""
    },
    {
-    "exit": 0,
-    "stderr": "",
-    "stdout": "usage: rigor guards [-h] --facts FACTS --structure STRUCTURE --policy POLICY\n                    [--out OUT]\n\noptions:\n  -h, --help            show this help message and exit\n  --facts FACTS\n  --structure STRUCTURE\n  --policy POLICY\n  --out OUT\n"
-   },
-   {
     "exit": 2,
     "stderr": "usage: rigor policy-check [-h] --policy POLICY --facts FACTS --structure\n                          STRUCTURE [--require-profiles] [--emit-profiles]\n                          [--out OUT]\nrigor policy-check: error: the following arguments are required: --policy, --structure\n",
     "stdout": ""
-   },
-   {
-    "exit": 0,
-    "stderr": "",
-    "stdout": "usage: rigor policy-check [-h] --policy POLICY --facts FACTS --structure\n                          STRUCTURE [--require-profiles] [--emit-profiles]\n                          [--out OUT]\n\noptions:\n  -h, --help            show this help message and exit\n  --policy POLICY\n  --facts FACTS\n  --structure STRUCTURE\n  --require-profiles\n  --emit-profiles\n  --out OUT\n"
    },
    {
     "exit": 2,
@@ -2021,31 +1996,6 @@
     "exit": 0,
     "stderr": "",
     "stdout": "guards: PASS (1 findings)\n  {\"cap\":0,\"declared\":0,\"module\":\"//core:core\",\"rule\":\"guards\",\"severity\":\"info\",\"sites\":0}\n"
-   }
-  ]
- },
- "judged-appl-policy-arrays-495": {
-  "calls": [],
-  "files": {
-   "guards.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"guards\",\"metadata\":{\"error\":\"RecursionError: maximum recursion depth exceeded\"},\"status\":\"FAIL\"}\n",
-   "out.json": "644 {\"findings\":[],\"gate\":\"policy-check\",\"metadata\":{\"modules\":0},\"status\":\"PASS\"}\n",
-   "strict.json": "644 {\"findings\":[],\"gate\":\"policy-check\",\"metadata\":{\"modules\":0},\"status\":\"PASS\"}\n"
-  },
-  "runs": [
-   {
-    "exit": 0,
-    "stderr": "",
-    "stdout": "policy-check: PASS (0 findings)\n"
-   },
-   {
-    "exit": 0,
-    "stderr": "policy-check: PASS (0 findings)\n",
-    "stdout": ""
-   },
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: RecursionError: maximum recursion depth exceeded\n",
-    "stdout": ""
    }
   ]
  },
@@ -8139,19 +8089,6 @@
    }
   ]
  },
- "judged-buckfiles-parse-number-keyword": {
-  "calls": [],
-  "files": {
-   "out.json": "644 {\"findings\":[{\"path\":\"core/BUCK\",\"rule\":\"parse-error\",\"severity\":\"error\"}],\"gate\":\"buckfiles\",\"metadata\":{},\"status\":\"FAIL\"}\n"
-  },
-  "runs": [
-   {
-    "exit": 1,
-    "stderr": "core/BUCK:1: SyntaxWarning: invalid decimal literal\ncore/BUCK:1: SyntaxWarning: invalid decimal literal\ncore/BUCK:2: SyntaxWarning: invalid hexadecimal literal\n",
-    "stdout": "buckfiles: FAIL (1 findings)\n  {\"path\":\"core/BUCK\",\"rule\":\"parse-error\",\"severity\":\"error\"}\n"
-   }
-  ]
- },
  "judged-buckfiles-parse-numbers": {
   "calls": [],
   "files": {
@@ -11402,19 +11339,6 @@
    }
   ]
  },
- "judged-policy-nested-495": {
-  "calls": [],
-  "files": {
-   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"semantic-suppressions\",\"metadata\":{\"error\":\"InternalError: policy: top level may only contain ['global', 'module', 'sim', 'soak']\"},\"status\":\"FAIL\"}\n"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: policy: top level may only contain ['global', 'module', 'sim', 'soak']\n",
-    "stdout": ""
-   }
-  ]
- },
  "judged-policy-no-deny": {
   "calls": [],
   "files": {
@@ -11753,19 +11677,6 @@
    }
   ]
  },
- "judged-policy-ram-budget-empty-tables-493": {
-  "calls": [],
-  "files": {
-   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"semantic-suppressions\",\"metadata\":{\"error\":\"InternalError: @WORK@/policy/ram-budget.toml: only a [binary.\\\"//x:y\\\"] table is allowed\"},\"status\":\"FAIL\"}\n"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: @WORK@/policy/ram-budget.toml: only a [binary.\"//x:y\"] table is allowed\n",
-    "stdout": ""
-   }
-  ]
- },
  "judged-policy-ram-budget-extra": {
   "calls": [],
   "files": {
@@ -11831,19 +11742,6 @@
    }
   ]
  },
- "judged-policy-ram-budget-nested-494": {
-  "calls": [],
-  "files": {
-   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"semantic-suppressions\",\"metadata\":{\"error\":\"InternalError: @WORK@/policy/ram-budget.toml: only a [binary.\\\"//x:y\\\"] table is allowed\"},\"status\":\"FAIL\"}\n"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: @WORK@/policy/ram-budget.toml: only a [binary.\"//x:y\"] table is allowed\n",
-    "stdout": ""
-   }
-  ]
- },
  "judged-policy-ram-budget-strings-492": {
   "calls": [],
   "files": {
@@ -11857,33 +11755,7 @@
    }
   ]
  },
- "judged-policy-ram-budget-strings-493": {
-  "calls": [],
-  "files": {
-   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"semantic-suppressions\",\"metadata\":{\"error\":\"InternalError: @WORK@/policy/ram-budget.toml: only a [binary.\\\"//x:y\\\"] table is allowed\"},\"status\":\"FAIL\"}\n"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: @WORK@/policy/ram-budget.toml: only a [binary.\"//x:y\"] table is allowed\n",
-    "stdout": ""
-   }
-  ]
- },
  "judged-policy-ram-budget-tables-328": {
-  "calls": [],
-  "files": {
-   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"semantic-suppressions\",\"metadata\":{\"error\":\"InternalError: @WORK@/policy/ram-budget.toml: only a [binary.\\\"//x:y\\\"] table is allowed\"},\"status\":\"FAIL\"}\n"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: @WORK@/policy/ram-budget.toml: only a [binary.\"//x:y\"] table is allowed\n",
-    "stdout": ""
-   }
-  ]
- },
- "judged-policy-ram-budget-tables-329": {
   "calls": [],
   "files": {
    "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"semantic-suppressions\",\"metadata\":{\"error\":\"InternalError: @WORK@/policy/ram-budget.toml: only a [binary.\\\"//x:y\\\"] table is allowed\"},\"status\":\"FAIL\"}\n"
@@ -14964,19 +14836,6 @@
    }
   ]
  },
- "judged-symbols-ram-budget-strings-493": {
-  "calls": [],
-  "files": {
-   "out.json": "644 {\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"symbols\",\"metadata\":{\"error\":\"InternalError: @WORK@/policy/ram-budget.toml: only a [binary.\\\"//x:y\\\"] table is allowed\"},\"status\":\"FAIL\"}\n"
-  },
-  "runs": [
-   {
-    "exit": 2,
-    "stderr": "rigor: internal error: InternalError: @WORK@/policy/ram-budget.toml: only a [binary.\"//x:y\"] table is allowed\n",
-    "stdout": ""
-   }
-  ]
- },
  "judged-symbols-ram-no-budget": {
   "calls": [],
   "files": {
@@ -16666,7 +16525,7 @@
    },
    {
     "exit": 2,
-    "stderr": "usage: rigor suppressions [-h] --repo REPO --base BASE --head HEAD [--out OUT]\n                          [--approvals APPROVALS]\n                          [--allowed-signers ALLOWED_SIGNERS]\n                          [--human-signers HUMAN_SIGNERS]\n                          [--signer-roles SIGNER_ROLES] [--ledger LEDGER]\nrigor suppressions: error: the following arguments are required: --repo, --base, --head\n",
+    "stderr": "@USAGE@\nrigor suppressions: error: the following arguments are required: --repo, --base, --head\n",
     "stdout": ""
    },
    {

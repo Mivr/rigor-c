@@ -31,6 +31,7 @@ struct approval_stems {
 };
 
 bool approvals_load_resolved(struct judge_context *context, const char *path, struct approval_set *set);
+bool approvals_take_resolved(struct judge_context *context, const struct json_value *document, struct approval_set *set);
 const struct approval *approvals_covering(const struct approval_set *set, const char *kind, struct text scope);
 void approvals_stems_start(struct arena *arena, struct approval_stems *used, size_t capacity);
 bool approvals_use(struct judge_context *context, struct approval_stems *used, const struct approval *approval);

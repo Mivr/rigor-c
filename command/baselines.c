@@ -3,7 +3,7 @@
 #include "pycheck.h"
 #include "pyrepr.h"
 #include "pyvalue.h"
-#include "toml_read.h"
+#include "toml_document.h"
 #include "utf8.h"
 
 #include <stdlib.h>
@@ -204,28 +204,11 @@ static bool take_rule(const struct parsing *parsing, const struct json_member *r
     return true;
 }
 
-static bool read_document(const struct parsing *parsing, struct json_value **document)
-{
-    struct failure inner;
-    failure_clear(&inner);
-    struct toml_input input = {parsing->source->bytes, 0};
-    if (toml_parse_deeper(parsing->access.arena, input, document, &inner)) {
-        return true;
-    }
-    if (!failure_is_value_error(&inner)) {
-        return pyaccess_raise(parsing->access, inner.kind, inner.message);
-    }
-    struct buffer message;
-    start_message(parsing, &message, " is not valid TOML: ");
-    buffer_add_text(&message, inner.message);
-    return refuse(parsing, &message);
-}
-
 bool baselines_parse(struct pyaccess access, const struct baseline_source *source, struct baseline *baseline)
 {
     struct parsing parsing = {access, source, baseline};
     struct json_value *document = NULL;
-    if (!baselines_require_check(access, source->check) || !read_document(&parsing, &document)) {
+    if (!baselines_require_check(access, source->check) || !toml_document_parse(access, source->bytes, source->where, &document)) {
         return false;
     }
     baseline->items = arena_allocate(access.arena, (symbol_count(document) + 1) * sizeof *baseline->items);

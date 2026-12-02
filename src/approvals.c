@@ -105,10 +105,12 @@ static void index_by_scope(struct arena *arena, struct approval_set *set)
 bool approvals_load_resolved(struct judge_context *context, const char *path, struct approval_set *set)
 {
     struct json_value *document = NULL;
+    return judge_read_json(context, path, &document) && approvals_take_resolved(context, document, set);
+}
+
+bool approvals_take_resolved(struct judge_context *context, const struct json_value *document, struct approval_set *set)
+{
     struct name_list keys = {resolved_keys, 3};
-    if (!judge_read_json(context, path, &document)) {
-        return false;
-    }
     if (!pycheck_exact_keys(document, keys)) {
         return judge_internal_error(context, text_of("approvals.resolved.json: not a resolved approvals document"));
     }

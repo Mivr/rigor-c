@@ -19,6 +19,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROBE = "@probe"
+PROBE_PROGRAM = None   # `command-probe` beside `rigor` by default
 # The environment of a farm action has no PATH.
 SYSTEM_PATH = os.environ.get("PATH", "/usr/bin:/bin")
 
@@ -91,9 +92,9 @@ GIT_ENVIRONMENT = {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1", 
 NAMESPACES = ("c-rigor-gate", "c-rigor-gate-human", "c-rigor-gate-verdict", "git", "other")
 # git's advice, worded differently by each version.
 GIT_HINTS = re.compile(r"(hint:[^\n]*\n)+")
-# The usage texts that differ on purpose: the command lists, and `approvals resolve` without the two options of the
-# mechanisms no gate uses (`--signer-roles`, `--ledger`).
-OWN_USAGE = re.compile(r"usage: rigor( approvals)? (\[-h\]\n +\{[a-z,-]+\}\n +\.\.\.|\[-h\] \{[a-z,]+\} \.\.\.|resolve \[-h\].*(\n .*)+)\n")
+# The usage texts that differ on purpose: the command lists, and the commands that take approvals without the two options
+# of the mechanisms no gate uses (`--signer-roles`, `--ledger`).
+OWN_USAGE = re.compile(r"usage: rigor ((approvals )?\[-h\](\n +| )\{[a-z,-]+\}(\n +| )\.\.\.|(approvals resolve|ratchet) \[-h\].*(\n .*)+)\n")
 
 
 def ssh_keygen_works(scratch):
@@ -312,7 +313,7 @@ class World:
 def probe_program(program):
     if len(program) > 1:
         return program[:-1] + [os.path.join(HERE, "command", "probe.py"), os.path.dirname(program[-1])]
-    return [os.path.join(os.path.dirname(program[0]), "command-probe")]
+    return [PROBE_PROGRAM or os.path.join(os.path.dirname(program[0]), "command-probe")]
 
 
 def python_program(gate_dir):

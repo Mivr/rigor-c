@@ -45,13 +45,12 @@ static int compare_findings(const void *left, const void *right)
     return text_compare(first->bytes, second->bytes);
 }
 
-static bool sorted_findings(struct arena *arena, const struct gate_result *result, struct json_value **sorted,
-                            struct failure *failure)
+bool result_sort_findings(struct arena *arena, const struct json_value *findings, struct json_value **sorted, struct failure *failure)
 {
-    size_t count = result->findings->count;
+    size_t count = findings->count;
     struct sortable_finding *entries = arena_allocate(arena, (count + 1) * sizeof *entries);
     for (size_t i = 0; i < count; i++) {
-        entries[i].finding = result->findings->items[i];
+        entries[i].finding = findings->items[i];
         if (!json_canonical_bytes(arena, entries[i].finding, &entries[i].bytes, failure)) {
             return false;
         }
@@ -82,7 +81,7 @@ static bool check_severities(struct arena *arena, const struct gate_result *resu
 bool result_bytes(struct arena *arena, const struct gate_result *result, struct text *bytes, struct failure *failure)
 {
     struct json_value *findings = NULL;
-    if (!check_severities(arena, result, failure) || !sorted_findings(arena, result, &findings, failure)) {
+    if (!check_severities(arena, result, failure) || !result_sort_findings(arena, result->findings, &findings, failure)) {
         return false;
     }
     struct json_value *document = json_new(arena, JSON_OBJECT);

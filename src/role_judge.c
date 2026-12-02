@@ -1,17 +1,13 @@
 #include "role_judge.h"
 
 #include "contract_task.h"
-#include "file_io.h"
-#include "toml_read.h"
 
 bool role_judge_role(struct judge_context *context, size_t extra_frames, struct text *role)
 {
     const char *path = NULL;
     struct json_value *table = NULL;
     struct contract_task task;
-    struct toml_input input = {{"", 0}, extra_frames};
-    if (!judge_path(context, "task", &path) || !file_read(context->arena, path, &input.bytes, context->failure) ||
-        !toml_parse_deeper(context->arena, input, &table, context->failure) ||
+    if (!judge_path(context, "task", &path) || !judge_read_toml(context, path, extra_frames, &table) ||
         !contract_task_load(context->arena, table, &task, context->failure)) {
         return false;
     }

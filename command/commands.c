@@ -9,6 +9,7 @@
 #include "fuzz_command.h"
 #include "guards.h"
 #include "history_command.h"
+#include "mutants_command.h"
 #include "native_text.h"
 #include "policy_check.h"
 #include "pyrepr.h"
@@ -28,7 +29,7 @@ struct command_group {
 static const struct command_entry *const entries[] = {&approve_command, &countersign_command, &approvals_resolve_command,
                                                       &baseline_seed_command, &baseline_digest_command, &ratchet_command, &verdict_command,
                                                       &verify_command, &gitfacts_command, &suppressions_command,
-                                                      &facts_command, &buckfiles_command, &structure_command, &policy_check_command,
+                                                      &facts_command, &buckfiles_command, &mutants_command, &structure_command, &policy_check_command,
                                                       &fuzz_command, &guards_command};
 
 static const struct command_group groups[] = {
@@ -38,10 +39,10 @@ static const struct command_group groups[] = {
 
 static const struct command_group top = {NULL, "command",
                                          "usage: rigor [-h]\n"
-                                         "             {suppressions,ratchet,verdict,verify,approve,countersign,facts,buckfiles,structure,"
+                                         "             {suppressions,ratchet,verdict,verify,approve,countersign,facts,buckfiles,mutants,structure,"
                                          "policy-check,fuzz,guards,baseline,gitfacts,approvals,judge}\n"
                                          "             ...\n",
-                                         "suppressions, ratchet, verdict, verify, approve, countersign, facts, buckfiles, structure, "
+                                         "suppressions, ratchet, verdict, verify, approve, countersign, facts, buckfiles, mutants, structure, "
                                          "policy-check, fuzz, guards, baseline, gitfacts, approvals, judge"};
 
 static int refuse_choice(const struct command_group *group, const char *given)

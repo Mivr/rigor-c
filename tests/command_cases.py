@@ -29,6 +29,7 @@ import command_baselines  # noqa: E402
 import command_bundles  # noqa: E402
 import command_checks  # noqa: E402
 import command_gitfacts  # noqa: E402
+import command_mutants  # noqa: E402
 import command_ratchet  # noqa: E402
 import command_verdict  # noqa: E402
 import command_verify  # noqa: E402
@@ -39,7 +40,7 @@ WORKERS = min(4, os.cpu_count() or 1)
 RECORDED = os.path.join(HERE, "command_cases")
 GROUPS = {"approvals": command_approvals.CASES, "baselines": command_baselines.CASES, "ratchet": command_ratchet.CASES,
           "verdict": command_verdict.CASES, "verify": command_verify.CASES, "gitfacts": command_gitfacts.CASES,
-          "checks": command_checks.CASES, "bundles": command_bundles.CASES}
+          "checks": command_checks.CASES, "bundles": command_bundles.CASES, "mutants": command_mutants.CASES}
 
 
 def observe(program, case, signer):

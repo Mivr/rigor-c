@@ -1,0 +1,3 @@
+[module."//core:core"]
+impl = ["core/core.c"]
+[module."//util:util"]

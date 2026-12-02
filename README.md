@@ -53,10 +53,6 @@ gate.
     different pair of types than Python's merges would.
   - An integer beyond 64 bits against a float (a stem, a label in a plan list) is compared in `long double`; Python
     compares the two exactly, so values within that precision of each other may compare differently.
-- Known divergences of the generators and mutation tools:
-  - `--help` prints the usage lines only. The usage is the one of an 80-column terminal, whatever `COLUMNS` says.
-  - After an uncaught Python exception, stderr is the last line of the traceback, without the stack.
-  - Numbers on a command line are ASCII digits; Python's `int()` also reads other scripts' digits.
   - BUCK files: whether Python knows a `\N{...}` name outside Latin-1, Hangul syllables and CJK ideographs is not decided
     (there is no full name table): the judge stops with an internal error.
   - BUCK files: CPython's parser gives up at 6000 nested rule frames. rigor-c counts the frames of each construct, within
@@ -64,3 +60,7 @@ gate.
     argument, a comprehension's condition, a nested format specification), so a file with thousands of nested operators
     inside them may be a `parse-error` on one side only. Nothing such a file holds is allowed: it fails either way.
   - `buckfiles`: a TOML date as the product name is refused; a read error in the middle of a directory is not emulated.
+- Known divergences of the generators and mutation tools:
+  - `--help` prints the usage lines only. The usage is the one of an 80-column terminal, whatever `COLUMNS` says.
+  - After an uncaught Python exception, stderr is the last line of the traceback, without the stack.
+  - Numbers on a command line are ASCII digits; Python's `int()` also reads other scripts' digits.

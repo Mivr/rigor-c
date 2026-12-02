@@ -24,7 +24,7 @@ harmless='abort bcmp ceil clock_gettime close closedir ctype_b_loc cxa_finalize 
 imports=$(nm -D --undefined-only "$rigor" | awk '{ sub(/@.*/, "", $2); print $2 }' | sed -E 's/^__(isoc[0-9]+_)?//; s/(_chk|__)$//')
 [ -n "$imports" ] || refuse "nm finds no imports in $rigor"
 for name in $imports; do
-  [[ " $(echo $covered $writers $harmless) " = *" $name "* ]] ||
+  grep -q -w -F -e "$name" <<< "$covered $writers $harmless" ||
     refuse "rigor calls $name: if it takes a path, opens.so must cover it; say in this script what it is"
 done
 
@@ -43,12 +43,13 @@ for manifest in "$cases"/*/manifests/*.json; do
   code=0 outputs=()
   for output in "$root/outputs/$gate".*; do outputs+=(--output "${output##*/"$gate".}=$scratch/result.json.${output##*/"$gate".}"); done
   TRACE_OPENS=$log LD_PRELOAD=$opens "$rigor" judge "$gate" --inputs "$manifest" --root "$root" --out "$scratch/result.json" "${outputs[@]}" > "$scratch/said" 2>&1 || code=$?
-  [ "$code" -le 1 ] && cmp -s "$scratch/result.json" "$root/expected/$gate.json" || refuse "$root: $gate is not judged as expected, exit $code: $(tail -c 300 "$scratch/said")"
+  cmp -s "$scratch/result.json" "$root/expected/$gate.json" || code="$code, another result"
+  [[ "$code" = [01] ]] || refuse "$root: $gate is not judged as expected, exit $code: $(tail -c 300 "$scratch/said")"
   grep -q -F -x "open $manifest" "$log" || refuse "$root: $gate: the log does not even have the manifest, so it shows nothing"
   {
     jq -r '.inputs | to_entries[] | select(.value != null) | "role \(.key) \(.value | if type == "string" then . else error("a role that is no text") end)"' "$manifest"
-    sed 's/^/list /' <<< "$lists"
-    sed 's/^/beside /' <<< "$beside"
+    awk '{ print "list", $0 }' <<< "$lists"
+    awk '{ print "beside", $0 }' <<< "$beside"
     sed 's/^/log /' "$log"
   } > "$scratch/facts"
   awk -v root="$root" -v manifest="$manifest" -v out="$scratch/result.json" -v seen="$scratch/seen" '
@@ -74,8 +75,8 @@ for manifest in "$cases"/*/manifests/*.json; do
   count=$((count + 1))
 done
 [ "$count" -gt 0 ] || refuse "no cases"
-for name in $(sed 's/^/list:/' <<< "$lists") $(sed 1d <<< "$beside" | sed 's/^/beside:/'); do
-  grep -q -x "${name/:/ }" "$scratch/seen" || { echo "no golden case touches ${name#*:}, which the rules declare"; bad=$((bad + 1)); }
-done
+while read -r kind name; do
+  grep -q -x -F "$kind $name" "$scratch/seen" || { echo "no golden case touches $name, which the rules declare"; bad=$((bad + 1)); }
+done < <(awk '{ print "list", $0 }' <<< "$lists"; awk 'NR > 1 { print "beside", $0 }' <<< "$beside")
 echo "trace: $count judgements, $bad problems"
 [ "$bad" = 0 ]

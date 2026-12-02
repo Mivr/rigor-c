@@ -15,7 +15,7 @@ fi
 first=$1 second=$2
 shift 2
 if [ "${#accepted[@]}" -gt 0 ]; then
-  [ -d "$first" ] && [ -d "$second" ] || { echo "twice: --accepted is for two gates" >&2; exit 2; }
+  if [ ! -d "$first" ] || [ ! -d "$second" ]; then echo "twice: --accepted is for two gates" >&2; exit 2; fi
   cell=product
   for ((i = 1; i < $#; i++)); do [ "${!i}" != --product-cell ] || { next=$((i + 1)); cell=${!next}; }; done
   accepted+=("$first" "$second" "$cell")

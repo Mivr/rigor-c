@@ -57,7 +57,7 @@ $(section http)
   sim_soak_days = 0
   grade_root = project//grade
 $tools
-$watcher[parser]
+${watcher}[parser]
   target_platform_detector_spec = target:$cell//...->toolchains//:linux_release
 END
 show toolchains/BUCK > "$scratch/toolchain"

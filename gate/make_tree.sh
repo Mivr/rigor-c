@@ -21,7 +21,7 @@ for patch in "$here"/patches/*.patch; do
   git -C "$out" apply --index "$patch"
 done
 
-git -C "$out" rm --quiet -- $(cat "$here/removed")
+git -C "$out" rm --quiet --pathspec-from-file="$here/removed"
 
 # put FILE PLACE: only what git tracks here goes in, and nothing of the gate is written over.
 put() {

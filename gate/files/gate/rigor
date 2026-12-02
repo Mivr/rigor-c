@@ -44,9 +44,9 @@ outside() { # the programs and their build are in no tree that a grade reads or 
   [ "${words[0]-}" = grade ] || return 0
   place=$(realpath -- "$1")/
   for word in "${words[@]:1}"; do
-    for word in "$word" "${word#*=}"; do
-      [ -n "$word" ] || continue
-      tree=$(realpath -m -- "$word")
+    for tree in "$word" "${word#*=}"; do
+      [ -n "$tree" ] || continue
+      tree=$(realpath -m -- "$tree")
       [[ "$place" != "${tree%/}"/* ]] || refuse "$1 is inside $tree, which the command names"
     done
   done
@@ -56,7 +56,8 @@ verify() { # the toolchain trees may come from the cache, for this daemon, when 
   local tree trees=(llvm sysroot ndk android_build_tools android_platform jdk) base=(build --target-platforms toolchains//:linux_release --materializations none) ran refs checks
   refs=("${trees[@]/%/_ref}") checks=("${trees[@]/%/_verified}")
   refs=("${refs[@]/#/toolchains//:}") checks=("${checks[@]/#/toolchains//:}")
-  buck2 "${base[@]}" "${refs[@]}" && buck2 "${base[@]}" --no-remote-cache "${checks[@]}" || failed "cannot verify the toolchain"
+  buck2 "${base[@]}" "${refs[@]}" || failed "cannot fetch the toolchain"
+  buck2 "${base[@]}" --no-remote-cache "${checks[@]}" || failed "cannot verify the toolchain"
   : > "$scratch/ran"
   buck2 log what-ran || failed "cannot say what verified the toolchain"
   for tree in "${trees[@]}"; do

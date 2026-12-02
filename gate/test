@@ -17,11 +17,13 @@ check() { # check NAME WANT COMMAND...: the command prints WANT, and nothing of 
   said=$("$@" 2>&1) || true
   left=$(echo "$TMPDIR"/* "$gate"/gate/programs.????????????????)
   number=$((number + 1))
-  if [[ "$said" = $want ]] && [ -z "$left" ]; then echo "ok $number - $name"; return; fi
+  if check_pattern "$said" "$want" && [ -z "$left" ]; then echo "ok $number - $name"; return; fi
   failed=$((failed + 1))
   echo "not ok $number - $name"
   printf 'expected: %s\nsaid: %s\nleft: %s\n' "$want" "$said" "$left" | sed 's/^/# /'
 }
+# shellcheck disable=SC2053 # WANT is a pattern
+check_pattern() { [[ "$1" = $2 ]]; }
 commit() { echo "$1" > "$gate/source"; git -C "$gate" add -A; git -C "$gate" commit -q -m "$1"; }
 run() { # run WORD...: what the command says, its exit code, and the number of builds
   local code=0
@@ -136,6 +138,7 @@ hostile() { # the words of the command, with a user and an environment that want
   chmod -R u+w "$gate/gate/programs"
   rm -f "$gate/gate/programs.sha256"
   (
+    # shellcheck disable=SC2317 # it is there to be called by mistake
     git() { touch "$seen/function"; command git "$@"; }
     export -f git
     export HOME=$scratch/user XDG_CONFIG_HOME=$scratch/user GIT_CONFIG_GLOBAL=$scratch/user/.gitconfig BASH_ENV=$scratch/user/bash_env
@@ -167,7 +170,7 @@ inside() { # inside TMPDIR WORD...
   : > "$seen/builds"
   local code=0
   TMPDIR=$1 "$gate/gate/rigor" "${@:2}" || code=$?
-  echo "exit $code, $(wc -l < "$seen/builds") builds, $(ls -A "$1" | wc -l) files"
+  echo "exit $code, $(wc -l < "$seen/builds") builds, $(find "$1" -mindepth 1 | wc -l) files"
 }
 ln -s "$scratch/product" "$scratch/link"
 mkdir "$scratch/product/deep"

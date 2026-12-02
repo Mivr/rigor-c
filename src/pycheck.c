@@ -5,6 +5,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+enum { SKIP_LIMIT = 255, SKIP_BYTES = 256 };
+
 void pycheck_texts(struct buffer *out, const struct text *items, size_t count)
 {
     buffer_add_byte(out, '[');
@@ -34,20 +36,32 @@ void pycheck_sorted_names(struct buffer *out, struct name_list names)
     pycheck_texts(out, items, names.count);
 }
 
+static void fill_skips(unsigned char skips[SKIP_BYTES], struct text needle)
+{
+    memset(skips, (int)(needle.length < SKIP_LIMIT ? needle.length : SKIP_LIMIT), SKIP_BYTES);
+    size_t first = needle.length > SKIP_LIMIT ? needle.length - SKIP_LIMIT : 0;
+    for (size_t i = first; i + 1 < needle.length; i++) {
+        skips[(unsigned char)needle.bytes[i]] = (unsigned char)(needle.length - 1 - i);
+    }
+}
+
 static bool has_substring(struct text haystack, struct text needle)
 {
-    size_t start = 0;
-    while (needle.length > 0 && start + needle.length <= haystack.length) {
-        const char *found = memchr(haystack.bytes + start, needle.bytes[0], haystack.length - needle.length - start + 1);
-        if (found == NULL) {
-            return false;
-        }
-        if (memcmp(found, needle.bytes, needle.length) == 0) {
+    if (needle.length == 0 || needle.length > haystack.length) {
+        return needle.length == 0;
+    }
+    unsigned char skips[SKIP_BYTES];
+    fill_skips(skips, needle);
+    char last = needle.bytes[needle.length - 1];
+    size_t end = needle.length - 1;
+    while (end < haystack.length) {
+        char current = haystack.bytes[end];
+        if (current == last && memcmp(haystack.bytes + end + 1 - needle.length, needle.bytes, needle.length) == 0) {
             return true;
         }
-        start = (size_t)(found - haystack.bytes) + 1;
+        end += skips[(unsigned char)current];
     }
-    return needle.length == 0;
+    return false;
 }
 
 static bool list_has_string(const struct json_value *list, struct text key)

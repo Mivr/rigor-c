@@ -1,0 +1,10 @@
+[module."//b:b"]
+level = 1.5
+[module."//a:a"]
+level = [1, "x", true]
+[module."//c:c"]
+level = {a = 1}
+[module."//d:d"]
+level = inf
+[module."//e:e"]
+level = "it's"

@@ -14,6 +14,9 @@ import os
 import sys
 import tomllib
 
+MANY_TABLES = "".join("[t%d]\nk = %d\n" % (number, number) for number in range(20))
+MANY_KEYS = "".join("k%d = %d\n" % (number, number) for number in range(20))
+
 CASES = [
     'id = "canary"\nallowed = ["core/**", "util/**"]\n',
     'a = 1\nb = -2\nc = +3\nd = 1_000\ne = 0x1F\nf = 0o17\ng = 0b101\nh = 0xdead_beef\ni = 9223372036854775808\n',
@@ -45,6 +48,9 @@ CASES = [
     'a = ' + '1' * 4300 + '\n', 'a = -' + '1' * 4301 + '\n', 'a = +1_' + '1' * 4300 + '\n', 'a = 0x' + 'f' * 15 + '\n',
     'a' + '.b' * 999 + ' = 1\n', 'a' + '.b' * 1000 + ' = 1\n', '[' + '.'.join(['k'] * 1000) + ']\n', '[' + '.'.join(['k'] * 1001) + ']\n',
     '[[' + '.'.join(['k'] * 1001) + ']]\n', 't = {' + '.'.join(['k'] * 1001) + ' = 1}\n', 't = { "\\u0378\\u0600" = 1, "\\u0378\\u0600" = 2 }\n',
+    MANY_TABLES + '[[x]]\n[x.y]\n[[x]]\n[x.y]\n[[x]]\n' + MANY_TABLES.replace('[t', '[x.t') + '[[x]]\n' + MANY_TABLES.replace('[t', '[x.t'),
+    MANY_TABLES + '[[x]]\n[x.y]\n[x.y]\n', MANY_TABLES + '[t3]\n', MANY_TABLES + '[t19]\n', MANY_TABLES + '[[t19]]\n',
+    '[a]\n' + MANY_KEYS + 'k17 = 0\n', '[a]\n' + MANY_KEYS + 'k17.b = 0\n', 'a = { ' + MANY_KEYS.replace('\n', ', ') + 'k0 = 0 }\n',
 ]
 
 

@@ -1,5 +1,6 @@
 #include "gates.h"
 
+#include "applicability_judge.h"
 #include "build_judge.h"
 #include "contract_judge.h"
 #include "layering_judge.h"
@@ -12,7 +13,9 @@
 #include <string.h>
 
 static const struct gate_spec all_gates[] = {
-    {"applicability", NULL, {{NULL, ROLE_REQUIRED}}},
+    {"applicability",
+     applicability_judge,
+     {{"facts", ROLE_REQUIRED}, {"structure", ROLE_REQUIRED}, {"policy", ROLE_REQUIRED}, {"third_party", ROLE_REQUIRED}, {"plan", ROLE_REQUIRED}}},
     {"buckfiles", NULL, {{NULL, ROLE_REQUIRED}}},
     {"build", build_judge, {{"status", ROLE_REQUIRED}}},
     {"contract", contract_judge, {{"gitfacts", ROLE_REQUIRED}, {"task", ROLE_REQUIRED}}},

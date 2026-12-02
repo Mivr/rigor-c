@@ -23,7 +23,8 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.dont_write_bytecode = True
 sys.path.insert(0, HERE)
-import differential_facts  # noqa: E402  (a sibling module: python3 -I leaves the script's directory off sys.path)
+import differential_applicability  # noqa: E402  (a sibling module: python3 -I leaves the script's directory off sys.path)
+import differential_facts  # noqa: E402
 import differential_modes  # noqa: E402
 import differential_tests  # noqa: E402
 STATUS_OK = {"query": "ok", "targets": ["//a:t"], "modes": {"release": {"exit_code": 0, "outcomes": [["//a:t", "built"]]},
@@ -218,6 +219,7 @@ CASES = {
 CASES.update(differential_facts.CASES)
 CASES.update(differential_tests.CASES)
 CASES.update(differential_modes.CASES)
+CASES.update(differential_applicability.CASES)
 
 
 def render(value, case_dir, work):
@@ -307,9 +309,17 @@ def record(gate_dir, cases_dir, prefixes=()):
     return 0
 
 
+def unrecorded(names, cases_dir):
+    """The cases above that the committed directory lacks, or holds without a definition here."""
+    committed = os.path.realpath(cases_dir) == os.path.realpath(os.path.join(HERE, "cases"))
+    return sorted(set(CASES) ^ set(names)) if committed else []
+
+
 def replay(rigor, cases_dir):
-    failures = 0
     names = sorted(os.listdir(cases_dir))
+    failures = len(unrecorded(names, cases_dir))
+    for name in unrecorded(names, cases_dir):
+        print("FAIL %s is not recorded (or no longer defined)" % name)
     for name in names:
         directory = os.path.join(os.path.abspath(cases_dir), name)
         with open(os.path.join(directory, "expected.json"), encoding="utf-8") as handle:

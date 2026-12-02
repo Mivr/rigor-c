@@ -13,5 +13,5 @@ rigor_c_library(
         srcs = [name + "_main.c"],
         deps = [":generate_lib", "//src:rigor_lib"],
     )
-    for name in ["bin2c", "enum2c"]
+    for name in ["bin2c", "enum2c", "sim_merge"]
 ]

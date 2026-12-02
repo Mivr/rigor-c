@@ -32,11 +32,14 @@ file (a stale one is removed): judge it with the Python gate.
   the Python gate (`tests/cases/`), and replays them against rigor-c: exit code, stdout, the internal-error line and the
   result file must match (`buck2 build //tests:differential`).
 - Generators and mutation tools (`generate/`, `mutate/`): programs that the gate's Buck2 rules run as build actions, each
-  with the arguments, output bytes, exit code and messages of its Python original. `bin2c`, `enum2c`, `sim_merge` and `po2c` are done.
+  with the arguments, output bytes, exit code and messages of its Python original. `generate/` holds `bin2c`,
+  `enum2c`, `sim_merge` and `po2c`; `mutate/` holds `mutate_gen` (the gate's `mutate/gen.py`) and `mutate_tool`
+  (`mutate/tool.py`).
   `tests/tool_cases/` holds cases recorded from the Python programs: every call the gate's own unit tests make
-  (`tests/tool_harvest.py`) and the odd command lines and inputs of `tests/tool_written.py`. `tests/tool_cases.py`
-  records and replays them (`buck2 build //tests:sim_merge_cases`, and so on), `tests/tool_fuzz.py` compares the two
-  programs on random inputs.
+  (`tests/tool_harvest.py`), the odd command lines and inputs of `tests/tool_written.py`, and the inputs of real build
+  actions of the gate's canaries and selftests (the cases named `real-...`). `tests/tool_cases.py` records and replays
+  them (`buck2 build //tests:sim_merge_cases`, and so on), `tests/tool_fuzz.py` compares the two programs on random
+  inputs.
 - Style: `python3 -I tools/style_check.py` (no comments, no macros, functions of at most 20 lines, ...).
 - Oracle: `oracle/judges` are the golden judge cases of c-rigor-gate at `oracle/GATE_COMMIT` (refresh with
   `oracle/refresh.sh GATE_CHECKOUT [COMMIT]`). `python3 -I oracle/run.py --rigor BIN --report FILE` (or `buck2 build
@@ -51,7 +54,18 @@ file (a stale one is removed): judge it with the Python gate.
     comparisons than those of Python's merges.
   - A JSON syntax error within a few brackets of the nesting limit (9,997 levels) is reported as the `JSONDecodeError`, where
     Python runs out of frames while raising it and reports `RecursionError`.
-  - `po2c`: `--cscan` is accepted and not read: the path helper it names is in C (`scan/product_root.c`).
+  - `po2c` and `mutate_gen`: `--cscan` is accepted and not read: the path helper it names is in C (`scan/product_root.c`).
+  - `mutate_gen` refuses an AST that clang never prints before it looks at anything else (`TypeError: a value of the AST
+    has the wrong type`): a member of another type, a child that is no object, a negative offset. Python may fail later
+    with another exception, or not look at that member.
+  - `mutate_tool`: a list of pairs where a JSON object belongs (`dict.update` takes both) and a number as a file name (a
+    descriptor to `open`) are refused with a `TypeError`.
+  - JSON files are UTF-8. Python's `json.loads` also reads UTF-16, UTF-32 and surrogates encoded as three bytes.
+  - The scratch directories of `mutate_tool` have names of another length (`mutant-` and 6 characters); only the messages of
+    a compiler or linker that failed the action show them.
+  - With no locale in its environment, Python sets `LC_CTYPE=C.UTF-8` (PEP 538), and the compilers, linkers and test binaries
+    it runs inherit it. The C programs hand on the environment they got, as the `/bin/sh` of the gate's test actions does.
+  - A `linkrun` whose scratch directory cannot be removed fails as in Python, but leaves no record.
 - Known divergences from the Python gate (3.12.14):
   - TOML dates and times, and hex, octal or binary integers beyond 64 bits, are refused with `NotImplementedError`.
   - TOML nesting: the reader counts tomllib's Python frames from the depth each file is parsed at (`TASK.toml` and the

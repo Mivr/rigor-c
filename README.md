@@ -36,7 +36,7 @@ removed): judge it with the Python gate.
   programs on random inputs.
 - Commands (`command/`): the other commands of `rigor`, each with the output files, stdout, stderr and exit code of the
   Python one: `approve`, `countersign`, `approvals resolve`, `baseline seed`, `baseline digest`, `ratchet`, `verdict`,
-  `verify`. They start `git` and `ssh-keygen` with the same arguments, environment and input; nothing here implements
+  `verify`, `gitfacts`. They start `git` and `ssh-keygen` with the same arguments, environment and input; nothing here implements
   cryptography. `tests/command_cases/` holds cases recorded from the Python
   gate in scratch worlds (throwaway keys, a small git repository: `tests/command_world.py`), replayed by
   `tests/command_cases.py` with a stand-in `ssh-keygen` that writes down its calls and, where it runs, with the real one
@@ -62,6 +62,8 @@ removed): judge it with the Python gate.
 - Known divergences of the commands:
   - `--help` prints the usage lines only, at 80 columns; `rigor` alone lists the commands that exist here.
   - `approvals resolve` and `ratchet` have no `--signer-roles` and no `--ledger`: no gate passes them (`docs/parity.md`).
+  - `gitfacts --product P` refuses a product with a `decoupling.toml` beside `product.toml` (`NotImplementedError`, exit
+    2), until the decoupling judge and its model are in C.
   - stdout is encoded as in the C locale (UTF-8 with `surrogateescape`), whatever the locale is.
 - Known divergences from the Python gate (3.12.14):
   - TOML dates and times, and hex, octal or binary integers beyond 64 bits, are refused with `NotImplementedError`.

@@ -26,6 +26,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, HERE)
 import command_approvals  # noqa: E402  (a sibling module: python3 -I leaves the script's directory off sys.path)
 import command_baselines  # noqa: E402
+import command_gitfacts  # noqa: E402
 import command_ratchet  # noqa: E402
 import command_verdict  # noqa: E402
 import command_verify  # noqa: E402
@@ -35,7 +36,7 @@ from command_world import World, python_program, ssh_keygen_works  # noqa: E402
 WORKERS = min(4, os.cpu_count() or 1)
 RECORDED = os.path.join(HERE, "command_cases")
 GROUPS = {"approvals": command_approvals.CASES, "baselines": command_baselines.CASES, "ratchet": command_ratchet.CASES,
-          "verdict": command_verdict.CASES, "verify": command_verify.CASES}
+          "verdict": command_verdict.CASES, "verify": command_verify.CASES, "gitfacts": command_gitfacts.CASES}
 
 
 def observe(program, case, signer):

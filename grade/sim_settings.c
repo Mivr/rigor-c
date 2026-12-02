@@ -1,17 +1,17 @@
 #include "sim_settings.h"
 
-#include "file_io.h"
+#include "left_to_judge.h"
 #include "planner.h"
+#include "product_files.h"
 #include "sim_judge.h"
 
 #include <string.h>
 
 static struct sim_run *read_run(const struct grading *grading, struct planner *planner)
 {
-    const char *salt = grading_path(grading, "inputs/sim-salt");
     planner_open(grading, "sim", planner);
     struct sim_run *run = sim_start(&planner->context);
-    if (run == NULL || !sim_load_salt(run, file_is_regular(salt) ? salt : NULL) ||
+    if (run == NULL || !sim_load_salt(run, product_files_salt(grading)) ||
         !sim_load_policy(run, grading_beside_product(grading, "policy.toml"), 0)) {
         return NULL;
     }
@@ -63,5 +63,7 @@ void sim_settings_read(const struct grading *grading, struct sim_settings *setti
         add_soak(grading->arena, settings, run);
         settings->needs_facts = run->policy.required;
         settings->needs_table = run->policy.profiles.count > 0;
+    } else if (!grading->is_test_author) {
+        left_to_judge_note(grading, "sim", &planner.problem);
     }
 }

@@ -4,9 +4,12 @@
 #include "files.h"
 #include "gate_checkout.h"
 #include "gate_files.h"
+#include "interrupts.h"
 #include "lane.h"
 #include "native_text.h"
+#include "standard_files.h"
 #include "tree_daemon.h"
+#include "untouched.h"
 #include "work_directory.h"
 
 #include <stdlib.h>
@@ -145,6 +148,20 @@ static bool read_options(struct command *command, struct lane *lane)
            product_load(&command->context, grading->sources.product, &grading->product);
 }
 
+static bool start(struct command *command, struct lane *lane)
+{
+    struct grading *grading = lane->grade.grading;
+    interrupts_catch();
+    return standard_files_open_missing(grading->arena, grading->failure) && read_options(command, lane) && gate_checkout_find(grading) &&
+           work_directory_open(grading) && work_directory_seal(grading) && work_directory_clear(grading);
+}
+
+static bool conclude(const struct lane *lane, size_t left, int *exit_code)
+{
+    const struct grading *grading = lane->grade.grading;
+    return tree_daemon_require_stopped(grading, "tree", left) && untouched_require(grading, lane->grade.files[0]) && lane_report(lane, exit_code);
+}
+
 static bool run_lane(struct command *command, int *exit_code)
 {
     struct arena *arena = command_arena(command);
@@ -156,12 +173,13 @@ static bool run_lane(struct command *command, int *exit_code)
     grading->arena = arena;
     grading->failure = command_failure(command);
     lane->grade.grading = grading;
-    if (!read_options(command, lane) || !gate_checkout_find(grading) || !work_directory_prepare(grading) || !work_directory_seal(grading)) {
+    if (!start(command, lane)) {
         return false;
     }
     bool is_measured = lane_measure(lane) && lane_judge(lane);
+    bool is_interrupted = interrupts_end() && is_measured;
     bool is_quiet = tree_daemon_stop(grading, "tree", &left);
-    return is_measured && is_quiet && lane_report(lane, exit_code);
+    return is_measured && is_quiet && (is_interrupted ? grading_refuse(grading, "interrupted", text_of("")) : conclude(lane, left, exit_code));
 }
 
 const struct command_entry lane_command = {"lane-mutants", NULL, &lane_parser, NULL, run_lane};

@@ -1,10 +1,12 @@
 #include "grade_start.h"
 
 #include "bundle_snapshot.h"
+#include "directory.h"
 #include "file_io.h"
 #include "files.h"
 #include "gate_checkout.h"
 #include "grade_policy.h"
+#include "product_files.h"
 #include "product_layout.h"
 #include "selection.h"
 #include "tree_config.h"
@@ -21,7 +23,8 @@ static bool remove_verdict(const struct grading *grading)
 static bool take_sources(struct grading *grading)
 {
     struct pyaccess access = {grading->arena, grading->failure};
-    return verdict_snapshot(access, grading->work, &grading->sources, &grading->hashes) &&
+    const char *product_directory = path_parent(grading->arena, grading->sources.product);
+    return verdict_snapshot(access, grading->work, &grading->sources, &grading->hashes) && product_files_take(grading, product_directory) &&
            file_read(grading->arena, grading->sources.order_file, &grading->order, grading->failure) &&
            product_load(&grading->command->context, grading->sources.product, &grading->product);
 }
@@ -73,6 +76,6 @@ bool grade_start(struct grade *grade)
 {
     struct grading *grading = grade->grading;
     return remove_verdict(grading) && tree_config_check_cell(grading, grading->options.cell) && gate_checkout_find(grading) &&
-           work_directory_prepare(grading) && work_directory_seal(grading) && take_sources(grading) && selection_make(grade) &&
-           take_bundles(grading);
+           work_directory_open(grading) && work_directory_seal(grading) && work_directory_clear(grading) && take_sources(grading) &&
+           selection_make(grade) && take_bundles(grading);
 }

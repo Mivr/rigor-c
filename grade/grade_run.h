@@ -5,6 +5,6 @@
 
 bool grade_run_set_apart(struct grade *grade);
 void grade_run_prepare(struct grade *grade);
-bool grade_run_gates(struct grade *grade, bool *is_stopped);
+bool grade_run_gates(struct grade *grade);
 
 #endif

@@ -3,7 +3,8 @@
 
 #include "grading.h"
 
-bool work_directory_prepare(const struct grading *grading);
+bool work_directory_open(const struct grading *grading);
 bool work_directory_seal(const struct grading *grading);
+bool work_directory_clear(const struct grading *grading);
 
 #endif

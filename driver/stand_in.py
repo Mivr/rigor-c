@@ -2,7 +2,7 @@
 
 It stands in for the C driver until that exists (docs/driver.md): what the driver decides and writes between the commands, this
 takes from the record of the Python grade. It goes with the Python gate. Environment: BUCK2 (the pinned one), GATE (a checkout of
-c-rigor-gate at the frozen commit), GATE_TREE (what gate/make_tree.sh made of it), PROGRAMS (a build of gate//native:programs there), JOBS."""
+c-rigor-gate at the frozen commit), GATE_TREE (what gate/make_tree.sh made of it; the programs are built there), JOBS."""
 import glob
 import gzip
 import hashlib
@@ -14,7 +14,7 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-BUCK2, PROGRAMS, GATE, GATE_TREE = (os.environ[name] for name in ("BUCK2", "PROGRAMS", "GATE", "GATE_TREE"))
+BUCK2, GATE, GATE_TREE = (os.environ[name] for name in ("BUCK2", "GATE", "GATE_TREE"))
 sys.path.insert(0, os.path.join(GATE, "gate"))
 from rigor_lib import contract, facts_third_party, grade_oracle, grade_tree, oracle_bundle, oracle_judge, sim_policy  # noqa: E402
 
@@ -41,6 +41,16 @@ def load_if(path):
 def write(path, data):
     with open(path, "wb") as file:
         file.write(data)
+
+
+def build_programs():
+    """The directory with the programs of the commit of GATE_TREE, built now: an older build would prove nothing about this tree."""
+    if subprocess.run(["git", "-C", GATE_TREE, "status", "--porcelain"], check=True, capture_output=True).stdout:
+        sys.exit("%s is not what gate/make_tree.sh made" % GATE_TREE)
+    call = [BUCK2, "build", "--target-platforms", "toolchains//:linux_release", "--show-full-simple-output", "gate//native:programs"]
+    built = subprocess.run(call, cwd=GATE_TREE, check=True, stdout=subprocess.PIPE, text=True).stdout.strip()
+    subprocess.run([BUCK2, "kill"], cwd=GATE_TREE, check=True, capture_output=True)
+    return built
 
 
 def use_gate(root):
@@ -87,6 +97,9 @@ def infrastructure_failures(log):
     return failed
 
 
+PROGRAMS = build_programs()
+
+
 class Grade:
     """The kept grade at `work`, with one of its trees ("tree" or "tree-witness") made ready for grade.bxl."""
 
@@ -111,9 +124,10 @@ class Grade:
         os.makedirs(inputs)
         write(os.path.join(inputs, "BUCK"), b"")
         shutil.copy(os.path.join(PROGRAMS, "rigor"), os.path.join(inputs, "rigor"))
-        tools = sorted(set(os.listdir(PROGRAMS)) - {"rigor"})
-        shutil.copytree(PROGRAMS, os.path.join(root, "grade", "tools"), ignore=lambda _, __: ["rigor"])
-        write(os.path.join(root, "grade", "tools", "BUCK"), "".join('export_file(name = "%s", visibility = ["PUBLIC"])\n' % name for name in tools).encode())
+        tools = os.path.join(root, "grade", "tools")
+        shutil.copytree(PROGRAMS, tools, ignore=lambda _, __: ["rigor"])
+        exported = ['export_file(name = "%s", visibility = ["PUBLIC"])\n' % name for name in sorted(os.listdir(tools))]
+        write(os.path.join(tools, "BUCK"), "".join(exported).encode())
         given = os.path.join(self.work, "inputs")
         for source in [os.path.join(self.work, "approvals.resolved.json"), os.path.join(given, "TASK.toml"), os.path.join(given, "sim-salt")] + [
                 os.path.join(given, "product", name) for name in BESIDE_PRODUCT]:

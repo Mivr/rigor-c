@@ -12,6 +12,7 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from grade_faults import PRODUCT, World  # noqa: E402  (a sibling module: python3 -I leaves the script's directory off sys.path)
+from grade_runs import SIGNALS, await_stage, end, left  # noqa: E402
 
 POLICY = PRODUCT["policy.toml"] + '\n[module."//core:core"]\nimpl = ["core/core.c"]\nallow = []\nexports = []\n'
 
@@ -24,10 +25,13 @@ class Lane(World):
         self.commit("gate")
         self.write("given/policy.toml", POLICY)
 
-    def measure(self, *more, modules=("//core",), environment=None, work=True):
+    def lane(self, *more, modules=("//core",), work=True):
         command = [self.at(self.program), "lane-mutants", *modules, "--product", self.at("given/product.toml"), "--repo", self.at("repo"), *more]
-        command += ["--work", self.at("work")] if work else []
-        done = subprocess.run(command, capture_output=True, text=True, stdin=subprocess.DEVNULL, env={**os.environ, **(environment or {})})
+        return command + (["--work", self.at("work")] if work else [])
+
+    def measure(self, *more, modules=("//core",), environment=None, work=True):
+        done = subprocess.run(self.lane(*more, modules=modules, work=work), capture_output=True, text=True, stdin=subprocess.DEVNULL,
+                              env={**os.environ, **(environment or {})})
         return done.returncode, done.stdout + done.stderr
 
 
@@ -82,6 +86,17 @@ def repeated_once(make):
     assert world.tries("lane_mutants") == 2, "the command is repeated once"
 
 
+def interrupted(stage, number):
+    def case(make):
+        world = make("daemon wait-" + stage)
+        process = subprocess.Popen(world.lane(), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, text=True, start_new_session=True)
+        await_stage(world)
+        os.kill(process.pid, number)
+        expect(end(process), 2, "Interrupted")
+        assert not left(world), "a process is left: %s" % left(world)
+    return case
+
+
 def broken_approvals(make):
     expect(make("").measure("--approvals", "/nonexistent"), 2, "approvals path is not a directory")
 
@@ -109,6 +124,8 @@ CASES = {
     "the farm fails": twisted("farm-failed", 2, "lost the farm"),
     "a toolchain tree that differs": twisted("differs:jdk_verified", 2, "re-check failed after the toolchain gate", uncached=True),
     "a verified toolchain": twisted("", 0, "PASS", uncached=True),
+    "a product file changed": twisted("product-changed", 2, "wrote into the product's directory"),
+    "a process that stays": twisted("daemon-stays", 2, "still running in"),
     "a module the policy does not list": twisted_file("given/policy.toml", PRODUCT["policy.toml"], 2, "known: none"),
     "a survivor": survivor,
     "an unknown module": unknown_module,
@@ -118,6 +135,7 @@ CASES = {
     "repeated once": repeated_once,
     "approvals that cannot be read": broken_approvals,
 }
+CASES.update({"%s in the command %s" % (number.name, stage): interrupted(stage, number) for number in SIGNALS for stage in ("lane_layout", "lane_mutants")})
 
 
 def run_one(name, rigor):

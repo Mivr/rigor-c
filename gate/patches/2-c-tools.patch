@@ -1,5 +1,5 @@
 diff --git a/rules/catalog.bzl b/rules/catalog.bzl
-index 2e70030..cdea925 100644
+index 2e70030..a63b99e 100644
 --- a/rules/catalog.bzl
 +++ b/rules/catalog.bzl
 @@ -1,7 +1,6 @@
@@ -37,7 +37,7 @@ index 2e70030..cdea925 100644
      },
  )
 diff --git a/rules/embed.bzl b/rules/embed.bzl
-index 1db2e93..1c62622 100644
+index 1db2e93..409ddb4 100644
 --- a/rules/embed.bzl
 +++ b/rules/embed.bzl
 @@ -1,7 +1,6 @@
@@ -71,7 +71,7 @@ index 1db2e93..1c62622 100644
      },
  )
 diff --git a/rules/enum.bzl b/rules/enum.bzl
-index 79208fe..fc716a5 100644
+index 79208fe..3767d04 100644
 --- a/rules/enum.bzl
 +++ b/rules/enum.bzl
 @@ -1,7 +1,6 @@
@@ -105,7 +105,7 @@ index 79208fe..fc716a5 100644
      },
  )
 diff --git a/rules/facts.bzl b/rules/facts.bzl
-index 8bbd1c8..4957dad 100644
+index 8bbd1c8..f032e1d 100644
 --- a/rules/facts.bzl
 +++ b/rules/facts.bzl
 @@ -2,9 +2,9 @@
@@ -193,7 +193,7 @@ index 8bbd1c8..4957dad 100644
  
  c_facts = rule(impl = _facts_impl, attrs = _ATTRS)
 diff --git a/rules/mutate.bzl b/rules/mutate.bzl
-index 7449b55..797c3f6 100644
+index 7449b55..965c54f 100644
 --- a/rules/mutate.bzl
 +++ b/rules/mutate.bzl
 @@ -188,9 +188,6 @@ def _batches(items, function_of, size):
@@ -340,7 +340,7 @@ index 7449b55..797c3f6 100644
      },
  )
 diff --git a/rules/sim.bzl b/rules/sim.bzl
-index ad8e05b..86c9197 100644
+index ad8e05b..3c24205 100644
 --- a/rules/sim.bzl
 +++ b/rules/sim.bzl
 @@ -144,11 +144,7 @@ def _sim_merge_impl(ctx: AnalysisContext) -> list[Provider]:
@@ -366,7 +366,7 @@ index ad8e05b..86c9197 100644
  )
  
 diff --git a/rules/structure.bzl b/rules/structure.bzl
-index 9ce3540..6880941 100644
+index 9ce3540..b43fefb 100644
 --- a/rules/structure.bzl
 +++ b/rules/structure.bzl
 @@ -73,9 +73,6 @@ def _compile_prefix(ctx, headers, toolchain):
@@ -426,10 +426,10 @@ index 9ce3540..6880941 100644
  }
  
 diff --git a/rules/third_party.bzl b/rules/third_party.bzl
-index d5ff00e..e7ebcfd 100644
+index 6a9d6b7..87d50b6 100644
 --- a/rules/third_party.bzl
 +++ b/rules/third_party.bzl
-@@ -70,17 +70,14 @@ def _symbols_impl(ctx: AnalysisContext) -> list[Provider]:
+@@ -54,17 +54,14 @@ def _symbols_impl(ctx: AnalysisContext) -> list[Provider]:
          ))
      facts = ctx.actions.declare_output("symbols.json")
      cmd = cmd_args(
@@ -451,7 +451,7 @@ index d5ff00e..e7ebcfd 100644
          # The cell Buck resolved the gate's own targets to (#324, as rules/facts.bzl): `cscan.bind_label` writes the
          # library's label as `gate//third_party/...` only for that cell, also when the gate is the root cell.
          "--gate-cell",
-@@ -100,9 +97,8 @@ third_party_symbols = rule(
+@@ -84,9 +81,8 @@ third_party_symbols = rule(
          "lib_name": attrs.string(),
          "unit": attrs.dep(),
          "_nm": attrs.exec_dep(default = "toolchains//:llvm-nm", providers = [RunInfo]),

@@ -374,13 +374,15 @@ def perf_cases():
     good = {"b": '{"name": "a", "instructions": 12}\n{"name": "b", "n": 1.5}\n', "x": "", "y": '{"z": [1, null, true], "a": "\\u00e9 é"}'}
     lines = {"blank": "\n \t\n{}\n\n", "no-newline": "{}\n[]", "carriage": "{}\r\n1\r2\r\n", "space-around": " \u00a0{}\u2003 \x1c\n", "separator": "1\u20282\n",
              "form-feed": "1\x0c\n", "two-values": "{} {}\n", "broken": "{\n", "repeated-key": '{"a": 1, "a": 2}\n', "not-a-number": "NaN\n-Infinity\n",
-             "big": "123456789012345678901234567890\n1e400\n", "byte-order-mark": "\ufeff{}\n", "zero-byte": "\x00\n"}
+             "big": "123456789012345678901234567890\n1e400\n", "byte-order-mark": "\ufeff{}\n", "zero-byte": "\x00\n", "deep": "[" * 900 + "]" * 900}
     found = [perf_case("good", one, **good), perf_case("no-targets", {"label": "x", "targets": {}}), perf_case("label-of-any-kind", {"label": [1], "targets": {}})]
     found += [perf_case("lines-" + name, one, **dict(good, x=text)) for name, text in lines.items()]
     found += [perf_case("bad-utf-8", one, **dict(good, x=pack(b"\xff" * 700))), perf_case("missing-file", one, b="{}"), perf_case("broken-manifest", "{")]
     for name, manifest in {"no-targets-key": {"label": "x"}, "targets-list": {"label": "x", "targets": []},
                            "no-baseline": {"label": "x", "targets": {"t": {"mutants": {}}}}, "no-mutants": {"label": "x", "targets": {"t": {"baseline": "b"}}},
-                           "mutants-list": {"label": "x", "targets": {"t": {"baseline": "b", "mutants": []}}}}.items():
+                           "mutants-list": {"label": "x", "targets": {"t": {"baseline": "b", "mutants": []}}},
+                           "path-null": {"label": "x", "targets": {"t": {"baseline": None, "mutants": {}}}},
+                           "path-null-byte": {"label": "x", "targets": {"t": {"baseline": "b\0c", "mutants": {}}}}}.items():
         found.append(perf_case(name, manifest, b="{}\n"))
     return found
 

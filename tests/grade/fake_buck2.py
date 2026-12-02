@@ -2,8 +2,10 @@
 gate tree, names the fault to play."""
 import json
 import os
+import signal
 import subprocess
 import sys
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TREE = os.path.dirname(os.path.dirname(HERE))
@@ -36,6 +38,8 @@ def events(tries):
         lines += action({"Failure": {}}, True)
     if "farm-failed" in TWIST or ("farm-failed-once" in TWIST and tries == 1):
         lines += action({"Error": {"stage": "execute"}}, True)
+    if "no-output" in TWIST:
+        lines += action({"Success": {}}, True)
     if "no-command" in TWIST:
         lines += span(3, "ActionExecution", {"name": {}, "failed": True, "commands": []})
     if "not-fetched" in TWIST:
@@ -44,17 +48,21 @@ def events(tries):
         lines += span(3, "SomethingNew", {})
     if "unknown-event" in TWIST:
         lines += [{"Event": {"data": {"SomethingNew": {}}}}]
+    if "unknown-entry" in TWIST:
+        lines += [{"SomethingNew": {}}]
     if "open-span" in TWIST:
         lines += span(3, "Load", {})[:1]
     if "end-without-start" in TWIST:
         lines += span(3, "Load", {})[1:]
+    if "no-header" in TWIST:
+        del lines[0]
     if "no-result" not in TWIST:
-        lines.append({"Result": {"result": {"bxl_response": {"errors": [{"message": "x"}] if "errors" in TWIST else []}}}})
+        lines.append({"Result": {"result": {"build_response" if "other-command" in TWIST else "bxl_response": {"errors": [{"message": "x"}] if "errors" in TWIST else []}}}})
     return lines + (span(4, "Load", {}) if "after-result" in TWIST else [])
 
 
 def write_log(path, tries):
-    if "no-log" in TWIST:
+    if "no-log" in TWIST or ("log-of-first-try" in TWIST and tries == 2):
         return
     text = "".join(json.dumps(line) + "\n" for line in events(tries))
     with open(path, "w") as log:
@@ -68,6 +76,8 @@ def judged(gate):
         code = "1"
     if "odd-code:" + gate in TWIST:
         code = "7"
+    if "stop-code:" + gate in TWIST:
+        code = "2"
     if "wrong-gate:" + gate in TWIST:
         document["gate"] = "other"
     if "wrong-status:" + gate in TWIST:
@@ -84,7 +94,7 @@ def judged(gate):
         code = "2"
     if "met-metadata:" + gate in TWIST:
         document["metadata"] = {"exit_code": 0}
-    directory = os.path.join("buck-out", "judged", gate)
+    directory = os.path.join("product" if "in-product:" + gate in TWIST else "buck-out", "judged", gate)
     os.makedirs(os.path.join(TREE, directory), exist_ok=True)
     if "mutants-summary" in TWIST and gate == "mutants":
         document["metadata"] = {"approvals_used": [], "modules": {"//core:core": {"total": 1}, "//lib:lib": {"total": 1}}}
@@ -92,6 +102,8 @@ def judged(gate):
         return directory
     with open(os.path.join(TREE, directory, "result.json"), "w") as result:
         result.write("{" if "broken-result:" + gate in TWIST else json.dumps(document))
+    if "only-exit:" + gate in TWIST:
+        os.unlink(os.path.join(TREE, directory, "result.json"))
     if "no-exit:" + gate not in TWIST:
         with open(os.path.join(TREE, directory, "exit"), "w") as file:
             file.write(code + "\n")
@@ -100,22 +112,22 @@ def judged(gate):
     return directory if "elsewhere:" + gate not in TWIST else "buck-out/../../results"
 
 
-def touch_product(stage):
+def touch_product():
     product = os.path.join(TREE, "product")
-    if "product-changed" in TWIST and stage == "first":
+    if "product-changed" in TWIST:
         with open(os.path.join(product, "core", "core.c"), "w") as file:
             file.write("int changed;\n")
-    if "product-rewritten" in TWIST and stage == "first":
+    if "product-rewritten" in TWIST:
         path = os.path.join(product, "core", "core.c")
         with open(path, "rb") as file:
             data = file.read()
         os.unlink(path)
         with open(path, "wb") as file:
             file.write(data)
-    if "product-grew" in TWIST and stage == "first":
+    if "product-grew" in TWIST:
         with open(os.path.join(product, "core", "new.c"), "w") as file:
             file.write("int added;\n")
-    if "product-shrank" in TWIST and stage == "first":
+    if "product-shrank" in TWIST:
         os.unlink(os.path.join(product, "core", "core.c"))
 
 
@@ -181,11 +193,36 @@ def lane(stage, plan):
     return {"errors": ["core.c:1: no"] if "not-built" in TWIST else [], "modules": made, "plan": plan["id"]}
 
 
+def daemon(command):
+    """What Buck2 leaves behind: a process in the tree, which only `kill` with the same HOME finds."""
+    info = os.path.join(os.environ["HOME"], "daemon-" + os.path.basename(TREE))
+    if command == "kill" and os.path.exists(info):
+        with open(info) as file:
+            os.kill(int(file.read()), signal.SIGKILL)
+        os.unlink(info)
+    if command != "kill" and not os.path.exists(info):
+        process = subprocess.Popen(["sleep", "90"], cwd=TREE, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        with open(info, "w") as file:
+            file.write(str(process.pid))
+
+
+def wait():
+    """Until the test goes on."""
+    here = os.path.join(TREE, "..", "..", "waits")
+    open(here, "w").close()
+    while os.path.exists(here):
+        time.sleep(0.02)
+
+
 def main():
+    if "daemon" in TWIST:
+        daemon(sys.argv[1])
     if sys.argv[1] == "kill":
         return 0
     if sys.argv[1] == "build":
         return build()
+    if "wait-" + sys.argv[-1].rpartition(":")[2] in TWIST:
+        wait()
     stage = sys.argv[-1].rpartition(":")[2]
     with open(os.path.join(TREE, "grade", "inputs", "plan.bzl")) as plan:
         plan = json.loads(json.loads(plan.read().partition(" = ")[2]))
@@ -199,9 +236,12 @@ def main():
     with open(counter, "a") as file:
         file.write("x")
     write_log(sys.argv[sys.argv.index("--event-log") + 1], tries)
-    touch_product(stage)
-    if "daemon-stays" in TWIST and stage == "first":
+    if stage in ("first", "lane_layout"):
+        touch_product()
+    if "daemon-stays" in TWIST and stage in ("first", "lane_layout"):
         subprocess.Popen(["sleep", "90"], cwd=TREE, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if "log-of-first-try" in TWIST and stage == "later" and tries == 1:
+        return 2
     for twist in TWIST:
         if twist.startswith("exit-%s:" % stage):
             print("the farm is away", file=sys.stderr)
@@ -219,6 +259,8 @@ def main():
         answer["layout"] = MODULES if "two-modules" in TWIST else MODULE
     if "odd-layout" in TWIST:
         answer["layout"] = {"tests": [1]}
+    if "short-layout" in TWIST:
+        answer["layout"] = {"tests": []}
     if "no-layout" in TWIST:
         answer["layout"] = None
     if "broken-target" in TWIST:

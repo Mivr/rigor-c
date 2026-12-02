@@ -10,6 +10,7 @@
 #include "packages.h"
 #include "pyrepr.h"
 #include "toolchain.h"
+#include "untouched.h"
 
 static bool refuse_findings(const struct grading *grading, const struct json_value *findings)
 {
@@ -29,7 +30,8 @@ static bool assemble(struct lane *lane)
 {
     struct assembled_tree *tree = &lane->grade.head;
     tree->name = "tree";
-    return assemble_tree(lane->grade.grading, NULL, tree) && refuse_findings(lane->grade.grading, tree->findings);
+    return assemble_tree(lane->grade.grading, NULL, tree) && refuse_findings(lane->grade.grading, tree->findings) &&
+           untouched_record(lane->grade.grading, tree, &lane->grade.files[0]);
 }
 
 static bool refuse_broken(const struct grading *grading, const struct json_value *broken)

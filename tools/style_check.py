@@ -19,7 +19,7 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DIRECTORIES = ("src", "scan", "generate", "mutate", "tests")
+DIRECTORIES = ("src", "scan", "generate", "mutate", "tests", "tests/scan")
 LIMITS = {"lines": 20, "statements": 20, "parameters": 4, "nesting": 3, "complexity": 10}
 KEYWORDS = {"if", "do"}
 TOKEN = re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|//|/\*|[A-Za-z_]\w*|\d[\w.]*|&&|\|\||\S')

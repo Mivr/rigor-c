@@ -2,9 +2,9 @@
 
 #include "buffer.h"
 #include "pycheck.h"
+#include "pyratio.h"
 
 #include <errno.h>
-#include <float.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -127,22 +127,20 @@ static bool exact_in_double(struct text digits)
 
 bool pyint_true_divide(struct pyaccess access, struct text dividend, struct text divisor, double *quotient)
 {
-    long double top = strtold(terminated(access.arena, dividend), NULL);
-    long double bottom = strtold(terminated(access.arena, divisor), NULL);
     if (exact_in_double(dividend) && exact_in_double(divisor)) {
-        *quotient = (double)top / (double)bottom;
+        *quotient = strtod(terminated(access.arena, dividend), NULL) / strtod(terminated(access.arena, divisor), NULL);
         return true;
     }
-    long double exact = top / bottom;
-    if (exact > (long double)DBL_MAX) {
-        return pyaccess_raise(access, "OverflowError", text_of("integer division result too large for a float"));
-    }
-    *quotient = (double)exact;
-    return true;
+    struct pyratio ratio = pyratio_of(access.arena, dividend, divisor);
+    *quotient = ldexp(ratio.fraction, ratio.exponent);
+    return !isinf(*quotient) || pyaccess_raise(access, "OverflowError", text_of("integer division result too large for a float"));
 }
 
 bool pyint_floor(struct pyaccess access, double value, struct text *digits)
 {
+    if (isnan(value)) {
+        return pyaccess_raise(access, "ValueError", text_of("cannot convert float NaN to integer"));
+    }
     if (isinf(value)) {
         return pyaccess_raise(access, "OverflowError", text_of("cannot convert float infinity to integer"));
     }
@@ -157,15 +155,12 @@ bool pyint_floor(struct pyaccess access, double value, struct text *digits)
 
 double pyint_log2(struct arena *arena, struct text digits)
 {
-    const char *copy = terminated(arena, digits);
-    errno = 0;
-    double rounded = strtod(copy, NULL);
-    if (errno != ERANGE) {
+    double rounded = strtod(terminated(arena, digits), NULL);
+    if (!isinf(rounded)) {
         return log2(rounded);
     }
-    int exponent = 0;
-    long double fraction = frexpl(strtold(copy, NULL), &exponent);
-    return log2((double)fraction) + (double)exponent;
+    struct pyratio scaled = pyratio_of(arena, digits, text_of("1"));
+    return log2(scaled.fraction) + (double)scaled.exponent;
 }
 
 bool pyint_is_unsigned_word(const struct json_value *integer)

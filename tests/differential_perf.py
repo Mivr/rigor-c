@@ -74,6 +74,11 @@ def counts(c1, c2, cost="O(n)", n1=200, n2=800, libc=(0, 0)):
     return case(policy=POLICY.replace('"O(n)"', '"%s"' % cost), records=lines(record(n1, c1, libc[0]), record(n2, c2, libc[1])))
 
 
+def nested(depth):
+    """Two good records whose `cpu` is a list DEPTH levels deep: the JSON writer has a recursion limit of its own."""
+    return GOOD.replace(b'"Model X"', b"[" * depth + b"]" * depth)
+
+
 def deep(kind, depth):
     if kind == "arrays":
         return "x = " + "[" * depth + "]" * depth + "\n"
@@ -220,6 +225,15 @@ CASES = {
     "perf-policy-label-order": case(policy=POLICY + target(name="walk_b") + target(name="a", module="//z:z"),
                                     outputs={LABEL: "000.jsonl", "//gate-perf:walk_b_perf": "000.jsonl"}),
     "perf-policy-module-table-number": case(policy='[module]\n"//a:a" = 1\n' + target()),
+    "perf-ratio-exact": counts(30060, 1535461358686695087895471980562, "O(n)", 48, 2228940458989940079758097709),
+    "perf-ratio-exact-verdict": counts(1, int("1635211108849930566808247739678698630270769535845951418045640139328738792519918661161318787505566284866903239"
+                                              "0414371561708453905"), "O(n log n)", 127469682997509,
+                                       int("190536410541747572716161940294993060653600960856016305594430966774009505543198585212421026798308836130360530"
+                                           "463953040948208494609331560382463")),
+    "perf-ratio-nan": counts(0, 0, "O(n)", 1, 17 * 10 ** 307),
+    "perf-sizes-beyond-float": counts(1000, 10 ** 30, "O(n log n)", 7 ** 400, 5 * 7 ** 401),
+    "perf-cpu-deep": case(records=nested(9993)),
+    "perf-cpu-too-deep": case(records=nested(9994)),
     "perf-bundle": with_bundle(),
     "perf-bundle-nlogn": with_bundle(bundle_toml([bundle_target(cost='"nlogn"'), bundle_target(ident='"a"', srcs='["b.c"]')]),
                                      {"gen/keys.c": b"", "b.c": b"x"}),

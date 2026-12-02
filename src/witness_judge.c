@@ -12,7 +12,7 @@
 #include "witness_bundle.h"
 #include "witness_scope.h"
 
-enum witness_frame_depth { TASK_FRAMES = 0, POLICY_FRAMES = 2, BUNDLE_FRAMES = 2 };
+enum witness_frame_depth { TASK_FRAMES = 0, POLICY_FRAMES = 1, BUNDLE_FRAMES = 1 };
 
 struct witness_inputs {
     struct text role;

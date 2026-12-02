@@ -90,6 +90,8 @@ def problem(item):
 def deep(kind, depth):
     if kind == "arrays":
         return "x = " + "[" * depth + "]" * depth + "\n"
+    if kind == "texts":
+        return "x = " + "[" * depth + "'a'" + "]" * depth + "\n"
     return "x = " + "{a = " * depth + "1" + "}" * depth + "\n"
 
 
@@ -311,9 +313,9 @@ CASES = {
     "witness-bundle-against-empty": case(bundle=witness(WITNESS_TOML.replace("0" * 40, ""))),
 }
 
-BOUNDARIES = {"task": {"arrays": 494, "tables": 329}, "policy": {"arrays": 493, "tables": 328},
-              "bundle": {"arrays": 493, "tables": 328}}
-for _kind in ("arrays", "tables"):
+BOUNDARIES = {"task": {"arrays": 494, "tables": 329, "texts": 494}, "policy": {"arrays": 493, "tables": 328, "texts": 493},
+              "bundle": {"arrays": 493, "tables": 328, "texts": 493}}
+for _kind in ("arrays", "tables", "texts"):
     for _offset in (-2, -1, 0, 1, 2):
         _depth = BOUNDARIES["task"][_kind] + _offset
         CASES["witness-task-%s-%d" % (_kind, _depth)] = case(task=TASK + deep(_kind, _depth))

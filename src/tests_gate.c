@@ -1,8 +1,6 @@
 #include "tests_gate.h"
 
-#include "contract_task.h"
-#include "file_io.h"
-#include "toml_read.h"
+#include "role_judge.h"
 
 #include <stdlib.h>
 
@@ -197,15 +195,8 @@ bool tests_gate_load_approvals(struct judge_context *context, struct approval_se
 
 bool tests_gate_presence_only(struct judge_context *context, size_t extra_frames, bool *presence_only)
 {
-    const char *path = NULL;
-    struct json_value *table = NULL;
-    struct contract_task task;
-    struct toml_input input = {{"", 0}, extra_frames};
-    if (!judge_path(context, "task", &path) || !file_read(context->arena, path, &input.bytes, context->failure) ||
-        !toml_parse_deeper(context->arena, input, &table, context->failure) ||
-        !contract_task_load(context->arena, table, &task, context->failure)) {
-        return false;
-    }
-    *presence_only = text_is(task.role, "test-author");
-    return true;
+    struct text role = {"", 0};
+    bool known = role_judge_role(context, extra_frames, &role);
+    *presence_only = text_is(role, "test-author");
+    return known;
 }

@@ -7,9 +7,14 @@ static bool is_letter(char byte)
     return (byte >= 'a' && byte <= 'z') || (byte >= 'A' && byte <= 'Z');
 }
 
-static bool is_digit(char byte)
+bool c_name_is_digit(char byte)
 {
     return byte >= '0' && byte <= '9';
+}
+
+bool c_name_is_alphanumeric(char byte)
+{
+    return is_letter(byte) || c_name_is_digit(byte);
 }
 
 bool c_name_is_identifier(struct text name)
@@ -18,7 +23,7 @@ bool c_name_is_identifier(struct text name)
         return false;
     }
     for (size_t i = 1; i < name.length; i++) {
-        if (!is_letter(name.bytes[i]) && !is_digit(name.bytes[i]) && name.bytes[i] != '_') {
+        if (!c_name_is_alphanumeric(name.bytes[i]) && name.bytes[i] != '_') {
             return false;
         }
     }
@@ -52,7 +57,7 @@ bool c_name_is_plain_include(struct text path)
 {
     for (size_t i = 0; i < path.length; i++) {
         char byte = path.bytes[i];
-        bool allowed = is_letter(byte) || is_digit(byte) || (byte != '\0' && strchr("_./+-", byte) != NULL);
+        bool allowed = c_name_is_alphanumeric(byte) || (byte != '\0' && strchr("_./+-", byte) != NULL);
         if (!allowed || is_parent_segment(path, i)) {
             return false;
         }

@@ -1,5 +1,6 @@
 #include "float_format.h"
 
+#include <float.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -31,7 +32,7 @@ static void read_scientific(const char *scientific, struct decimal *decimal)
 static void shortest_decimal(double magnitude, struct decimal *decimal)
 {
     char scientific[SCIENTIFIC_CAPACITY];
-    for (int precision = 1; precision <= MAX_SIGNIFICANT_DIGITS; precision++) {
+    for (int precision = magnitude < DBL_MIN ? 1 : DBL_DIG; precision <= MAX_SIGNIFICANT_DIGITS; precision++) {
         snprintf(scientific, sizeof scientific, "%.*e", precision - 1, magnitude);
         if (strtod(scientific, NULL) == magnitude) {
             break;

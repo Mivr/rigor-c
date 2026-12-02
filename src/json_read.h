@@ -5,5 +5,6 @@
 #include "json.h"
 
 bool json_parse(struct arena *arena, struct text input, struct json_value **result, struct failure *failure);
+bool json_parse_lenient(struct arena *arena, struct text input, struct json_value **result, struct failure *failure);
 
 #endif

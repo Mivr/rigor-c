@@ -67,6 +67,15 @@ static bool expect_value(struct json_reader *reader, struct json_value **value)
     return outcome == READ_DONE;
 }
 
+static void put_member(struct json_reader *reader, struct json_value *object, struct text key, struct json_value *value)
+{
+    if (reader->lenient) {
+        json_set(reader->arena, object, key, value);
+    } else {
+        json_put(reader->arena, object, key, value);
+    }
+}
+
 static bool read_member(struct json_reader *reader, struct json_value *object)
 {
     struct text key;
@@ -86,7 +95,7 @@ static bool read_member(struct json_reader *reader, struct json_value *object)
     if (!expect_value(reader, &value)) {
         return false;
     }
-    json_put(reader->arena, object, key, value);
+    put_member(reader, object, key, value);
     return true;
 }
 
@@ -111,7 +120,7 @@ static bool call_pairs_hook(struct json_reader *reader, struct json_value *objec
     if (reader->depth + PAIRS_HOOK_DEPTH > MAX_DEPTH) {
         return failure_raise(reader->failure, "RecursionError", text_of("maximum recursion depth exceeded"));
     }
-    return check_duplicates(reader, object);
+    return reader->lenient || check_duplicates(reader, object);
 }
 
 static bool read_object_members(struct json_reader *reader, struct json_value *object)
@@ -190,22 +199,34 @@ static enum read_outcome read_value(struct json_reader *reader, struct json_valu
     return json_read_scalar(reader, value);
 }
 
-bool json_parse(struct arena *arena, struct text input, struct json_value **result, struct failure *failure)
+static bool read_document(struct json_reader *reader, struct json_value **result)
 {
-    struct json_reader reader = {arena, input, 0, 0, failure};
-    if (!utf8_require_valid(arena, input, failure)) {
+    struct text input = reader->input;
+    if (!utf8_require_valid(reader->arena, input, reader->failure)) {
         return false;
     }
     if (input.length >= 3 && memcmp(input.bytes, "\xEF\xBB\xBF", 3) == 0) {
-        return json_reader_error(&reader, "Unexpected UTF-8 BOM (decode using utf-8-sig)", 0);
+        return json_reader_error(reader, "Unexpected UTF-8 BOM (decode using utf-8-sig)", 0);
     }
-    json_reader_skip_space(&reader);
-    if (!expect_value(&reader, result)) {
+    json_reader_skip_space(reader);
+    if (!expect_value(reader, result)) {
         return false;
     }
-    json_reader_skip_space(&reader);
-    if (!json_reader_at_end(&reader)) {
-        return json_reader_error(&reader, "Extra data", reader.offset);
+    json_reader_skip_space(reader);
+    if (!json_reader_at_end(reader)) {
+        return json_reader_error(reader, "Extra data", reader->offset);
     }
     return true;
+}
+
+bool json_parse(struct arena *arena, struct text input, struct json_value **result, struct failure *failure)
+{
+    struct json_reader reader = {arena, input, 0, 0, false, failure};
+    return read_document(&reader, result);
+}
+
+bool json_parse_lenient(struct arena *arena, struct text input, struct json_value **result, struct failure *failure)
+{
+    struct json_reader reader = {arena, input, 0, 0, true, failure};
+    return read_document(&reader, result);
 }

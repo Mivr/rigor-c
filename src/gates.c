@@ -9,6 +9,7 @@
 #include "modes_judge.h"
 #include "mutants_judge.h"
 #include "mutants_witness.h"
+#include "oracle_judge.h"
 #include "perf_targets_judge.h"
 #include "semantic_judge.h"
 #include "sim_judge.h"
@@ -77,7 +78,15 @@ static const struct gate_spec all_gates[] = {
       {"perf_results", ROLE_OPTIONAL},
       {"approvals", ROLE_OPTIONAL},
       {"head", ROLE_OPTIONAL}}},
-    {"oracle", NULL, {{NULL, ROLE_REQUIRED}}},
+    {"oracle",
+     oracle_judge,
+     {{"task", ROLE_REQUIRED},
+      {"plan", ROLE_OPTIONAL},
+      {"policy", ROLE_OPTIONAL},
+      {"bundle", ROLE_OPTIONAL},
+      {"normalise", ROLE_OPTIONAL},
+      {"excluded", ROLE_OPTIONAL},
+      {"results", ROLE_OPTIONAL}}},
     {"perf",
      perf_targets_judge,
      {{"task", ROLE_REQUIRED}, {"policy", ROLE_REQUIRED}, {"perf", ROLE_OPTIONAL}, {"plan", ROLE_OPTIONAL}, {"results", ROLE_OPTIONAL}}},

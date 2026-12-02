@@ -55,7 +55,8 @@ a link to another target|ln -sfn ../lib/data.h bin/alias|changed: bin/alias
 a file replaced by a link to its content|mv lib/data.h ../kept; ln -s ../../kept lib/data.h|changed: lib/data.h
 a special file|mkfifo lib/fifo|cannot be in a manifest
 a name with a line break|touch $'x\ndirectory  lib'|cannot be in a manifest
-a link with a line break|ln -s $'x\ndirectory  lib' bin/other|cannot be in a manifest
+a link with a line break|ln -s $'x\ny' bin/other|cannot be in a manifest
+a link with two spaces|ln -s 'x  y' bin/other|cannot be in a manifest
 a name with two spaces|touch 'tool  bin'|cannot be in a manifest
 CASES
 make_tree
@@ -85,6 +86,7 @@ replace() { # replace TOOL SCRIPT COMMAND...
 for tool in find sort cmp; do check "tree_manifest.sh when $tool fails" 1 '' replace "$tool" 'exit 1' list "$work/tree" "$work/manifest"; done
 check 'tree_manifest.sh when sha256sum fails' 123 '' replace sha256sum 'exit 1' list "$work/tree" "$work/manifest"
 check 'the manifest of a tree when sha256sum fails' 123 '' replace sha256sum 'exit 1' list "$work/tree"
+check 'the manifest of a tree when one find fails' 1 '' replace find '[ "$2" != -mindepth ] || exit 1; exec /usr/bin/find "$@"' list "$work/tree"
 
 # toolchains/unpack.sh
 unpack() { # unpack ARCHIVE KIND MEMBER...: into a new directory, against $work/manifest
@@ -106,6 +108,7 @@ while IFS='|' read -r name archive; do
     check 'unzip does nothing' 1 'missing: t/run' replace unzip 'exit 0' unpack "$work/a.zip" zip '**'
     continue
   fi
+  [ "$name" != 'the name t/sub/more' ] || check 'a * in a zip stays in its directory' 0 '' unpack "$work/a.zip" zip 't/*'
   code=0
   unpack "$work/a.zip" zip '**' > "$work/said" 2>&1 || code=$?
   check "an archive with $name is refused" 0 refused echo "$([ "$code" = 0 ] || echo refused) $(tail -n 3 "$work/said")"
@@ -117,6 +120,11 @@ make_release
 list "$work/tree" > "$work/manifest"
 check 'a tar' 0 '' unpack "$work/a.tar.gz" tar top
 check 'a member that is not in the tar' 2 'Not found in archive' unpack "$work/a.tar.gz" tar top gone
+(cd "$work/release" && touch top/one.h && tar -czf "$work/b.tar.gz" top && rm top/one.h)
+mkdir "$work/one" && touch "$work/one/one.h" && list "$work/one" > "$work/one.manifest"
+mv "$work/manifest" "$work/all.manifest" && mv "$work/one.manifest" "$work/manifest"
+check 'a * in a tar stays in its directory' 0 '' unpack "$work/b.tar.gz" tar 'top/*.h'
+mv "$work/all.manifest" "$work/manifest"
 (cd "$work/release" && touch top/planted && tar -czf "$work/b.tar.gz" top)
 check 'a tar with one more file' 1 'extra: planted' unpack "$work/b.tar.gz" tar top
 (cd "$work/release" && tar -P --transform 's|top/planted|top/../../x|' -czf "$work/b.tar.gz" top)
@@ -231,8 +239,10 @@ TOOLS
 tools
 tool aapt2 'exit 1'
 check 'aapt2 fails' 1 '' apk
-tool aapt2 'echo "$5"'
 cp "$work/app.apk" "$work/declared.apk"
+tool aapt2 '[[ "$5" = */declared.apk ]]'
+check 'aapt2 cannot read the manifest' 1 '[manifest] aapt2 cannot read it' apk --declared "$work/declared.apk"
+tool aapt2 'echo "$5"'
 check 'the manifest is another one' 1 '[manifest]' apk --declared "$work/declared.apk"
 tools
 tool apksigner 'printf "%s\n" "Verified using v2 scheme (x): true" "Number of signers: 2" "Signer #1 certificate SHA-256 digest: 00ff"'
@@ -240,6 +250,8 @@ check 'two signers' 1 'exactly one signer' apk
 tool apksigner 'printf "%s\n" "Verified using v1 scheme (x): true" "Number of signers: 1" "Signer #1 certificate SHA-256 digest: 00ff"'
 check 'only the v1 scheme' 1 'neither the v2 nor the v3 scheme' apk
 tools
+echo 00fe > "$work/othercert"
+check 'another certificate' 1 'signer certificate SHA-256 is [00ff]' apk --cert "$work/othercert"
 echo org.x.B > "$work/classes"
 check 'another class' 1 '[dex] unexpected class org.x.A' apk
 echo org.x.A > "$work/classes"
@@ -247,10 +259,17 @@ sed -i 1d "$work/entries"
 check 'an entry that was not declared' 1 '[entries] unexpected entry AndroidManifest.xml' apk
 echo AndroidManifest.xml | cat - "$work/entries" > "$work/more" && mv "$work/more" "$work/entries"
 check 'zipinfo fails' 1 'not a readable zip archive' replace zipinfo 'exit 1' apk
-check 'unzip fails' 1 'cannot be unpacked' replace unzip 'exit 1' apk
+check 'unzip fails' 1 '[library] liba.so cannot be unpacked' replace unzip 'exit 1' apk
+check 'unzip fails, dex' 1 '[dex] classes.dex cannot be unpacked' replace unzip 'exit 1' apk
 for name in sort comm uniq; do check "$name fails" 1 '' replace "$name" 'exit 1' apk; done
-sed -n 's/^a repeated entry|//p' "$here/apk.txt" | base64 -d > "$work/app.apk"
-check 'an entry that comes twice' 1 'repeated entry lib/arm64-v8a/liba.so' apk
+while IFS='|' read -r name said; do
+  sed -n "s/^$name|//p" "$here/apk.txt" | base64 -d > "$work/app.apk"
+  check "$name" 1 "$said" apk
+done <<'APKS'
+a repeated entry|repeated entry lib/arm64-v8a/liba.so
+a compressed object|liba.so is compressed, it must be stored
+a longer dex|classes.dex is not as long as its header says
+APKS
 check 'no marker of a refused APK' 1 '' test -e "$work/checked"
 
 # rules/elf_check.sh on objects that clang links
@@ -295,6 +314,7 @@ if [ "$#" = 2 ]; then
   odd 'no segment' 'no LOAD segment' '/^  LOAD/d'
   odd 'an offset that disagrees with its address' 'disagrees with its address' 's/^  LOAD  *0x000000 /  LOAD 0x000008 /'
   odd 'a symbol too few' 'cannot be read' '/ UND $/d'
+  odd 'a name that ends in a line break' 'cannot be read' 's/ entry$/&\n/'
   odd 'a name with a space' 'cannot be read' 's/ entry$/ entry more/'
   odd 'a name with a line break' 'cannot be read' '$a more'
   odd 'no table' 'cannot be read' '/^Symbol table/,$d'

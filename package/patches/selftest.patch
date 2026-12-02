@@ -1,0 +1,345 @@
+diff --git a/gate/rigor_lib/BUCK b/gate/rigor_lib/BUCK
+index d0142cb..70604fa 100644
+--- a/gate/rigor_lib/BUCK
++++ b/gate/rigor_lib/BUCK
+@@ -1211,7 +1211,6 @@ rigor_py(
+     ],
+ )
+ 
+-rigor_py(name = "wasm_exports")
+ 
+ rigor_py(name = "witness_bundle", deps = [":errors", ":globs", ":jsonio", ":paths"])
+ 
+diff --git a/selftest/android.sh b/selftest/android.sh
+index d2053d9..c39b27a 100755
+--- a/selftest/android.sh
++++ b/selftest/android.sh
+@@ -62,28 +62,17 @@ print("  LOAD align:", [hex(a) for a in aligns])
+ assert aligns and all(a >= 16384 for a in aligns), aligns
+ PY
+ 
+-begin "the build's own check (rules/elf_check.py) refuses a 4 KB-aligned copy and an object with an extra export"
+-python3 -I - "$so" "$out" <<'PY' || fail "$CUR"
+-import struct, sys
+-data = bytearray(open(sys.argv[1], "rb").read())
+-phoff, = struct.unpack_from("<Q", data, 32)
+-phentsize, phnum = struct.unpack_from("<HH", data, 54)
+-patched = 0
+-for i in range(phnum):
+-    at = phoff + i * phentsize
+-    if struct.unpack_from("<I", data, at)[0] == 1:   # PT_LOAD
+-        struct.pack_into("<Q", data, at + 48, 4096)
+-        patched += 1
+-assert patched, "no LOAD segment"
+-open(sys.argv[2] + "/four_kb.so", "wb").write(data)
+-PY
+-if python3 -I rules/elf_check.py --page-size 16384 --export ANativeActivity_onCreate "$out/four_kb.so" "$out/never.so" 2> "$out/e1.log"; then fail "$CUR: a 4 KB-aligned object was accepted"; fi
+-grep -q "aligned to 4096, not 16384" "$out/e1.log" || fail "$CUR: refused for the wrong reason" "$out/e1.log"
+-python3 -I rules/elf_check.py --page-size 16384 --export ANativeActivity_onCreate "$so" "$out/ok.so" || fail "$CUR: the real object was refused"
+-if python3 -I rules/elf_check.py --page-size 16384 --export other_entry "$so" "$out/never.so" 2> "$out/e2.log"; then fail "$CUR: a wrong export list was accepted"; fi
+-grep -q "exports ANativeActivity_onCreate" "$out/e2.log" && grep -q "does not define the export other_entry" "$out/e2.log" || fail "$CUR: refused for the wrong reason" "$out/e2.log"
++begin "the build's own check (rules/elf_check.sh) refuses an object with a smaller alignment, and one with other exports"
++readelf="$("${B[@]}" run --target-platforms $AND toolchains//:ndk-llvm-readelf --emit-shell 2> "$log")" || fail "$CUR: no llvm-readelf" "$log"
++check() { bash rules/elf_check.sh "$readelf" "$1" "$so" "$out/$2.so" "${@:3}" > "$out/$2.log" 2>&1; }
++check 65536 never ANativeActivity_onCreate && fail "$CUR: an object with 16 KB alignment was accepted for 64 KB pages"
++grep -q "is aligned to 16384, not 65536" "$out/never.log" || fail "$CUR: refused for the wrong reason" "$out/never.log"
++check 16384 never other_entry && fail "$CUR: a wrong export list was accepted"
++grep -qF "exports [ANativeActivity_onCreate], expected [other_entry]" "$out/never.log" || fail "$CUR: refused for the wrong reason" "$out/never.log"
+ [ ! -e "$out/never.so" ] || fail "$CUR: a refused object was written"
+-echo "  4 KB refused, wrong exports refused, the real libclub.so accepted"
++check 16384 ok ANativeActivity_onCreate || fail "$CUR: the real object was refused" "$out/ok.log"
++cmp "$so" "$out/ok.so" || fail "$CUR: the accepted object was changed"
++echo "  a smaller alignment refused, wrong exports refused, the real libclub.so accepted"
+ 
+ begin "the symbols gate (NDK libc list, android-mode facts) accepts the example"
+ mkdir -p "$out/facts" "$out/res"
+@@ -201,14 +190,28 @@ must_fail_with "incompatible|Incompatible" build //examples/android:app
+ echo "  linux_release refuses the APK (android mode only)"
+ 
+ begin "the pinned SDK tools read the APK back, then break it (misaligned, extra file, other manifest, extra or wrong export, other key, tampered): each refused for its own reason"
+-# Everything below runs inside ONE action on an RE worker (rules/apk_lab.py): the farm does not serve the build-tools files to a
++# Everything below runs inside ONE action on an RE worker (rules/apk_lab.sh): the farm does not serve the build-tools files to a
+ # client reliably (docs/toolchain.md, "Known limitation"), so no SDK tool is ever run on this machine.
+ mkdir -p "$scratch"
+ cat > "$scratch/BUCK" <<'BUCK'
+ load("@gate//rules:apk.bzl", "apk_lab")
+ load("@gate//rules:c.bzl", "c_android_so")
+ c_android_so(name = "wide", srcs = ["wide.c"], exports = ["ANativeActivity_onCreate", "extra_symbol"])
+-apk_lab(name = "lab", apk = "//examples/android:app", wide = ":wide")
++apk_lab(
++    name = "lab",
++    apk = "//examples/android:app",
++    wide = ":wide",
++    # what `aapt2 dump badging` and `aapt2 dump xmltree` must say about the declaration in examples/android/BUCK
++    readback = [
++        "package: name='org.example.club' versionCode='1' versionName='0.1.0'",
++        "minSdkVersion:'28'",
++        "targetSdkVersion:'35'",
++        "application: label='Club example'",
++        "native-code: 'arm64-v8a'",
++        "launchable-activity: name='android.app.NativeActivity'",
++        "android:hasCode(0x0101000c)=false",
++    ],
++)
+ BUCK
+ cat > "$scratch/wide.c" <<'C'
+ #include <stddef.h>
+@@ -223,6 +226,8 @@ C
+ must_pass build --target-platforms $AND //selftest/scratch_android:lab --show-output
+ lab="$root/$(output "$out/$step.log" '//selftest/scratch_android:lab')"
+ [ -f "$lab" ] && grep -q "^APK LAB PASSED$" "$lab" || fail "$CUR: the lab did not pass" "$out/$step.log"
++for want in misaligned compressed extra_file other_manifest extra_export wrong_export other_key tampered; do
++  grep -q "^  $want refused: " "$lab" || fail "$CUR: the lab did not report: $want" "$lab"; done
+ cat "$lab"
+ rm -rf "$scratch"
+ 
+@@ -232,19 +237,33 @@ japk="$root/$(output "$out/$step.log" '//examples/android:app_java')"
+ [ -f "$japk" ] && [ "$(basename "$japk")" = "app_java.apk" ] || fail "$CUR: no app_java.apk ($japk)" "$out/$step.log"
+ echo "  $japk"
+ 
+-begin "the Java APK is broken six ways inside one RE action (extra class, missing class, corrupt dex, no dex, undeclared res file, undeclared receiver): each refused for its own single reason"
++begin "the Java APK is also broken in the Java ways inside one RE action (extra class, missing class, corrupt dex, no dex, undeclared res file, undeclared receiver): each refused for its own single reason"
+ mkdir -p "$scratch"
+ cat > "$scratch/BUCK" <<'BUCK'
+ load("@gate//rules:apk.bzl", "apk_lab")
+ load("@gate//rules:c.bzl", "c_android_so")
+ c_android_so(name = "wide", srcs = ["wide.c"], exports = ["ANativeActivity_onCreate", "extra_symbol"])
+-apk_lab(name = "lab_java", apk = "//examples/android:app_java", wide = ":wide")
++apk_lab(
++    name = "lab_java",
++    apk = "//examples/android:app_java",
++    wide = ":wide",
++    readback = [
++        "package: name='org.example.club'",
++        "application: label='Club Java example'",
++        "native-code: 'arm64-v8a'",
++        "uses-permission: name='android.permission.RECEIVE_BOOT_COMPLETED'",
++        "E: receiver",
++        "android:hasCode(0x0101000c)=true",
++        "android.intent.category.HOME",
++        "A: http://schemas.android.com/apk/res/android:lockTaskMode",
++    ],
++)
+ BUCK
+ printf '#include <stddef.h>\nint extra_symbol(void) { return 7; }\nvoid ANativeActivity_onCreate(void *a, void *b, size_t c) { (void)a; (void)b; (void)c; (void)extra_symbol(); }\n' > "$scratch/wide.c"
+ must_pass build --target-platforms $AND //selftest/scratch_android:lab_java --show-output
+ lab="$root/$(output "$out/$step.log" '//selftest/scratch_android:lab_java')"
+ [ -f "$lab" ] && grep -q "^APK LAB PASSED$" "$lab" || fail "$CUR: the Java lab did not pass" "$out/$step.log"
+-for want in "extra_class refused" "missing_class refused" "corrupt_dex refused" "no_dex refused" "extra_res refused" "undeclared_receiver refused"; do
++for want in "compressed refused" "longer_dex refused" "extra_class refused" "missing_class refused" "corrupt_dex refused" "no_dex refused" "extra_res refused" "undeclared_receiver refused"; do
+   grep -q "$want" "$lab" || fail "$CUR: the lab did not report: $want" "$lab"; done
+ cat "$lab"
+ rm -rf "$scratch"
+@@ -302,6 +321,9 @@ PY
+   rm -rf "$scratch"
+ done <<'CASES'
+ package|"Bad Package"|c_apk app: `package`
++package|"club"|entry .club. must be a dotted
++package|"org.1x"|entry .org.1x. must be a dotted
++package|"android.app"|entry .android.app. is a platform or runtime package
+ label|"a<b"|c_apk app: `label`
+ version_name|"1 2"|c_apk app: `version_name`
+ version_code|0|c_apk app: `version_code`
+@@ -343,6 +365,14 @@ printf '#include <stddef.h>\nvoid ANativeActivity_onCreate(void *a, void *b, siz
+ must_fail_with "must export exactly ANativeActivity_onCreate" build --target-platforms $AND //selftest/scratch_android:app
+ rm -rf "$scratch"
+ 
++mkdir -p "$scratch"
++printf 'load("@gate//rules:c.bzl", "c_android_so", "c_apk")\nc_android_so(name = "Club", srcs = ["a.c"], exports = ["ANativeActivity_onCreate"])\nc_apk(name = "app", so = ":Club", package = "org.example.club", label = "Club", version_code = 1, version_name = "1")\n' > "$scratch/BUCK"
++printf '#include <stddef.h>\nvoid ANativeActivity_onCreate(void *a, void *b, size_t c) { (void)a; (void)b; (void)c; }\n' > "$scratch/a.c"
++must_fail_with "must be named lib<name>.so with <name> matching" build --target-platforms $AND //selftest/scratch_android:app
++printf 'load("@gate//rules:c.bzl", "c_android_so", "c_apk")\nc_android_so(name = "club", srcs = ["a.c"], exports = ["ANativeActivity_onCreate"])\nc_apk(name = "app", so = ":club", package = "org.example.club", label = "Club", version_code = 1, version_name = "1", java_srcs = ["X.java"], java_classes = ["org.example.club.1X"])\n' > "$scratch/BUCK"
++must_fail_with "c_apk app: .java_classes. must be a class directly in one of" build --target-platforms $AND //selftest/scratch_android:app
++rm -rf "$scratch"
++
+ mkdir -p "$scratch"; : > "$scratch/w.c"
+ printf 'load("@gate//rules:c.bzl", "c_sim")\nc_sim(name = "world", srcs = ["w.c"])\n' > "$scratch/BUCK"
+ must_fail_with "incompatible|Incompatible" build --target-platforms $AND //selftest/scratch_android:world
+diff --git a/selftest/grade.sh b/selftest/grade.sh
+index 6a34959..49db8e8 100755
+--- a/selftest/grade.sh
++++ b/selftest/grade.sh
+@@ -850,34 +850,28 @@ EOF8
+ # ---------------------------------------------------------------------------------------
+ # T073: the `toolchain` gate fails. No product can make it fail (canaries/runner.py
+ # GRADER_INTEGRITY_GATES exempts it from canary coverage because of this step). A scratch clone of
+-# the gate commit gets one sha256 of llvm.manifest flipped and grades the clean head --uncached: the
+-# cached tree no longer matches the manifest. Nothing shared is written: the clone lives in $work, the
++# the gate commit expects another llvm tree (`plant`) and grades the clean head --uncached. Nothing shared is written: the clone lives in $work, the
+ # fetch step only reads the action cache and the verify step is --no-remote-cache.
+ # ---------------------------------------------------------------------------------------
+ step=$((step + 1))
+-echo "[$step] toolchain mismatch: a scratch gate clone with one llvm.manifest sha256 flipped, --uncached"
++echo "[$step] toolchain mismatch: a scratch gate clone whose verifier expects another llvm tree, --uncached"
+ mismatch_gate="$work/gate-mismatch"
+ root_status_before="$(git -C "$root" status --porcelain=v1 --untracked-files=no)"
+ # The exact commit this script runs from (also on a detached HEAD), copied (no hardlinks) into $work.
+ { git init -q -b mismatch "$mismatch_gate" && git -C "$mismatch_gate" fetch -q --no-tags "$root" HEAD &&
+   git -C "$mismatch_gate" reset -q --hard FETCH_HEAD; } || fail "toolchain mismatch: copy of the gate commit"
+ [ "$(git -C "$mismatch_gate" rev-parse HEAD)" = "$(git -C "$root" rev-parse HEAD)" ] || fail "toolchain mismatch: wrong commit"
+-flipped="$(python3 -I - "$mismatch_gate/toolchains/llvm.manifest" <<'EOF9'
+-import sys
+-path = sys.argv[1]
+-lines = open(path, encoding="utf-8").read().split("\n")
+-for i, line in enumerate(lines):
+-    fields = line.split("\t")
+-    if len(fields) == 5 and fields[0] == "f":
+-        digest = fields[3]
+-        fields[3] = digest[:-1] + ("1" if digest[-1] != "1" else "2")
+-        lines[i] = "\t".join(fields)
+-        break
+-open(path, "w", encoding="utf-8").write("\n".join(lines))
+-print(fields[4])
+-EOF9
+-)" || fail "toolchain mismatch: flip"
+-git -C "$mismatch_gate" commit -q -am "selftest: one llvm.manifest sha256 flipped" || fail "toolchain mismatch: commit"
++# plant GATE TREE MEMBER: in this checkout the verifier expects another sha256 for the first file of TREE that ends in MEMBER, as if the action
++# cache had answered with a changed tree. (A changed TREE.manifest itself already fails the unpacking.) Prints the file's path.
++plant() {
++  local dir="$1/toolchains" path
++  path="$(sed -n "s|^[0-9a-f]\{64\}  \(.*$3\)\$|\1|p" "$dir/$2.manifest" | sed -n 1p)"
++  [ -n "$path" ] && mkdir "$dir/planted" || return 1
++  awk -v path="$path" '/^[0-9a-f]{64}  / && substr($0, 67) == path { $0 = (/^0/ ? "1" : "0") substr($0, 2) } { print }' "$dir/$2.manifest" > "$dir/planted/$2.manifest"
++  sed -i "s|manifest = t + \".manifest\"|manifest = (\"planted/\" if t == \"$2\" else \"\") + t + \".manifest\"|" "$dir/BUCK"
++  git -C "$1" add toolchains && git -C "$1" -c user.name=selftest -c user.email=selftest@invalid commit -q -m "selftest: another $2 tree" && echo "$path"
++}
++flipped="$(plant "$mismatch_gate" llvm "")" || fail "toolchain mismatch: plant"
+ started="$(now)"
+ python3 -I -B "$mismatch_gate/gate/rigor" grade --product-repo "$repo" --base "$base" --head "$last_head" \
+     --task "$work/task.toml" --product "$mismatch_gate/$product" --work "$work/toolchain-mismatch" \
+diff --git a/selftest/third_party.sh b/selftest/third_party.sh
+index 7cef9f7..2a5968d 100755
+--- a/selftest/third_party.sh
++++ b/selftest/third_party.sh
+@@ -464,7 +464,7 @@ if run "$out/wrong.log" build //selftest/scratch_tp/bad:wrong_sha; then fail "$C
+ grep -qi 'sha256\|digest\|checksum' "$out/wrong.log" || fail "$CUR: wrong sha256 failed for another reason" "$out/wrong.log"
+ for t in missing_file extra_file; do
+   if run "$out/$t.log" build //selftest/scratch_tp/bad:$t; then fail "$CUR: $t built" "$out/$t.log"; fi
+-  grep -q 'archive and manifest differ' "$out/$t.log" || fail "$CUR: $t failed for another reason" "$out/$t.log"
++  grep -q 'the release and its list of files differ' "$out/$t.log" || fail "$CUR: $t failed for another reason" "$out/$t.log"
+ done
+ took
+ 
+diff --git a/selftest/toolchain.sh b/selftest/toolchain.sh
+index ebad62d..aa44d4a 100755
+--- a/selftest/toolchain.sh
++++ b/selftest/toolchain.sh
+@@ -144,31 +144,24 @@ for m in release san; do
+ done
+ rm -rf "$xs"
+ 
+-begin "NDK and SDK trees (T-G1, T-G3): the pinned trees verify against their manifests uncached; one flipped manifest byte makes the grader's verifier fail (ndk, build-tools, jdk each)"
++begin "NDK and SDK trees (T-G1, T-G3): the pinned trees verify against their manifests uncached; a tree that differs in one byte makes the grader's verifier fail (ndk, build-tools, jdk each)"
++# plant GATE TREE MEMBER: in this checkout the verifier expects another sha256 for the first file of TREE that ends in MEMBER, as if the action
++# cache had answered with a changed tree. (A changed TREE.manifest itself already fails the unpacking.) Prints the file's path.
++plant() {
++  local dir="$1/toolchains" path
++  path="$(sed -n "s|^[0-9a-f]\{64\}  \(.*$3\)\$|\1|p" "$dir/$2.manifest" | sed -n 1p)"
++  [ -n "$path" ] && mkdir "$dir/planted" || return 1
++  awk -v path="$path" '/^[0-9a-f]{64}  / && substr($0, 67) == path { $0 = (/^0/ ? "1" : "0") substr($0, 2) } { print }' "$dir/$2.manifest" > "$dir/planted/$2.manifest"
++  sed -i "s|manifest = t + \".manifest\"|manifest = (\"planted/\" if t == \"$2\" else \"\") + t + \".manifest\"|" "$dir/BUCK"
++  git -C "$1" add toolchains && git -C "$1" -c user.name=selftest -c user.email=selftest@invalid commit -q -m "selftest: another $2 tree" && echo "$path"
++}
+ must_pass build --no-remote-cache toolchains//:ndk_verified toolchains//:android_build_tools_verified toolchains//:android_platform_verified toolchains//:jdk_verified
+ for entry in "ndk|/bin/clang-21" "android_build_tools|/aapt2" "jdk|/bin/java"; do
+ tree="${entry%%|*}"; member="${entry#*|}"
+ flip="$out/flip-$tree"
+ { git init -q -b flip "$flip" && git -C "$flip" fetch -q --no-tags "$root" HEAD && git -C "$flip" reset -q --hard FETCH_HEAD; } || fail "$CUR: copy of the gate commit"
+-flipped="$(python3 -I - "$flip/toolchains/$tree.manifest" "$member" <<'PY'
+-import sys
+-path = sys.argv[1]
+-lines = open(path, encoding="utf-8").read().split("\n")
+-for i, line in enumerate(lines):
+-    fields = line.split("\t")
+-    if len(fields) == 5 and fields[0] == "f" and fields[4].endswith(sys.argv[2]):
+-        digest = fields[3]
+-        fields[3] = digest[:-1] + ("1" if digest[-1] != "1" else "2")
+-        lines[i] = "\t".join(fields)
+-        break
+-else:
+-    sys.exit("no %s line in the manifest" % sys.argv[2])
+-open(path, "w", encoding="utf-8").write("\n".join(lines))
+-print(fields[4])
+-PY
+-)" || fail "$CUR: flip"
+-git -C "$flip" -c user.name=selftest -c user.email=selftest@invalid commit -q -am "selftest: one $tree.manifest sha256 flipped" || fail "$CUR: commit"
+-python3 -I - "$root" "$flip" "$flipped" "$tree" > "$out/flip-$tree.log" 2>&1 <<'PY' || fail "$CUR: the flipped $tree.manifest was not refused as expected" "$out/flip-$tree.log"
++flipped="$(plant "$flip" "$tree" "$member")" || fail "$CUR: plant"
++python3 -I - "$root" "$flip" "$flipped" "$tree" > "$out/flip-$tree.log" 2>&1 <<'PY' || fail "$CUR: the changed $tree tree was not refused as expected" "$out/flip-$tree.log"
+ import os, subprocess, sys
+ root, flip, flipped, tree = sys.argv[1:5]
+ sys.path.insert(0, os.path.join(root, "gate"))
+@@ -180,7 +173,7 @@ def run(tree, args):
+     return done.returncode, done.stdout, done.stderr
+ 
+ failure = toolchain_verify.prepare(run, flip)
+-assert failure is not None, "the flipped %s.manifest was accepted" % tree
++assert failure is not None, "a changed %s tree was accepted" % tree
+ assert failure.step == toolchain_verify.STEP_VERIFY, failure.message()
+ assert failure.manifest() == "toolchains/%s.manifest" % tree, failure.message()
+ assert failure.first_difference() == flipped, (failure.first_difference(), flipped)
+@@ -206,6 +199,40 @@ PY
+ rm -rf "$flip"
+ done
+ 
++begin "a tree that is not the one of its manifest fails the action that unpacks it"
++us="$root/selftest/scratch_unpack"; mkdir -p "$us"
++cp toolchains/unpack.sh toolchains/tree_manifest.sh "$us/" && cp toolchains/android_platform.manifest "$us/same.manifest"
++sed 's|^[0-9a-f]\{64\}\(  android-35/source.properties\)$|0000000000000000000000000000000000000000000000000000000000000000\1|' "$us/same.manifest" > "$us/other.manifest"
++cat > "$us/BUCK" <<'BUCK'
++load("@toolchains//:fetch.bzl", "fetched_zip_tree")
++[
++    fetched_zip_tree(
++        name = name,
++        url = "https://dl.google.com/android/repository/platform-35_r02.zip",
++        sha256 = "0988cacad01b38a18a47bac14a0695f246bc76c1b06c0eeb8eb0dc825ab0c8e0",
++        size_bytes = 64273788,
++        manifest = manifest,
++        members = members,
++        tree_manifest = "tree_manifest.sh",
++        unpack = "unpack.sh",
++    )
++    for name, manifest, members in [
++        ("same", "same.manifest", ["android-35/android.jar", "android-35/source.properties"]),
++        ("other", "other.manifest", ["android-35/android.jar", "android-35/source.properties"]),
++        ("fewer", "same.manifest", ["android-35/source.properties"]),
++        ("more", "same.manifest", ["android-35/android.jar", "android-35/source.properties", "android-35/build.prop"]),
++        ("none", "same.manifest", ["android-35/android.jar", "android-35/source.properties", "android-35/gone"]),
++    ]
++]
++BUCK
++must_pass build //selftest/scratch_unpack:same
++must_fail_with "^changed: android-35/source.properties$" build //selftest/scratch_unpack:other
++must_fail_with "^missing: android-35/android.jar$" build //selftest/scratch_unpack:fewer
++must_fail_with "^extra: android-35/build.prop$" build //selftest/scratch_unpack:more
++must_fail_with "filename not matched: +android-35/gone" build //selftest/scratch_unpack:none
++echo "  another byte, a missing file, an extra file and a member that is not there: each refused"
++rm -rf "$us"
++
+ begin "hardened release profile (T139): automatic variables start zeroed; an array overrun is NOT trapped"
+ mkdir -p "$scratch"
+ cat > "$scratch/BUCK" <<'BUCK'
+@@ -337,7 +364,9 @@ log="$out/$step.default.log"
+ run "$log" build //examples/wasm:tally_wasm --show-output || fail "$CUR: build failed" "$log"
+ w1="$(wasm_out "$log")"
+ [ -f "$w1" ] && [ "${w1##*/}" = tally_wasm.wasm ] || fail "$CUR: no tally_wasm.wasm" "$log"
+-python3 -I -B gate/rigor_lib/wasm_exports.py "$w1" --expect tally_char > "$out/exports.txt" 2>&1 || fail "$CUR: exports" "$out/exports.txt"
++# llvm-nm takes the names of the `name` section when there is one; without it, those of the export section.
++run "$out/exports.log" run toolchains//:llvm-objcopy -- --remove-section=name "$root/$w1" "$out/exports.wasm" || fail "$CUR: llvm-objcopy" "$out/exports.log"
++"${B[@]}" run toolchains//:llvm-nm -- --extern-only --defined-only --just-symbol-name "$out/exports.wasm" > "$out/exports.txt" 2> "$out/exports.log" || fail "$CUR: llvm-nm" "$out/exports.log"
+ [ "$(cat "$out/exports.txt")" = tally_char ] || fail "$CUR: exports are not exactly tally_char" "$out/exports.txt"
+ log="$out/$step.flag.log"
+ run "$log" build --target-platforms toolchains//:wasm32_release //examples/wasm:tally_wasm --show-output || fail "$CUR: build failed" "$log"
+diff --git a/tools/affected.toml b/tools/affected.toml
+index afc02b2..24eb07b 100644
+--- a/tools/affected.toml
++++ b/tools/affected.toml
+@@ -20,7 +20,7 @@ selftests = ["android"]
+ glob = "rules/android.bzl"
+ selftests = ["android", "product_checks"]
+ [[rule]]
+-glob = "rules/elf_check.py"
++glob = "rules/elf_check.sh"
+ selftests = ["android"]
+ [[rule]]
+ glob = "rules/apk*"

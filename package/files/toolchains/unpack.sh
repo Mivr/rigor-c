@@ -1,0 +1,22 @@
+#!/bin/bash
+# unpack.sh LIST ARCHIVE OUT MANIFEST KIND STRIP MEMBER...    unpack the MEMBERs into OUT, which must then be exactly the tree of MANIFEST
+# unpack.sh LIST ARCHIVE - MANIFEST KIND STRIP MEMBER...      write the MANIFEST of that tree, and nothing else (gen_manifests.sh)
+# The names and links in the archive are not trusted, so a tree that was not compared never leaves the action that unpacked it.
+# LIST is tree_manifest.sh. KIND is zip or tar. STRIP is the number of leading directories that the members of a tar lose. `*` in a MEMBER stays inside one directory.
+# A directory with all it holds is `dir/**` in a zip and `dir` in a tar. A MEMBER that matches nothing is an error.
+set -euo pipefail
+list=$1 archive=$2 out=$3 manifest=$4 kind=$5 strip=$6
+shift 6
+[ "$#" -gt 0 ] || { echo "unpack: no members" >&2; exit 2; }
+tree=$out
+if [ "$out" = - ]; then
+  tree=$(mktemp -d)
+  trap 'rm -rf -- "${tree:?}"' EXIT
+fi
+mkdir -p "$tree"
+case $kind in
+  zip) unzip -q -W -d "$tree" "$archive" "$@" < /dev/null >&2 ;;
+  tar) tar -xf "$archive" -C "$tree" --no-same-owner --strip-components="$strip" --wildcards --no-wildcards-match-slash "$@" ;;
+  *) echo "unpack: what is $kind?" >&2; exit 2 ;;
+esac
+if [ "$out" = - ]; then bash "$list" "$tree" > "$manifest"; else bash "$list" "$tree" "$manifest"; fi

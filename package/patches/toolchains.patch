@@ -1,0 +1,319 @@
+diff --git a/toolchains/BUCK b/toolchains/BUCK
+index 712f3d8..3b03a44 100644
+--- a/toolchains/BUCK
++++ b/toolchains/BUCK
+@@ -9,6 +9,9 @@ load(":tools.bzl", "clang_cc", "clang_ld", "libc_symbols", "llvm_bin", "java_jar
+ 
+ WORKER_IMAGE = read_root_config("rbe", "worker_image_digest", "")
+ 
++# What unpacks an archive and compares the tree with its manifest (fetch.bzl).
++_UNPACK = {"tree_manifest": "tree_manifest.sh", "unpack": "unpack.sh"}
++
+ # ---------------------------------------------------------------------------
+ # Modes (a target-platform constraint). Select with --target-platforms
+ # toolchains//:linux_<mode>; the default is release.
+@@ -102,6 +105,7 @@ RUNTIMES = [
+ 
+ fetched_tree(
+     name = "llvm",
++    manifest = "llvm.manifest",
+     url = "https://github.com/llvm/llvm-project/releases/download/llvmorg-19.1.7/LLVM-19.1.7-Linux-X64.tar.xz",
+     sha256 = "4a5ec53951a584ed36f80240f6fbf8fdd46b4cf6c7ee87cc2d5018dc37caf679",
+     size_bytes = 1653440720,
+@@ -122,6 +126,7 @@ fetched_tree(
+         _LLVM + "lib/clang/19/include",
+     ] + [_RT + r for r in RUNTIMES],
+     visibility = ["PUBLIC"],
++    **_UNPACK
+ )
+ 
+ # Chromium's Debian bullseye amd64 sysroot (glibc 2.31). Link-time stubs plus headers.
+@@ -134,6 +139,7 @@ _L = "./lib/x86_64-linux-gnu/"
+ 
+ fetched_tree(
+     name = "sysroot",
++    manifest = "sysroot.manifest",
+     url = "https://commondatastorage.googleapis.com/chrome-linux-sysroot/f851add76bdae472fb6c94b4f920bc4a132d85ac607951391297f636af7e934e",
+     sha256 = "f851add76bdae472fb6c94b4f920bc4a132d85ac607951391297f636af7e934e",
+     size_bytes = 19314716,
+@@ -218,19 +224,20 @@ fetched_tree(
+         _UL + "libmd.so.0*",
+     ],
+     visibility = ["PUBLIC"],
++    **_UNPACK
+ )
+ 
+-# Android NDK r29 (clang 21, bionic sysroot). A zip: unpacked on RE by `fetched_zip_tree`, members only.
++# Android NDK r29 (clang 21, bionic sysroot). A zip: unpacked on RE by `fetched_zip_tree`, members only (`dir/**` is a directory with all it holds).
+ _NDK = "android-ndk-r29/toolchains/llvm/prebuilt/linux-x86_64/"
+ _NDK_ABI = _NDK + "sysroot/usr/lib/aarch64-linux-android/"
+ _NDK_INC = _NDK + "sysroot/usr/include/"
+ 
+ fetched_zip_tree(
+     name = "ndk",
++    manifest = "ndk.manifest",
+     url = "https://dl.google.com/android/repository/android-ndk-r29-linux.zip",
+     sha256 = "4abbbcdc842f3d4879206e9695d52709603e52dd68d3c1fff04b3b5e7a308ecf",
+     size_bytes = 783549481,
+-    script = "unzip_members.py",
+     members = [
+         _NDK + "bin/clang-21",
+         _NDK + "bin/lld",
+@@ -243,14 +250,14 @@ fetched_zip_tree(
+         _NDK + "bin/llvm-objdump",
+         _NDK + "bin/llvm-readelf",
+         _NDK + "bin/llvm-readobj",  # the target of the llvm-readelf link
+-        _NDK + "lib/clang/21/include",
++        _NDK + "lib/clang/21/include/**",
+         _NDK + "lib/clang/21/lib/linux/libclang_rt.builtins-aarch64-android.a",
+         _NDK + "lib/clang/21/lib/linux/aarch64/libunwind.a",
+         _NDK + "lib/clang/21/lib/linux/aarch64/libatomic.a",
+         # Bionic: link stubs and startup objects for API 28 only, and the headers (no C++ headers, no other ABI).
+-        _NDK_ABI + "28",
++        _NDK_ABI + "28/**",
+         _NDK_INC + "*.h",
+-    ] + [_NDK_INC + d for d in [
++    ] + [_NDK_INC + d + "/**" for d in [
+         "aarch64-linux-android",
+         "android",
+         "arpa",
+@@ -283,6 +290,7 @@ fetched_zip_tree(
+         "SLES",
+     ]],
+     visibility = ["PUBLIC"],
++    **_UNPACK
+ )
+ 
+ # Android SDK parts for `c_apk` (T-G3), the very releases of the Rust kiosk's toolchains/android.bzl (same URLs, sha256, sizes).
+@@ -294,26 +302,29 @@ _JDK = "jdk-21.0.6+7/"
+ 
+ fetched_zip_tree(
+     name = "android_build_tools",
++    manifest = "android_build_tools.manifest",
+     url = "https://dl.google.com/android/repository/build-tools_r35_linux.zip",
+     sha256 = "bd3a4966912eb8b30ed0d00b0cda6b6543b949d5ffe00bea54c04c81e1561d88",
+     size_bytes = 61958799,
+-    script = "unzip_members.py",
+-    members = [_BT + "aapt2", _BT + "zipalign", _BT + "lib64/libc++.so", _BT + "lib/apksigner.jar", _BT + "lib/d8.jar", _BT + "source.properties"],
++    members = [_BT + "aapt2", _BT + "dexdump", _BT + "zipalign", _BT + "lib64/libc++.so", _BT + "lib/apksigner.jar", _BT + "lib/d8.jar", _BT + "source.properties"],
+     visibility = ["PUBLIC"],
++    **_UNPACK
+ )
+ 
+ fetched_zip_tree(
+     name = "android_platform",
++    manifest = "android_platform.manifest",
+     url = "https://dl.google.com/android/repository/platform-35_r02.zip",
+     sha256 = "0988cacad01b38a18a47bac14a0695f246bc76c1b06c0eeb8eb0dc825ab0c8e0",
+     size_bytes = 64273788,
+-    script = "unzip_members.py",
+     members = ["android-35/android.jar", "android-35/source.properties"],
+     visibility = ["PUBLIC"],
++    **_UNPACK
+ )
+ 
+ fetched_tree(
+     name = "jdk",
++    manifest = "jdk.manifest",
+     url = "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.6%2B7/OpenJDK21U-jdk_x64_linux_hotspot_21.0.6_7.tar.gz",
+     sha256 = "a2650fba422283fbed20d936ce5d2a52906a5414ec17b2f7676dddb87201dbae",
+     size_bytes = 206861665,
+@@ -331,14 +342,17 @@ fetched_tree(
+         _JDK + "lib/tzdb.dat",
+     ],
+     visibility = ["PUBLIC"],
++    **_UNPACK
+ )
+ 
+ # The tools of `c_apk` and the selftest (RunInfo; each carries its tree). `apksigner` and `d8` run the build-tools jars on the pinned JDK.
+ tree_bin(name = "aapt2", tree = ":android_build_tools", bin = _BT + "aapt2", visibility = ["PUBLIC"])
++tree_bin(name = "dexdump", tree = ":android_build_tools", bin = _BT + "dexdump", visibility = ["PUBLIC"])
+ tree_bin(name = "zipalign", tree = ":android_build_tools", bin = _BT + "zipalign", visibility = ["PUBLIC"])
+ tree_bin(name = "keytool", tree = ":jdk", bin = _JDK + "bin/keytool", visibility = ["PUBLIC"])
+ java_jar(name = "apksigner", jdk = ":jdk", java = _JDK + "bin/java", tree = ":android_build_tools", jar = _BT + "lib/apksigner.jar", visibility = ["PUBLIC"])
+ java_jar(name = "javac", jdk = ":jdk", java = _JDK + "bin/java", tree = ":android_build_tools", module = "jdk.compiler/com.sun.tools.javac.Main", visibility = ["PUBLIC"])
++java_jar(name = "jar", jdk = ":jdk", java = _JDK + "bin/java", tree = ":android_build_tools", module = "jdk.jartool/sun.tools.jar.Main", visibility = ["PUBLIC"])
+ java_jar(name = "d8", jdk = ":jdk", java = _JDK + "bin/java", tree = ":android_build_tools", jar = _BT + "lib/d8.jar", main = "com.android.tools.r8.D8", visibility = ["PUBLIC"])
+ 
+ # The TEST-ONLY debug signing key of `c_apk` (public password `android`) and its certificate's SHA-256, which every
+@@ -354,7 +368,7 @@ export_file(name = "android_debug.cert.sha256", visibility = ["PUBLIC"])
+             name = t + "_verified",
+             tree = ":" + t,
+             manifest = t + ".manifest",
+-            script = "verify_tree.py",
++            tree_manifest = "tree_manifest.sh",
+             visibility = ["PUBLIC"],
+         ),
+     )
+diff --git a/toolchains/fetch.bzl b/toolchains/fetch.bzl
+index f6bcd97..31d4a3a 100644
+--- a/toolchains/fetch.bzl
++++ b/toolchains/fetch.bzl
+@@ -1,52 +1,63 @@
+-"""Fetch an archive by sha256 and extract only the listed members, remotely.
++"""Fetch an archive by sha256 and unpack only the listed members, remotely.
+ 
+-`http_archive` extracts the whole archive; the LLVM release is 2 GB compressed and 7 GB
+-unpacked. Every action that consumed it would be tied to that tree. This rule downloads
+-the archive (checked against `sha256`, so a changed upstream file fails the build) and
+-runs `tar` on the RE farm to unpack only `members`, so the artifact is the small subset
+-the toolchain actually uses. A pattern that matches nothing fails the build.
++`http_archive` extracts the whole archive; the LLVM release is 2 GB compressed and 7 GB unpacked. Every action that consumed
++it would be tied to that tree. These rules download the archive (checked against `sha256`, so a changed upstream file fails the
++build) and unpack only `members` on the RE farm, so the artifact is the small subset the toolchain actually uses. The same action
++(`unpack.sh`) then compares the tree with its checked-in `manifest`: every name, directory, link, mode and byte. `unzip` and `tar`
++accept names and links that a hostile archive could hold, and no other action ever sees a tree that was not compared.
++
++`[manifest]` is what the manifest should be. `gen_manifests.sh` builds it.
+ """
+ 
+-def _fetched_tree_impl(ctx: AnalysisContext) -> list[Provider]:
+-    archive = ctx.actions.declare_output("archive.tar.gz" if ctx.attrs.gzip else "archive.tar.xz")
+-    ctx.actions.download_file(
+-        archive.as_output(),
+-        ctx.attrs.url,
+-        sha256 = ctx.attrs.sha256,
+-        size_bytes = ctx.attrs.size_bytes,
+-    )
++def _unpack(ctx: AnalysisContext, archive: Artifact, kind: str, strip: int) -> list[Provider]:
++    def command(tree, manifest):
++        return cmd_args("/bin/bash", ctx.attrs.unpack, ctx.attrs.tree_manifest, archive, tree, manifest, kind, str(strip), ctx.attrs.members)
+ 
+-    members, _ = ctx.actions.write("members.txt", ctx.attrs.members, allow_args = True)
++    if len(ctx.attrs.members) == 0:
++        fail("{}: `members` must be a non-empty list".format(ctx.label))
+     out = ctx.actions.declare_output("tree", dir = True)
+-    strip = ["--strip-components=" + str(ctx.attrs.strip_components)] if ctx.attrs.strip_components else []
+-    script = cmd_args(
+-        "set -eu",
+-        cmd_args(out.as_output(), format = "mkdir -p {}"),
+-        cmd_args(
+-            ["tar", "-xzf" if ctx.attrs.gzip else "-xJf", archive, "-C", out.as_output(), "--wildcards", "--no-wildcards-match-slash", "-T", members] + strip,
+-            delimiter = " ",
+-        ),
+-        delimiter = "\n",
+-    )
+-    ctx.actions.run(
+-        cmd_args(["/bin/sh", "-c", script], hidden = [archive, members, out.as_output()]),
+-        category = "fetched_tree",
+-        identifier = ctx.label.name,
+-    )
+-    return [DefaultInfo(default_output = out)]
++    ctx.actions.run(command(out.as_output(), ctx.attrs.manifest), category = "fetched_tree", identifier = ctx.label.name)
++    written = ctx.actions.declare_output("manifest")
++    ctx.actions.run(command("-", written.as_output()), category = "tree_manifest", identifier = ctx.label.name)
++    return [DefaultInfo(default_output = out, sub_targets = {"manifest": [DefaultInfo(default_output = written)]})]
++
++def _download(ctx: AnalysisContext, name: str) -> Artifact:
++    archive = ctx.actions.declare_output(name)
++    ctx.actions.download_file(archive.as_output(), ctx.attrs.url, sha256 = ctx.attrs.sha256, size_bytes = ctx.attrs.size_bytes)
++    return archive
+ 
++_ATTRS = {
++    "manifest": attrs.source(),
++    "members": attrs.list(attrs.string()),
++    "sha256": attrs.string(),
++    "size_bytes": attrs.int(),
++    "url": attrs.string(),
++    "tree_manifest": attrs.source(),
++    "unpack": attrs.source(),
++}
++
++def _fetched_tree_impl(ctx: AnalysisContext) -> list[Provider]:
++    archive = _download(ctx, "archive.tar.gz" if ctx.attrs.gzip else "archive.tar.xz")
++    return _unpack(ctx, archive, "tar", ctx.attrs.strip_components)
++
++# A member that names a directory means all it holds. `*` stays inside one directory.
+ fetched_tree = rule(
+     impl = _fetched_tree_impl,
+-    attrs = {
++    attrs = _ATTRS | {
+         "gzip": attrs.bool(default = False),    # a .tar.gz (the JDK); the default is the .tar.xz of LLVM and the sysroot
+-        "members": attrs.list(attrs.string()),
+-        "sha256": attrs.string(),
+-        "size_bytes": attrs.int(),
+         "strip_components": attrs.int(default = 0),
+-        "url": attrs.string(),
+     },
+ )
+ 
++def _fetched_zip_tree_impl(ctx: AnalysisContext) -> list[Provider]:
++    return _unpack(ctx, _download(ctx, "archive.zip"), "zip", 0)
++
++# A zip archive (the Android NDK ships as one). A directory with all it holds is `dir/**`. `*` stays inside one directory.
++fetched_zip_tree = rule(
++    impl = _fetched_zip_tree_impl,
++    attrs = _ATTRS,
++)
++
+ # ---------------------------------------------------------------------------
+ # Verified reuse (T030). `--uncached` grades pass --no-remote-cache, which would re-run the
+ # 120 s `tar` of `fetched_tree`. Instead the grader first builds `tree_ref` (cache allowed: the
+@@ -67,7 +78,7 @@ def _verified_tree_impl(ctx: AnalysisContext) -> list[Provider]:
+     tree = ctx.attrs.tree[DefaultInfo].default_outputs[0]
+     out = ctx.actions.declare_output("verified.txt")
+     ctx.actions.run(
+-        cmd_args(["python3", "-I", ctx.attrs.script, "verify", tree, ctx.attrs.manifest, out.as_output()]),
++        cmd_args("/bin/bash", ctx.attrs.tree_manifest, tree, ctx.attrs.manifest, out.as_output()),
+         category = "verify_tree",
+         identifier = ctx.label.name,
+     )
+@@ -77,57 +88,7 @@ verified_tree = rule(
+     impl = _verified_tree_impl,
+     attrs = {
+         "manifest": attrs.source(),
+-        "script": attrs.source(),
+         "tree": attrs.exec_dep(),
+-    },
+-)
+-
+-# ---------------------------------------------------------------------------
+-# A zip archive (the Android NDK ships as one). Same contract as `fetched_tree`: download by sha256,
+-# unpack only `members` on the RE farm (`unzip_members.py`, python3 stdlib), a pattern that matches
+-# nothing fails. `list_only = True` (no `members`) writes the archive's member list instead (used to author the
+-# members, never in a product graph); otherwise `members` is mandatory and non-empty, and `*` in a member matches
+-# inside one path component only (unzip_members.py).
+-# ---------------------------------------------------------------------------
+-
+-def _fetched_zip_tree_impl(ctx: AnalysisContext) -> list[Provider]:
+-    archive = ctx.actions.declare_output("archive.zip")
+-    ctx.actions.download_file(
+-        archive.as_output(),
+-        ctx.attrs.url,
+-        sha256 = ctx.attrs.sha256,
+-        size_bytes = ctx.attrs.size_bytes,
+-    )
+-    if not ctx.attrs.list_only and len(ctx.attrs.members) == 0:
+-        fail("{}: `members` must be a non-empty list (or `list_only = True`)".format(ctx.label))
+-    if ctx.attrs.list_only:
+-        out = ctx.actions.declare_output("members.txt")
+-        ctx.actions.run(
+-            cmd_args(["python3", "-I", ctx.attrs.script, "list", archive, out.as_output()], hidden = [archive, out.as_output()]),
+-            category = "zip_list",
+-            identifier = ctx.label.name,
+-        )
+-        return [DefaultInfo(default_output = out)]
+-    members, _ = ctx.actions.write("members.txt", ctx.attrs.members, allow_args = True)
+-    out = ctx.actions.declare_output("tree", dir = True)
+-    ctx.actions.run(
+-        cmd_args(
+-            ["python3", "-I", ctx.attrs.script, "extract", archive, out.as_output(), members],
+-            hidden = [archive, members, out.as_output()],
+-        ),
+-        category = "fetched_zip_tree",
+-        identifier = ctx.label.name,
+-    )
+-    return [DefaultInfo(default_output = out)]
+-
+-fetched_zip_tree = rule(
+-    impl = _fetched_zip_tree_impl,
+-    attrs = {
+-        "list_only": attrs.bool(default = False),
+-        "members": attrs.list(attrs.string(), default = []),
+-        "sha256": attrs.string(),
+-        "size_bytes": attrs.int(),
+-        "url": attrs.string(),
+-        "script": attrs.source(),
++        "tree_manifest": attrs.source(),
+     },
+ )

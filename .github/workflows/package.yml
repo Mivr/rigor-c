@@ -1,0 +1,21 @@
+name: package
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  scripts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out the commit (plain git, no third-party action)
+        run: |
+          git init -q .
+          git fetch -q --depth 1 "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" "${GITHUB_SHA}"
+          git checkout -q FETCH_HEAD
+      - name: Shellcheck
+        run: grep -rlE '^#!/bin/(ba)?sh' package | xargs shellcheck
+      - name: What the scripts must refuse
+        run: PATH=/usr/lib/llvm-18/bin:$PATH package/test clang llvm-readelf

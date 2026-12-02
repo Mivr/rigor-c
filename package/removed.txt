@@ -1,0 +1,15 @@
+gate/rigor_lib/wasm_exports.py
+gate/tests/test_apk_rules.py
+gate/tests/test_elf_check.py
+gate/tests/test_toolchain_verify.py
+gate/tests/test_unzip_members.py
+gate/tests/test_wasm_exports.py
+rules/apk_check.py
+rules/apk_java.py
+rules/apk_lab.py
+rules/apk_manifest.py
+rules/apk_pack.py
+rules/elf_check.py
+third_party/extract.py
+toolchains/unzip_members.py
+toolchains/verify_tree.py

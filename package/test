@@ -1,0 +1,311 @@
+#!/bin/bash
+# package/test [CLANG READELF]: what the scripts of package/files must refuse, and that a tool which fails or is missing is never a yes.
+# Needs unzip and zipinfo (Info-ZIP), as on the workers, and no farm. With clang (and lld) and llvm-readelf also elf_check.sh on real objects.
+# The Android tools run only on the farm: rules/apk_lab.sh there tests the real apk_check.sh, apk_java.sh and apk_pack.sh.
+# shellcheck disable=SC2016 # the stand-ins for tools, in single quotes, have their own $
+set -euo pipefail
+shopt -s inherit_errexit
+here=$(dirname "$(realpath "$0")")
+files=$here/files
+work=$(mktemp -d)
+trap 'rm -rf -- "${work:?}"' EXIT
+number=0 failures=0
+check() { # check NAME EXIT TEXT COMMAND...: it exits so, and says TEXT
+  local name=$1 want=$2 text=$3 code=0
+  shift 3
+  number=$((number + 1))
+  "$@" > "$work/out" 2>&1 || code=$?
+  if [ "$code" = "$want" ] && [[ "$(cat "$work/out")" = *"$text"* ]]; then echo "ok $number - $name"; return; fi
+  echo "not ok $number - $name: exit $code, expected $want with '$text'"
+  sed 's/^/# /' "$work/out" | head -n 20
+  failures=$((failures + 1))
+}
+for tool in unzip zipinfo tar base64; do command -v "$tool" > /dev/null || { echo "Bail out! there is no $tool"; exit 1; }; done
+
+# tree_manifest.sh
+list() { bash "$files/toolchains/tree_manifest.sh" "$@"; }
+make_tree() {
+  rm -rf "${work:?}/tree"
+  mkdir -p "$work/tree/bin" "$work/tree/lib/empty"
+  echo tool > "$work/tree/bin/tool"
+  chmod 755 "$work/tree/bin/tool"
+  echo '#define X 1' > "$work/tree/lib/data.h"
+  chmod 644 "$work/tree/lib/data.h"
+  ln -s tool "$work/tree/bin/alias"
+}
+make_tree
+list "$work/tree" > "$work/manifest"
+check 'the same tree' 0 '' list "$work/tree" "$work/manifest" "$work/marker"
+check 'the marker of a verified tree' 0 "$(sha256sum < "$work/manifest")" cat "$work/marker"
+rm "$work/marker"
+while IFS='|' read -r name change said; do
+  make_tree
+  (cd "$work/tree" && eval "$change")
+  check "$name" 1 "$said" list "$work/tree" "$work/manifest" "$work/marker"
+done <<'CASES'
+one changed byte|echo tooL > bin/tool|changed: bin/tool
+an appended byte|echo >> lib/data.h|changed: lib/data.h
+the execute bit gained|chmod 755 lib/data.h|changed: lib/data.h
+the execute bit lost|chmod 644 bin/tool|changed: bin/tool
+an extra file|touch bin/planted|extra: bin/planted
+an extra directory|mkdir lib/more|extra: lib/more
+a missing file|rm lib/data.h|missing: lib/data.h
+a missing directory|rmdir lib/empty|missing: lib/empty
+a link to another target|ln -sfn ../lib/data.h bin/alias|changed: bin/alias
+a file replaced by a link to its content|mv lib/data.h ../kept; ln -s ../../kept lib/data.h|changed: lib/data.h
+a special file|mkfifo lib/fifo|cannot be in a manifest
+a name with a line break|touch $'x\ndirectory  lib'|cannot be in a manifest
+a link with a line break|ln -s $'x\ndirectory  lib' bin/other|cannot be in a manifest
+a name with two spaces|touch 'tool  bin'|cannot be in a manifest
+CASES
+make_tree
+while IFS= read -r change; do
+  sh -c "$change" < "$work/manifest" > "$work/changed"
+  check "a manifest after '$change'" 1 'the tree is not the one of' list "$work/tree" "$work/changed" "$work/marker"
+done <<'CHANGES'
+:
+sed '$d'
+sed 1d
+sed p
+tr x y
+cat; echo
+CHANGES
+check 'no marker of a refused tree' 1 '' test -e "$work/marker"
+check 'no tree' 1 '' list "$work/none" /dev/null
+check 'no manifest' 2 'cannot open' list "$work/tree" "$work/none"
+
+# a PATH with another TOOL in front, or without it
+replace() { # replace TOOL SCRIPT COMMAND...
+  local bin
+  bin=$(mktemp -d "$work/replaced.XXXXXX")
+  printf '#!/bin/bash\n%s\n' "$2" > "$bin/$1"
+  chmod +x "$bin/$1"
+  PATH=$bin:$PATH "${@:3}"
+}
+for tool in find sort cmp; do check "tree_manifest.sh when $tool fails" 1 '' replace "$tool" 'exit 1' list "$work/tree" "$work/manifest"; done
+check 'tree_manifest.sh when sha256sum fails' 123 '' replace sha256sum 'exit 1' list "$work/tree" "$work/manifest"
+check 'the manifest of a tree when sha256sum fails' 123 '' replace sha256sum 'exit 1' list "$work/tree"
+
+# toolchains/unpack.sh
+unpack() { # unpack ARCHIVE KIND MEMBER...: into a new directory, against $work/manifest
+  rm -rf "${work:?}/place"
+  mkdir "$work/place"
+  bash "$files/toolchains/unpack.sh" "$files/toolchains/tree_manifest.sh" "$1" "$work/place/out" "$work/manifest" "$2" 1 "${@:3}"
+}
+outside() { find "$work/place" -mindepth 1 -maxdepth 1 ! -name out; }
+while IFS='|' read -r name archive; do
+  base64 -d <<< "$archive" > "$work/a.zip"
+  if [ "$name" = honest ]; then
+    bash "$files/toolchains/unpack.sh" "$files/toolchains/tree_manifest.sh" "$work/a.zip" - "$work/manifest" zip 0 '**'
+    check 'the manifest of an honest archive' 0 'link to run  t/link' cat "$work/manifest"
+    check 'an honest archive' 0 '' unpack "$work/a.zip" zip '**'
+    check 'a member that is not there' 11 'filename not matched' unpack "$work/a.zip" zip 't/**' gone
+    check 'a pattern stays in its directory' 1 'missing: t/run' unpack "$work/a.zip" zip 't/pl*'
+    check 'no members' 2 'no members' unpack "$work/a.zip" zip
+    check 'another kind of archive' 2 'what is rar?' unpack "$work/a.zip" rar '**'
+    check 'unzip does nothing' 1 'missing: t/run' replace unzip 'exit 0' unpack "$work/a.zip" zip '**'
+    continue
+  fi
+  code=0
+  unpack "$work/a.zip" zip '**' > "$work/said" 2>&1 || code=$?
+  check "an archive with $name is refused" 0 refused echo "$([ "$code" = 0 ] || echo refused) $(tail -n 3 "$work/said")"
+  check "an archive with $name writes nothing beside its tree" 0 '[]' echo "[$(outside)]"
+done < "$here/hostile_zips.txt"
+make_release() { rm -rf "${work:?}/release"; mkdir -p "$work/release"; mv "$work/tree" "$work/release/top"; make_tree; }
+make_release
+(cd "$work/release" && tar -czf "$work/a.tar.gz" top)
+list "$work/tree" > "$work/manifest"
+check 'a tar' 0 '' unpack "$work/a.tar.gz" tar top
+check 'a member that is not in the tar' 2 'Not found in archive' unpack "$work/a.tar.gz" tar top gone
+(cd "$work/release" && touch top/planted && tar -czf "$work/b.tar.gz" top)
+check 'a tar with one more file' 1 'extra: planted' unpack "$work/b.tar.gz" tar top
+(cd "$work/release" && tar -P --transform 's|top/planted|top/../../x|' -czf "$work/b.tar.gz" top)
+check 'a tar with .. in a name' 2 "Member name contains '..'" unpack "$work/b.tar.gz" tar top
+check 'it writes nothing beside its tree' 0 '[]' echo "[$(outside)]"
+
+# third_party/unpack.sh
+release() { # release CHANGE: a tar.gz of a release after CHANGE, unpacked against its list
+  rm -rf "${work:?}/release" "${work:?}/place"
+  mkdir -p "$work/release/lib-1/src/inner" "$work/release/lib-1/include" "$work/release/lib-1/docs" "$work/place"
+  (
+    cd "$work/release/lib-1"
+    echo 'int a;' > src/a.c
+    chmod 755 src/a.c
+    echo 'int b;' > src/inner/b.h
+    touch include/c.h one.h src/notes.txt docs/d.c
+    eval "$1"
+  )
+  (cd "$work/release" && eval "${2:-tar -cjf ../release.tar lib-1}")
+  printf '%s\n' include/c.h one.h src/a.c src/inner/b.h > "$work/release.txt"
+  bash "$files/third_party/unpack.sh" "$work/release.tar" lib-1 "$work/place/out" "$work/release.txt" src include one.h
+}
+check 'a release' 0 '' release ''
+check 'exactly its sources are unpacked, none of them executable' 0 'src/a.c 644 src/inner/b.h 644 end' \
+  echo "$(cd "$work/place/out" && find src -type f -printf '%p %m\n' | sort | tr '\n' ' ')end"
+check 'one more source' 1 '> src/new.c' release 'touch src/new.c'
+check 'a missing source' 1 '< src/inner/b.h' release 'rm src/inner/b.h'
+check 'a missing directory' 2 'lib-1/include: Not found in archive' release 'rm -r include'
+check 'a link' 1 'not a plain file' release 'ln -s a.c src/link.c'
+check 'a link that is no source' 1 'not a plain file' release 'ln -s /etc src/link'
+check 'a hard link' 1 'not a plain file' release 'ln src/a.c src/hard'
+check 'a special file' 1 'not a plain file' release 'mkfifo src/fifo'
+check 'a source that comes twice' 2 'File exists' release '' 'tar -cf ../release.tar lib-1 && tar -rf ../release.tar lib-1/src/a.c'
+check 'an empty list of sources prints the new one' 1 '> include/c.h' \
+  bash "$files/third_party/unpack.sh" "$work/release.tar" lib-1 "$work/place/other" /dev/null include
+check 'find fails' 1 '' replace find 'exit 1' release ''
+
+# rules/apk_java.sh, with stand-ins for javac and d8
+echo 'mkdir -p "$out/org/x" && touch "$out/org/x/A.class"' > "$work/compile"
+cat > "$work/javac" <<'JAVAC'
+#!/bin/bash
+while [ "$1" != -d ]; do shift; done
+out=$2
+. "${0%/*}/compile"
+JAVAC
+cat > "$work/d8" <<'D8'
+#!/bin/bash
+while [ "$1" != --output ]; do shift; done
+out=$2
+. "${0%/*}/dex"
+D8
+chmod +x "$work/javac" "$work/d8"
+echo 'echo dex > "$out/classes.dex"' > "$work/dex"
+java() { # java SOURCE-TEXT
+  printf '%s\n' "$1" > "$work/A.java"
+  rm -f "$work/classes.dex"
+  bash "$files/rules/apk_java.sh" "$work/javac" "$work/d8" android.jar 28 'org.x org.y' "$work/classes.dex" "$work/A.java"
+}
+check 'a Java source' 0 '' java 'package org.x;'
+check 'its classes.dex' 0 dex cat "$work/classes.dex"
+check 'a package after a comment' 0 '' java $'/* a */\n  package  org.y ;'
+check 'a package that is not listed' 1 'is in the package org.z, which is not in java_packages' java 'package org.z;'
+check 'a part of a listed package' 1 'which is not in java_packages' java 'package org;'
+check 'a source without a package' 1 'has no package line' java 'class A {}'
+echo 'exit 3' > "$work/compile"
+check 'javac fails' 3 '' java 'package org.x;'
+echo 'true' > "$work/compile"
+check 'javac writes no class' 1 'there is no class' java 'package org.x;'
+echo 'touch "$out/A.class"' > "$work/compile"
+echo 'echo dex > "$out/classes.dex"; echo dex > "$out/classes2.dex"' > "$work/dex"
+check 'd8 writes two files' 1 'd8 must write exactly classes.dex' java 'package org.x;'
+echo 'echo dex > "$out/classes.dex"; exit 1' > "$work/dex"
+check 'd8 fails' 1 '' java 'package org.x;'
+check 'no classes.dex after a failure' 1 '' test -e "$work/classes.dex"
+
+# rules/apk_check.sh, with stand-ins for the tools: each one that fails, says nothing or is missing is a refusal
+sed -n 's/^an APK|//p' "$here/apk.txt" | base64 -d > "$work/app.apk"
+printf '%s\n' AndroidManifest.xml classes.dex lib/arm64-v8a/liba.so > "$work/entries"
+echo org.x.A > "$work/classes"
+echo entry > "$work/exports"
+echo 00ff > "$work/cert"
+tool() { printf '#!/bin/bash\n%s\n' "$2" > "$work/$1"; chmod +x "$work/$1"; }
+tools() {
+  tool elf_check.sh 'cat "$3" > "$4"'
+  tool readelf true
+  tool dexdump 'echo "  Class descriptor  : '"'Lorg/x/A;'"'"'
+  tool zipalign 'echo "(OK)"'
+  tool apksigner 'printf "%s\n" "Verified using v2 scheme (x): true" "Number of signers: 1" "Signer #1 certificate SHA-256 digest: 00ff"'
+  tool aapt2 'echo "E: manifest"'
+}
+apk() { # apk [OPTION VALUE]...
+  bash "$files/rules/apk_check.sh" --lib liba.so --declared "$work/app.apk" --cert "$work/cert" --entries "$work/entries" --classes "$work/classes" \
+    --exports "$work/exports" --elf-check "$work/elf_check.sh" --readelf "$work/readelf" --dexdump "$work/dexdump" --zipalign "$work/zipalign" \
+    --apksigner "$work/apksigner" --aapt2 "$work/aapt2" "$@" "$work/app.apk" "$work/checked"
+}
+tools
+check 'an APK' 0 'all hold' apk
+check 'its marker' 0 'all hold' cat "$work/checked"
+rm "$work/checked"
+while IFS='|' read -r name script said; do
+  for how in 'exit 1' "$script" missing; do
+    tools
+    if [ "$how" = missing ]; then rm "$work/$name"; else tool "$name" "$how"; fi
+    check "$name is '$how'" 1 "$said" apk
+  done
+done <<'TOOLS'
+elf_check.sh|echo no >&2; exit 7|[library]
+dexdump|true|[dex]
+zipalign|echo BAD; exit 2|[zipalign]
+apksigner|true|[signature]
+TOOLS
+tools
+tool aapt2 'exit 1'
+check 'aapt2 fails' 1 '' apk
+tool aapt2 'echo "$5"'
+cp "$work/app.apk" "$work/declared.apk"
+check 'the manifest is another one' 1 '[manifest]' apk --declared "$work/declared.apk"
+tools
+tool apksigner 'printf "%s\n" "Verified using v2 scheme (x): true" "Number of signers: 2" "Signer #1 certificate SHA-256 digest: 00ff"'
+check 'two signers' 1 'exactly one signer' apk
+tool apksigner 'printf "%s\n" "Verified using v1 scheme (x): true" "Number of signers: 1" "Signer #1 certificate SHA-256 digest: 00ff"'
+check 'only the v1 scheme' 1 'neither the v2 nor the v3 scheme' apk
+tools
+echo org.x.B > "$work/classes"
+check 'another class' 1 '[dex] unexpected class org.x.A' apk
+echo org.x.A > "$work/classes"
+sed -i 1d "$work/entries"
+check 'an entry that was not declared' 1 '[entries] unexpected entry AndroidManifest.xml' apk
+echo AndroidManifest.xml | cat - "$work/entries" > "$work/more" && mv "$work/more" "$work/entries"
+check 'zipinfo fails' 1 'not a readable zip archive' replace zipinfo 'exit 1' apk
+check 'unzip fails' 1 'cannot be unpacked' replace unzip 'exit 1' apk
+for name in sort comm uniq; do check "$name fails" 1 '' replace "$name" 'exit 1' apk; done
+sed -n 's/^a repeated entry|//p' "$here/apk.txt" | base64 -d > "$work/app.apk"
+check 'an entry that comes twice' 1 'repeated entry lib/arm64-v8a/liba.so' apk
+check 'no marker of a refused APK' 1 '' test -e "$work/checked"
+
+# rules/elf_check.sh on objects that clang links
+if [ "$#" = 2 ]; then
+  clang=$1 readelf=$2 arm=--target=aarch64-linux-gnu
+  echo 'int entry(void); int other(void); int entry(void) { return 1; } int other(void) { return 2; }' > "$work/a.c"
+  link() { # link EXPORTS FLAG...
+    echo "{ global: $1 local: *; };" > "$work/exports.map"
+    "$clang" -nostdlib -fPIC -fuse-ld=lld -Wl,--version-script="$work/exports.map" "${@:2}" "$work/a.c" -o "$work/a.so"
+  }
+  accepts() { # accepts NAME TEXT EXPORT...: TEXT is the refusal, or empty
+    local code=1
+    [ -n "$2" ] || code=0
+    rm -f "$work/accepted.so"
+    check "$1" "$code" "$2" bash "$files/rules/elf_check.sh" "${use:-$readelf}" 16384 "$work/a.so" "$work/accepted.so" "${@:3}"
+    if [ "$code" = 0 ]; then check "$1: the output" 0 '' cmp "$work/a.so" "$work/accepted.so"; else check "$1: no output" 1 '' test -e "$work/accepted.so"; fi
+  }
+  link 'entry;' $arm -Wl,-z,max-page-size=65536 -shared
+  accepts 'a larger alignment' '' entry
+  link 'entry;' $arm -Wl,-z,max-page-size=4096 -shared
+  accepts '4 KB alignment' 'is aligned to 4096, not 16384' entry
+  link 'entry; other;' $arm -Wl,-z,max-page-size=16384 -shared
+  accepts 'an export too many' 'exports [entry other], expected [entry]' entry
+  accepts 'two exports in any order' '' other entry
+  link 'entry;' $arm -Wl,-z,max-page-size=16384 -static -Wl,-e,entry
+  accepts 'an executable' 'not an AArch64 shared object' entry
+  link 'entry;' --target=x86_64-linux-gnu -Wl,-z,max-page-size=16384 -shared
+  accepts 'another machine' 'not an AArch64 shared object' entry
+  link 'entry;' $arm -Wl,-z,max-page-size=16384 -shared
+  accepts 'an aligned object with its export' '' entry
+  accepts 'a missing export' 'exports [entry], expected [entry gone]' entry gone
+  accepts 'another export' 'exports [entry], expected [other]' other
+  accepts 'no exports expected' 'exports [entry], expected []'
+  table="$("$readelf" --wide --file-header --program-headers --dyn-syms "$work/a.so")"
+  odd() { # odd NAME TEXT SED: llvm-readelf prints something else
+    printf '%s\n' "$table" | sed "$3" > "$work/table"
+    tool readelf "cat '$work/table'"
+    use=$work/readelf accepts "$1" "$2" entry
+  }
+  odd 'the same table' '' ''
+  odd 'a warning' malformed '$a x: warning: odd'
+  odd 'no segment' 'no LOAD segment' '/^  LOAD/d'
+  odd 'an offset that disagrees with its address' 'disagrees with its address' 's/^  LOAD  *0x000000 /  LOAD 0x000008 /'
+  odd 'a symbol too few' 'cannot be read' '/ UND $/d'
+  odd 'a name with a space' 'cannot be read' 's/ entry$/ entry more/'
+  odd 'a name with a line break' 'cannot be read' '$a more'
+  odd 'no table' 'cannot be read' '/^Symbol table/,$d'
+  odd 'nothing' 'not an AArch64 shared object' d
+  tool readelf "printf '%s\\n' \"\$(cat '$work/table')\"; exit 1"
+  use=$work/readelf accepts 'llvm-readelf fails' 'llvm-readelf cannot read it' entry
+  use=$work/gone accepts 'llvm-readelf is missing' 'llvm-readelf cannot read it' entry
+  head -c 400 "$work/a.so" > "$work/cut" && mv "$work/cut" "$work/a.so"
+  accepts 'a cut file' 'llvm-readelf cannot read it' entry
+  : > "$work/a.so"
+  accepts 'an empty file' 'llvm-readelf cannot read it' entry
+fi
+echo "1..$number"
+[ "$failures" = 0 ]

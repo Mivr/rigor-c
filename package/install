@@ -1,0 +1,15 @@
+#!/bin/bash
+# package/install GATE: put the scripts, rules, manifests, selftests and documentation of this directory into GATE, a tree of c-rigor-gate
+# at 64b6e93. It changes nothing unless every patch applies and every file to remove is there. Nothing is committed.
+set -euo pipefail
+here=$(dirname "$(realpath "$0")")
+gate=$(realpath -- "$1")
+mapfile -t removed < "$here/removed.txt"
+cd "$gate"
+for path in "${removed[@]}"; do [ -f "$path" ] || { echo "install: $gate has no $path" >&2; exit 1; }; done
+[ ! -e toolchains/unpack.sh ] || { echo "install: $gate has the files already" >&2; exit 1; }
+# GIT_DIR: the patches are for the files, whether or not GATE is a repository or lies in one
+GIT_DIR=/dev/null git apply --check "$here"/patches/*.patch
+GIT_DIR=/dev/null git apply "$here"/patches/*.patch
+rm -- "${removed[@]}"
+cp -R -- "$here/files/." .

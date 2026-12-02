@@ -87,7 +87,7 @@ bool utf8_find_problem(struct text input, struct utf8_problem *problem)
 {
     size_t offset = skip_ascii(input, 0);
     while (offset < input.length) {
-        size_t length = check_sequence(input, offset, problem);
+        size_t length = byte_at(input, offset) < 0x80 ? 1 : check_sequence(input, offset, problem);
         if (length == 0) {
             return true;
         }

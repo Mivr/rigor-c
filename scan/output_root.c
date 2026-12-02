@@ -1,6 +1,7 @@
 #include "output_root.h"
 
 #include "file_io.h"
+#include "layout_text.h"
 #include "paths.h"
 #include "pyrepr.h"
 #include "pytext.h"
@@ -33,14 +34,14 @@ void output_root_open(struct arena *arena, struct text version, struct text base
     root->base = base;
     root->prefix_count = 0;
     if (base.length > 0) {
-        add_prefix(arena, root, path_normal(arena, base), version);
+        add_prefix(arena, root, layout_normpath(arena, base), version);
     }
     add_prefix(arena, root, text_of(""), version);
 }
 
 bool output_root_of_output(struct work work, struct text out, struct output_root *root)
 {
-    struct list parts = pytext_split_on(work.arena, path_normal(work.arena, out), '/');
+    struct list parts = pytext_split_on(work.arena, layout_normpath(work.arena, out), '/');
     bool absolute = out.length > 0 && out.bytes[0] == '/';
     if (absolute || parts.count < OUTPUT_PATH_PARTS || !text_is(list_text(&parts, 0), output_directory) ||
         !is_output_kind(list_text(&parts, 2))) {
@@ -75,7 +76,7 @@ static bool split_tree(struct text rest, struct output_tree *tree)
 
 bool output_root_tree(struct arena *arena, const struct output_root *root, struct text path, struct output_tree *tree)
 {
-    struct text normal = path_normal(arena, path);
+    struct text normal = layout_normpath(arena, path);
     for (size_t i = 0; i < root->prefix_count; i++) {
         if (path_is_under(normal, root->prefixes[i])) {
             return split_tree(text_from(normal, root->prefixes[i].length + 1), tree);
@@ -103,7 +104,7 @@ bool output_root_vendor_tail(struct arena *arena, const struct output_root *root
     buffer_add_text(&start, tree.tail);
     buffer_add_byte(&start, '/');
     for (size_t i = 0; i < markers->count; i++) {
-        if (text_starts(buffer_text(&start), list_text(markers, i))) {
+        if (text_starts_with(buffer_text(&start), list_text(markers, i))) {
             *path = text_from(buffer_text(&start), list_text(markers, i).length);
             return true;
         }

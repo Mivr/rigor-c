@@ -4,6 +4,7 @@
 #include "failure.h"
 #include "json.h"
 
+enum { JSON_MAX_DEPTH = 9997 };
 enum read_outcome { READ_DONE, READ_NOTHING, READ_FAILED };
 
 struct json_reader {

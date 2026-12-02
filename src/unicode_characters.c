@@ -9,6 +9,7 @@ static const unsigned int space_flag = 16;
 static const unsigned int upper_flag = 32;
 static const unsigned int ignorable_flag = 64;
 static const unsigned int cased_flag = 128;
+static const unsigned int other_digit_flag = 256;
 static const unsigned long capital_sigma = 0x3A3;
 
 static size_t add_mapping(unsigned long *items, size_t written, unsigned long code_point, struct unicode_mapping mapping)
@@ -55,6 +56,11 @@ bool unicode_is_alnum(unsigned long code_point)
 bool unicode_is_decimal(unsigned long code_point)
 {
     return (unicode_identifier_flags(code_point) & decimal_flag) != 0;
+}
+
+bool unicode_is_digit(unsigned long code_point)
+{
+    return (unicode_identifier_flags(code_point) & (decimal_flag | other_digit_flag)) != 0;
 }
 
 bool unicode_is_space(unsigned long code_point)

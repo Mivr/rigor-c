@@ -18,6 +18,7 @@ bool unicode_is_xid_start(unsigned long code_point);
 bool unicode_is_xid_continue(unsigned long code_point);
 bool unicode_is_alnum(unsigned long code_point);
 bool unicode_is_decimal(unsigned long code_point);
+bool unicode_is_digit(unsigned long code_point);
 bool unicode_is_space(unsigned long code_point);
 bool unicode_is_upper(unsigned long code_point);
 

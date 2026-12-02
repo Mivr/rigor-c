@@ -54,7 +54,7 @@ def events(tries):
 
 
 def write_log(path, tries):
-    if "no-log" in TWIST:
+    if "no-log" in TWIST or ("log-of-first-try" in TWIST and tries == 2):
         return
     text = "".join(json.dumps(line) + "\n" for line in events(tries))
     with open(path, "w") as log:
@@ -92,6 +92,8 @@ def judged(gate):
         return directory
     with open(os.path.join(TREE, directory, "result.json"), "w") as result:
         result.write("{" if "broken-result:" + gate in TWIST else json.dumps(document))
+    if "only-exit:" + gate in TWIST:
+        os.unlink(os.path.join(TREE, directory, "result.json"))
     if "no-exit:" + gate not in TWIST:
         with open(os.path.join(TREE, directory, "exit"), "w") as file:
             file.write(code + "\n")
@@ -161,6 +163,8 @@ def main():
     touch_product(stage)
     if "daemon-stays" in TWIST and stage == "first":
         subprocess.Popen(["sleep", "90"], cwd=TREE, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if "log-of-first-try" in TWIST and stage == "later" and tries == 1:
+        return 2
     for twist in TWIST:
         if twist.startswith("exit-%s:" % stage):
             print("the farm is away", file=sys.stderr)

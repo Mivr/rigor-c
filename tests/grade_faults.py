@@ -58,6 +58,7 @@ CASES = {
     "a result that is not JSON": ("broken-result:symbols", STOP, ""),
     "a judgement without an exit code": ("no-exit:symbols", STOP, "No such file"),
     "a judgement without files": ("no-result-file:symbols", STOP, "No such file"),
+    "a judgement with an exit code and no result": ("only-exit:symbols", STOP, "has no result"),
     "a judgement outside the outputs": ("elsewhere:symbols", STOP, "is not in an output of Buck2"),
     "a judgement in the product": ("in-product:symbols", STOP, "is not in an output of Buck2"),
     "metadata of the judge and of the driver": ("met-metadata:structure", STOP, "both have the metadata exit_code"),
@@ -72,6 +73,7 @@ CASES = {
     "no layout of a product that loads": ("no-layout", STOP, "buck2 uquery failed: no layout"),
     "an answer that does not say what is broken": ("no-broken", STOP, "what of the product does not load"),
     "no event log": ("no-log", STOP, "No such file"),
+    "no event log of the second try": ("log-of-first-try", STOP, "No such file"),
     "a cut event log": ("cut-log", STOP, "cut short"),
     "an event log without its end": ("no-result", STOP, "it is not whole"),
     "an event log that goes on after its end": ("after-result", STOP, "something after the result"),
@@ -261,6 +263,14 @@ def no_judge_binary(make):
     expect(world, world.grade(), *STOP, "programs")
 
 
+def stops_there(make):
+    """No gate after one that stopped the grade has a result."""
+    world = make("internal:symbols")
+    expect(world, world.grade(), *STOP)
+    results = {name.partition(".")[0] for name in os.listdir(world.at("work/results"))}
+    assert results == set(ORDER[:ORDER.index("symbols") + 1]), sorted(results)
+
+
 def own_rules(make):
     world = make("")
     world.write("repo/core/link", "x")
@@ -268,6 +278,8 @@ def own_rules(make):
     os.symlink("/etc/passwd", world.at("repo/core/link"))
     world.head = world.commit("repo")
     expect(world, world.grade(), *FAIL, "assemble       FAIL")
+    with open(world.at("work/tree/grade/inputs/plan.bzl"), encoding="utf-8") as plan:
+        assert json.loads(json.loads(plan.read().partition(" = ")[2]))["build"] is False, "Buck2 builds a tree that is not the product's"
 
 
 def odd_directories(make):
@@ -325,7 +337,7 @@ def borrowed_objects(make):
 
 
 OTHERS = [retried_once, later_is_repeated, product_failures_are_not_repeated, earlier_verdict, earlier_verdict_without_a_grade, earlier_work, dirty_gate,
-          signed, not_signed, no_key, only_some, unknown_gate, no_judge_binary, own_rules, odd_directories, odd_file, forged_objects, borrowed_objects]
+          signed, not_signed, no_key, only_some, unknown_gate, no_judge_binary, stops_there, own_rules, odd_directories, odd_file, forged_objects, borrowed_objects]
 
 
 def run_one(name, case, rigor):

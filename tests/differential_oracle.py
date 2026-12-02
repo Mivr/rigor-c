@@ -261,6 +261,8 @@ CASES = {
     "oracle-trace-escapes": oracle_case(trace(step(), head=cfg(src="\"\\/\b\f\n\t\x00\x1f\x7f\x85é \U0001f600"))),
     "oracle-trace-upper-escape": line_case(1, compact(cfg(src="\x1f")).replace(b"\\u001f", b"\\u001F")),
     "oracle-trace-floats": oracle_case(trace(step(), head=cfg(inventory=[1.5, -0.0, 1e16, 1e22, 1e-05, 0.1 + 0.2, 5e-324, 1.7976931348623157e308, 123456789012345.6]))),
+    "oracle-trace-floats-powers": oracle_case(trace(step(), head=cfg(inventory=[2.0 ** exponent for exponent in (
+        *range(-1074, -1010), -1018, -1007, -957, -921, -808, -789, -786, -776, -44, *range(40, 70), 1023)]))),
     "oracle-trace-float-spelled": line_case(1, compact(CFG).replace(b'"seed":1', b'"seed":1.50')),
     "oracle-trace-minus-zero": line_case(1, compact(CFG).replace(b'"seed":1', b'"seed":-0')),
     "oracle-trace-constants": oracle_case(trace(step(), head=compact(CFG).replace(b'"seed":1', b'"seed":[NaN,Infinity,-Infinity]'))),

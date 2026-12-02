@@ -70,15 +70,29 @@ static size_t check_sequence(struct text input, size_t offset, struct utf8_probl
     return needed;
 }
 
+static size_t after_ascii_words(struct text input, size_t offset)
+{
+    const unsigned long long high_bits = 0x8080808080808080ULL;
+    unsigned long long word = 0;
+    while (offset + sizeof word <= input.length) {
+        memcpy(&word, input.bytes + offset, sizeof word);
+        if ((word & high_bits) != 0) {
+            break;
+        }
+        offset += sizeof word;
+    }
+    return offset;
+}
+
 bool utf8_find_problem(struct text input, struct utf8_problem *problem)
 {
-    size_t offset = 0;
+    size_t offset = after_ascii_words(input, 0);
     while (offset < input.length) {
         size_t length = check_sequence(input, offset, problem);
         if (length == 0) {
             return true;
         }
-        offset += length;
+        offset = length == 1 ? after_ascii_words(input, offset + length) : offset + length;
     }
     return false;
 }

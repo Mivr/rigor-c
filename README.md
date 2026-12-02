@@ -4,8 +4,8 @@ A C rewrite of the judges of [c-rigor-gate](https://github.com/Mivr/c-rigor-gate
 MANIFEST --out RESULT`), one gate at a time, byte for byte against the Python gate's golden cases (`oracle/`).
 Implemented: `build`, `contract`, `semantic-suppressions`, `symbols`, `layering`, `tests-stub`, `tests-release`,
 `tests-san`, `tests-msan`, `tests-tsan`, `mode-divergence`, `applicability`, `buckfiles`, `suppressions`, `structure`,
-`perf`, `witness-tests`, `fuzz`, `mutants`, `mutants-witness`, `sim`. A gate that is not implemented yet exits 3 and leaves no
-result file (a stale one is removed): judge it with the Python gate.
+`perf`, `witness-tests`, `fuzz`, `mutants`, `mutants-witness`, `sim`, `oracle`. A gate that is not implemented yet exits 3 and
+leaves no result file (a stale one is removed): judge it with the Python gate.
 
 - Build on the RE farm with the pinned LLVM 19 and sysroot: `buck2 build //src:rigor` (`--target-platforms
   toolchains//:linux_san` for ASan/UBSan). Without the farm: `buck2 build --config-file .buckconfig.local-exec ...`,
@@ -26,7 +26,8 @@ result file (a stale one is removed): judge it with the Python gate.
   (`tests/differential_witness.py`), the plans, policies, applicability tables, results directories, crash frames and
   regressions of `fuzz` (`tests/differential_fuzz.py`), the layouts, build plans, reports, verdicts, perf evidence,
   approvals and reused head results of `mutants` and `mutants-witness` (`tests/differential_mutants.py`), the plans, policies,
-  specs, salts, stats, seed hashes and soaks of `sim` (`tests/differential_sim.py`), and internal errors
+  specs, salts, stats, seed hashes and soaks of `sim` (`tests/differential_sim.py`), the policies, bundles, `vm-trace/1`
+  records, normalisation tables, exclusions and replays of `oracle` (`tests/differential_oracle.py`), and internal errors
   from the Python gate (`tests/cases/`), and replays them against rigor-c: exit code, stdout, the internal-error line
   and the result file must match (`buck2 build //tests:differential`).
 - Style: `python3 -I tools/style_check.py` (no comments, no macros, functions of at most 20 lines, ...).
@@ -37,9 +38,9 @@ result file (a stale one is removed): judge it with the Python gate.
 - Known divergences from the Python gate (3.12.14):
   - TOML dates and times, and hex, octal or binary integers beyond 64 bits, are refused with `NotImplementedError`.
   - TOML nesting: the reader counts tomllib's Python frames from the depth each file is parsed at (`TASK.toml` and the
-    policy at the `contract` judge's, `architecture.toml` one frame deeper, `ram-budget.toml` two). A syntax error
-    within a frame or two of that limit is reported as the `TOMLDecodeError`, where Python runs out of frames while
-    raising it and reports `RecursionError`.
+    policy at the `contract` judge's, `architecture.toml` one frame deeper, `ram-budget.toml` two, the files of
+    `oracle` one, ...). A syntax error within a frame or two of that limit is reported as the `TOMLDecodeError`, where
+    Python runs out of frames while raising it and reports `RecursionError`.
   - File names that are not UTF-8 (a facts or results directory entry, `--root`) and lone surrogates or NUL in manifest
     paths: Python's `surrogateescape` names, their sort order and the `backslashreplace` of stderr are not reproduced.
   - `approvals.resolved.json` whose used stems mix types (a string and a number, `null` and a number): Python sorts a

@@ -9,6 +9,7 @@ struct finished_process {
     struct text errors;
 };
 
+void process_prepare_spawn(void);
 bool process_run(struct work work, const struct list *command, struct finished_process *finished);
 
 #endif

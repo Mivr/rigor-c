@@ -15,6 +15,7 @@ struct layout_globs {
 };
 
 struct product_config {
+    struct text name;
     struct layout_globs include;
     struct layout_globs exclude;
 };

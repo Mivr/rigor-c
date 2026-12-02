@@ -9,5 +9,5 @@ rigor_c_library(
 rigor_c_binary(
     name = "rigor",
     srcs = ["main.c"],
-    deps = [":rigor_lib"],
+    deps = [":rigor_lib", "//command:command_lib"],
 )

@@ -42,3 +42,13 @@ python_check(
     for package, tools in {"generate": ["bin2c", "enum2c", "po2c", "sim_merge"], "mutate": ["mutate_gen", "mutate_tool"]}.items()
     for tool in tools
 ]
+
+[
+    python_check(
+        name = "command_" + group,
+        script = "command_cases.py",
+        args = ["run", "--rigor", "$(location //src:rigor)", "--probe", "$(location //tests/command:command-probe)", group],
+        data = ["command_world.py", "command_cases/{}.json".format(group)] + glob(["command_*.py"], exclude = ["command_world.py", "command_fuzz.py"]),
+    )
+    for group in ["approvals", "baselines", "ratchet", "verdict", "verify"]
+]

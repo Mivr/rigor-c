@@ -55,7 +55,7 @@ bool toml_unsupported(struct toml_reader *reader, const char *what)
 
 bool toml_frames_fit(struct toml_reader *reader, size_t needed)
 {
-    enum { PYTHON_FRAME_BUDGET = 989 };
+    enum { PYTHON_FRAME_BUDGET = 991 };
     if (reader->python_frames + needed <= PYTHON_FRAME_BUDGET) {
         return true;
     }

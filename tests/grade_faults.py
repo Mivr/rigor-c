@@ -1,0 +1,439 @@
+"""Fault tests of `rigor grade`: whatever is missing, stale or forged between the driver and Buck2 must never end as PASS (docs/driver.md).
+They need no farm: the gate of each case is a small repository whose tools/buck2 is tests/grade/fake_buck2.py, which plays the fault.
+
+  grade_faults.py run --rigor RIGOR"""
+import argparse
+import filecmp
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import zlib
+from concurrent.futures import ThreadPoolExecutor
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ORDER = ["clone", "contract", "suppressions", "assemble", "toolchain", "buckfiles", "semantic-suppressions", "symbols", "layering", "decoupling", "build",
+         "structure", "mode-divergence", "applicability", "tests-release", "tests-san", "tests-msan", "tests-tsan", "tests-stub", "fuzz", "sim", "oracle",
+         "perf", "mutants", "witness-tests", "mutants-witness"]
+GATE = {
+    ".buckconfig": "[rbe]\n  worker_image_digest = sha256:%s\n[buck2_re_client]\n  engine_address = grpc://none\n[http]\n  read_timeout_ms = 1\n" % ("a" * 64),
+    ".buckroot": "",
+    "gate/order.txt": "".join(gate + "\n" for gate in ORDER),
+    "gate/allowed_signers": "",
+    "gate/human_signers": "",
+    "toolchains/BUCK": "".join('fetched_tree(\n    name = "%s",\n    urls = ["x"],\n    sha256 = "%s",\n)\n' % (name, digit * 64)
+                               for name, digit in (("llvm", "1"), ("sysroot", "2"))),
+    "tools/buck2.version": "3" * 64 + "\n",
+    "tools/buck2": '#!/usr/bin/env bash\nexec python3 -I "$(dirname "$0")/fake_buck2.py" "$@"\n',
+    "third_party/ALLOWED_LABELS": "",
+    "third_party/ALLOWED_TEST_LABELS": "",
+    "third_party/RESERVED_PREFIXES": "",
+}
+PRODUCT = {
+    "product.toml": 'name = "fake"\n\n[layout]\ninclude = ["core/**"]\nexclude = []\n',
+    "policy.toml": '[global]\ndeny = []\ntrusted = []\n',
+    "expected-tests.json": '{"ids": ["core/add"]}',
+    "TASK.toml": 'id = "task"\nallowed = ["core/**"]\n',
+}
+with open(os.path.join(HERE, "..", "gate", "files", "native", "tools.bzl"), encoding="utf-8") as rules:
+    PROGRAMS = ["rigor", *re.findall(r'^    "([^"]+)": "//native/', rules.read(), re.MULTILINE)]
+IDENTITY = ["-c", "user.name=t", "-c", "user.email=t@localhost", "-c", "commit.gpgsign=false", "-c", "init.defaultBranch=main"]
+PASS, FAIL, STOP = (0, "PASS"), (1, "FAIL"), (2, "FAIL")
+LATE = (2, None)   # found at the end: there is no verdict yet, and none is written
+CASES = {
+    "nothing wrong": ("", PASS, ""),
+    "a program failed": ("program-failed", PASS, ""),
+    "nothing of the caller's environment": ("sealed", PASS, ""),
+    "a judge fails": ("fails:symbols", FAIL, ""),
+    "a judge that may be absent did not run": ("not-judged:symbols", FAIL, "symbols        NOT_RUN"),
+    "a judge of the first command did not run": ("not-judged:build", STOP, "Buck2 did not judge build"),
+    "a judge of the second command did not run": ("not-judged:mutants", FAIL, "mutants        NOT_RUN"),
+    "the witness judge did not run": ("not-judged:witness-tests", STOP, "Buck2 did not judge witness-tests"),
+    "a judge stopped": ("internal:symbols", STOP, "InternalError: grading stopped by an internal error: no"),
+    "the exit code says FAIL, the result PASS": ("wrong-code:symbols", STOP, "disagrees with itself"),
+    "the exit code says that the judge stopped, the result PASS": ("stop-code:symbols", STOP, "disagrees with itself"),
+    "an unknown exit code": ("odd-code:symbols", STOP, "disagrees with itself"),
+    "a result of another gate": ("wrong-gate:symbols", STOP, "disagrees with itself"),
+    "a status that is not that of the findings": ("wrong-status:symbols", STOP, "disagrees with itself"),
+    "a PASS with an error among its findings": ("hidden-error:symbols", STOP, "disagrees with itself"),
+    "a result with an unknown member": ("extra-member:symbols", STOP, "has not the members of a result"),
+    "a result that is not JSON": ("broken-result:symbols", STOP, ""),
+    "a judgement without an exit code": ("no-exit:symbols", STOP, "No such file"),
+    "a judgement without files": ("no-result-file:symbols", STOP, "No such file"),
+    "a judgement with an exit code and no result": ("only-exit:symbols", STOP, "has no result"),
+    "a judgement outside the outputs": ("elsewhere:symbols", STOP, "is not in an output of Buck2"),
+    "a judgement in the product": ("in-product:symbols", STOP, "is not in an output of Buck2"),
+    "metadata of the judge and of the driver": ("met-metadata:structure", STOP, "both have the metadata exit_code"),
+    "metadata that is not an object": ("odd-driver", STOP, "odd metadata for structure"),
+    "the first command fails": ("exit-first:3", STOP, "`first` ended with exit 3: the farm is away"),
+    "the second command fails": ("exit-later:3", STOP, "`later` ended with exit 3: the farm is away"),
+    "an answer to another plan": ("stale-plan", STOP, "read another plan"),
+    "an answer that is not an object": ("odd-answer", STOP, "did not answer with a JSON object"),
+    "a layout that is not one": ("odd-layout", STOP, "odd layout"),
+    "a target does not load": ("broken-target", STOP, "buck2 uquery failed: a select in deps"),
+    "a target does not load, and the layout gates need no build": ("broken-target fails:buckfiles", FAIL, "mutants        NOT_RUN"),
+    "a package does not load, and everything else passes": ("broken-package", FAIL, "mutants        NOT_RUN"),
+    "no layout of a product that loads": ("no-layout", STOP, "buck2 uquery failed: no layout"),
+    "an answer that does not say what is broken": ("no-broken", STOP, "what of the product does not load"),
+    "no event log": ("no-log", STOP, "No such file"),
+    "no event log of the second try": ("log-of-first-try", STOP, "No such file"),
+    "a cut event log": ("cut-log", STOP, "cut short"),
+    "an event log without its end": ("no-result", STOP, "it is not whole"),
+    "an event log that goes on after its end": ("after-result", STOP, "something after the result"),
+    "an event log without its start": ("no-header", STOP, "no header"),
+    "an event log of another command": ("other-command", STOP, "the command did not end well"),
+    "a command with errors": ("errors", STOP, "the command did not end well"),
+    "an unknown span": ("unknown-span", STOP, "the end of a span of an unknown kind"),
+    "an unknown event": ("unknown-event", STOP, "an event of an unknown kind"),
+    "an unknown entry": ("unknown-entry", STOP, "an entry of an unknown kind"),
+    "a span without an end": ("open-span", STOP, "it is not whole"),
+    "an end without a span": ("end-without-start", STOP, "more spans end than start"),
+    "the farm fails": ("farm-failed", STOP, "lost the farm"),
+    "an action failed and ran no command": ("no-command", STOP, "lost the farm"),
+    "an action that ended well and left an output out": ("no-output", STOP, "lost the farm"),
+    "an output that cannot be fetched": ("not-fetched", STOP, "lost the farm: cannot fetch buck-out/x"),
+    "a product file changed": ("product-changed", LATE, "wrote into the product's directory"),
+    "a product file written again with its bytes": ("product-rewritten", LATE, "wrote into the product's directory"),
+    "a file added to the product": ("product-grew", LATE, "wrote into the product's directory"),
+    "a directory added to the product": ("product-directory", LATE, "wrote into the product's directory"),
+    "a directory of the product is a link now": ("product-moved", LATE, "wrote into the product's directory"),
+    "a product file removed": ("product-shrank", LATE, "wrote into the product's directory"),
+    "a process that stays": ("daemon-stays", LATE, "still running in"),
+}
+
+
+class World:
+    """One gate, one product repository and one work directory."""
+
+    def __init__(self, root, rigor, twist=""):
+        self.root, self.twist = root, twist
+        self.write_tree("gate", GATE)
+        shutil.copy(os.path.join(HERE, "grade", "fake_buck2.py"), self.at("gate/tools/fake_buck2.py"))
+        self.write("gate/tools/TWIST", twist)
+        self.base = self.head = self.commit("gate")
+        os.mkdir(self.at("gate/gate/programs"))
+        for name in PROGRAMS:
+            self.write("gate/gate/programs/" + name, "the program " + name)
+        shutil.copy(rigor, self.at("gate/gate/programs/rigor"))
+        shutil.copy(rigor, self.at("gate/gate/rigor-bin"))
+        self.write_tree("given", PRODUCT)
+        self.write("repo/core/core.c", "int core;\n")
+        self.base = self.commit("repo")
+        self.write("repo/core/core.c", "int core = 1;\n")
+        self.head = self.commit("repo")
+
+    def at(self, name):
+        return os.path.join(self.root, name)
+
+    def write(self, name, text):
+        os.makedirs(os.path.dirname(self.at(name)), exist_ok=True)
+        with open(self.at(name), "w", encoding="utf-8") as file:
+            file.write(text)
+
+    def write_tree(self, directory, files):
+        for name, text in files.items():
+            self.write(directory + "/" + name, text)
+
+    def git(self, name, *words):
+        return subprocess.run(["git", "-C", self.at(name), *IDENTITY, *words], check=True, capture_output=True, text=True).stdout.strip()
+
+    def commit(self, name):
+        if not os.path.isdir(self.at(name + "/.git")):
+            self.git(name, "init", "-q")
+        self.git(name, "add", "-A")
+        self.git(name, "commit", "-q", "-m", "x")
+        return self.git(name, "rev-parse", "HEAD")
+
+    def command(self, *more, head=None):
+        return [self.at("gate/gate/rigor-bin"), "grade", "--product-repo", self.at("repo"), "--base", self.base, "--head", head or self.head,
+                   "--task", self.at("given/TASK.toml"), "--product", self.at("given/product.toml"), "--work", self.at("work"),
+                   "--out", self.at("verdict.json"), *more]
+
+    def grade(self, *more, head=None):
+        done = subprocess.run(self.command(*more, head=head), capture_output=True, text=True, errors="replace", stdin=subprocess.DEVNULL)
+        return done.returncode, done.stdout + done.stderr
+
+    def overall(self):
+        if not os.path.isfile(self.at("verdict.json")):
+            return None
+        with open(self.at("verdict.json"), encoding="utf-8") as file:
+            return json.load(file)["core"]["overall"]
+
+    def tries(self, stage):
+        counter = self.at("work/tree/tries-" + stage)
+        return os.path.getsize(counter) if os.path.exists(counter) else 0
+
+    def key(self):
+        subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-C", "t", "-f", self.at("key")], check=True)
+        return self.at("key")
+
+
+def expect(world, outcome, code, overall, text=""):
+    got = outcome[0], world.overall()
+    assert got == (code, overall), "want %s, got %s: %s" % ((code, overall), got, outcome[1][-600:])
+    assert text in outcome[1], "%r is not in the output: %s" % (text, outcome[1][-600:])
+
+
+def twisted(twist, wanted, text):
+    def case(make):
+        world = make(twist)
+        expect(world, world.grade(), *wanted, text)
+    return case
+
+
+def retried_once(make):
+    world = make("farm-failed-once not-judged:none")
+    expect(world, world.grade(), *STOP, "`first` lost the farm")
+    assert world.tries("first") == 1, "the first command is never repeated"
+
+
+def later_is_repeated(make):
+    world = make("exit-later:2")
+    expect(world, world.grade(), *STOP, "`later` ended with exit 2")
+    assert world.tries("later") == 2, "the second command is repeated once"
+
+
+def product_failures_are_not_repeated(make):
+    world = make("exit-later:1")
+    expect(world, world.grade(), *STOP, "`later` ended with exit 1")
+    assert world.tries("later") == 1
+
+
+def earlier_verdict(make):
+    world = make("")
+    world.write("verdict.json", "old")
+    world.write("verdict.json.sig", "old")
+    expect(world, world.grade(head="f" * 40), *STOP, "")
+    assert not os.path.exists(world.at("verdict.json.sig")), "the signature of an earlier verdict stayed"
+
+
+def earlier_verdict_without_a_grade(make):
+    world = make("")
+    world.write("verdict.json", "old")
+    os.unlink(world.at("given/TASK.toml"))
+    expect(world, world.grade(), *STOP, "TASK.toml")
+
+
+def earlier_work(make):
+    world = make("")
+    expect(world, world.grade(), *PASS)
+    world.write("gate/tools/TWIST", "not-judged:symbols")
+    world.commit("gate")
+    expect(world, world.grade(), *FAIL, "symbols        NOT_RUN")
+
+
+def dirty_gate(make):
+    world = make("")
+    world.write("gate/tools/TWIST", "program-failed")
+    expect(world, world.grade("--sign-key", world.key()), 2, None, "uncommitted changes")
+    expect(world, world.grade("--sign-key", world.at("key"), "--allow-dirty-gate"), *PASS, "left unsigned")
+    assert not os.path.exists(world.at("verdict.json.sig")), "a dirty gate signed"
+
+
+def signed(make):
+    world = make("")
+    expect(world, world.grade("--sign-key", world.key()), *PASS)
+    assert os.path.isfile(world.at("verdict.json.sig")), "no signature"
+
+
+def not_signed(make):
+    world = make("product-changed")
+    expect(world, world.grade("--sign-key", world.key()), *LATE)
+    assert not os.path.exists(world.at("verdict.json.sig")), "a grade that stopped signed"
+
+
+def no_key(make):
+    world = make("")
+    expect(world, world.grade("--sign-key", world.at("none")), 2, None, "")
+
+
+def only_some(make):
+    world = make("not-judged:mutants")
+    expect(world, world.grade("--only", "symbols"), *PASS)
+    with open(world.at("verdict.json"), encoding="utf-8") as file:
+        gates = [gate["id"] for gate in json.load(file)["core"]["gates"]]
+    assert gates == ["clone", "assemble", "toolchain", "buckfiles", "symbols"], gates
+    expect(world, world.grade("--only", "symbols", "--sign-key", world.key()), 2, None, "never signed")
+    expect(world, world.grade("--only", "symbol"), 2, None, "want distinct known gate ids")
+    expect(world, world.grade("--only", "symbols,symbols"), 2, None, "want distinct known gate ids")
+
+
+def unknown_gate(make):
+    world = make("")
+    world.write("gate/gate/order.txt", "clone\nnothing\n")
+    world.commit("gate")
+    expect(world, world.grade(), *STOP, "unknown gate: nothing")
+
+
+def uncached(make):
+    world = make("")
+    expect(world, world.grade("--uncached"), *STOP, "--uncached is not written yet")
+
+
+def cell_names(make):
+    """The product is a cell beside the gate's own, and may not have the name of one."""
+    for name in ("gate", "grade", "project", "toolchains", "prelude", "config", "cache", "Core", "9", "a-b", "a/b", "..", "", "a" * 33):
+        world = make("")
+        expect(world, world.grade("--product-cell", name), 2, None, "not a product cell name: " + name)
+    world = make("")
+    expect(world, world.grade("--product-cell", "a" * 32), *PASS)
+
+
+def worker_images(make):
+    """The gate pins one image for the workers. Without it nothing says which image judged, so there is no PASS."""
+    line = "  worker_image_digest = sha256:%s\n"
+    for lines, image in ((line % ("a" * 64), "sha256:" + "a" * 64), (2 * (line % ("a" * 64)), None), (line % ("a" * 63), None), (line % ("A" * 64), None), ("", None)):
+        world = make("")
+        world.write("gate/.buckconfig", GATE[".buckconfig"].replace(line % ("a" * 64), lines))
+        world.commit("gate")
+        expect(world, world.grade(), *(PASS if image else LATE), "" if image else "a PASS without every input bound: ['worker_image_sha256']")
+        with open(world.at("work/results/assemble.json"), encoding="utf-8") as file:
+            assert json.load(file)["metadata"]["worker_image"] == image, lines
+
+
+def tools_of_the_gate(make):
+    """grade/tools has the programs of gate//native:programs but `rigor`, with their bytes, and Buck2 can run them."""
+    world = make("")
+    expect(world, world.grade(), *PASS)
+    tools = world.at("work/tree/grade/tools")
+    assert sorted(os.listdir(tools)) == sorted({*PROGRAMS, "BUCK"} - {"rigor"}), os.listdir(tools)
+    for name in PROGRAMS:
+        path = world.at("work/tree/grade/inputs/rigor") if name == "rigor" else os.path.join(tools, name)
+        assert os.access(path, os.X_OK) and filecmp.cmp(path, world.at("gate/gate/programs/" + name), shallow=False), name
+
+
+def other_programs(make):
+    for change in (lambda place: shutil.rmtree(place), lambda place: os.unlink(place + "/rigor"), lambda place: os.unlink(place + "/rigor-scan"),
+                   lambda place: shutil.copy(place + "/rigor", place + "/more"), lambda place: os.rename(place + "/po2c", place + "/po3c")):
+        world = make("")
+        change(world.at("gate/gate/programs"))
+        expect(world, world.grade(), *STOP, "programs")
+        assert world.tries("first") == 0, "Buck2 was asked with other tools"
+
+
+def stops_there(make):
+    """No gate after one that stopped the grade has a result."""
+    world = make("internal:symbols")
+    expect(world, world.grade(), *STOP)
+    results = {name.partition(".")[0] for name in os.listdir(world.at("work/results"))}
+    assert results == set(ORDER[:ORDER.index("symbols") + 1]), sorted(results)
+
+
+def own_rules(make):
+    world = make("")
+    world.write("repo/core/link", "x")
+    os.unlink(world.at("repo/core/link"))
+    os.symlink("/etc/passwd", world.at("repo/core/link"))
+    world.head = world.commit("repo")
+    expect(world, world.grade(), *FAIL, "assemble       FAIL")
+    with open(world.at("work/tree/grade/inputs/plan.bzl"), encoding="utf-8") as plan:
+        assert json.loads(json.loads(plan.read().partition(" = ")[2]))["build"] is False, "Buck2 builds a tree that is not the product's"
+
+
+def bad_path(make):
+    """A file whose name the gate does not write is not graded, so the product fails."""
+    world = make("")
+    with open(os.path.join(os.fsencode(world.at("repo")), b"core/\xff.c"), "wb") as file:
+        file.write(b"int x;\n")
+    world.head = world.commit("repo")
+    expect(world, world.grade(), *FAIL, "assemble       FAIL")
+
+
+def odd_directories(make):
+    for place in ("core/x\\y/notes.txt", "core/x\\y/BUCK", "core/x\\/deep/er/a.c"):
+        world = make("")
+        world.write("repo/" + place, "x")
+        world.head = world.commit("repo")
+        expect(world, world.grade(), *STOP, "cannot read a directory with a backslash in its name: " + place)
+        assert world.tries("first") == 0, "Buck2 was asked about a tree that is not whole"
+
+
+def odd_file(make):
+    world = make("")
+    world.write("repo/core/x\\y.txt", "x")
+    world.head = world.commit("repo")
+    expect(world, world.grade(), *PASS)
+    with open(world.at("work/results/assemble.json"), encoding="utf-8") as file:
+        assert "core/x\\y.txt" in dict(json.load(file)["metadata"]["manifest"]), "the file is not in the manifest"
+
+
+def forge(objects, name, kind, text):
+    """Put other bytes under the name of a loose object: git reads them without a word."""
+    path = os.path.join(objects, name[:2], name[2:])
+    os.chmod(path, 0o644)
+    with open(path, "wb") as file:
+        file.write(zlib.compress(b"%s %d\0" % (kind, len(text)) + text))
+
+
+def forged_objects(make):
+    """The grade reads its own clone, for which git hashes every object again."""
+    for revision, kind, text in (("HEAD:core/core.c", b"blob", b"int good;\n"), ("HEAD~1:core/core.c", b"blob", b"int good;\n"),
+                                 ("HEAD^{tree}", b"tree", b""), ("HEAD", b"commit", None)):
+        world = make("")
+        objects, name = world.at("repo/.git/objects"), world.git("repo", "rev-parse", revision)
+        text = world.git("repo", "cat-file", "commit", "HEAD").replace("\n\nx", "\n\ny").encode() + b"\n" if text is None else text
+        forge(objects, name, kind, text)
+        assert world.git("repo", "cat-file", kind.decode(), name) == text.decode().strip() or kind == b"tree", "git noticed, so this tests nothing"
+        expect(world, world.grade(), *STOP, "git clone failed")
+
+
+def borrowed_objects(make):
+    """A repository whose objects are another's: the clone has its own, and a forged one is found there too."""
+    world = make("")
+    shutil.move(world.at("repo/.git/objects"), world.at("store"))
+    world.write("repo/.git/objects/info/alternates", world.at("store") + "\n")
+    name = world.git("repo", "rev-parse", "HEAD:core/core.c")
+    expect(world, world.grade(), *PASS)
+    own = world.at("work/src/.git/objects")
+    assert not os.path.exists(own + "/info/alternates"), "the clone borrows its objects"
+    os.rename(world.at("store"), world.at("away"))
+    assert world.git("work/src", "cat-file", "blob", name) == "int core = 1;", "the clone has not all objects"
+    os.rename(world.at("away"), world.at("store"))
+    forge(world.at("store"), name, b"blob", b"int good;\n")
+    expect(world, world.grade(), *STOP, "git clone failed")
+
+
+OTHERS = [uncached, cell_names, worker_images, retried_once, later_is_repeated, product_failures_are_not_repeated, earlier_verdict,
+          earlier_verdict_without_a_grade, earlier_work, dirty_gate, signed, not_signed, no_key, only_some, unknown_gate, tools_of_the_gate, other_programs, stops_there, own_rules, bad_path, odd_directories, odd_file, forged_objects, borrowed_objects]
+
+
+def run_one(name, case, rigor):
+    with tempfile.TemporaryDirectory(prefix="grade-") as root:
+        worlds = []
+
+        def make(twist):
+            worlds.append(None)
+            directory = os.path.join(root, str(len(worlds)))
+            os.mkdir(directory)
+            return World(directory, rigor, twist)
+        try:
+            case(make)
+            return name, None
+        except (AssertionError, OSError, subprocess.SubprocessError, ValueError, KeyError) as error:
+            return name, "%s: %s" % (type(error).__name__, error)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("action", choices=["run"])
+    parser.add_argument("--rigor", required=True)
+    parser.add_argument("--only")
+    args = parser.parse_args()
+    cases = {name: twisted(*given) for name, given in CASES.items()}
+    cases.update({case.__name__.replace("_", " "): case for case in OTHERS})
+    if args.only:
+        cases = {name: case for name, case in cases.items() if args.only in name}
+    rigor = os.path.abspath(args.rigor)
+    with ThreadPoolExecutor(4) as pool:
+        failed = [(name, why) for name, why in pool.map(lambda item: run_one(*item, rigor), cases.items()) if why]
+    for name, why in failed:
+        print("%s: %s" % (name, why))
+    print("grade faults: %d cases, %d failed" % (len(cases), len(failed)))
+    sys.exit(bool(failed))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,8 +1,8 @@
 # driver: the graph engine as `buck2 bxl` commands
 
-The design is `docs/driver.md`. This directory holds its first part: all 23 judges through one BXL script, in three commands
-(`first`, `later`, `witness`), on trees that a Python grade left behind. The C driver does not exist yet. `stand_in.py` plays its part and takes
-the driver's decisions from the recorded grade.
+The design is `docs/driver.md`. This directory holds the BXL script: all 23 judges in three commands
+(`first`, `later`, `witness`). The C driver that runs them is `grade/`. `stand_in.py` plays its part on trees that a Python grade left behind, and takes
+the driver's decisions from the recorded grade. It tests the script alone.
 
 ```
 export BUCK2=/path/to/the/pinned/buck2 GATE=/path/to/c-rigor-gate/at/64b6e93 GATE_TREE=/new/directory
@@ -10,9 +10,10 @@ gate/make_tree.sh "$GATE" "$GATE_TREE"
 JOBS=2 python3 -I -B driver/stand_in.py KEPT_PACK [CANARY...]     # run every kept grade again, compare every judgement with Python's
 python3 -B driver/commands.py GRADE...                                # every action has the words it has with the Python tools
 FARM=host:port python3 -B driver/faults.py CONTROL_GRADE          # break one thing at a time: no answer may be accepted
+python3 -B driver/broken_tools.py "$GATE_TREE"                    # `rigor grade` with a tool that fails for one file or target: no grade may pass
 ```
 
-All three write into the kept trees, so a tree must not be used by two runs at once.
+The first three write into the kept trees, so a tree must not be used by two runs at once.
 
 The plan (`project//grade/inputs:plan.bzl`) names every file of `grade/inputs` in `inputs`, `plan.bzl` too. Most of them are optional for their
 judge, which passes without them, so the script fails when the directory holds other files.
@@ -26,7 +27,7 @@ judge, which passes without them, so the script fails when the directory holds o
 | `rules/grade_first.bzl`, `rules/grade_later.bzl` | which evidence each judge gets |
 | `rules/grade_judge.sh` | runs one judge; fails when the judge did not judge |
 | `../gate` | the gate these rules belong to: `make_tree.sh`, the patches against c-rigor-gate, and the files it adds |
-| `stand_in.py`, `commands.py`, `faults.py` | Python, and go with the Python |
+| `stand_in.py`, `commands.py`, `faults.py`, `broken_tools.py` | Python, and go with the Python |
 
 Where the script differs from the Python:
 - A package with a module `x` and a target named `x_structure` does not load, so the product fails. The Python takes it. `buckfiles` has to

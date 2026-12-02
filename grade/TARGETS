@@ -1,0 +1,8 @@
+load("//rules:c.bzl", "rigor_c_library")
+
+rigor_c_library(
+    name = "grade_lib",
+    srcs = glob(["*.c"]),
+    headers = glob(["*.h"]),
+    deps = ["//command:command_lib", "//scan:scan_lib", "//src:rigor_lib"],
+)

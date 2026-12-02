@@ -22,7 +22,7 @@ FIRST = ["contract", "suppressions", "buckfiles", "semantic-suppressions", "symb
          "mode-divergence", "applicability", "tests-release", "tests-san", "tests-msan", "tests-tsan", "tests-stub"]
 LATER = ["fuzz", "sim", "oracle", "perf", "mutants", "witness-tests", "mutants-witness"]
 GENERATED = ("\n[buck2]\n  file_watcher = fs_hash_crawler\n", "\n[rigor]\n  tools = project//grade/tools\n")   # more of the `.buckconfig`
-COUNTS = {"seconds", "executed_actions", "cached_actions", "stderr_tail"}
+COUNTS = {"actions", "seconds", "executed_actions", "cached_actions", "stderr_tail"}
 NOTHING_TO_DO = {"no-fuzz-targets", "no-sim-targets", "not-applicable"}   # nothing was built for such a result: no word of the driver
 BESIDE_PRODUCT = ["product.toml", "policy.toml", "ram-budget.toml", "expected-tests.json", "expected-tests.previous.json", "architecture.toml",
                   "decoupling.toml", "decoupling-baseline.toml", "fuzz-regressions.json", "sim.toml", "sim-regressions.json",

@@ -226,6 +226,8 @@ static void register_call(const struct buck_site *site, const struct py_node *ca
         add_owners(&walk->sims, directory, call);
     }
     add_dependencies(site, call, text_is(macro, "c_catalog"));
+    add_owners(&walk->names, directory, call);
+    add_references(site, &walk->structures, keyword_strings(call, "name"), false);
 }
 
 static bool is_call_statement(const struct py_node *statement)

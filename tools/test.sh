@@ -11,6 +11,9 @@ done
 python3 -I "$here/tests/differential.py" run --rigor "$out/rigor"
 python3 -I "$here/tests/tool_cases.py" run --bin "$out"
 python3 -I "$here/tests/command_cases.py" run --rigor "$out/rigor"
+python3 -I "$here/tests/grade_faults.py" run --rigor "$out/rigor"
+python3 -I "$here/tests/grade_runs.py" run --rigor "$out/rigor"
+python3 -I "$here/tests/differences.py" run --rigor "$out/rigor"
 python3 -I "$here/tests/scan/probe.py" run --probe "$out/scan-probe"
 python3 -I "$here/tests/scan/replay.py" run --scanner "$out/rigor-scan"
 if [ -e "$here/oracle/run.py" ]; then

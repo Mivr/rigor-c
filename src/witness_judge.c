@@ -124,6 +124,12 @@ static bool scope_findings(struct judge_context *context, const struct witness_i
     return true;
 }
 
+bool witness_judge_scope(struct judge_context *context, struct text_set *judged)
+{
+    struct witness_inputs inputs;
+    return load_inputs(context, &inputs) && scope_findings(context, &inputs, judged);
+}
+
 static bool scratch_run(struct judge_context *context, struct gate_result *scratch, const struct tests_inputs *inputs,
                         const struct json_value *status)
 {

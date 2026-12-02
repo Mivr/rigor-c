@@ -42,6 +42,8 @@ struct planned_module {
     struct text target;
     struct perf_class *perf;
     size_t perf_count;
+    struct text_list tests;
+    struct text_list deps;
 };
 
 struct planned_modules {

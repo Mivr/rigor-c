@@ -8,7 +8,7 @@ set -euo pipefail
 shopt -s inherit_errexit
 umask 022
 frozen=64b6e93fbeb06d21ca79fe343708eac9008796f7
-directories=(command generate mutate scan src)
+directories=(command generate grade mutate scan src)
 refuse() { echo "make_tree: $1" >&2; exit 2; }
 absent() { [ ! -e "$1" ] && [ ! -L "$1" ]; }
 [ "$#" = 2 ] || { echo "usage: gate/make_tree.sh CHECKOUT OUT" >&2; exit 2; }

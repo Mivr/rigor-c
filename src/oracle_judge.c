@@ -151,7 +151,7 @@ static bool judge_replay(struct oracle_run *run)
     return judge_results(run) && put_metadata(run);
 }
 
-static bool load_inputs(struct oracle_run *run, const struct oracle_inputs *inputs)
+bool oracle_load_inputs(struct oracle_run *run, const struct oracle_inputs *inputs)
 {
     return oracle_load_policy(run, inputs->policy, inputs->extra_frames) && oracle_load_bundle(run, inputs->bundle, inputs->extra_frames) &&
            oracle_load_table(run, inputs->normalise, inputs->extra_frames) &&
@@ -161,7 +161,7 @@ static bool load_inputs(struct oracle_run *run, const struct oracle_inputs *inpu
 bool oracle_report(struct judge_context *context, const struct oracle_inputs *inputs)
 {
     struct oracle_run *run = oracle_start(context);
-    return run != NULL && load_inputs(run, inputs) && (!run->has_bundle || oracle_load_results(run, inputs->results)) && judge_results(run) &&
+    return run != NULL && oracle_load_inputs(run, inputs) && (!run->has_bundle || oracle_load_results(run, inputs->results)) && judge_results(run) &&
            put_metadata(run);
 }
 
@@ -170,7 +170,7 @@ static bool judge_inputs(struct oracle_run *run)
     struct judge_context *context = run->context;
     const struct oracle_inputs inputs = {judge_optional_path(context, "policy"), judge_optional_path(context, "bundle"),
                                          judge_optional_path(context, "normalise"), judge_optional_path(context, "excluded"), NULL, FILE_FRAMES};
-    if (!load_inputs(run, &inputs)) {
+    if (!oracle_load_inputs(run, &inputs)) {
         return false;
     }
     if (!run->has_bundle && !run->policy.required) {

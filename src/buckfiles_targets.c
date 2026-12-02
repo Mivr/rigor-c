@@ -40,8 +40,8 @@ void buck_walk_start(struct buck_walk *walk, struct judge_context *context)
     regex_compile(arena, "(:[A-Za-z0-9_.+-]+|//[A-Za-z0-9_./+-]*:[A-Za-z0-9_.+-]+)", &walk->patterns.dep_label);
     regex_compile(arena, ":[A-Za-z0-9.+-][A-Za-z0-9_.+-]*", &walk->patterns.so_label);
     regex_compile(arena, "src/([A-Za-z0-9_+-]+|[A-Za-z0-9_+-]*\\*[A-Za-z0-9_+-]*)\\.[ch]", &walk->patterns.glob);
-    struct buffer *lists[] = {&walk->tests, &walk->sims, &walk->sos, &walk->so_references, &walk->calls};
-    for (size_t i = 0; i < 5; i++) {
+    struct buffer *lists[] = {&walk->tests, &walk->sims, &walk->sos, &walk->so_references, &walk->calls, &walk->names, &walk->structures};
+    for (size_t i = 0; i < sizeof lists / sizeof lists[0]; i++) {
         buffer_start(lists[i], arena);
     }
 }
@@ -153,8 +153,24 @@ static void owner_findings(struct buck_walk *walk, const struct buffer *owners, 
     }
 }
 
+static void structure_findings(struct buck_walk *walk)
+{
+    static const char suffix[] = "_structure";
+    struct owner_index names = sorted_owners(&walk->names);
+    const struct buck_reference *declared = (const struct buck_reference *)(const void *)walk->structures.bytes;
+    for (size_t i = 0; i < walk->structures.length / sizeof *declared; i++) {
+        struct text name = declared[i].label;
+        struct buck_site site = {walk, declared[i].path, declared[i].line};
+        if (text_ends_with(name, text_of(suffix)) &&
+            has_owner(&names, layout_dirname(declared[i].path), without_suffix(name, sizeof suffix - 1))) {
+            buck_finding(&site, "bad-argument", "why", "value");
+        }
+    }
+}
+
 void buck_target_findings(struct buck_walk *walk)
 {
+    structure_findings(walk);
     owner_findings(walk, &walk->tests, test_owner, "test-target");
     owner_findings(walk, &walk->sims, sim_owner, "sim-target");
     struct owner_index sos = sorted_owners(&walk->sos);

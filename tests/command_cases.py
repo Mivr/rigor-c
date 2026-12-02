@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Cases of the commands of `rigor` other than `judge`, recorded from the Python gate and replayed against rigor-c.
 
-    python3 -I tests/command_cases.py record GATE_DIR [PREFIX...]    # run the Python gate, write tests/command_cases/
-    python3 -I tests/command_cases.py run --rigor BIN [PREFIX...]    # replay against rigor-c
+    python3 -I tests/command_cases.py record GATE_DIR [NAME...]    # run the Python gate, write tests/command_cases/
+    python3 -I tests/command_cases.py run --rigor BIN [NAME...]    # replay against rigor-c
+
+NAME is a group of cases, or the start of a case's name.
 
 A case is a function that makes a scratch world (`tests/command_world.py`: files, throwaway keys, a git repository) and
 returns the command lines to run in it. Compared are the exit codes, stdout, stderr (the usage of the top command
@@ -53,9 +55,13 @@ def signers():
         shutil.rmtree(scratch, ignore_errors=True)
 
 
-def selected(prefixes):
+def is_chosen(group, name, wanted):
+    return not wanted or group in wanted or name.startswith(tuple(wanted))
+
+
+def selected(wanted):
     for group, cases in sorted(GROUPS.items()):
-        chosen = {name: case for name, case in sorted(cases.items()) if not prefixes or name.startswith(tuple(prefixes))}
+        chosen = {name: case for name, case in sorted(cases.items()) if is_chosen(group, name, wanted)}
         if chosen:
             yield group, chosen
 
@@ -74,10 +80,10 @@ def comparable(outcome, case, signer):
     return {key: value for key, value in outcome.items() if key != "calls"}
 
 
-def record(gate_dir, prefixes):
+def record(gate_dir, wanted):
     program = python_program(gate_dir)
     os.makedirs(RECORDED, exist_ok=True)
-    for group, cases in selected(prefixes):
+    for group, cases in selected(wanted):
         outcomes = {name: outcome for name, outcome in recorded(group).items() if name in GROUPS[group]}
         for name, case in cases.items():
             outcomes[name] = observe(program, case, "stand-in")
@@ -109,12 +115,12 @@ def show_difference(name, expected, got):
             print("  %s\n    got      %r\n    expected %r" % (where, found.get(where, "absent"), wanted.get(where, "absent")))
 
 
-def replay(rigor, prefixes):
+def replay(rigor, wanted):
     failed, ran = 0, 0
     chosen_signers = signers()
-    for group, cases in selected(prefixes):
+    for group, cases in selected(wanted):
         expected = recorded(group)
-        for name in sorted(set(cases) ^ {n for n in expected if not prefixes or n.startswith(tuple(prefixes))}):
+        for name in sorted(set(cases) ^ {other for other in expected if is_chosen(group, other, wanted)}):
             print("FAIL %s is not recorded (or no longer defined)" % name)
             failed += 1
         for name, case in cases.items():
@@ -122,13 +128,13 @@ def replay(rigor, prefixes):
                 if name not in expected or (signer == "real" and getattr(case, "stand_in_only", False)):
                     continue
                 got = comparable(observe([rigor], case, signer), case, signer)
-                want = comparable(expected[name], case, signer)
+                right = comparable(expected[name], case, signer)
                 ran += 1
-                if got != want:
+                if got != right:
                     failed += 1
-                    show_difference("%s (%s)" % (name, signer), want, got)
+                    show_difference("%s (%s)" % (name, signer), right, got)
     print("command cases: %d runs with %s, %d failed" % (ran, " and ".join(chosen_signers), failed))
-    return 1 if failed else 0
+    return 1 if failed or not ran else 0
 
 
 def main(argv):

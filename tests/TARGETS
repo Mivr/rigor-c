@@ -38,7 +38,17 @@ python_check(
         name = tool + "_cases",
         script = "tool_cases.py",
         args = ["run", "{}=$(location //generate:{})".format(tool, tool)],
-        data = ["tool_cases/{}.json".format(tool)],
+        data = ["tool_cases/{}.json".format(tool), "tool_written.py"],
     )
     for tool in ["bin2c", "enum2c"]
+]
+
+[
+    python_check(
+        name = "command_" + group,
+        script = "command_cases.py",
+        args = ["run", "--rigor", "$(location //src:rigor)", group],
+        data = ["command_world.py", "command_approvals.py", "command_cases/{}.json".format(group)],
+    )
+    for group in ["approvals"]
 ]

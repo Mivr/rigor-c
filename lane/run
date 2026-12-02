@@ -1,0 +1,60 @@
+#!/bin/bash
+# lane/run --worktree DIR --scratch DIR [--read DIR]... [--protect PATH]... [--endpoint HOST:PORT[:LOCAL_PORT]]... -- COMMAND...
+# See lane/README.md.
+set -euo pipefail
+
+refuse() { echo "lane: $1" >&2; exit 2; }
+
+worktree= scratch= host_root= readable=() protected=() endpoints=()
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --worktree) worktree=${2-}; shift 2 ;;
+    --scratch) scratch=${2-}; shift 2 ;;
+    --read) readable+=("$2"); shift 2 ;;
+    --protect) protected+=("$2"); shift 2 ;;
+    --endpoint) endpoints+=("$2"); shift 2 ;;
+    --host-root) host_root=${2-}; shift 2 ;;
+    --) shift; break ;;
+    *) refuse "unknown argument $1" ;;
+  esac
+done
+[ -n "$worktree" ] && [ -n "$scratch" ] && [ "$#" -gt 0 ] || refuse "--worktree, --scratch and a command are required"
+
+for path in "$worktree" "$scratch" "${readable[@]}" "${protected[@]/#/$worktree/}"; do
+  [ "$(realpath -e -- "$host_root$path" 2>/dev/null)" = "$host_root$path" ] || refuse "$path is missing or goes through a link"
+done
+
+run=$(mktemp -d "${LANE_RUN:-${XDG_RUNTIME_DIR:?}}/lane.XXXXXX")
+forwarders=()
+trap 'kill "${forwarders[@]}" 2>/dev/null || true; rm -rf -- "$run"' EXIT
+printf 'lane:x:%s:%s::%s/home:/bin/bash\n' "$(id -u)" "$(id -g)" "$scratch" > "$run/passwd"
+printf 'lane:x:%s:\n' "$(id -g)" > "$run/group"
+printf '127.0.0.1 localhost\n' > "$run/hosts"
+prelude='mkdir -p "$HOME" "$TMPDIR"; '
+for endpoint in "${endpoints[@]}"; do
+  IFS=: read -r host port local_port <<< "$endpoint"
+  local_port=${local_port:-$port}
+  [[ "$host" =~ ^[A-Za-z0-9.-]+$ && "$port$local_port" =~ ^[0-9]+$ ]] || refuse "bad endpoint $endpoint"
+  printf '127.0.0.1 %s\n' "$host" >> "$run/hosts"
+  socat "UNIX-LISTEN:$run/$local_port.sock,fork,mode=600" "TCP:$host:$port" 2>/dev/null &
+  forwarders+=("$!")
+  until [ -S "$run/$local_port.sock" ]; do kill -0 "$!" || refuse "no forwarder for $endpoint"; sleep 0.01; done
+  prelude+="socat TCP-LISTEN:$local_port,bind=127.0.0.1,fork,reuseaddr UNIX-CONNECT:/run/lane/$local_port.sock 2>/dev/null & "
+done
+
+arguments=(
+  --unshare-all --unshare-user --disable-userns --die-with-parent --new-session --clearenv
+  --setenv PATH "${LANE_PATH:-/usr/local/bin:/usr/bin}" --setenv HOME "$scratch/home" --setenv TMPDIR "$scratch/tmp"
+  --setenv LANG C.UTF-8
+  --ro-bind /usr /usr --symlink usr/bin /bin --symlink usr/sbin /sbin --symlink usr/lib /lib --symlink usr/lib64 /lib64
+  --ro-bind "$run/passwd" /etc/passwd --ro-bind "$run/group" /etc/group --ro-bind "$run/hosts" /etc/hosts
+  --ro-bind /etc/alternatives /etc/alternatives --ro-bind /etc/ld.so.cache /etc/ld.so.cache
+  --ro-bind /etc/ssl/certs /etc/ssl/certs
+  --proc /proc --dev /dev --symlink "$scratch/tmp" /tmp --tmpfs /var/tmp --ro-bind "$run" /run/lane
+  --bind "$host_root$worktree" "$worktree" --bind "$host_root$scratch" "$scratch"
+)
+for path in "${readable[@]}"; do arguments+=(--ro-bind "$host_root$path" "$path"); done
+for path in "${protected[@]}"; do arguments+=(--ro-bind "$host_root$worktree/$path" "$worktree/$path"); done
+arguments+=(--remount-ro / --chdir "$worktree")
+
+env -i /usr/bin/bwrap "${arguments[@]}" /bin/bash -c "$prelude"'exec "$@"' lane "$@"

@@ -3,6 +3,7 @@
 
 #include "json.h"
 
+size_t option_digits_length(const char *value);
 struct json_value *option_integer(struct arena *arena, struct text spelling);
 
 #endif

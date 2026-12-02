@@ -27,10 +27,10 @@ struct parsing {
 static bool looks_like_number(const char *argument)
 {
     const char *digits = argument + 1;
-    size_t whole = strspn(digits, "0123456789");
+    size_t whole = option_digits_length(digits);
     const char *rest = digits + whole;
     if (*rest == '.') {
-        size_t fraction = strspn(rest + 1, "0123456789");
+        size_t fraction = option_digits_length(rest + 1);
         rest += fraction > 0 ? fraction + 1 : 0;
         whole += fraction;
     }
@@ -54,10 +54,10 @@ static bool find_option(const struct option_parser *parser, char *argument, stru
 static bool find_help(char *argument, struct token *token)
 {
     bool is_long = strncmp(argument, "--help", 6) == 0 && (argument[6] == '=' || argument[6] == '\0');
-    if (!is_long && (argument[1] != 'h')) {
+    if (!is_long && argument[1] != 'h') {
         return false;
     }
-    char *rest = argument + (is_long ? 6 : 2);
+    char *rest = argument + (is_long ? 6 : 1 + strspn(argument + 1, "h"));
     bool refuses_rest = *rest == '=' || *rest == '-';
     token->kind = TOKEN_HELP;
     token->attached = refuses_rest ? rest + (*rest == '=' ? 1 : 0) : NULL;

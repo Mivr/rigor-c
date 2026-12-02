@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: KeyError: 'header_only'",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"structure\",\"metadata\":{\"error\":\"KeyError: 'header_only'\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

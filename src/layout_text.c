@@ -6,12 +6,6 @@
 
 #include <string.h>
 
-static void add_code_point(struct buffer *out, unsigned long code_point)
-{
-    char encoded[4];
-    buffer_add(out, encoded, utf8_encode(code_point, encoded));
-}
-
 static struct text decoded(struct arena *arena, struct text raw, bool escape)
 {
     struct buffer out;
@@ -26,7 +20,7 @@ static struct text decoded(struct arena *arena, struct text raw, bool escape)
             continue;
         }
         length = escape ? 1 : utf8_invalid_length(raw, offset);
-        add_code_point(&out, escape ? 0xDC00 | (unsigned char)raw.bytes[offset] : 0xFFFD);
+        buffer_add_code_point(&out, escape ? 0xDC00 | (unsigned char)raw.bytes[offset] : 0xFFFD);
         offset += length;
     }
     return buffer_text(&out);
@@ -61,7 +55,7 @@ struct text layout_lower(struct arena *arena, struct text value)
     buffer_start(&out, arena);
     buffer_add(&out, "", 0);
     for (size_t i = 0; i < points.count; i++) {
-        add_code_point(&out, points.items[i]);
+        buffer_add_code_point(&out, points.items[i]);
     }
     return buffer_text(&out);
 }

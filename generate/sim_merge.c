@@ -3,13 +3,17 @@
 #include "json_read.h"
 #include "json_write.h"
 #include "output_file.h"
+#include "pydigits.h"
 #include "pylines.h"
 #include "pynumber.h"
+#include "pytext.h"
 #include "pyvalue.h"
 #include "report.h"
 #include "sim_compare.h"
 #include "sim_extras.h"
 #include "sim_hashes.h"
+#include "unicode_normal.h"
+#include "utf8.h"
 
 #include <string.h>
 
@@ -70,17 +74,6 @@ static bool read_shards(struct merge *merge, const struct options *options)
     return true;
 }
 
-static bool same_value(struct pyaccess access, struct json_value *left, const struct json_value *right)
-{
-    if (left == right || (pynumber_is_number(left) && pynumber_is_number(right))) {
-        return left == right || pynumber_compare(left, right) == PYNUMBER_EQUAL;
-    }
-    struct json_value *holder = json_new(access.arena, JSON_ARRAY);
-    json_append(access.arena, holder, left);
-    bool found = false;
-    return pyvalue_contains(access, holder, right, &found) && found;
-}
-
 static bool note_world(struct merge *merge, const struct json_value *stats, bool is_first)
 {
     struct json_value *world[WORLD_PARTS];
@@ -94,7 +87,7 @@ static bool note_world(struct merge *merge, const struct json_value *stats, bool
             return false;
         }
         merge->world[i] = is_first ? world[i] : merge->world[i];
-        merge->one_world = merge->one_world && same_value(merge->access, merge->world[i], world[i]);
+        merge->one_world = merge->one_world && pyvalue_equal(merge->world[i], world[i]);
     }
     return true;
 }
@@ -142,14 +135,31 @@ static bool sum_of(struct merge *merge, const char *key, struct json_value **tot
     return true;
 }
 
+static size_t span_of(struct text value, bool spaces)
+{
+    size_t offset = 0;
+    size_t length = 0;
+    while (offset < value.length && unicode_is_space(utf8_decode(value, offset, &length)) == spaces) {
+        offset += length;
+    }
+    return offset;
+}
+
+static struct text next_word(struct text *rest)
+{
+    struct text words = text_from(*rest, span_of(*rest, true));
+    struct text word = text_slice(words, 0, span_of(words, false));
+    *rest = text_from(words, word.length);
+    return word;
+}
+
 static struct text first_rule(const struct merge *merge)
 {
     for (size_t i = 0; i < merge->stats.count; i++) {
         struct text rest = merge->verdicts[i];
-        struct text word = {"", 0};
-        pylines_next_word(&rest, &word);
-        if (!text_is(word, "pass")) {
-            return pylines_next_word(&rest, &word) ? word : text_of("sim-crash");
+        if (!text_is(next_word(&rest), "pass")) {
+            struct text rule = next_word(&rest);
+            return rule.length > 0 ? rule : text_of("sim-crash");
         }
     }
     return text_of("");
@@ -190,6 +200,18 @@ static struct text rule_of(const struct merge *merge)
     return text_of(several && repeats ? "sim-vacuous" : "");
 }
 
+static bool sums_print(struct pyaccess access, const struct json_value *stats)
+{
+    static const char *const keys[] = {"counters", "faults", "invariants", "seeds_run"};
+    for (size_t i = 0; i < sizeof keys / sizeof keys[0]; i++) {
+        const struct json_value *sums = json_get_literal(stats, keys[i]);
+        if (sums != NULL && !pydigits_all_print(access, sums)) {
+            return false;
+        }
+    }
+    return true;
+}
+
 static bool merged_stats(struct merge *merge, struct text *contents)
 {
     struct arena *arena = merge->access.arena;
@@ -209,7 +231,7 @@ static bool merged_stats(struct merge *merge, struct text *contents)
     for (size_t i = 0; merge->one_world && i < WORLD_PARTS; i++) {
         json_put_literal(arena, stats, world_keys[i], merge->world[i]);
     }
-    return json_canonical_bytes(arena, stats, contents, NULL);
+    return sums_print(merge->access, stats) && json_canonical_bytes(arena, stats, contents, NULL);
 }
 
 static struct text merged_verdict(const struct merge *merge, struct text rule)

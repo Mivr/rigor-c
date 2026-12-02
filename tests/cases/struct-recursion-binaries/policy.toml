@@ -1,0 +1,3 @@
+[module."//core:core"]
+[module."//app:one"]
+[module."//app:two"]

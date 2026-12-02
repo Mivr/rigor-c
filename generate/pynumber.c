@@ -3,24 +3,15 @@
 #include "buffer.h"
 #include "pycheck.h"
 #include "pydigits.h"
+#include "pyvalue.h"
 
 #include <limits.h>
 #include <math.h>
 #include <stdlib.h>
 
-bool pynumber_is_number(const struct json_value *value)
-{
-    return value->kind == JSON_FALSE || value->kind == JSON_TRUE || value->kind == JSON_INTEGER || value->kind == JSON_FLOAT;
-}
-
-static bool is_nan(const struct json_value *value)
-{
-    return value->kind == JSON_FLOAT && isnan(value->real);
-}
-
 enum pynumber_order pynumber_compare(const struct json_value *left, const struct json_value *right)
 {
-    if (is_nan(left) || is_nan(right)) {
+    if (pyvalue_is_nan(left) || pyvalue_is_nan(right)) {
         return PYNUMBER_UNORDERED;
     }
     int order = pycheck_number_compare(left, right);
@@ -58,20 +49,21 @@ static long long small_integer(const struct json_value *value)
     return value->kind == JSON_INTEGER ? value->integer : value->kind == JSON_TRUE ? 1 : 0;
 }
 
-static bool fits_in_place(const struct json_value *left, const struct json_value *right)
+static bool is_small_integer(const struct json_value *value)
 {
-    if (left->kind != JSON_INTEGER || right->kind != JSON_INTEGER || left->digits.length > 0 || right->digits.length > 0) {
-        return false;
-    }
-    return right->integer >= 0 ? left->integer <= LLONG_MAX - right->integer : left->integer >= LLONG_MIN - right->integer;
+    return value->kind != JSON_FLOAT && pyvalue_is_number(value) && value->digits.length == 0;
+}
+
+static bool sum_fits(long long left, long long right)
+{
+    return right >= 0 ? left <= LLONG_MAX - right : left >= LLONG_MIN - right;
 }
 
 static struct json_value *add_integers(struct arena *arena, const struct json_value *left, const struct json_value *right)
 {
     long long first = small_integer(left);
     long long second = small_integer(right);
-    bool fits = second >= 0 ? first <= LLONG_MAX - second : first >= LLONG_MIN - second;
-    if (left->digits.length > 0 || right->digits.length > 0 || !fits) {
+    if (left->digits.length > 0 || right->digits.length > 0 || !sum_fits(first, second)) {
         return pydigits_add(arena, left, right);
     }
     return json_integer(arena, first + second);
@@ -79,7 +71,7 @@ static struct json_value *add_integers(struct arena *arena, const struct json_va
 
 bool pynumber_add(struct pyaccess access, const struct json_value *left, const struct json_value *right, struct json_value **sum)
 {
-    if (!pynumber_is_number(left) || !pynumber_is_number(right)) {
+    if (!pyvalue_is_number(left) || !pyvalue_is_number(right)) {
         return refuse_operands(access, left, right);
     }
     if (left->kind != JSON_FLOAT && right->kind != JSON_FLOAT) {
@@ -99,8 +91,7 @@ void pynumber_sum_start(struct arena *arena, struct pynumber_sum *sum)
 {
     sum->total = json_integer(arena, 0);
     sum->compensation = 0.0;
-    sum->compensates = false;
-    sum->generic = false;
+    sum->phase = PYNUMBER_INTEGERS;
 }
 
 static void add_compensated(struct pynumber_sum *sum, double item)
@@ -114,30 +105,37 @@ static void add_compensated(struct pynumber_sum *sum, double item)
 
 struct json_value *pynumber_sum_finish(struct arena *arena, const struct pynumber_sum *sum)
 {
-    bool corrects = sum->compensates && sum->compensation != 0.0 && isfinite(sum->compensation);
+    bool corrects = sum->phase == PYNUMBER_FLOATS && sum->compensation != 0.0 && isfinite(sum->compensation);
     return corrects ? json_float(arena, sum->total->real + sum->compensation) : sum->total;
+}
+
+static bool add_small_integer(struct pynumber_sum *sum, long long item)
+{
+    if (sum->phase == PYNUMBER_FLOATS) {
+        sum->total->real += (double)item;
+        return true;
+    }
+    if (sum->phase == PYNUMBER_INTEGERS && sum_fits(sum->total->integer, item)) {
+        sum->total->integer += item;
+        return true;
+    }
+    return false;
 }
 
 bool pynumber_sum_add(struct pyaccess access, struct pynumber_sum *sum, const struct json_value *item)
 {
-    if (sum->compensates && item->kind == JSON_FLOAT) {
+    if (sum->phase == PYNUMBER_FLOATS && item->kind == JSON_FLOAT) {
         add_compensated(sum, item->real);
         return true;
     }
-    if (sum->compensates && pynumber_is_number(item) && item->digits.length == 0) {
-        sum->total->real += (double)small_integer(item);
-        return true;
-    }
-    if (fits_in_place(sum->total, item)) {
-        sum->total->integer += item->integer;
+    if (is_small_integer(item) && add_small_integer(sum, small_integer(item))) {
         return true;
     }
     sum->total = pynumber_sum_finish(access.arena, sum);
-    sum->generic = sum->generic || sum->compensates;
-    sum->compensates = false;
     if (!pynumber_add(access, sum->total, item, &sum->total)) {
         return false;
     }
-    sum->compensates = !sum->generic && sum->total->kind == JSON_FLOAT;
+    bool starts_floats = sum->phase == PYNUMBER_INTEGERS && sum->total->kind == JSON_FLOAT;
+    sum->phase = starts_floats ? PYNUMBER_FLOATS : PYNUMBER_OBJECTS;
     return true;
 }

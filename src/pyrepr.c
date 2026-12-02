@@ -1,6 +1,7 @@
 #include "pyrepr.h"
 
 #include "float_format.h"
+#include "json_write.h"
 #include "unicode_printable.h"
 #include "utf8.h"
 
@@ -88,22 +89,13 @@ static void add_members(struct buffer *out, const struct json_value *object)
     buffer_add_byte(out, '}');
 }
 
-static void add_integer(struct buffer *out, const struct json_value *value)
-{
-    if (value->digits.length > 0) {
-        buffer_add_text(out, value->digits);
-    } else {
-        buffer_add_signed(out, value->integer);
-    }
-}
-
 void pyrepr_value(struct buffer *out, const struct json_value *value)
 {
     static const char *const constant_names[] = {"None", "False", "True"};
     if (value->kind <= JSON_TRUE) {
         buffer_add_string(out, constant_names[value->kind]);
     } else if (value->kind == JSON_INTEGER) {
-        add_integer(out, value);
+        json_add_integer(out, value);
     } else if (value->kind == JSON_FLOAT) {
         float_format_python(out, value->real);
     } else if (value->kind == JSON_STRING) {

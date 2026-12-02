@@ -2,14 +2,16 @@
 
 #include "buffer.h"
 #include "json_read_number.h"
-#include "pylines.h"
 #include "pyrepr.h"
+#include "pytext.h"
 #include "text_set.h"
+#include "unicode_normal.h"
+#include "utf8.h"
 
 #include <stdlib.h>
 #include <string.h>
 
-enum { FIRST_CAPACITY = 64 };
+enum { FIRST_CAPACITY = 64, MAX_QUOTED = 200 };
 
 static bool refuse_line(struct arena *arena, struct text line, struct failure *failure)
 {
@@ -38,19 +40,79 @@ static bool split_line(struct text line, struct sim_hash_row *row)
     return part == sizeof parts / sizeof parts[0];
 }
 
-static bool normalise_index(struct text *index)
+static bool is_ascii_number(struct text word)
 {
-    for (size_t i = 0; i < index->length; i++) {
-        if (index->bytes[i] < '0' || index->bytes[i] > '9') {
+    for (size_t i = 0; i < word.length; i++) {
+        if (word.bytes[i] < '0' || word.bytes[i] > '9') {
             return false;
         }
     }
-    bool is_number = index->length > 0;
+    return word.length > 0;
+}
+
+static bool is_digits(struct text word)
+{
+    size_t offset = 0;
+    size_t length = 0;
+    while (offset < word.length && unicode_is_digit(utf8_decode(word, offset, &length))) {
+        offset += length;
+    }
+    return word.length > 0 && offset == word.length;
+}
+
+static struct text leading_decimals(struct arena *arena, struct text word)
+{
+    struct buffer digits;
+    buffer_start(&digits, arena);
+    size_t length = 0;
+    for (size_t offset = 0; offset < word.length; offset += length) {
+        int digit = unicode_decimal_digit(utf8_decode(word, offset, &length));
+        if (digit < 0) {
+            break;
+        }
+        buffer_add_byte(&digits, (char)('0' + digit));
+    }
+    return buffer_text(&digits);
+}
+
+static struct text first_code_points(struct text value, size_t most)
+{
+    size_t offset = 0;
+    size_t length = 0;
+    for (size_t count = 0; count < most && offset < value.length; count++) {
+        utf8_decode(value, offset, &length);
+        offset += length;
+    }
+    return (struct text){value.bytes, offset};
+}
+
+static bool refuse_literal(struct arena *arena, struct text word, struct failure *failure)
+{
+    struct buffer quoted;
+    buffer_start(&quoted, arena);
+    pyrepr_text(&quoted, word);
+    struct buffer message;
+    buffer_start(&message, arena);
+    buffer_add_string(&message, "invalid literal for int() with base 10: ");
+    buffer_add_text(&message, first_code_points(buffer_text(&quoted), MAX_QUOTED));
+    return failure_raise(failure, "ValueError", buffer_text(&message));
+}
+
+static bool read_index(struct arena *arena, struct text *index, struct failure *failure)
+{
+    struct text word = *index;
+    *index = is_ascii_number(word) ? word : leading_decimals(arena, word);
+    if (index->length < utf8_count_code_points(word, word.length)) {
+        return refuse_literal(arena, word, failure);
+    }
+    if (!json_integer_digits_fit(arena, *index, failure)) {
+        return false;
+    }
     while (index->length > 1 && index->bytes[0] == '0') {
         index->bytes++;
         index->length--;
     }
-    return is_number;
+    return true;
 }
 
 static int compare_indices(struct text left, struct text right)
@@ -86,14 +148,10 @@ static void add_row(struct arena *arena, struct sim_hashes *hashes, struct sim_h
 
 static bool read_row(struct arena *arena, struct text line, struct sim_hash_row *row, struct failure *failure)
 {
-    if (!split_line(line, row)) {
+    if (!split_line(line, row) || !(is_ascii_number(row->index) || is_digits(row->index))) {
         return refuse_line(arena, line, failure);
     }
-    struct text digits = row->index;
-    if (!normalise_index(&row->index)) {
-        return refuse_line(arena, line, failure);
-    }
-    return json_integer_digits_fit(arena, digits, failure);
+    return read_index(arena, &row->index, failure);
 }
 
 static size_t first_repeated_row(struct arena *arena, const struct sim_hashes *hashes, size_t start)
@@ -109,22 +167,18 @@ static size_t first_repeated_row(struct arena *arena, const struct sim_hashes *h
 bool sim_hashes_parse(struct arena *arena, struct text input, struct sim_hashes *hashes, struct failure *failure)
 {
     size_t start = hashes->count;
-    struct text rest = input;
-    struct text line;
-    struct text *lines = arena_allocate(arena, (pylines_count(input) + 1) * sizeof *lines);
-    size_t read = 0;
+    struct list lines = pytext_splitlines(arena, input);
     struct failure problem;
     failure_clear(&problem);
-    while (!problem.raised && pylines_next(&rest, &line)) {
+    for (size_t i = 0; i < lines.count && !problem.raised; i++) {
         struct sim_hash_row row;
-        if (read_row(arena, line, &row, &problem)) {
+        if (read_row(arena, list_text(&lines, i), &row, &problem)) {
             add_row(arena, hashes, row);
-            lines[read++] = line;
         }
     }
     size_t repeated = first_repeated_row(arena, hashes, start);
     if (repeated < hashes->count) {
-        return refuse_line(arena, lines[repeated - start], failure);
+        return refuse_line(arena, list_text(&lines, repeated - start), failure);
     }
     return !problem.raised || failure_raise(failure, problem.kind, problem.message);
 }

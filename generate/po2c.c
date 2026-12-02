@@ -98,31 +98,32 @@ static bool read_file(const struct po2c *po2c, const char *path, struct po_file 
     return report_refuse(work.failure, &message);
 }
 
-static struct po_language *language_named(struct po_catalog *catalog, struct text name, size_t most_files)
+static struct po_language *language_named(struct po_catalog *catalog, struct json_value *positions, struct text name)
 {
-    struct po_language *translations = catalog->translations.items;
-    for (size_t i = 0; i < catalog->translations.count; i++) {
-        if (text_equal(translations[i].name, name)) {
-            return &translations[i];
-        }
+    struct arena *arena = catalog->work.arena;
+    const struct json_value *position = json_get(positions, name);
+    if (position != NULL) {
+        struct po_language *translations = catalog->translations.items;
+        return &translations[position->integer];
     }
-    struct po_language *added = list_add(catalog->work.arena, &catalog->translations, sizeof *added);
+    json_put(arena, positions, name, json_integer(arena, (long long)catalog->translations.count));
+    struct po_language *added = list_add(arena, &catalog->translations, sizeof *added);
     added->name = name;
-    added->files = arena_allocate(catalog->work.arena, most_files * sizeof *added->files);
     return added;
 }
 
 static bool read_translations(struct po2c *po2c)
 {
-    size_t uses = options_uses(po2c->options, OPTION_PO);
+    struct arena *arena = po2c->catalog.work.arena;
+    struct json_value *positions = json_new(arena, JSON_OBJECT);
     for (size_t i = 0; i < po2c->options->count; i++) {
         const struct option_use *use = &po2c->options->uses[i];
         if (use->option != OPTION_PO) {
             continue;
         }
-        struct text name = native_text_decode(po2c->catalog.work.arena, use->values[0]);
-        struct po_language *language = language_named(&po2c->catalog, name, uses);
-        if (!read_file(po2c, use->values[1], &language->files[language->file_count++])) {
+        struct po_language *language = language_named(&po2c->catalog, positions, native_text_decode(arena, use->values[0]));
+        struct po_file *file = list_add(arena, &language->files, sizeof *file);
+        if (!read_file(po2c, use->values[1], file)) {
             return false;
         }
     }

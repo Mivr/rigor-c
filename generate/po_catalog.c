@@ -37,7 +37,8 @@ static void match_translations(struct po_catalog *catalog)
 static const struct po_file *file_of(const struct po_catalog *catalog, const struct pot *pot, size_t language)
 {
     const struct po_language *translations = catalog->translations.items;
-    return &translations[catalog->translation_of[language]].files[pot->number];
+    const struct po_file *files = translations[catalog->translation_of[language]].files.items;
+    return &files[pot->number];
 }
 
 static bool read_translation(const struct po_catalog *catalog, const struct pot *pot, size_t language)

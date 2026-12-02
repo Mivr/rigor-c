@@ -110,9 +110,11 @@ Nothing here changes the gate. The lines are those of 64b6e93.
 | `tools/affected.toml`, `tools/affected_canaries.toml` | no call: the rules of the selection | dropped with the selection, see below |
 
 ### The edit scripts of the canaries
-Done: `gate/patches/3-canaries.patch`. 29 scripts called `python3` to change the product or to make a secret's text. The 26 changes are now `git apply`, which
-stops when a line that the patch shows is not there. The three `secret-*` scripts use `sha256sum`, `basenc` and `base64`. The comment of one more script named `python3`. The product trees
-are the same, byte for byte and with the modes, for all 227 canaries and tripwires that make their product themselves.
+Done: `gate/patches/3-canaries.patch`. 29 scripts called `python3` to change the product or to make a secret's text, and one named it in a comment. The 26 that
+changed the product now show the change as a patch, for `canaries/_edit/change` (`gate/files/canaries/_edit/change`). It is `git apply`, and stops when the old lines
+and those around them are not in their file exactly once. The old scripts replaced the first text or every one, and some did not look whether there was one.
+The three `secret-*` scripts use `sha256sum`, `basenc` and `base64`. The products are the same, byte for byte and with the modes, for all 227 canaries and tripwires
+that make their product themselves. `canary/test` has the cases in which `change` has to stop.
 
 ### The selection
 | Place | Calls | Will call |

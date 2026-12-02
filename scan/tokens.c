@@ -1,7 +1,7 @@
 #include "tokens.h"
 
 #include "pytext.h"
-#include "unicode_classes.h"
+#include "unicode_normal.h"
 #include "utf8.h"
 
 #include <string.h>

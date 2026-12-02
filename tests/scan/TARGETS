@@ -11,7 +11,7 @@ python_check(
     name = "probes",
     script = "probe.py",
     args = ["run", "--probe", "$(location :scan-probe)"],
-    data = ["probe_requests.py", "probes/probe.json.xz"],
+    data = ["probe_requests.py", "store.py", "probes/probe.json.xz"],
 )
 
 python_check(

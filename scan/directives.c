@@ -3,7 +3,7 @@
 #include "lexer.h"
 #include "pytext.h"
 #include "tokens.h"
-#include "unicode_classes.h"
+#include "unicode_normal.h"
 #include "utf8.h"
 
 static const char line_marker_reason[] = "a GNU line marker: only the compiler writes one";
@@ -102,7 +102,7 @@ bool directive_word(struct text body, const char *word, struct text *rest)
     *rest = text_from(body, text_of(word).length);
     size_t length = 0;
     unsigned long following = rest->length == 0 ? ' ' : utf8_decode(*rest, 0, &length);
-    return following != '_' && !unicode_is_alphanumeric(following);
+    return following != '_' && !unicode_is_alnum(following);
 }
 
 bool directive_definition(struct text line, struct definition *definition)

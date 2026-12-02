@@ -33,7 +33,7 @@ def run(options):
             found = list(pool.map(sandbox.check, cases, [scanner] * len(cases), chunksize=4))
         for case, problems in zip(cases, found):
             for problem in problems:
-                print("%s: %s %s: %s" % (os.path.basename(path), case["tool"], case["name"], problem))
+                print("%s: %s %s: %s" % (os.path.basename(path), case["tool"], case["name"], problem), file=sys.stderr)
         wrong = sum(1 for problems in found if problems)
         print("%s: %d cases, %d differ" % (os.path.basename(path), len(cases), wrong))
         total, bad = total + len(cases), bad + wrong

@@ -43,10 +43,10 @@ done
 "$cc" $link -o "$out/rigor" $objects -lm
 library_objects="$(echo "$objects" | tr ' ' '\n' | grep -v '/main\.o$' | tr '\n' ' ')"
 # shellcheck disable=SC2086
-"$cc" $link -o "$out/rigor-scan" $scan_objects $library_objects
+"$cc" $link -o "$out/rigor-scan" $scan_objects $library_objects -lm
 scan_library_objects="$(echo "$scan_objects" | tr ' ' '\n' | grep -v '/scan-main\.o$' | tr '\n' ' ')"
 # shellcheck disable=SC2086
-"$cc" $flags $sealed $link -I"$here/src" -I"$here/scan" -o "$out/scan-probe" "$here/tests/scan/probe.c" $scan_library_objects $library_objects
+"$cc" $flags $sealed $link -I"$here/src" -I"$here/scan" -o "$out/scan-probe" "$here/tests/scan/probe.c" $scan_library_objects $library_objects -lm
 helpers=""
 for helper in "$here"/tests/*.c; do
   case "$helper" in *_test.c) continue ;; esac

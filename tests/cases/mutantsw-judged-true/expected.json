@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: TypeError: argument of type 'bool' is not iterable",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"mutants-witness\",\"metadata\":{\"error\":\"TypeError: argument of type 'bool' is not iterable\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

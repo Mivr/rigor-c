@@ -8,7 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum { VISIT_LIMIT = 900 };
+enum { VISIT_LIMIT = 988 };
 
 static const char perf_kit[] = "gate//ctest:perf";
 

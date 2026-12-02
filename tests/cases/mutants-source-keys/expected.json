@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: @CASE@/reports/000.json: source must be an object with exactly the keys ['baseline', 'baseline_o0', 'definitions', 'file', 'functions', 'hidden', 'original', 'sha256', 'skipped']",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"mutants\",\"metadata\":{\"error\":\"InternalError: @CASE@/reports/000.json: source must be an object with exactly the keys ['baseline', 'baseline_o0', 'definitions', 'file', 'functions', 'hidden', 'original', 'sha256', 'skipped']\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

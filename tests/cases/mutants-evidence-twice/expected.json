@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: @CASE@/perf/001.json: second perf evidence for //gate-mutants:m_core_core_e8c011ea",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"mutants\",\"metadata\":{\"error\":\"InternalError: @CASE@/perf/001.json: second perf evidence for //gate-mutants:m_core_core_e8c011ea\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

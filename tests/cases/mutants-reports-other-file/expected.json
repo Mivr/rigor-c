@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: @CASE@/reports/readme.txt: not a mutation report (only regular *.json files belong here)",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"mutants\",\"metadata\":{\"error\":\"InternalError: @CASE@/reports/readme.txt: not a mutation report (only regular *.json files belong here)\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

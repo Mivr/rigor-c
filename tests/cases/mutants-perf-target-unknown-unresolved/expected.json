@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"dep\":\"//n:n\",\"module\":\"//core:core\",\"rule\":\"unresolved-link-dep\",\"severity\":\"error\"},{\"module\":\"//core:core\",\"rule\":\"perf-target-unknown\",\"severity\":\"error\",\"target\":\"//gate-perf:aaa_perf\"}],\"gate\":\"mutants\",\"metadata\":{\"modules\":{},\"tier\":\"full\"},\"status\":\"FAIL\"}\n",
+ "stdout": "mutants FAIL (2 findings)\n"
+}

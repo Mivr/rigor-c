@@ -1,0 +1,6 @@
+{
+ "exit": 0,
+ "internal_error": null,
+ "result": "{\"findings\":[],\"gate\":\"mutants\",\"metadata\":{\"a\":3,\"approvals_used\":[],\"b\":2,\"k\":\"v\",\"modules\":{\"//core:core\":{\"operators\":{\"arithmetic\":2},\"survivors\":[],\"tce\":{\"equivalent_o0\":0,\"equivalent_o2\":0},\"total\":2,\"verdicts\":{\"duplicate\":0,\"equivalent\":0,\"killed-assert\":2,\"killed-crash\":0,\"killed-perf\":0,\"survived\":0,\"unrun\":0,\"unviable\":0}},\"//util:util\":{\"operators\":{\"arithmetic\":1},\"survivors\":[],\"tce\":{\"equivalent_o0\":0,\"equivalent_o2\":0},\"total\":1,\"verdicts\":{\"duplicate\":0,\"equivalent\":0,\"killed-assert\":1,\"killed-crash\":0,\"killed-perf\":0,\"survived\":0,\"unrun\":0,\"unviable\":0}}},\"targets\":{\"//core:core\":\"//gate-mutants:m_core_core_e8c011ea\",\"//util:util\":\"//gate-mutants:m_util_util_9908b1a3\"},\"x\":\"y\"},\"status\":\"PASS\"}\n",
+ "stdout": "mutants PASS (0 findings)\n"
+}

@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: TypeError: cannot convert dictionary update sequence element #1 to a sequence",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"mutants\",\"metadata\":{\"error\":\"TypeError: cannot convert dictionary update sequence element #1 to a sequence\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

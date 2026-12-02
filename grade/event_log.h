@@ -3,10 +3,12 @@
 
 #include "arena.h"
 #include "failure.h"
+#include "json.h"
 
 struct event_summary {
     size_t executed;
     size_t cached;
+    struct json_value *platforms;
     struct text farm_failure;
 };
 

@@ -1,5 +1,7 @@
 """Build evidence with failures as data: a target that does not configure, analyse or build is a text, never a stop."""
 
+TAIL = 4000
+
 def build_evidence(ctx, wanted):
     """{(mode, label, sub-target): artifact or error text} of every wanted triple."""
     pairs = {(mode, label): True for mode, label, _ in wanted}.keys()
@@ -39,6 +41,11 @@ def build_status(found, mode, labels):
         value = found[(mode, label, "")]
         outcomes.append([label, "built" if type(value) != "string" else "missing-output" if value == "no output" else "failed"])
     return {"exit_code": 3 if [o for _, o in outcomes if o == "failed"] else 0, "outcomes": outcomes}
+
+def stderr_tail(found, keys):
+    """{"stderr_tail": the first error of `keys`}, or nothing: what a result shows of a build that failed."""
+    errors = [found[key] for key in keys if type(found[key]) == "string" and found[key] != "no output"]
+    return {"stderr_tail": errors[0][-TAIL:]} if errors else {}
 
 def is_clean(status):
     return all([outcome == "built" for _, outcome in status["outcomes"]])

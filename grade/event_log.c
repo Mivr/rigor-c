@@ -9,6 +9,7 @@
 #include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 static const char *const known_ends[] = {
     "ActionErrorHandlerExecution", "ActionExecution", "Analysis", "AnalysisStage",
@@ -101,10 +102,37 @@ static bool is_boolean(const struct json_value *value)
     return value != NULL && (value->kind == JSON_TRUE || value->kind == JSON_FALSE);
 }
 
-static void count_command(struct event_summary *summary, const struct json_value *command)
+static struct text platform_of(const struct json_value *action)
+{
+    static const char *const way[] = {"key", "owner", "TargetLabel", "configuration", "full_name"};
+    const struct json_value *value = action;
+    for (size_t i = 0; i < sizeof way / sizeof way[0]; i++) {
+        value = value == NULL || value->kind != JSON_OBJECT ? NULL : json_get_literal(value, way[i]);
+    }
+    struct text name = value == NULL || value->kind != JSON_STRING ? text_of("") : text_after_last(value->string, ':');
+    const char *hash = name.length == 0 ? NULL : memchr(name.bytes, '#', name.length);
+    return hash == NULL ? name : (struct text){name.bytes, (size_t)(hash - name.bytes)};
+}
+
+static struct json_value *counts_of(struct log_reader *reader, struct text platform)
+{
+    struct arena *arena = reader->arena;
+    struct json_value *counts = json_get(reader->summary->platforms, platform);
+    if (counts == NULL) {
+        counts = json_new(arena, JSON_OBJECT);
+        json_put_literal(arena, counts, "executed_actions", json_integer(arena, 0));
+        json_put_literal(arena, counts, "cached_actions", json_integer(arena, 0));
+        json_put(arena, reader->summary->platforms, (struct text){arena_copy(arena, platform.bytes, platform.length), platform.length}, counts);
+    }
+    return counts;
+}
+
+static void count_command(struct log_reader *reader, const struct json_value *action, const struct json_value *command)
 {
     if (command != NULL) {
-        *(is_cache_hit(command) ? &summary->cached : &summary->executed) += 1;
+        bool is_cached = is_cache_hit(command);
+        json_get_literal(counts_of(reader, platform_of(action)), is_cached ? "cached_actions" : "executed_actions")->integer++;
+        *(is_cached ? &reader->summary->cached : &reader->summary->executed) += 1;
     }
 }
 
@@ -119,7 +147,7 @@ static bool read_action(struct log_reader *reader, const struct json_value *acti
     if (last != NULL && last->kind != JSON_OBJECT) {
         return refuse(reader, "an odd command");
     }
-    count_command(reader->summary, last);
+    count_command(reader, action, last);
     return failed->kind == JSON_FALSE || is_programs_failure(last) || note_farm_failure(reader, action, last);
 }
 
@@ -222,7 +250,7 @@ bool event_log_read(struct arena *arena, const char *path, struct event_summary 
 {
     struct log_reader reader = {.arena = arena, .path = path, .failure = failure, .summary = summary};
     FILE *stream = fopen(path, "rb");
-    *summary = (struct event_summary){0, 0, {"", 0}};
+    *summary = (struct event_summary){0, 0, json_new(arena, JSON_OBJECT), {"", 0}};
     if (stream == NULL) {
         return file_os_error(arena, errno, path, failure);
     }

@@ -107,21 +107,10 @@ static void put_package(const struct grade *grade, struct text digest, const str
     }
 }
 
-static void count_actions(const struct grade *grade, const struct judgement *judgement)
-{
-    struct arena *arena = grade->grading->arena;
-    const struct event_summary *events = &grade->answers[STAGE_FIRST].events;
-    json_set_literal(arena, judgement->result.metadata, "executed_actions", json_integer(arena, (long long)events->executed));
-    json_set_literal(arena, judgement->result.metadata, "cached_actions", json_integer(arena, (long long)events->cached));
-}
-
 static bool complete(struct grade *grade, const char *gate, const struct judgement *judgement)
 {
     if (strcmp(gate, "applicability") == 0) {
         return keep_table(grade, judgement);
-    }
-    if (strcmp(gate, "build") == 0) {
-        count_actions(grade, judgement);
     }
     put_package(grade, strcmp(gate, "mutants") == 0 ? grade->mutants_package : text_of(""), judgement);
     put_package(grade, strcmp(gate, "mutants-witness") == 0 ? grade->witness.package : text_of(""), judgement);

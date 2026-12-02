@@ -1,6 +1,6 @@
 """The gates up to `tests-stub`: the evidence of every mode, built at once, and the judges that read it."""
 
-load("@gate//rules:grade_evidence.bzl", "build_evidence", "build_status", "index_text", "is_built", "is_clean", "results_files")
+load("@gate//rules:grade_evidence.bzl", "TAIL", "build_evidence", "build_status", "index_text", "is_built", "is_clean", "results_files", "stderr_tail")
 load("@gate//rules:grade_open.bzl", "directory", "document", "given", "required", "unpacked")
 load("@gate//rules:grade_product.bzl", "attribute", "labels_of", "module_label", "shown_label")
 load("@gate//rules:structure.bzl", "CSources")
@@ -84,7 +84,8 @@ def _facts(grade, targets, found):
     if not built:
         return None
     every = [found[(RELEASE, label, "")] for label in targets.symbols] + [found[(ANDROID, label, "")] for label in targets.android]
-    counts = {"facts_targets": len(targets.symbols)} | ({"android_facts_targets": len(targets.android)} if targets.android else {})
+    counts = {"actions": [RELEASE], "facts_targets": len(targets.symbols)}
+    counts |= {"actions": [RELEASE, ANDROID], "android_facts_targets": len(targets.android)} if targets.android else {}
     read_by = ["semantic-suppressions", "symbols"] + [gate for gate, name in [("layering", "architecture.toml"), ("decoupling", "decoupling.toml")] if given(grade, name)]
     grade.driver.update({gate: counts for gate in read_by})
     return directory(grade, "facts", {index_text(number) + ".json": artifact for number, artifact in enumerate(every)})
@@ -127,6 +128,13 @@ def _judge_facts(grade, targets, found, facts):
         }
         grade.judge(grade, "decoupling", {role: value if decoupling else None for role, value in everything.items()})
 
+def build_counts(grade, found, results):
+    """The driver's metadata of a build of every test target in both modes."""
+    if grade.product.broken:
+        return {"stderr_tail": grade.product.broken.values()[0][-TAIL:]}
+    modes = {mode: {"actions": ["linux_" + mode]} | stderr_tail(found, [("linux_" + mode, label, "") for label in results]) for mode in ["release", "san"]}
+    return modes | {"actions": ["linux_release", "linux_san"]} if results else {}
+
 def judge_build(grade, status, results, name = "status"):
     """The plan of `build`: what Buck2 said of every test target in both modes."""
     broken = bool(grade.product.broken)
@@ -152,6 +160,7 @@ def _judge_tests(grade, targets, found, clean):
 def _judge_sanitizer(grade, targets, found, mode, roles):
     entry, chosen = None, targets.chosen[mode]
     if chosen:
+        grade.driver["tests-" + mode] = {"actions": ["linux_" + mode]}
         texts = [found[("linux_" + mode, label, "")] for label in chosen]
         entry = build_status(found, "linux_" + mode, chosen) | {"startup": False}
         if any([type(text) == "string" and regex_match(STARTUP, text) for text in texts]):
@@ -195,12 +204,18 @@ def _judge_structure(grade, targets, found, facts):
     plan = {"built": built, "every": sorted([module_label(product, module) for module in every]), "header_only": entries, "modules": names}
     made = directory(grade, "structure", files) if modules else None
     if modules:
-        grade.driver["structure"] = {"exit_code": 0 if len(built) == len(modules) else 3}
+        keys = [(RELEASE, label, "") for label in targets.structure] + [(ANDROID, label, "") for label in targets.structure_android]
+        code = 0 if len(built) == len(modules) else 3
+        grade.driver["structure"] = {"actions": {platform: True for platform, _, _ in keys}.keys(), "exit_code": code} | stderr_tail(found, keys)
     policy = required(grade, "policy.toml")
     grade.judge(grade, "structure", {"plan": document(grade, "structure", plan), "policy": policy, "structure": made, "tree": directory(grade, "headers", tree)})
     if facts:
         sourced = document(grade, "applicability", {"sourced": names})
         grade.judge(grade, "applicability", {"facts": facts, "plan": sourced, "policy": policy, "structure": made, "third_party": grade.third_party}, "table")
+
+def _side_counts(found, mode, labels, built):
+    keys = [("linux_" + mode, label, sub) for label in labels for sub in ["", "calls"]]
+    return {"actions": ["linux_" + mode] if labels else [], "exit_code": 0 if built == labels else 3} | stderr_tail(found, keys)
 
 def _judge_modes(grade, targets, found):
     """`mode-divergence`: the facts of every module in release against its twins in the sanitizer modes."""
@@ -225,7 +240,8 @@ def _judge_modes(grade, targets, found):
         if all([built.get(mode, []) == labels for mode, labels in sides.items()]):
             for mode in [mode for mode in SANITIZERS if twins[mode] and len(twins[mode]) != len(facts)]:
                 roles["release_" + mode] = side("modes-release-" + mode, RELEASE, facts, [label for label in facts if label + "_" + mode in twins[mode]])
-        grade.driver["mode-divergence"] = {mode: {"exit_code": 0 if built.get(mode, []) == labels else 3} for mode, labels in sides.items()}
+        grade.driver["mode-divergence"] = {mode: _side_counts(found, mode, labels, built.get(mode, [])) for mode, labels in sides.items()}
+        grade.driver["mode-divergence"]["actions"] = ["linux_" + mode for mode, labels in sides.items() if labels]
     plan = {"built": built, "existing": targets.existing, "msan_blocked": targets.blocked if facts else [], "release": facts}
     grade.judge(grade, "mode-divergence", roles | {"plan": document(grade, "mode-divergence", plan)})
 
@@ -243,6 +259,7 @@ def judge_first(grade):
     _judge_facts(grade, targets, found, facts)
     status = {mode: build_status(found, "linux_" + mode, targets.results) for mode in ["release", "san"]}
     grade.judge(grade, "build", {"status": judge_build(grade, status, targets.results)})
+    grade.driver["build"] = build_counts(grade, found, targets.results)
     clean = [mode for mode in status if targets.results and not grade.product.broken and is_clean(status[mode])]
     _judge_tests(grade, targets, found, clean)
     if len(clean) == 2:

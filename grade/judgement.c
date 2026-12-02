@@ -94,6 +94,54 @@ static bool read_result(const struct judged_files *files, struct text bytes, str
     return !text_is(files->code, "2\n") || raise_recorded(files, result->metadata);
 }
 
+static long long count_of(const struct event_summary *events, const struct json_value *platforms, const char *key)
+{
+    long long total = 0;
+    for (size_t i = 0; i < platforms->count; i++) {
+        const struct json_value *counts = json_get(events->platforms, platforms->items[i]->string);
+        total += counts == NULL ? 0 : json_get_literal(counts, key)->integer;
+    }
+    return total;
+}
+
+static struct json_value *with_counts(struct arena *arena, const struct event_summary *events, const struct json_value *driver)
+{
+    static const char *const keys[] = {"actions", "executed_actions", "cached_actions"};
+    const struct json_value *platforms = json_get_literal(driver, keys[0]);
+    struct json_value *counted = json_copy_without(arena, driver, keys, 1);
+    for (size_t i = 0; i < counted->count; i++) {
+        struct json_member *member = &counted->members[i];
+        member->value = member->value->kind == JSON_OBJECT ? with_counts(arena, events, member->value) : member->value;
+    }
+    for (size_t i = 1; platforms != NULL && json_is_string_list(platforms) && i < sizeof keys / sizeof keys[0]; i++) {
+        json_put_literal(arena, counted, keys[i], json_integer(arena, count_of(events, platforms, keys[i])));
+    }
+    return counted;
+}
+
+static bool had_nothing_to_do(const struct gate_result *result)
+{
+    static const char *const rules[] = {"no-fuzz-targets", "no-sim-targets", "not-applicable"};
+    bool nothing = false;
+    for (size_t i = 0; i < result->findings->count; i++) {
+        const struct json_value *rule = json_get_literal(result->findings->items[i], "rule");
+        for (size_t j = 0; rule != NULL && j < sizeof rules / sizeof rules[0]; j++) {
+            nothing = nothing || json_is_string(rule, rules[j]);
+        }
+    }
+    return nothing;
+}
+
+static bool add_driver(const struct grading *grading, const struct stage_answer *answer, const char *gate, const struct gate_result *result)
+{
+    const struct json_value *driver = stage_answer_about(answer, "driver", gate);
+    if (driver == NULL || had_nothing_to_do(result)) {
+        return true;
+    }
+    return driver->kind == JSON_OBJECT ? judgement_merge(grading, result->metadata, with_counts(grading->arena, &answer->events, driver))
+                                       : grading_refuse(grading, "Buck2 answered with odd metadata for ", text_of(gate));
+}
+
 bool judgement_read(const struct grading *grading, const struct stage_answer *answer, const char *gate, struct judgement *judgement)
 {
     struct judged_files files = {grading, gate, NULL, {NULL, 0}};
@@ -107,9 +155,8 @@ bool judgement_read(const struct grading *grading, const struct stage_answer *an
     if (!judgement->was_run) {
         return text_is(files.code, "1\n") || refuse(&files, "has no result");
     }
-    const struct json_value *driver = stage_answer_about(answer, "driver", gate);
     return file_read(grading->arena, path, &bytes, grading->failure) && read_result(&files, bytes, &judgement->result) &&
-           (driver == NULL || judgement_merge(grading, judgement->result.metadata, driver));
+           add_driver(grading, answer, gate, &judgement->result);
 }
 
 bool judgement_merge(const struct grading *grading, struct json_value *metadata, const struct json_value *driver)

@@ -1,11 +1,12 @@
 #include "scanned_files.h"
 
+#include "layout_text.h"
 #include "paths.h"
 #include "pytext.h"
 
 static struct text with_slash(struct arena *arena, struct text path)
 {
-    return text_concat(arena, path_normal(arena, path), text_of("/"));
+    return text_concat(arena, layout_normpath(arena, path), text_of("/"));
 }
 
 static struct list kept_markers(struct arena *arena, const struct list *markers)
@@ -41,7 +42,7 @@ bool path_is_below_roots(struct arena *arena, const struct file_rules *rules, st
 {
     struct text normal = with_slash(arena, path);
     for (size_t i = 0; i < rules->system_roots.count; i++) {
-        if (text_starts(normal, list_text(&rules->system_roots, i))) {
+        if (text_starts_with(normal, list_text(&rules->system_roots, i))) {
             return true;
         }
     }
@@ -60,7 +61,7 @@ bool path_below_deepest_root(struct arena *arena, const struct file_rules *rules
     size_t deepest = 0;
     for (size_t i = 0; i < rules->system_roots.count; i++) {
         struct text root = list_text(&rules->system_roots, i);
-        if (text_starts(normal, root) && root.length > deepest) {
+        if (text_starts_with(normal, root) && root.length > deepest) {
             deepest = root.length;
         }
     }
@@ -73,7 +74,7 @@ struct text path_below_first_root(struct arena *arena, const struct file_rules *
     struct text normal = with_slash(arena, path);
     for (size_t i = 0; i < rules->system_roots.count; i++) {
         struct text root = list_text(&rules->system_roots, i);
-        if (text_starts(normal, root)) {
+        if (text_starts_with(normal, root)) {
             return below(normal, root.length);
         }
     }
@@ -98,7 +99,7 @@ bool path_is_gate(struct arena *arena, const struct file_rules *rules, struct te
     buffer_add_text(&start, tree.tail);
     buffer_add_byte(&start, '/');
     for (size_t i = 0; i < rules->gate_markers.count; i++) {
-        if (text_starts(buffer_text(&start), list_text(&rules->gate_markers, i))) {
+        if (text_starts_with(buffer_text(&start), list_text(&rules->gate_markers, i))) {
             return true;
         }
     }
@@ -112,6 +113,7 @@ static struct scanned_file *describe(struct scanned_files *files, struct text pa
     struct scanned_file **slot = list_add(arena, &files->files, sizeof *slot);
     struct scanned_file fresh = {.path = path, .path_name = path_name, .index = (unsigned)files->files.count - 1};
     struct text vendor_path = path;
+    fresh.normal = layout_normpath(arena, path);
     fresh.compiler = path.length > 0 && path.bytes[0] == '<';
     fresh.vendor = output_root_vendor_tail(arena, &files->rules->output_root, &files->rules->vendor_markers, &vendor_path);
     fresh.system = fresh.compiler || fresh.vendor || path_is_below_roots(arena, files->rules, path);

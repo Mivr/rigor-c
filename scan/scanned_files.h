@@ -16,6 +16,7 @@ struct file_rules {
 
 struct scanned_file {
     struct text path;
+    struct text normal;
     struct text shown;
     unsigned path_name;
     unsigned index;
@@ -25,6 +26,8 @@ struct scanned_file {
     bool vendor;
     bool gate;
     struct id_map spelled;
+    bool has_header_place;
+    size_t header_place;
 };
 
 struct scanned_files {

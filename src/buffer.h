@@ -22,6 +22,7 @@ void buffer_add_hex(struct buffer *buffer, unsigned long number, int digits);
 void buffer_add_code_point(struct buffer *buffer, unsigned long code_point);
 char *buffer_reserve(struct buffer *buffer, size_t extra);
 void buffer_commit(struct buffer *buffer, size_t count);
+void buffer_trim(struct buffer *buffer);
 struct text buffer_text(const struct buffer *buffer);
 
 #endif

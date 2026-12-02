@@ -1,5 +1,6 @@
 #include "product_root.h"
 
+#include "layout_text.h"
 #include "paths.h"
 #include "pyrepr.h"
 #include "pytext.h"
@@ -31,7 +32,7 @@ bool product_root_open(struct work work, struct text rendered, struct text base,
         pyrepr_text(&message, root->cell);
         return work_fail(work, "ValueError", &message);
     }
-    root->base = base.length == 0 ? base : path_normal(work.arena, base);
+    root->base = base.length == 0 ? base : layout_normpath(work.arena, base);
     return true;
 }
 
@@ -68,7 +69,7 @@ static struct text below_working_directory(const struct product_root *root, stru
 
 static bool leaves_cell(struct arena *arena, struct text rest)
 {
-    struct text normal = rest.length == 0 ? rest : path_normal(arena, rest);
+    struct text normal = rest.length == 0 ? rest : layout_normpath(arena, rest);
     struct text first = path_first_part(normal);
     bool empty = normal.length == 0 || text_is(normal, ".") || normal.bytes[0] == '/';
     return empty || text_is(first, "..") || text_is(first, "buck-out");

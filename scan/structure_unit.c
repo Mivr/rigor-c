@@ -109,7 +109,7 @@ static bool read_request(struct work work, const struct option *options, struct 
     if (ran ? !run_compiler(work, command, request->source_path, &dump) : !file_read(work.arena, tree, &dump.tree, work.failure)) {
         return false;
     }
-    if (!json_parse_lenient(work.arena, dump.tree, &document, work.failure)) {
+    if (!json_parse_loose_bytes(work.arena, dump.tree, &document, work.failure)) {
         return false;
     }
     if (!ran && !read_include_list(work, option_string(&options[INCLUDE_LIST]), &dump.include_text)) {

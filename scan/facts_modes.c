@@ -1,7 +1,9 @@
 #include "arguments.h"
 #include "collector.h"
+#include "file_io.h"
 #include "json_write.h"
 #include "labels.h"
+#include "pytext.h"
 #include "tool.h"
 
 #include <stdlib.h>
@@ -89,8 +91,10 @@ static bool scan_unit(struct modes_scan *scan, const struct modes_unit *unit, st
     names_copy(&names, &scan->names, &arena);
     struct collector *collector = arena_allocate(&arena, sizeof *collector);
     collector_open(collector, work, &names, &scan->rules);
-    bool scanned = file_rules_open_product(scan->work, &scan->request, &scan->rules) &&
-                   collector_scan_file(collector, unit->path.bytes);
+    struct text bytes;
+    bool scanned = file_read(&arena, unit->path.bytes, &bytes, scan->work.failure) &&
+                   file_rules_open_product(scan->work, &scan->request, &scan->rules) &&
+                   collector_scan(collector, pytext_decode(&arena, bytes));
     if (scanned) {
         keep_calls(&scan->names, &collector->calls, calls);
     } else {

@@ -1,6 +1,7 @@
 #include "unit_structure.h"
 
 #include "declarations.h"
+#include "layout_text.h"
 #include "paths.h"
 #include "text_set.h"
 #include "unit_checks.h"
@@ -58,7 +59,7 @@ static struct text_set located_names(struct unit_files *files, struct text main_
     struct text_set set;
     for (size_t i = 0; i < files->files.count; i++) {
         const struct unit_file *file = unit_files_at(files, i);
-        struct text normal = file->located ? path_normal(files->work.arena, file->path) : text_of("");
+        struct text normal = file->located ? layout_normpath(files->work.arena, file->path) : text_of("");
         *main_located = *main_located || text_equal(normal, main_path);
         if (file->located && !file->system) {
             list_add_text(files->work.arena, &names, normal);
@@ -103,7 +104,7 @@ static struct text_set read_names(struct arena *arena, struct text main_path, co
 static bool finish_unit(struct unit_scan *scan, const struct included_text *included, struct json_value *facts)
 {
     struct arena *arena = scan->work.arena;
-    struct text main_path = path_normal(arena, included->source_path);
+    struct text main_path = layout_normpath(arena, included->source_path);
     struct text_set read = read_names(arena, main_path, &included->names);
     bool main_located = false;
     struct text_set located = located_names(scan->files, main_path, &main_located);
@@ -122,7 +123,7 @@ bool unit_structure(struct unit_scan *scan, const struct unit_request *request, 
 {
     struct arena *arena = scan->work.arena;
     struct included_text included = {request->source_path, include_names(scan->files, request->include_text)};
-    struct text_set read = read_names(arena, path_normal(arena, request->source_path), &included.names);
+    struct text_set read = read_names(arena, layout_normpath(arena, request->source_path), &included.names);
     *facts = json_new(arena, JSON_OBJECT);
     return check_read_files(scan->files, &read) && read_dump(scan, request->document) && scan_functions(scan, *facts) &&
            finish_unit(scan, &included, *facts);

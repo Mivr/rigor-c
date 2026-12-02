@@ -18,12 +18,12 @@ static struct text shown_name(const struct collector *collector, unsigned file_i
 static void add_charged(struct collector *collector, struct list *found)
 {
     const struct name_use *uses = collector->uses.items;
+    toolchain_code_settle(&collector->toolchain);
     for (size_t i = 0; i < collector->uses.count; i++) {
-        const struct list *reached = toolchain_code_reach(&collector->toolchain, uses[i].name);
+        const struct id_map *reached = toolchain_code_reach(&collector->toolchain, uses[i].name);
         struct place place = {shown_name(collector, uses[i].file), uses[i].line};
-        for (size_t j = 0; reached != NULL && j < reached->count; j++) {
-            const unsigned *names = reached->items;
-            fact_add(collector->work.arena, found, names_spelling(collector->names, names[j]), place);
+        for (size_t j = 0; reached != NULL && j < reached->pairs.count; j++) {
+            fact_add(collector->work.arena, found, names_spelling(collector->names, id_map_key(reached, j)), place);
         }
     }
     add_all(collector->work.arena, found, &collector->toolchain.direct);

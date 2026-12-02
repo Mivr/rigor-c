@@ -1,6 +1,7 @@
 #include "unit_files.h"
 
 #include "file_io.h"
+#include "layout_text.h"
 #include "paths.h"
 #include "pytext.h"
 
@@ -42,7 +43,7 @@ static struct text display(struct arena *arena, struct text path)
 {
     struct text headers = text_of("/buck-headers/");
     bool in_headers = text_find(path, headers, 0) < path.length;
-    return path_display(arena, in_headers ? path : path_normal(arena, path));
+    return path_display(arena, in_headers ? path : layout_normpath(arena, path));
 }
 
 struct text unit_files_show(struct unit_files *files, struct unit_file *file)

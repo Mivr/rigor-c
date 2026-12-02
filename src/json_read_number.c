@@ -132,11 +132,13 @@ static enum read_outcome read_number(struct json_reader *reader, struct json_val
 
 static enum read_outcome read_constant(struct json_reader *reader, const char *name, struct json_value **value)
 {
-    if (reader->lenient) {
-        reader->offset += strlen(name);
-        *value = json_float(reader->arena, strtod(name, NULL));
-        return READ_DONE;
-    }
+    reader->offset += strlen(name);
+    *value = json_float(reader->arena, strtod(name, NULL));
+    return READ_DONE;
+}
+
+static enum read_outcome refuse_constant(struct json_reader *reader, const char *name)
+{
     struct buffer message;
     buffer_start(&message, reader->arena);
     buffer_add_string(&message, "non-finite JSON number: ");
@@ -156,7 +158,7 @@ enum read_outcome json_read_scalar(struct json_reader *reader, struct json_value
     }
     for (size_t i = 0; i < sizeof constants / sizeof constants[0]; i++) {
         if (json_reader_has_word(reader, constants[i])) {
-            return read_constant(reader, constants[i], value);
+            return reader->loose ? read_constant(reader, constants[i], value) : refuse_constant(reader, constants[i]);
         }
     }
     return read_number(reader, value);

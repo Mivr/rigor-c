@@ -2,6 +2,7 @@
 
 #include "directives.h"
 #include "file_io.h"
+#include "layout_text.h"
 #include "lexer.h"
 #include "paths.h"
 #include "pytext.h"
@@ -24,7 +25,7 @@ struct list include_names(struct unit_files *files, struct text include_text)
         }
         const struct unit_file *file = unit_files_find(files, text_from(line, dots + 1));
         if (!file->system) {
-            list_add_text(arena, &names, path_normal(arena, file->path));
+            list_add_text(arena, &names, layout_normpath(arena, file->path));
         }
     }
     return names;
@@ -135,7 +136,7 @@ static size_t skip_blanks(struct text line, size_t offset)
 static bool wrapped_name(struct text line, struct text *name)
 {
     size_t offset = skip_blanks(line, 1);
-    if (line.bytes[0] != '#' || !text_starts(text_from(line, offset), text_of("include"))) {
+    if (line.bytes[0] != '#' || !text_starts_with(text_from(line, offset), text_of("include"))) {
         return false;
     }
     offset = skip_blanks(line, offset + strlen("include"));
@@ -178,7 +179,7 @@ static struct text_set located_paths(const struct unit_files *files)
     for (size_t i = 0; i < files->files.count; i++) {
         const struct unit_file *file = unit_files_at(files, i);
         if (file->located) {
-            list_add_text(files->work.arena, &paths, path_normal(files->work.arena, file->path));
+            list_add_text(files->work.arena, &paths, layout_normpath(files->work.arena, file->path));
         }
     }
     text_set_build(files->work.arena, paths.items, paths.count, &located);
@@ -190,7 +191,7 @@ static bool is_located(struct arena *arena, const struct list *located, struct t
     struct text below = text_concat(arena, text_of("/"), wanted);
     for (size_t i = 0; i < located->count; i++) {
         struct text name = list_text(located, i);
-        if (text_equal(name, wanted) || text_ends(name, below)) {
+        if (text_equal(name, wanted) || text_ends_with(name, below)) {
             return true;
         }
     }
@@ -235,7 +236,7 @@ bool check_wrapper(struct unit_files *files, const struct included_text *include
         if (!wrapped_name(list_text(&lines, i), &name)) {
             return fail_blind(work, included->source_path, text_of("it is not only `#include \"...\"` lines"));
         }
-        list_add_text(work.arena, &wanted, path_normal(work.arena, name));
+        list_add_text(work.arena, &wanted, layout_normpath(work.arena, name));
     }
     if (wanted.count == 0) {
         return fail_blind(work, included->source_path, text_of("it is empty"));

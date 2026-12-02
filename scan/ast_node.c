@@ -19,7 +19,7 @@ static bool read_text(struct work work, const struct json_value *value, const ch
 
 static unsigned ends_with(struct text spelling, const char *ending, unsigned flags)
 {
-    return text_ends(spelling, text_of(ending)) ? flags : 0;
+    return text_ends_with(spelling, text_of(ending)) ? flags : 0;
 }
 
 static void read_type(struct work work, struct node *node, const struct json_value *value)

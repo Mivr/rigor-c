@@ -69,26 +69,33 @@ static const char *scratch_file(struct scratch *scratch, struct text name)
     return path.bytes;
 }
 
-static const char *write_copy(struct scratch *scratch, const struct inert_plan *plan, size_t index)
+static bool fill_copy(struct work work, const struct inert_plan *plan, struct text path, const char *copy)
 {
-    struct work work = scratch->work;
-    struct text path = plan->headers.items[index];
     struct text bytes;
     if (memchr(path.bytes, '\0', path.length) != NULL) {
-        work_fail_literal(work, "ValueError", "embedded null byte");
-        return NULL;
+        return work_fail_literal(work, "ValueError", "embedded null byte");
     }
-    if (!file_read(work.arena, path.bytes, &bytes, work.failure)) {
-        fail_header(work, path);
-        return NULL;
-    }
+    return file_read(work.arena, path.bytes, &bytes, work.failure)
+               ? tool_write_output(work, copy, wrapped(work.arena, pytext_decode(work.arena, bytes), &plan->names))
+               : fail_header(work, path);
+}
+
+static const char *write_copy(struct scratch *scratch, const struct inert_plan *plan, size_t index)
+{
     struct buffer name;
-    buffer_start(&name, work.arena);
+    struct arena arena;
+    buffer_start(&name, scratch->work.arena);
     buffer_add_unsigned(&name, index);
     buffer_add_string(&name, ".h");
     const char *copy = scratch_file(scratch, buffer_text(&name));
-    struct text contents = wrapped(work.arena, pytext_decode(work.arena, bytes), &plan->names);
-    return tool_write_output(work, copy, contents) ? copy : NULL;
+    arena_open(&arena);
+    struct work work = {&arena, scratch->work.failure};
+    bool filled = fill_copy(work, plan, plan->headers.items[index], copy);
+    if (!filled) {
+        tool_keep_failure(scratch->work.arena, work.failure);
+    }
+    arena_close(&arena);
+    return filled ? copy : NULL;
 }
 
 static bool add_string_json(struct buffer *out, struct text value, struct failure *failure)

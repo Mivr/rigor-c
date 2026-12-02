@@ -100,7 +100,7 @@ struct text tokens_joined(const struct type_vocabulary *vocabulary, struct arena
 static size_t unnamed_end(struct text type, size_t start)
 {
     struct text rest = text_from(type, start + 1);
-    if (!text_starts(rest, text_of("unnamed")) && !text_starts(rest, text_of("anonymous"))) {
+    if (!text_starts_with(rest, text_of("unnamed")) && !text_starts_with(rest, text_of("anonymous"))) {
         return 0;
     }
     size_t end = start + 1;
@@ -131,7 +131,7 @@ static size_t attribute_end(struct text type, size_t start)
     while (offset < type.length && unicode_is_space(utf8_decode(type, offset, &length))) {
         offset += length;
     }
-    return text_starts(text_from(type, offset), text_of("((")) ? attribute_body_end(type, offset + 2) : 0;
+    return text_starts_with(text_from(type, offset), text_of("((")) ? attribute_body_end(type, offset + 2) : 0;
 }
 
 struct type_cut {
@@ -198,7 +198,7 @@ static size_t token_length(struct text type, size_t offset)
     size_t length = 0;
     if (!continues_word(type.bytes[offset], false)) {
         utf8_decode(type, offset, &length);
-        return text_starts(text_from(type, offset), text_of("...")) ? 3 : length;
+        return text_starts_with(text_from(type, offset), text_of("...")) ? 3 : length;
     }
     while (offset + length < type.length && continues_word(type.bytes[offset + length], digits)) {
         length++;

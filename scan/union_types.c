@@ -44,7 +44,7 @@ static bool is_union_definition(const struct node *node)
 
 static bool is_tagged_by(const struct node *field, const struct node *previous)
 {
-    return previous != NULL && text_starts(node_type(field), text_of("union")) && text_starts(node_type(previous), text_of("enum "));
+    return previous != NULL && text_starts_with(node_type(field), text_of("union")) && text_starts_with(node_type(previous), text_of("enum "));
 }
 
 void tag_unions(struct node *record)

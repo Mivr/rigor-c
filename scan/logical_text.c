@@ -66,7 +66,7 @@ static bool skip_splice(struct joiner *joiner)
 
 static struct text without_byte_order_mark(struct text source)
 {
-    return text_starts(source, text_of("\xEF\xBB\xBF")) ? text_from(source, 3) : source;
+    return text_starts_with(source, text_of("\xEF\xBB\xBF")) ? text_from(source, 3) : source;
 }
 
 struct logical_text logical_text_of(struct arena *arena, struct text source)

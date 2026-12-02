@@ -1,5 +1,7 @@
 #include "tool.h"
 
+#include "utf8.h"
+
 #include <stdio.h>
 #include <string.h>
 
@@ -26,6 +28,23 @@ static const struct tool *find_tool(const char *name)
     return NULL;
 }
 
+static bool are_readable(struct work work, int argument_count, char **arguments)
+{
+    for (int i = 0; i < argument_count; i++) {
+        struct utf8_problem problem;
+        if (utf8_find_problem(text_of(arguments[i]), &problem)) {
+            return work_fail_literal(work, "UsageError", "rigor-scan: an argument is not UTF-8");
+        }
+    }
+    return true;
+}
+
+static int run(const struct tool *tool, struct work work, int argument_count, char **arguments)
+{
+    bool readable = are_readable(work, argument_count, arguments);
+    return (int)(readable ? tool->run(work, argument_count, arguments) : tool_report(work.failure));
+}
+
 int main(int argument_count, char **arguments)
 {
     const struct tool *tool = argument_count < 2 ? NULL : find_tool(arguments[1]);
@@ -38,7 +57,7 @@ int main(int argument_count, char **arguments)
     arena_open(&arena);
     failure_clear(&failure);
     struct work work = {&arena, &failure};
-    int code = (int)tool->run(work, argument_count - 2, arguments + 2);
+    int code = run(tool, work, argument_count - 2, arguments + 2);
     arena_close(&arena);
     return code;
 }

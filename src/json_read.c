@@ -67,6 +67,16 @@ static bool expect_value(struct json_reader *reader, struct json_value **value)
     return outcome == READ_DONE;
 }
 
+static void put_member(struct json_reader *reader, struct json_value *object, struct text key, struct json_value *value)
+{
+    struct json_value *earlier = reader->loose ? json_get(object, key) : NULL;
+    if (earlier != NULL) {
+        *earlier = *value;
+    } else {
+        json_put(reader->arena, object, key, value);
+    }
+}
+
 static bool read_member(struct json_reader *reader, struct json_value *object)
 {
     struct text key;
@@ -86,7 +96,7 @@ static bool read_member(struct json_reader *reader, struct json_value *object)
     if (!expect_value(reader, &value)) {
         return false;
     }
-    json_put(reader->arena, object, key, value);
+    put_member(reader, object, key, value);
     return true;
 }
 
@@ -108,9 +118,6 @@ static bool next_separator(struct json_reader *reader, char closing, bool *close
 
 static bool call_pairs_hook(struct json_reader *reader, struct json_value *object)
 {
-    if (reader->lenient) {
-        return true;
-    }
     if (reader->depth + PAIRS_HOOK_DEPTH > MAX_DEPTH) {
         return failure_raise(reader->failure, "RecursionError", text_of("maximum recursion depth exceeded"));
     }
@@ -128,7 +135,7 @@ static bool read_object_members(struct json_reader *reader, struct json_value *o
             return false;
         }
     }
-    return call_pairs_hook(reader, object);
+    return reader->loose || call_pairs_hook(reader, object);
 }
 
 static bool read_array_items(struct json_reader *reader, struct json_value *array)
@@ -200,10 +207,7 @@ static bool read_document(struct json_reader *reader, struct json_value **result
         return false;
     }
     json_reader_skip_space(reader);
-    if (!json_reader_at_end(reader)) {
-        return json_reader_error(reader, "Extra data", reader->offset);
-    }
-    return true;
+    return json_reader_at_end(reader) || json_reader_error(reader, "Extra data", reader->offset);
 }
 
 static bool starts_with_mark(struct text input)
@@ -211,19 +215,30 @@ static bool starts_with_mark(struct text input)
     return input.length >= 3 && memcmp(input.bytes, "\xEF\xBB\xBF", 3) == 0;
 }
 
+static bool parse_document(struct json_reader *reader, struct json_value **result)
+{
+    if (!utf8_require_valid(reader->arena, reader->input, reader->failure)) {
+        return false;
+    }
+    if (starts_with_mark(reader->input)) {
+        return json_reader_error(reader, "Unexpected UTF-8 BOM (decode using utf-8-sig)", 0);
+    }
+    return read_document(reader, result);
+}
+
 bool json_parse(struct arena *arena, struct text input, struct json_value **result, struct failure *failure)
 {
     struct json_reader reader = {arena, input, 0, 0, failure, false};
-    if (!utf8_require_valid(arena, input, failure)) {
-        return false;
-    }
-    if (starts_with_mark(input)) {
-        return json_reader_error(&reader, "Unexpected UTF-8 BOM (decode using utf-8-sig)", 0);
-    }
-    return read_document(&reader, result);
+    return parse_document(&reader, result);
 }
 
-bool json_parse_lenient(struct arena *arena, struct text input, struct json_value **result, struct failure *failure)
+bool json_parse_loose(struct arena *arena, struct text input, struct json_value **result, struct failure *failure)
+{
+    struct json_reader reader = {arena, input, 0, 0, failure, true};
+    return parse_document(&reader, result);
+}
+
+bool json_parse_loose_bytes(struct arena *arena, struct text input, struct json_value **result, struct failure *failure)
 {
     size_t skipped = starts_with_mark(input) ? 3 : 0;
     struct text body = {input.bytes + skipped, input.length - skipped};

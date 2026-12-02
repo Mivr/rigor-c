@@ -25,7 +25,7 @@ static bool read_macro_head(struct text directive, struct macro_head *head)
     struct text keyword = text_of("define");
     size_t start = skip_spaces(directive, keyword.length < directive.length ? keyword.length : directive.length);
     size_t length = identifier_length(directive, start);
-    if (!text_starts(directive, keyword) || start == keyword.length || length == 0) {
+    if (!text_starts_with(directive, keyword) || start == keyword.length || length == 0) {
         return false;
     }
     head->name = text_slice(directive, start, start + length);

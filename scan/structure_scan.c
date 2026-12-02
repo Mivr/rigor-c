@@ -1,22 +1,47 @@
 #include "structure.h"
 
+#include "pyrepr.h"
 #include "tool.h"
 
 #include <string.h>
 
-static bool fail_mode(struct work work, const char *mode)
+static const char *const modes[] = {"unit", "combine"};
+
+static bool (*const readers[])(struct work work, int argument_count, char **arguments) = {structure_unit, structure_combine};
+
+static bool fail_mode(struct work work, const char *problem, struct text detail)
 {
     struct buffer message;
     buffer_start(&message, work.arena);
     buffer_add_string(&message, "structure_scan.py: error: ");
-    if (mode == NULL) {
-        buffer_add_string(&message, "the following arguments are required: mode");
-    } else {
-        buffer_add_string(&message, "argument mode: invalid choice: '");
-        buffer_add_string(&message, mode);
-        buffer_add_string(&message, "' (choose from 'unit', 'combine')");
-    }
+    buffer_add_string(&message, problem);
+    buffer_add_text(&message, detail);
     return work_fail(work, "UsageError", &message);
+}
+
+static bool fail_choice(struct work work, const char *mode)
+{
+    struct buffer choice;
+    buffer_start(&choice, work.arena);
+    pyrepr_text(&choice, text_of(mode));
+    buffer_add_string(&choice, " (choose from unit, combine)");
+    return fail_mode(work, "argument mode: invalid choice: ", buffer_text(&choice));
+}
+
+static bool run_mode(struct work work, int argument_count, char **arguments)
+{
+    int words = find_separator(argument_count, arguments);
+    int first = arguments_first_word(words, arguments);
+    if (first == words) {
+        return fail_mode(work, "the following arguments are required: mode", text_of(""));
+    }
+    for (size_t i = 0; i < sizeof modes / sizeof modes[0]; i++) {
+        if (strcmp(arguments[first], modes[i]) == 0) {
+            return first == 0 ? readers[i](work, argument_count - 1, arguments + 1)
+                              : fail_mode(work, "unrecognized arguments: ", text_of(arguments[0]));
+        }
+    }
+    return fail_choice(work, arguments[first]);
 }
 
 static bool is_caught(const struct failure *failure)
@@ -49,16 +74,7 @@ static void explain(struct work work)
 
 enum tool_exit structure_scan_main(struct work work, int argument_count, char **arguments)
 {
-    const char *mode = argument_count < 1 ? NULL : arguments[0];
-    bool done = false;
-    if (mode != NULL && strcmp(mode, "unit") == 0) {
-        done = structure_unit(work, argument_count - 1, arguments + 1);
-    } else if (mode != NULL && strcmp(mode, "combine") == 0) {
-        done = structure_combine(work, argument_count - 1, arguments + 1);
-    } else {
-        fail_mode(work, mode);
-    }
-    if (done) {
+    if (run_mode(work, argument_count, arguments)) {
         return TOOL_DONE;
     }
     explain(work);

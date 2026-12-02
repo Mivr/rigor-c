@@ -14,6 +14,7 @@ stand-in and, where it can run, with the real `ssh-keygen`; the answers are the 
 """
 
 import json
+import multiprocessing
 import os
 import shutil
 import sys
@@ -23,10 +24,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.dont_write_bytecode = True
 sys.path.insert(0, HERE)
 import command_approvals  # noqa: E402  (a sibling module: python3 -I leaves the script's directory off sys.path)
+import command_baselines  # noqa: E402
 from command_world import World, python_program, ssh_keygen_works  # noqa: E402
 
+WORKERS = min(4, os.cpu_count() or 1)
 RECORDED = os.path.join(HERE, "command_cases")
-GROUPS = {"approvals": command_approvals.CASES}
+GROUPS = {"approvals": command_approvals.CASES, "baselines": command_baselines.CASES}
 
 
 def observe(program, case, signer):
@@ -74,10 +77,23 @@ def recorded(group):
         return json.load(handle)
 
 
-def comparable(outcome, case, signer):
+def comparable(outcome, signer):
     if signer == "stand-in":
         return outcome
     return {key: value for key, value in outcome.items() if key != "calls"}
+
+
+def observe_job(job):
+    program, group, name, signer = job
+    return observe(program, GROUPS[group][name], signer)
+
+
+def observed(program, group, names, chosen_signers):
+    """{(name, signer): outcome} of the cases, several at a time."""
+    jobs = [(program, group, name, signer) for name in names for signer in chosen_signers
+            if signer == "stand-in" or not getattr(GROUPS[group][name], "stand_in_only", False)]
+    with multiprocessing.Pool(WORKERS) as pool:
+        return {job[2:]: outcome for job, outcome in zip(jobs, pool.map(observe_job, jobs, chunksize=1))}
 
 
 def record(gate_dir, wanted):
@@ -85,13 +101,12 @@ def record(gate_dir, wanted):
     os.makedirs(RECORDED, exist_ok=True)
     for group, cases in selected(wanted):
         outcomes = {name: outcome for name, outcome in recorded(group).items() if name in GROUPS[group]}
-        for name, case in cases.items():
-            outcomes[name] = observe(program, case, "stand-in")
-            if not getattr(case, "stand_in_only", False):
-                again = comparable(observe(program, case, "real"), case, "real")
-                if again != comparable(outcomes[name], case, "real"):
-                    show_difference(name + ": the stand-in and ssh-keygen disagree", again, outcomes[name])
-                    return 1
+        seen = observed(program, group, cases, ["stand-in", "real"])
+        outcomes.update({name: outcome for (name, signer), outcome in seen.items() if signer == "stand-in"})
+        for (name, signer), outcome in seen.items():
+            if comparable(outcome, "real") != comparable(outcomes[name], "real"):
+                show_difference(name + ": the stand-in and ssh-keygen disagree", comparable(outcome, "real"), comparable(outcomes[name], "real"))
+                return 1
         with open(os.path.join(RECORDED, group + ".json"), "w", encoding="utf-8") as handle:
             json.dump(outcomes, handle, indent=1, sort_keys=True)
             handle.write("\n")
@@ -123,16 +138,12 @@ def replay(rigor, wanted):
         for name in sorted(set(cases) ^ {other for other in expected if is_chosen(group, other, wanted)}):
             print("FAIL %s is not recorded (or no longer defined)" % name)
             failed += 1
-        for name, case in cases.items():
-            for signer in chosen_signers:
-                if name not in expected or (signer == "real" and getattr(case, "stand_in_only", False)):
-                    continue
-                got = comparable(observe([rigor], case, signer), case, signer)
-                right = comparable(expected[name], case, signer)
-                ran += 1
-                if got != right:
-                    failed += 1
-                    show_difference("%s (%s)" % (name, signer), right, got)
+        for (name, signer), outcome in observed([rigor], group, [name for name in cases if name in expected], chosen_signers).items():
+            got, right = comparable(outcome, signer), comparable(expected[name], signer)
+            ran += 1
+            if got != right:
+                failed += 1
+                show_difference("%s (%s)" % (name, signer), right, got)
     print("command cases: %d runs with %s, %d failed" % (ran, " and ".join(chosen_signers), failed))
     return 1 if failed or not ran else 0
 

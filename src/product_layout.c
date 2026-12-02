@@ -79,6 +79,7 @@ bool product_load(struct judge_context *context, const char *path, struct produc
         !name_ok(context, json_get_literal(table, "name"))) {
         return false;
     }
+    config->name = json_get_literal(table, "name")->string;
     const struct json_value *layout = json_get_literal(table, "layout");
     static const char *const layout_names[] = {"include", "exclude"};
     if (!pycheck_only_keys(layout, (struct name_list){layout_names, 2})) {

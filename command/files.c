@@ -4,6 +4,7 @@
 
 #include "buffer.h"
 #include "directory.h"
+#include "layout_text.h"
 
 #include <errno.h>
 #include <fcntl.h>
@@ -75,26 +76,13 @@ bool files_make_directories(struct arena *arena, const char *path, bool may_exis
     return (missing != NULL && ends_in_dot(path)) || make_missing(arena, path, may_exist, failure);
 }
 
-static int write_all(int descriptor, struct text contents)
-{
-    size_t written = 0;
-    while (written < contents.length) {
-        ssize_t count = write(descriptor, contents.bytes + written, contents.length - written);
-        if (count < 0 && errno != EINTR) {
-            return errno;
-        }
-        written += count > 0 ? (size_t)count : 0;
-    }
-    return 0;
-}
-
 bool files_create(struct arena *arena, const char *path, struct text contents, struct failure *failure)
 {
     int descriptor = open(path, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, FILE_MODE);
     if (descriptor < 0) {
         return file_os_error(arena, errno, path, failure);
     }
-    int problem = write_all(descriptor, contents);
+    int problem = file_write_all(descriptor, contents) ? 0 : errno;
     if (close(descriptor) != 0 && problem == 0) {
         problem = errno;
     }
@@ -113,4 +101,18 @@ char *files_with_suffix(struct arena *arena, const char *path, const char *suffi
     buffer_add_string(&out, path);
     buffer_add_string(&out, suffix);
     return out.bytes;
+}
+
+bool files_absolute(struct arena *arena, const char *path, const char **absolute, struct failure *failure)
+{
+    struct text directory;
+    if (path[0] != '/') {
+        if (!file_current_directory(arena, &directory, failure)) {
+            return false;
+        }
+        path = directory_join(arena, arena_copy(arena, directory.bytes, directory.length), text_of(path));
+    }
+    struct text normal = layout_normpath(arena, text_of(path));
+    *absolute = arena_copy(arena, normal.bytes, normal.length);
+    return true;
 }

@@ -17,6 +17,9 @@ import stat
 import subprocess
 import sys
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+PROBE = "@probe"
+
 STAND_IN = r'''#!%(python)s -IS
 import base64, hashlib, json, os, sys
 LOG = %(log)r
@@ -105,6 +108,7 @@ class World:
         self.root = os.path.realpath(root)
         self.signer = signer
         self.keys = {}
+        self.requests = 0
         self.installed = False
         self.logs_git = False
         self.hidden = ["bin", "keys", "calls.log", "gate/rigor", "gate/rigor_lib"]
@@ -237,7 +241,14 @@ class World:
             shutil.copytree(library, self.at("gate/rigor_lib"), dirs_exist_ok=True)
         return program[:-1] + [self.at("gate/rigor")]
 
+    def probe(self, name, request):
+        """The command line that calls a function without a command of its own (`tests/command/probe.c`)."""
+        self.requests += 1
+        return [PROBE, name, "--request", self.write("request-%d.json" % self.requests, json.dumps(request))]
+
     def run(self, program, argv, cwd=None):
+        if argv[0] == PROBE:
+            program, argv = probe_program(program), argv[1:]
         command = self.install(program) if self.installed else program
         path = self.at("bin") + ":" + self.path if self.path is not None else None
         environment = {"LC_ALL": "C", "COLUMNS": "80", **({"PATH": path} if path is not None else {}), **self.environment}
@@ -288,6 +299,12 @@ class World:
         with open(path, "rb") as handle:
             data = handle.read()
         return mode + (self.clean(data) if len(data) <= 4000 else "sha256 " + hashlib.sha256(data).hexdigest())
+
+
+def probe_program(program):
+    if len(program) > 1:
+        return program[:-1] + [os.path.join(HERE, "command", "probe.py"), os.path.dirname(program[-1])]
+    return [os.path.join(os.path.dirname(program[0]), "command-probe")]
 
 
 def python_program(gate_dir):

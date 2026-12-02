@@ -42,6 +42,8 @@ done
 # shellcheck disable=SC2086
 "$cc" $link -o "$out/rigor" $objects $command_objects -lm
 library_objects="$(echo "$objects" | tr ' ' '\n' | grep -v '/main\.o$' | tr '\n' ' ')"
+# shellcheck disable=SC2086
+"$cc" $flags $sealed $link -I"$here/src" -I"$here/command" -o "$out/command-probe" "$here/tests/command/probe.c" $command_objects $library_objects -lm
 tool_objects=""
 tool_mains=""
 jobs=""

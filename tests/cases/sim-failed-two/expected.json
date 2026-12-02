@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"index\":2,\"rule\":\"sim-timeout\",\"seed\":\"f69628b37955dc1d\",\"severity\":\"error\",\"target\":\"//p:sim\"},{\"index\":7,\"rule\":\"sim-crash\",\"seed\":\"33b1c292c85062c2\",\"severity\":\"error\",\"target\":\"//p:sim\"}],\"gate\":\"sim\",\"metadata\":{\"required_seeds\":12,\"salt_id\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"seed_digest\":\"72b52149a583d2a8c281ed95ccc889c84497bdbbc9df3259812b7a0cfddd820d\",\"spec_sha256\":null,\"targets\":{\"//p:sim\":{\"count\":12,\"distinct_hashes\":10,\"failures\":2,\"seeds_run\":12}},\"tier\":\"nightly\"},\"status\":\"FAIL\"}\n",
+ "stdout": "sim FAIL (2 findings)\n"
+}

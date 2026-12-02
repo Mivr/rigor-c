@@ -11,6 +11,7 @@
 #include "mutants_witness.h"
 #include "perf_targets_judge.h"
 #include "semantic_judge.h"
+#include "sim_judge.h"
 #include "structure_judge.h"
 #include "suppressions_judge.h"
 #include "symbols_judge.h"
@@ -81,7 +82,17 @@ static const struct gate_spec all_gates[] = {
      perf_targets_judge,
      {{"task", ROLE_REQUIRED}, {"policy", ROLE_REQUIRED}, {"perf", ROLE_OPTIONAL}, {"plan", ROLE_OPTIONAL}, {"results", ROLE_OPTIONAL}}},
     {"semantic-suppressions", semantic_judge, {{"facts", ROLE_REQUIRED}, {"policy", ROLE_REQUIRED}, {"third_party", ROLE_REQUIRED}}},
-    {"sim", NULL, {{NULL, ROLE_REQUIRED}}},
+    {"sim",
+     sim_judge,
+     {{"task", ROLE_REQUIRED},
+      {"plan", ROLE_OPTIONAL},
+      {"policy", ROLE_OPTIONAL},
+      {"facts", ROLE_OPTIONAL},
+      {"results", ROLE_OPTIONAL},
+      {"spec", ROLE_OPTIONAL},
+      {"regressions", ROLE_OPTIONAL},
+      {"salt", ROLE_OPTIONAL},
+      {"applicability", ROLE_OPTIONAL}}},
     {"structure",
      structure_judge,
      {{"policy", ROLE_REQUIRED}, {"plan", ROLE_REQUIRED}, {"tree", ROLE_REQUIRED}, {"structure", ROLE_OPTIONAL}}},

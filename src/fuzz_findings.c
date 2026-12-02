@@ -1,5 +1,7 @@
 #include "fuzz.h"
 
+#include "pycheck.h"
+
 #include <stdlib.h>
 #include <string.h>
 
@@ -118,11 +120,6 @@ static long long target_budget(const struct fuzz_target *target)
     return budget;
 }
 
-static bool runs_short(const struct json_value *runs_done, long long budget)
-{
-    return runs_done->digits.length == 0 && runs_done->integer < budget;
-}
-
 static void run_findings(struct fuzz_run *run, const struct fuzz_result *result, long long budget)
 {
     struct arena *arena = run->context->arena;
@@ -134,7 +131,7 @@ static void run_findings(struct fuzz_run *run, const struct fuzz_result *result,
         if (result->frame_refused.length > 0) {
             json_put_literal(arena, finding, "frame_refused", json_string(arena, result->frame_refused));
         }
-    } else if (runs_short(result->runs_done, budget)) {
+    } else if (json_natural_below(result->runs_done, budget)) {
         target_finding(run, "fuzz-short", SEVERITY_ERROR, result->label);
     }
     if (json_number_equals(result->corpus_files, 0)) {
@@ -155,16 +152,16 @@ static void target_findings(struct fuzz_run *run, const struct facts *facts, boo
     }
 }
 
-static void regression_findings(struct fuzz_run *run, const struct fuzz_regression *regression)
+static void regression_findings(struct fuzz_run *run, const struct regression *regression)
 {
     const struct fuzz_result *result = result_find(run, regression->label);
     if (result != NULL && !result->passed && text_is(result->phase, "replay")) {
         return;
     }
-    for (size_t i = 0; i < regression->shas.count; i++) {
-        if (result == NULL || !text_set_has(&result->replayed, regression->shas.items[i])) {
+    for (size_t i = 0; i < regression->values.count; i++) {
+        if (result == NULL || !text_set_has(&result->replayed, regression->values.items[i])) {
             struct json_value *finding = target_finding(run, "fuzz-regression-missing", SEVERITY_ERROR, regression->label);
-            json_put_literal(run->context->arena, finding, "sha256", json_string(run->context->arena, regression->shas.items[i]));
+            json_put_literal(run->context->arena, finding, "sha256", json_string(run->context->arena, regression->values.items[i]));
         }
     }
 }

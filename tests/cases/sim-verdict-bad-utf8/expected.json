@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: @CASE@/results/t0.verdict is not UTF-8: 'utf-8' codec can't decode byte 0xc3 in position 4: unexpected end of data",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"sim\",\"metadata\":{\"error\":\"InternalError: @CASE@/results/t0.verdict is not UTF-8: 'utf-8' codec can't decode byte 0xc3 in position 4: unexpected end of data\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

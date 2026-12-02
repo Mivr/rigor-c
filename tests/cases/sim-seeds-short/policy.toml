@@ -1,0 +1,9 @@
+[sim]
+required = true
+target = "//p:sim"
+[sim.seeds]
+merge = 12
+nightly = 13
+[sim.soak_days]
+merge = 0
+nightly = 0

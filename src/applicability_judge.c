@@ -224,11 +224,8 @@ static bool write_table(struct judge_context *context, struct json_value *module
     if (!json_canonical_bytes(arena, table, &bytes, context->failure)) {
         return false;
     }
-    struct buffer digest;
-    buffer_start(&digest, arena);
-    sha256_hex(&digest, bytes);
     struct json_value *finding = judge_finding(context, "applicability-table", SEVERITY_INFO);
-    json_put_literal(arena, finding, "sha256", json_string(arena, buffer_text(&digest)));
+    json_put_literal(arena, finding, "sha256", json_string(arena, sha256_text(arena, bytes)));
     json_put_literal(arena, finding, "modules", json_integer(arena, (long long)modules->count));
     json_put_literal(arena, context->result->metadata, "modules", json_integer(arena, (long long)modules->count));
     judge_add_output(context, "table", bytes);

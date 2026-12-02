@@ -257,6 +257,7 @@ def only_some(make):
     assert gates == ["clone", "assemble", "toolchain", "buckfiles", "symbols"], gates
     expect(world, world.grade("--only", "symbols", "--sign-key", world.key()), 2, None, "never signed")
     expect(world, world.grade("--only", "symbol"), 2, None, "want distinct known gate ids")
+    expect(world, world.grade("--only", "symbols,symbols"), 2, None, "want distinct known gate ids")
 
 
 def unknown_gate(make):

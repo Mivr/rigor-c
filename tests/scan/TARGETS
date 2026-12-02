@@ -13,3 +13,10 @@ python_check(
     args = ["run", "--probe", "$(location :scan-probe)"],
     data = ["probe_requests.py", "store.py", "probes/probe.json.xz"],
 )
+
+python_check(
+    name = "replay",
+    script = "replay.py",
+    args = ["run", "--scanner", "$(location //scan:rigor-scan)"],
+    data = ["sandbox.py", "store.py"] + glob(["data/*.json.xz"]),
+)

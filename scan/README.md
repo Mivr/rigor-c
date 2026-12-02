@@ -1,7 +1,19 @@
 # Fact scanners
 
-What the gate's fact scanners share, in C: the one lexer (translation phases 1 and 2, directives, the text rules), the
-`buck-out` layout, the product root, label binding, include guards and the names a header declares.
+`rigor-scan TOOL ARGUMENT...` is the gate's fact scanners in C (TOOL is `facts_modes`),
+with the arguments, output files, exit codes and error lines of the Python scripts of c-rigor-gate at 64b6e93 (`--cscan PATH`
+is taken and not read).
+Build it with `buck2 build //scan:rigor-scan` or `tools/cc_build.sh`.
 
 - `tests/scan/probe.py`: single functions (lexing, refusals, header names, macro shapes, labels, paths) against answers
   recorded from the Python gate; `fuzz --gate CHECKOUT` compares any number of fresh ones.
+- `tests/scan/replay.py`: whole runs against results recorded from Python: exit code, error line, every written file.
+  `data/unit-*` are the runs and texts of the gate's own unit tests (`harvest.py`), `data/action-*` real build actions of its
+  canaries (`actions.py harvest`), `data/written-*` cases written by hand (`written.py`). The toolchain's answers are recorded too, so nothing of it is needed.
+- `tests/scan/actions.py compare`: the captured actions themselves, with the real llvm-nm and clang, against the files the
+  farm wrote.
+- Known differences from the Python scanners (3.12.14):
+  - Of a traceback or of argparse's usage text only the last line is printed (`Kind: message`, `PROG: error: ...`), and there is
+    no `-h`.
+  - A line marker whose number has more than 18 digits is refused; Python reads up to 4300. No compiler writes one.
+  - Arguments that are not UTF-8 are refused (exit 2); Python reads them with `surrogateescape`.

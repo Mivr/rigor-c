@@ -64,6 +64,8 @@ for main_object in $tool_mains; do
   "$cc" $link -o "$out/${name#*-}" "$main_object" $tool_objects $scan_library_objects $library_objects -lm
 done
 # shellcheck disable=SC2086
+"$cc" $link -o "$out/rigor-scan" $scan_objects $library_objects -lm
+# shellcheck disable=SC2086
 "$cc" $flags $sealed $link -I"$here/src" -I"$here/scan" -o "$out/scan-probe" "$here/tests/scan/probe.c" $scan_library_objects $library_objects -lm
 helpers=""
 for helper in "$here"/tests/*.c; do

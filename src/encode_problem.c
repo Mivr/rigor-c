@@ -1,4 +1,4 @@
-#include "encode_error.h"
+#include "encode_problem.h"
 
 #include "buffer.h"
 #include "utf8.h"
@@ -11,7 +11,7 @@ static void add_one_character(struct buffer *message, unsigned long code_point)
     buffer_add_string(message, "' in position ");
 }
 
-bool encode_error_raise(struct arena *arena, struct text text, struct encode_problem problem, struct failure *failure)
+bool encode_problem_raise(struct arena *arena, struct text text, struct encode_problem problem, struct failure *failure)
 {
     size_t first = utf8_count_code_points(text, problem.start);
     size_t last = utf8_count_code_points(text, problem.end) - 1;

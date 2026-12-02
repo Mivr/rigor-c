@@ -81,13 +81,9 @@ file (a stale one is removed): judge it with the Python gate.
     an unknown type, which Python nearly always meets first, the function is reachable on both sides.
   - `structure`: a header path behind a chain of symbolic links deeper than Python's recursion limit resolves in rigor-c,
     where `os.path.realpath` raises `RecursionError`.
-  - `perf`: counts and sizes are Python integers of any size. rigor-c compares and adds them exactly, but divides two
-    integers beyond 2^53 (a size ratio, a count ratio) and takes `log2` of a size beyond the float range in `long
-    double`; Python rounds both exactly once, so the last bit of the float (and, rarely, a limit or a printed ratio)
-    can differ.
   - `witness-tests`: the labels of the layout are Python sets, checked in hash order. With two or more defects of the same
-    kind (labels without `deps`, bad dependency labels) the message names a random one in Python, the first one in sorted
-    order in rigor-c.
+    kind (labels without `deps`, bad dependency labels) the message names a random one in Python, in rigor-c the first one
+    as the layout lists them.
   - `mutants`, `mutants-witness`: the libraries, binaries and tests of the layout and the unresolved labels a module's tests
     reach are Python sets. With two or more tests without `deps` the `KeyError` names a random one in Python, the first one in
     sorted order in rigor-c; with mixed types in one set the `TypeError` names the two types in hash order, in rigor-c in the

@@ -3,7 +3,7 @@
 #include "buffer.h"
 #include "child.h"
 #include "layout_text.h"
-#include "pylines.h"
+#include "pytext.h"
 
 #include <string.h>
 
@@ -64,9 +64,10 @@ bool signatures_have_signer(struct signing signing, const struct signature_check
     if (!find_principals(signing, check, &principals)) {
         return false;
     }
-    struct text principal;
-    while (pylines_next(&principals, &principal)) {
-        if (!pylines_is_blank(principal) && !verify(signing, check, principal, valid)) {
+    struct list lines = pytext_splitlines(signing.arena, principals);
+    for (size_t i = 0; i < lines.count; i++) {
+        struct text principal = list_text(&lines, i);
+        if (pytext_strip(principal).length > 0 && !verify(signing, check, principal, valid)) {
             *valid = false;
             return false;
         }
@@ -81,7 +82,7 @@ bool signatures_made_by_listed_key(struct signing signing, const struct signatur
     if (!find_principals(signing, check, &principals)) {
         return false;
     }
-    if (pylines_is_blank(principals)) {
+    if (pytext_strip(principals).length == 0) {
         return true;
     }
     struct ssh_words words = {{"-Y", "check-novalidate", "-n", check->signature_namespace, "-s", check->signature_path}};

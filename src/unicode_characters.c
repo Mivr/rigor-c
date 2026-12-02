@@ -71,6 +71,9 @@ int unicode_decimal_digit(unsigned long code_point)
 
 bool unicode_is_space(unsigned long code_point)
 {
+    if (code_point < 0x80) {
+        return code_point == ' ' || (code_point >= '\t' && code_point <= '\r') || (code_point >= 0x1C && code_point <= 0x1F);
+    }
     return (unicode_identifier_flags(code_point) & space_flag) != 0;
 }
 

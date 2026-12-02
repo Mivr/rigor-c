@@ -89,6 +89,13 @@ unsigned int unicode_combining_class(unsigned long code_point)
     return range_value(unicode_table_combining_classes(), code_point);
 }
 
+const struct unicode_range *unicode_identifier_run(unsigned long code_point)
+{
+    struct unicode_ranges ranges = unicode_table_identifier_ranges();
+    size_t index = range_index(ranges, code_point);
+    return index < ranges.count ? &ranges.items[index] : NULL;
+}
+
 unsigned int unicode_identifier_flags(unsigned long code_point)
 {
     return range_value(unicode_table_identifier_ranges(), code_point);

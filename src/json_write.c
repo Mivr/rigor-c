@@ -6,42 +6,71 @@
 #include <math.h>
 #include <stdlib.h>
 
-static void add_code_point(struct buffer *out, unsigned long code_point)
+enum { ESCAPED_RUN = 1024, LONGEST_ESCAPE = 12 };
+
+static char *put_unit(char *cursor, unsigned long unit)
 {
-    if (code_point >= 0x10000) {
-        unsigned long reduced = code_point - 0x10000;
-        add_code_point(out, 0xD800 | (reduced >> 10));
-        add_code_point(out, 0xDC00 | (reduced & 0x3FF));
-        return;
+    static const char hex_digits[] = "0123456789abcdef";
+    *cursor++ = '\\';
+    *cursor++ = 'u';
+    for (int shift = 12; shift >= 0; shift -= 4) {
+        *cursor++ = hex_digits[(unit >> shift) & 0xFu];
     }
-    buffer_add_string(out, "\\u");
-    buffer_add_hex(out, code_point, 4);
+    return cursor;
 }
 
-static void add_character(struct buffer *out, unsigned long code_point)
+static char *put_wide(char *cursor, unsigned long code_point)
+{
+    if (code_point < 0x10000) {
+        return put_unit(cursor, code_point);
+    }
+    unsigned long reduced = code_point - 0x10000;
+    return put_unit(put_unit(cursor, 0xD800 | (reduced >> 10)), 0xDC00 | (reduced & 0x3FF));
+}
+
+static char *put_ascii(char *cursor, char byte)
 {
     static const char letters[] = "\"\\\b\f\n\r\t";
-    static const char *const escapes[] = {"\\\"", "\\\\", "\\b", "\\f", "\\n", "\\r", "\\t"};
+    static const char escapes[] = "\"\\bfnrt";
+    if (byte >= ' ' && byte <= '~' && byte != '"' && byte != '\\') {
+        *cursor++ = byte;
+        return cursor;
+    }
     for (size_t i = 0; letters[i] != '\0'; i++) {
-        if (code_point == (unsigned long)(unsigned char)letters[i]) {
-            buffer_add_string(out, escapes[i]);
-            return;
+        if (byte == letters[i]) {
+            *cursor++ = '\\';
+            *cursor++ = escapes[i];
+            return cursor;
         }
     }
-    if (code_point >= ' ' && code_point <= '~') {
-        buffer_add_byte(out, (char)code_point);
-        return;
-    }
-    add_code_point(out, code_point);
+    return put_unit(cursor, (unsigned char)byte);
 }
 
-static size_t plain_length(struct text value, size_t offset)
+static size_t plain_length(struct text value, size_t start)
 {
-    size_t end = offset;
-    while (end < value.length && value.bytes[end] >= ' ' && value.bytes[end] <= '~' && value.bytes[end] != '"' && value.bytes[end] != '\\') {
-        end++;
+    size_t offset = start;
+    while (offset < value.length && value.bytes[offset] >= ' ' && value.bytes[offset] <= '~' && value.bytes[offset] != '"' &&
+           value.bytes[offset] != '\\') {
+        offset++;
     }
-    return end - offset;
+    return offset - start;
+}
+
+static size_t add_escaped(struct buffer *out, struct text value, size_t offset)
+{
+    char *start = buffer_reserve(out, ESCAPED_RUN + LONGEST_ESCAPE);
+    char *cursor = start;
+    while (offset < value.length && cursor - start < ESCAPED_RUN) {
+        size_t length = 1;
+        if ((value.bytes[offset] & 0x80) == 0) {
+            cursor = put_ascii(cursor, value.bytes[offset]);
+        } else {
+            cursor = put_wide(cursor, utf8_decode(value, offset, &length));
+        }
+        offset += length;
+    }
+    buffer_commit(out, (size_t)(cursor - start));
+    return offset;
 }
 
 static void add_string(struct buffer *out, struct text value)
@@ -50,14 +79,11 @@ static void add_string(struct buffer *out, struct text value)
     size_t offset = 0;
     while (offset < value.length) {
         size_t plain = plain_length(value, offset);
-        if (plain > 0) {
-            buffer_add(out, value.bytes + offset, plain);
-            offset += plain;
-            continue;
+        buffer_add(out, value.bytes + offset, plain);
+        offset += plain;
+        if (offset < value.length) {
+            offset = add_escaped(out, value, offset);
         }
-        size_t length = 1;
-        add_character(out, utf8_decode(value, offset, &length));
-        offset += length;
     }
     buffer_add_byte(out, '"');
 }
@@ -66,6 +92,10 @@ static bool add_float(struct buffer *out, double number, struct failure *failure
 {
     if (isfinite(number)) {
         float_format_python(out, number);
+        return true;
+    }
+    if (failure == NULL) {
+        buffer_add_string(out, isnan(number) ? "NaN" : number < 0 ? "-Infinity" : "Infinity");
         return true;
     }
     struct buffer message;
@@ -97,13 +127,23 @@ static int compare_members(const void *left, const void *right)
     return text_compare((*first)->key, (*second)->key);
 }
 
-static bool add_members(struct buffer *out, const struct json_value *object, struct failure *failure)
+static const struct json_member **sorted_members(struct arena *arena, const struct json_value *object)
 {
-    const struct json_member **sorted = arena_allocate(out->arena, (object->count + 1) * sizeof *sorted);
+    const struct json_member **sorted = arena_allocate(arena, (object->count + 1) * sizeof *sorted);
+    bool in_order = true;
     for (size_t i = 0; i < object->count; i++) {
         sorted[i] = &object->members[i];
+        in_order = in_order && (i == 0 || compare_members(&sorted[i - 1], &sorted[i]) <= 0);
     }
-    qsort(sorted, object->count, sizeof *sorted, compare_members);
+    if (!in_order) {
+        qsort(sorted, object->count, sizeof *sorted, compare_members);
+    }
+    return sorted;
+}
+
+static bool add_members(struct buffer *out, const struct json_value *object, struct failure *failure)
+{
+    const struct json_member **sorted = sorted_members(out->arena, object);
     buffer_add_byte(out, '{');
     for (size_t i = 0; i < object->count; i++) {
         buffer_add_string(out, i > 0 ? "," : "");

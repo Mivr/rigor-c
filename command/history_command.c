@@ -46,7 +46,7 @@ static bool report(struct command *command, const struct history *history)
     buffer_add_string(&line, "gitfacts: ");
     buffer_add_unsigned(&line, history->changed->count);
     buffer_add_string(&line, " changed paths, ");
-    buffer_add_unsigned(&line, history->blob_names.count);
+    buffer_add_unsigned(&line, history->blobs.names.count);
     buffer_add_string(&line, " blobs in ");
     buffer_add_text(&line, command_option_text(command, DIRECTORY));
     return command_print(command, &line);

@@ -20,9 +20,7 @@ struct buck_roles {
 
 static bool allowed_list(struct judge_context *context, const char *third, const char *name, struct text_set *lines)
 {
-    struct list_file file = {directory_join(context->arena, third, text_of(name)), "gate//third_party/[a-z0-9_]+:[a-z0-9_]+",
-                             "label", lines};
-    return third_party_lines(context->arena, context->failure, &file, lines);
+    return third_party_labels(context->arena, directory_join(context->arena, third, text_of(name)), lines, context->failure);
 }
 
 static bool refuse_type(struct judge_context *context, const struct json_value *item)

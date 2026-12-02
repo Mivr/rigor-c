@@ -26,6 +26,7 @@ struct command_entry {
 struct arena *command_arena(const struct command *command);
 struct failure *command_failure(const struct command *command);
 const char *command_option(const struct command *command, size_t option);
+const char *command_second_option(const struct command *command, size_t option);
 struct text command_option_text(const struct command *command, size_t option);
 bool command_refuse(struct command *command, const struct buffer *message);
 void command_message(const struct command *command, struct buffer *message);

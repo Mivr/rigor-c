@@ -125,10 +125,10 @@ static bool read_tree(struct reader *reader)
 static bool read_blobs(struct reader *reader)
 {
     struct arena *arena = reader->git->arena;
-    struct text_set *names = &reader->history->blob_names;
+    struct text_set *names = &reader->history->blobs.names;
     text_set_build(arena, reader->wanted.items, reader->wanted.count, names);
-    reader->history->blobs = arena_allocate(arena, (names->count + 1) * sizeof *reader->history->blobs);
-    return names->count == 0 || git_read_blobs(reader->git, names->items, names->count, reader->history->blobs);
+    reader->history->blobs.contents = arena_allocate(arena, (names->count + 1) * sizeof *reader->history->blobs.contents);
+    return names->count == 0 || git_read_blobs(reader->git, names->items, names->count, reader->history->blobs.contents);
 }
 
 bool history_read(const struct git *git, struct git_range range, const struct product_config *product, struct history *history)

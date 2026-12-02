@@ -100,29 +100,31 @@ static bool built_labels(struct judge_context *context, const struct json_value 
     return true;
 }
 
-static bool load_structures(struct judge_context *context, struct structure_set *set)
+bool structure_report(struct judge_context *context, const char *directory, const struct structure_policy *policy)
 {
-    const char *path = NULL;
-    return judge_path(context, "structure", &path) && structure_load_directory(context->arena, path, set, context->failure);
-}
-
-static bool judge_built(struct judge_context *context, const struct structure_labels *built, const struct text_set *allow)
-{
-    struct text_set listed;
-    struct text_set unions;
     struct structure_set set;
-    if (!structure_generated_policy(context, built, allow, &listed) || !load_structures(context, &set)) {
+    if (!structure_load_directory(context->arena, directory, &set, context->failure)) {
         return false;
     }
-    unions = text_set_meet(context->arena, allow, &listed);
     struct structure_model *model = arena_allocate(context->arena, sizeof *model);
     model->context = context;
     model->arena = context->arena;
-    if (!structure_decide(model, &set, &listed, &unions)) {
+    if (!structure_decide(model, &set, policy)) {
         return false;
     }
     context->result->metadata = structure_metadata(model);
     return true;
+}
+
+static bool judge_built(struct judge_context *context, const struct structure_labels *built, const struct text_set *allow)
+{
+    struct structure_policy policy = {{NULL, 0}, {NULL, 0}, {NULL, 0}, {"", 0}};
+    const char *path = NULL;
+    if (!structure_generated_policy(context, built, allow, &policy.listed) || !judge_path(context, "structure", &path)) {
+        return false;
+    }
+    policy.allow_unions = text_set_meet(context->arena, allow, &policy.listed);
+    return structure_report(context, path, &policy);
 }
 
 static void empty_metadata(struct judge_context *context)

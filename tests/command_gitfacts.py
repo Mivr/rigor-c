@@ -220,6 +220,8 @@ CASES = {
     "answers-out-of-order": answered({**BOTH, "diff --raw": RAW + "b\0" + RAW + "a\0"}),
     "answers-revision-odd": answer("rev-parse a", "abc\n"),
     "answers-revision-not-ascii": answer("rev-parse b", "\xff" * 40),
+    **{"answers-%s-space-%s" % (name.replace(" ", "-"), after.encode("latin-1").hex()): answer(name, commit + after)
+       for name, commit in (("rev-parse b", BASE), ("merge-base", "c" * 40)) for after in ("\n\x8b", "\x85", "\xc2\x85", "\xe2\x80\xa8", "\x1c\x0b \n", "\0", "\xa0\n")},
     "answers-revision-fails": failing("rev-parse a", 1),
     "answers-merge-base-odd": answer("merge-base", "C" * 40),
     "answers-merge-base-fails": failing("merge-base", 1),

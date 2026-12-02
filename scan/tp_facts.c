@@ -110,7 +110,7 @@ enum tool_exit tp_facts_main(struct work work, int argument_count, char **argume
 {
     struct option *options = arena_allocate(work.arena, sizeof option_table);
     memcpy(options, option_table, sizeof option_table);
-    struct argument_parser parser = {"tp_facts.py", options, OPTION_COUNT, NULL, {NULL, 0, 0}};
+    struct argument_parser parser = {"tp_facts.py", options, OPTION_COUNT, NULL, {NULL, 0, 0}, NULL};
     bool done = arguments_parse(work, &parser, argument_count, arguments) && write_library(work, options);
     return done ? TOOL_DONE : tool_report(work.failure);
 }

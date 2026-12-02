@@ -108,6 +108,9 @@ static bool next_separator(struct json_reader *reader, char closing, bool *close
 
 static bool call_pairs_hook(struct json_reader *reader, struct json_value *object)
 {
+    if (reader->lenient) {
+        return true;
+    }
     if (reader->depth + PAIRS_HOOK_DEPTH > MAX_DEPTH) {
         return failure_raise(reader->failure, "RecursionError", text_of("maximum recursion depth exceeded"));
     }
@@ -190,22 +193,40 @@ static enum read_outcome read_value(struct json_reader *reader, struct json_valu
     return json_read_scalar(reader, value);
 }
 
+static bool read_document(struct json_reader *reader, struct json_value **result)
+{
+    json_reader_skip_space(reader);
+    if (!expect_value(reader, result)) {
+        return false;
+    }
+    json_reader_skip_space(reader);
+    if (!json_reader_at_end(reader)) {
+        return json_reader_error(reader, "Extra data", reader->offset);
+    }
+    return true;
+}
+
+static bool starts_with_mark(struct text input)
+{
+    return input.length >= 3 && memcmp(input.bytes, "\xEF\xBB\xBF", 3) == 0;
+}
+
 bool json_parse(struct arena *arena, struct text input, struct json_value **result, struct failure *failure)
 {
-    struct json_reader reader = {arena, input, 0, 0, failure};
+    struct json_reader reader = {arena, input, 0, 0, failure, false};
     if (!utf8_require_valid(arena, input, failure)) {
         return false;
     }
-    if (input.length >= 3 && memcmp(input.bytes, "\xEF\xBB\xBF", 3) == 0) {
+    if (starts_with_mark(input)) {
         return json_reader_error(&reader, "Unexpected UTF-8 BOM (decode using utf-8-sig)", 0);
     }
-    json_reader_skip_space(&reader);
-    if (!expect_value(&reader, result)) {
-        return false;
-    }
-    json_reader_skip_space(&reader);
-    if (!json_reader_at_end(&reader)) {
-        return json_reader_error(&reader, "Extra data", reader.offset);
-    }
-    return true;
+    return read_document(&reader, result);
+}
+
+bool json_parse_lenient(struct arena *arena, struct text input, struct json_value **result, struct failure *failure)
+{
+    size_t skipped = starts_with_mark(input) ? 3 : 0;
+    struct text body = {input.bytes + skipped, input.length - skipped};
+    struct json_reader reader = {arena, body, 0, 0, failure, true};
+    return utf8_require_valid(arena, body, failure) && read_document(&reader, result);
 }

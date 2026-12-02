@@ -290,7 +290,7 @@ enum tool_exit cscan_main(struct work work, int argument_count, char **arguments
     memset(scan, 0, sizeof *scan);
     memcpy(scan->options, option_table, sizeof option_table);
     scan->work = work;
-    struct argument_parser parser = {"cscan", scan->options, OPTION_COUNT, NULL, {NULL, 0, 0}};
+    struct argument_parser parser = {"cscan", scan->options, OPTION_COUNT, NULL, {NULL, 0, 0}, NULL};
     bool done = arguments_parse(work, &parser, argument_count, arguments) && open_scan(scan) && scan_units(scan) && write_facts(scan);
     return done ? TOOL_DONE : tool_report(work.failure);
 }

@@ -25,7 +25,7 @@ sys.path.insert(0, HERE)
 import probe_requests  # noqa: E402
 import store  # noqa: E402
 
-EXPECTED = os.path.join(HERE, "data", "probe.json.xz")
+EXPECTED = os.path.join(HERE, "probes", "probe.json.xz")
 
 
 def load_cscan(gate):

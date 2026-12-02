@@ -3,7 +3,7 @@
 
     python3 -I tools/unicode_classes.py > scan/unicode_classes.c
 
-Run it with the CPython of the gate (3.12, Unicode 15.0.0): isalnum() (`\\w` without `_`), islower(), isupper() or
+Run it with the CPython of the gate (3.12, Unicode 15.0.0): isalnum() (`\\w` without `_`), isalpha(), islower(), isupper() or
 istitle(), and the decimal digits int() reads.
 """
 
@@ -47,6 +47,12 @@ bool unicode_is_alphanumeric(unsigned long code_point)
         return (code_point >= '0' && code_point <= '9') || (lower >= 'a' && lower <= 'z');
     }
     return find_run(alphanumeric_runs, sizeof alphanumeric_runs / sizeof alphanumeric_runs[0], code_point) != NULL;
+}
+
+bool unicode_is_alphabetic(unsigned long code_point)
+{
+    bool number = find_run(number_runs, sizeof number_runs / sizeof number_runs[0], code_point) != NULL;
+    return unicode_is_alphanumeric(code_point) && !number;
 }
 
 bool unicode_is_lowercase(unsigned long code_point)
@@ -110,6 +116,7 @@ def main():
                                                       0x1680] + list(range(0x2000, 0x200B)) + [0x2028, 0x2029, 0x202F,
                                                                                                0x205F, 0x3000]
     tables = [("alphanumeric", runs_of(ord(c) for c in every if c.isalnum())),
+              ("number", runs_of(ord(c) for c in every if c.isalnum() and not c.isalpha())),
               ("lowercase", runs_of(ord(c) for c in every if c.islower())),
               ("uppercase", runs_of(ord(c) for c in every if c.isupper() or c.istitle())),
               ("decimal", decimal_rows())]

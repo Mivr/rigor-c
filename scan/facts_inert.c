@@ -165,7 +165,7 @@ enum tool_exit facts_inert_main(struct work work, int argument_count, char **arg
     for (int i = separator + 1; i < argument_count; i++) {
         list_add_text(work.arena, &scan->plan.command, text_of(arguments[i]));
     }
-    struct argument_parser parser = {"facts_inert", scan->options, OPTION_COUNT, NULL, {NULL, 0, 0}};
+    struct argument_parser parser = {"facts_inert", scan->options, OPTION_COUNT, NULL, {NULL, 0, 0}, NULL};
     bool done = arguments_parse(work, &parser, separator, arguments) && scan_first_run(scan) && run_again(scan);
     return done ? TOOL_DONE : tool_report(work.failure);
 }

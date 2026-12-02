@@ -159,7 +159,7 @@ enum tool_exit facts_modes_main(struct work work, int argument_count, char **arg
     memset(scan, 0, sizeof *scan);
     memcpy(scan->options, option_table, sizeof option_table);
     scan->work = work;
-    struct argument_parser parser = {"facts_modes scan", scan->options, OPTION_COUNT, NULL, {NULL, 0, 0}};
+    struct argument_parser parser = {"facts_modes scan", scan->options, OPTION_COUNT, NULL, {NULL, 0, 0}, NULL};
     bool done = arguments_parse(work, &parser, argument_count - 1, arguments + 1) && open_scan(scan) && scan_units(scan) &&
                 write_calls(scan);
     return done ? TOOL_DONE : tool_report(work.failure);

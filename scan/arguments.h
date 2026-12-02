@@ -16,6 +16,7 @@ struct argument_parser {
     size_t option_count;
     const char *positional_name;
     struct list positionals;
+    const char *outer_program;
 };
 
 bool arguments_parse(struct work work, struct argument_parser *parser, int argument_count, char **arguments);

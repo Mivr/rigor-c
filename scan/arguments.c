@@ -62,11 +62,11 @@ static bool is_positional(const struct argument_walk *walk, int index)
     return is_negative_number(argument) || text_contains(argument, " ");
 }
 
-static bool fail_usage(struct work work, const struct argument_parser *parser, struct text problem)
+static bool fail_usage(struct work work, const char *program, struct text problem)
 {
     struct buffer message;
     buffer_start(&message, work.arena);
-    buffer_add_string(&message, parser->program);
+    buffer_add_string(&message, program);
     buffer_add_string(&message, ": error: ");
     buffer_add_text(&message, problem);
     return work_fail(work, "UsageError", &message);
@@ -85,7 +85,7 @@ static bool fail_count(const struct argument_walk *walk, const struct option *op
         buffer_add_unsigned(&problem, option->value_count);
         buffer_add_string(&problem, " arguments");
     }
-    return fail_usage(walk->work, walk->parser, buffer_text(&problem));
+    return fail_usage(walk->work, walk->parser->program, buffer_text(&problem));
 }
 
 static bool read_values(struct argument_walk *walk, struct option *option)
@@ -157,7 +157,8 @@ static bool check_complete(const struct argument_walk *walk)
         return true;
     }
     struct text names = joined(walk->work.arena, problems, missing.count > 0 ? ", " : " ");
-    return fail_usage(walk->work, parser, text_concat(walk->work.arena, text_of(reason), names));
+    bool outer = missing.count == 0 && parser->outer_program != NULL;
+    return fail_usage(walk->work, outer ? parser->outer_program : parser->program, text_concat(walk->work.arena, text_of(reason), names));
 }
 
 bool arguments_parse(struct work work, struct argument_parser *parser, int argument_count, char **arguments)

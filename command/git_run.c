@@ -15,20 +15,12 @@ static const char *const fixed_environment[] = {"LC_ALL=C",
                                                 "GIT_CONFIG_NOSYSTEM=1",
                                                 "GIT_TERMINAL_PROMPT=0",
                                                 "GIT_NO_REPLACE_OBJECTS=1",
-                                                "GIT_GRAFT_FILE=/dev/null"};
+                                                "GIT_GRAFT_FILE=/dev/null",
+                                                NULL};
 static const char *const fixed_words[] = {"git", "--literal-pathspecs",         "-c", "core.fsmonitor=false",
                                           "-c",  "core.hooksPath=/dev/null", "-C"};
 
-enum { FIXED_VARIABLES = 6, FIXED_WORDS = 7 };
-
-static const char *const *git_environment(struct arena *arena)
-{
-    const char **environment = arena_allocate(arena, (FIXED_VARIABLES + 2) * sizeof *environment);
-    child_path_setting(arena, &environment[0]);
-    memcpy(environment + 1, fixed_environment, sizeof fixed_environment);
-    environment[FIXED_VARIABLES + 1] = NULL;
-    return environment;
-}
+enum { FIXED_WORDS = 7 };
 
 bool git_call(const struct git *git, struct git_words words, const struct text *input, struct child_result *result)
 {
@@ -38,8 +30,7 @@ bool git_call(const struct git *git, struct git_words words, const struct text *
     }
     arguments[FIXED_WORDS] = text_of(git->repository);
     memcpy(arguments + FIXED_WORDS + 1, words.items, words.count * sizeof *arguments);
-    struct child_call call = {arguments, FIXED_WORDS + 1 + words.count, FIXED_WORDS, git_environment(git->arena), input,
-                              GIT_TIMEOUT_SECONDS};
+    struct child_call call = {arguments, FIXED_WORDS + 1 + words.count, FIXED_WORDS, fixed_environment, input, GIT_TIMEOUT_SECONDS};
     return child_run_or_refuse(git->arena, &call, result, git->failure);
 }
 

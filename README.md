@@ -87,6 +87,13 @@ file (a stale one is removed): judge it with the Python gate.
   - stdout is encoded as in the C locale (UTF-8 with `surrogateescape`), whatever the locale is.
   - When the caller left `SIGCHLD` ignored, Python cannot learn how `ssh-keygen` ended and takes that for success: a signature
     over other bytes counts, also in `verify`. The C programs restore the signal first, and a lost exit code is a failure.
+  - `git` and `ssh-keygen` are searched in the absolute directories of `PATH` only, in `/usr/bin:/bin` when it names none, and
+    get that `PATH`. Python also runs a program of the current directory or below it when `PATH` is unset, is empty or has an empty
+    or a relative entry, and whoever controls that directory then decides which signatures are valid.
+  - `gitfacts` passes `--no-relative` to `git diff`. With `core.worktree` and `diff.relative` in its configuration, a repository
+    can hide its changes from Python. The objects of a repository are not checked against their names by git, so `--repo` is
+    still the grade's own clone, never the product's repository itself.
+  - `gitfacts` takes a line number of more than 18 digits in a hunk header, which git cannot print, as an unparseable header.
   - stdout that cannot be written is exit 120, as in Python, without Python's `Exception ignored in` on stderr.
 - Known divergences from the Python gate (3.12.14):
   - TOML dates and times, and hex, octal or binary integers beyond 64 bits, are refused with `NotImplementedError`.

@@ -7,7 +7,7 @@
 
 #include <string.h>
 
-enum { DIFF_FIELDS = 5 };
+enum { DIFF_FIELDS = 5, OWN_WORDS = 8 };
 
 static bool refuse(const struct git *git, const char *message)
 {
@@ -75,18 +75,26 @@ static bool parse_changes(const struct git *git, struct text raw, struct git_cha
     return true;
 }
 
+static bool diff_output(const struct git *git, struct git_words own, struct git_range range, struct text *output)
+{
+    struct text words[] = {{NULL, 0}, {NULL, 0}, {NULL, 0}, {NULL, 0}, {NULL, 0}, {NULL, 0}, {NULL, 0}, {NULL, 0},
+                           text_of("--no-renames"), text_of("--no-ext-diff"), text_of("--no-textconv"), text_of("--ignore-submodules=none"),
+                           text_of("--no-relative"), text_of("--full-index"), range.base, range.head, text_of("--")};
+    struct text *first = words + OWN_WORDS - own.count;
+    memcpy(first, own.items, own.count * sizeof *first);
+    return git_output(git, (struct git_words){first, own.count + sizeof words / sizeof words[0] - OWN_WORDS}, output);
+}
+
 bool git_raw_changes(const struct git *git, struct git_range range, struct git_changes *changes)
 {
-    struct text words[] = {text_of("diff"), text_of("--raw"), text_of("-z"), text_of("--no-abbrev"), text_of("--no-renames"), text_of("--no-ext-diff"),
-                           text_of("--no-textconv"), text_of("--ignore-submodules=none"), text_of("--full-index"), range.base, range.head, text_of("--")};
+    const struct text own[] = {text_of("diff"), text_of("--raw"), text_of("-z"), text_of("--no-abbrev")};
     struct text raw;
-    return git_output(git, (struct git_words){words, sizeof words / sizeof words[0]}, &raw) && parse_changes(git, raw, changes);
+    return diff_output(git, (struct git_words){own, sizeof own / sizeof own[0]}, range, &raw) && parse_changes(git, raw, changes);
 }
 
 bool git_full_patch(const struct git *git, struct git_range range, struct text *patch)
 {
-    struct text words[] = {text_of("-c"), text_of("core.quotePath=true"), text_of("diff"), text_of("-U0"), text_of("--no-color"), text_of("--text"),
-                           text_of("--src-prefix=a/"), text_of("--dst-prefix=b/"), text_of("--no-renames"), text_of("--no-ext-diff"), text_of("--no-textconv"),
-                           text_of("--ignore-submodules=none"), text_of("--full-index"), range.base, range.head, text_of("--")};
-    return git_output(git, (struct git_words){words, sizeof words / sizeof words[0]}, patch);
+    const struct text own[] = {text_of("-c"), text_of("core.quotePath=true"), text_of("diff"), text_of("-U0"),
+                               text_of("--no-color"), text_of("--text"), text_of("--src-prefix=a/"), text_of("--dst-prefix=b/")};
+    return diff_output(git, (struct git_words){own, sizeof own / sizeof own[0]}, range, patch);
 }

@@ -3,6 +3,7 @@
 #include "decoupling_buck.h"
 #include "decoupling_scan.h"
 #include "layout_text.h"
+#include "pycheck.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -10,26 +11,15 @@
 const size_t decoupling_no_target = (size_t)-1;
 
 static const char *const library_kinds[] = {"c_library", "c_catalog", "c_embed", "c_enum"};
-enum { LIBRARY_KIND_COUNT = 4, FIRST_GENERATED_KIND = 1 };
-
-static bool is_kind_from(struct text kind, size_t first)
-{
-    for (size_t i = first; i < LIBRARY_KIND_COUNT; i++) {
-        if (text_is(kind, library_kinds[i])) {
-            return true;
-        }
-    }
-    return false;
-}
 
 bool decoupling_is_generated(struct text kind)
 {
-    return is_kind_from(kind, FIRST_GENERATED_KIND);
+    return pycheck_name_in(kind, (struct name_list){library_kinds + 1, 3});
 }
 
 bool decoupling_is_library(const struct decoupling_target *target)
 {
-    return is_kind_from(target->kind, 0);
+    return pycheck_name_in(target->kind, (struct name_list){library_kinds, 4});
 }
 
 size_t decoupling_link_count(const struct decoupling_target *target)

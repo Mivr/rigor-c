@@ -40,11 +40,6 @@ static bool plain_blanks(const uint32_t *points, size_t from, size_t stop)
     return true;
 }
 
-static bool name_point(uint32_t point)
-{
-    return (point >= 'a' && point <= 'z') || (point >= 'A' && point <= 'Z') || (point >= '0' && point <= '9') || point == '_';
-}
-
 static void check_line(struct line_checker *checker)
 {
     const uint32_t *points = checker->line;
@@ -59,7 +54,7 @@ static void check_line(struct line_checker *checker)
         add_refusal(checker, "line-marker", marker_why);
     }
     size_t name_end = name;
-    while (name_end < count && name_point(points[name_end])) {
+    while (name_end < count && clex_is_name(points[name_end])) {
         name_end++;
     }
     size_t end = clex_space_end(points, count, name_end);

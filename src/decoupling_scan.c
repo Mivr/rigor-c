@@ -7,16 +7,6 @@
 
 static const char include_word[] = "include";
 
-static bool name_start(uint32_t point)
-{
-    return (point >= 'a' && point <= 'z') || (point >= 'A' && point <= 'Z') || point == '_';
-}
-
-static bool name_point(uint32_t point)
-{
-    return name_start(point) || (point >= '0' && point <= '9');
-}
-
 static struct text encoded(struct arena *arena, const uint32_t *points, size_t count)
 {
     struct buffer out;
@@ -102,7 +92,7 @@ void decoupling_identifiers(const struct clex_nfa *nfa, struct text source, stru
     size_t offset = 0;
     while (offset < text.count) {
         size_t end = offset;
-        while (name_start(text.points[offset]) && end < text.count && name_point(text.points[end])) {
+        while (clex_is_name_start(text.points[offset]) && end < text.count && clex_is_name(text.points[end])) {
             end++;
         }
         if (end > offset) {
@@ -156,8 +146,8 @@ static size_t token_end(const struct stripped_line *line, size_t offset)
     }
     size_t end = offset + 1;
     bool number = point >= '0' && point <= '9';
-    while ((number || name_start(point)) && end < line->count &&
-           (name_point(line->points[end]) || (number && line->points[end] == '.'))) {
+    while ((number || clex_is_name_start(point)) && end < line->count &&
+           (clex_is_name(line->points[end]) || (number && line->points[end] == '.'))) {
         end++;
     }
     return end;
@@ -268,11 +258,11 @@ bool decoupling_defined_name(struct text declaration, struct text *name)
             continue;
         }
         size_t end = word.length;
-        while (end < declaration.length && name_point((unsigned char)declaration.bytes[end])) {
+        while (end < declaration.length && clex_is_name((unsigned char)declaration.bytes[end])) {
             end++;
         }
         *name = (struct text){declaration.bytes + word.length, end - word.length};
-        return end > word.length && name_start((unsigned char)name->bytes[0]);
+        return end > word.length && clex_is_name_start((unsigned char)name->bytes[0]);
     }
     return false;
 }

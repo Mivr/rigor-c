@@ -1,0 +1,1 @@
+{"deps": [], "kind": "c_library", "label": "//contracts/clock:clock", "schema": 1, "system_libs": [], "units": [{"attributes": [], "data": [], "defined": ["own"], "guards": [], "identifiers": [], "line_directives": [], "mutable": [], "name": "clock.c.o", "pragmas": [], "system_includes": [], "undefined": ["abort", "memcpy", "memset", "own", "puts"], "weak": []}]}

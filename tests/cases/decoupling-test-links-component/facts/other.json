@@ -1,0 +1,1 @@
+{"deps": [], "kind": "c_library", "label": "//parts/other:other", "schema": 1, "system_libs": [], "units": [{"attributes": [], "data": [], "defined": ["other_run"], "guards": [], "identifiers": [], "line_directives": [], "mutable": [], "name": "other.c.o", "pragmas": [], "system_includes": [], "undefined": [], "weak": []}]}

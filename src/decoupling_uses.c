@@ -1,23 +1,13 @@
 #include "decoupling_run.h"
 
-#include <string.h>
+#include "pycheck.h"
 
 static const char *const judged_kinds[] = {"c_library", "c_binary", "c_test", "c_fuzz", "c_android_so"};
 static const char *const writable_sections[] = {"data", "bss", "tls"};
 
-static bool spelled_in(struct text name, const char *const *names, size_t count)
-{
-    for (size_t i = 0; i < count; i++) {
-        if (text_is(name, names[i])) {
-            return true;
-        }
-    }
-    return false;
-}
-
 bool decoupling_is_judged(const struct decoupling_target *target)
 {
-    return spelled_in(target->kind, judged_kinds, sizeof judged_kinds / sizeof judged_kinds[0]);
+    return pycheck_name_in(target->kind, (struct name_list){judged_kinds, sizeof judged_kinds / sizeof judged_kinds[0]});
 }
 
 static bool lacks_facts(const struct decoupling_run *run, const struct decoupling_target *target)
@@ -112,7 +102,7 @@ bool decoupling_has_state(const struct decoupling_run *run, const struct decoupl
     for (size_t i = 0; facts != NULL && i < facts->unit_count; i++) {
         const struct facts_unit *unit = &facts->units[i];
         for (size_t j = 0; j < unit->data_count; j++) {
-            if (spelled_in(unit->data[j].section, writable_sections, 3)) {
+            if (pycheck_name_in(unit->data[j].section, (struct name_list){writable_sections, 3})) {
                 return true;
             }
         }

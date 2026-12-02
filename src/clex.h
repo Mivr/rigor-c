@@ -76,6 +76,8 @@ struct clex_chars clex_logical_chars(struct arena *arena, struct text bytes);
 bool clex_is_blank(uint32_t point);
 bool clex_is_word(uint32_t point);
 bool clex_is_hex(uint32_t point);
+bool clex_is_name_start(uint32_t point);
+bool clex_is_name(uint32_t point);
 void clex_build(struct arena *arena, struct clex_nfa *nfa);
 struct clex_set clex_start(const struct clex_nfa *nfa);
 void clex_step(const struct clex_nfa *nfa, struct clex_set *set, uint32_t point);

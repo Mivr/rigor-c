@@ -2,6 +2,7 @@
 
 #include "buffer.h"
 #include "file_io.h"
+#include "grade_policy.h"
 #include "json_write.h"
 #include "policy_tables.h"
 #include "pyrepr.h"
@@ -64,9 +65,9 @@ static bool union_labels(struct judge_context *context, const struct json_value 
 
 bool structure_grade_policy(struct judge_context *context, struct text_set *listed, struct text_set *allow)
 {
-    struct policy_source source = {NULL, 1};
+    struct grade_policy_source source = {NULL, 1};
     struct json_value *document = NULL;
-    return judge_path(context, "policy", &source.path) && policy_document_read(context, source, &document) && module_labels(context, document, listed) &&
+    return judge_path(context, "policy", &source.path) && grade_policy_load(context, source, &document) && module_labels(context, document, listed) &&
            union_labels(context, document, allow);
 }
 

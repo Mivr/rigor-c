@@ -2,33 +2,23 @@
 
 #include "buffer.h"
 
-static bool fail_profile(struct judge_context *context, struct text label, const char *why)
-{
-    struct buffer message;
-    buffer_start(&message, context->arena);
-    buffer_add_string(&message, "policy: module ");
-    buffer_add_text(&message, label);
-    buffer_add_string(&message, why);
-    return judge_internal_error(context, buffer_text(&message));
-}
-
 static bool profile_names_of(struct judge_context *context, struct text label, const struct json_value *value, struct applicability_row *row)
 {
     const struct json_value *const *items = value->kind == JSON_STRING ? &value : (const struct json_value *const *)value->items;
     size_t count = value->kind == JSON_STRING ? 1 : value->count;
     if (value->kind != JSON_STRING && value->kind != JSON_ARRAY) {
-        return fail_profile(context, label, ": profile must be a name or a list of names");
+        return judge_module_error(context, label, ": profile must be a name or a list of names");
     }
     row->declared = arena_allocate(context->arena, (count + 1) * sizeof *row->declared);
     for (size_t i = 0; i < count; i++) {
         if (items[i]->kind != JSON_STRING) {
-            return fail_profile(context, label, ": profile must be a name or a list of names");
+            return judge_module_error(context, label, ": profile must be a name or a list of names");
         }
         row->declared[i] = items[i]->string;
     }
     struct text_set unique;
     if (!text_set_build(context->arena, row->declared, count, &unique)) {
-        return fail_profile(context, label, ": profile has duplicates");
+        return judge_module_error(context, label, ": profile has duplicates");
     }
     row->declared = unique.items;
     row->declared_count = unique.count;

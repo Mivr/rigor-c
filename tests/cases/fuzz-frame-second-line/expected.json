@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"phase\":\"budget\",\"reproducer_sha256\":\"f28fa07ded3733132595efb29d80dab00b546fb1929926f5b11db199cb28e910\",\"rule\":\"fuzz-crash\",\"severity\":\"error\",\"target\":\"//p:fz\",\"top_frame\":\"g y.c:2\"}],\"gate\":\"fuzz\",\"metadata\":{\"required_modules\":[\"//p:parse\"],\"targets\":{\"//p:fz\":{\"corpus_files\":2,\"phase\":\"budget\",\"replayed\":2,\"runs_done\":200000}}},\"status\":\"FAIL\"}\n",
+ "stdout": "fuzz FAIL (1 findings)\n"
+}

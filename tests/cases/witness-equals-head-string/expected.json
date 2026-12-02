@@ -1,0 +1,6 @@
+{
+ "exit": 0,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"judged\":[\"//core:core\"],\"modules\":[\"//core:core\"],\"role\":\"implementer\",\"rule\":\"witness-scope\",\"severity\":\"info\"},{\"rule\":\"witness-equals-head\",\"severity\":\"info\"},{\"rule\":\"witness-manifest\",\"severity\":\"info\",\"sha256\":\"abababababababababababababababababababababababababababababababab\"}],\"gate\":\"witness-tests\",\"metadata\":{\"cached_actions\":0,\"equals_head\":true,\"executed_actions\":0,\"judged\":[\"//core:core\"],\"manifest_sha256\":\"abababababababababababababababababababababababababababababababab\",\"role\":\"implementer\",\"scope\":[\"//core:core\"]},\"status\":\"PASS\"}\n",
+ "stdout": "witness-tests PASS (3 findings)\n"
+}

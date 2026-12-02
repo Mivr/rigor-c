@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: perf.toml: target many-keys module 'core:core' is not //pkg:name",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"perf\",\"metadata\":{\"error\":\"InternalError: perf.toml: target many-keys module 'core:core' is not //pkg:name\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

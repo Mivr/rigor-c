@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"rule\":\"fuzz-build-failed\",\"severity\":\"error\",\"target\":\"//p:fz\"},{\"rule\":\"fuzz-build-failed\",\"severity\":\"error\",\"target\":\"//p:fz\"},{\"rule\":\"fuzz-build-failed\",\"severity\":\"error\",\"target\":\"//x:y\"},{\"rule\":\"fuzz-build-failed\",\"severity\":\"error\",\"target\":\"rootx//a:b\"}],\"gate\":\"fuzz\",\"metadata\":{\"required_modules\":[\"//p:parse\"],\"targets\":{}},\"status\":\"FAIL\"}\n",
+ "stdout": "fuzz FAIL (4 findings)\n"
+}

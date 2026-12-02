@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: IsADirectoryError: [Errno 21] Is a directory: '@CASE@/results/'",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"perf\",\"metadata\":{\"error\":\"IsADirectoryError: [Errno 21] Is a directory: '@CASE@/results/'\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

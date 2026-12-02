@@ -98,7 +98,7 @@ static bool judge_modes(struct judge_context *context, const struct json_value *
     return true;
 }
 
-static bool judge_status(struct judge_context *context, const struct json_value *status)
+bool build_judge_status(struct judge_context *context, const struct json_value *status)
 {
     struct pyaccess access = judge_access(context);
     struct json_value *value = NULL;
@@ -124,5 +124,5 @@ bool build_judge(struct judge_context *context)
 {
     const char *path = NULL;
     struct json_value *status = NULL;
-    return judge_path(context, "status", &path) && judge_read_json(context, path, &status) && judge_status(context, status);
+    return judge_path(context, "status", &path) && judge_read_json(context, path, &status) && build_judge_status(context, status);
 }

@@ -4,6 +4,7 @@
 #include "buffer.h"
 #include "directory.h"
 #include "json_write.h"
+#include "grade_policy.h"
 #include "policy_tables.h"
 #include "pyvalue.h"
 #include "sha256.h"
@@ -37,8 +38,8 @@ static bool load_structures(struct judge_context *context, struct structure_set 
 
 static bool load_policy(struct judge_context *context, struct json_value **document)
 {
-    struct policy_source source = {NULL, 1};
-    return judge_path(context, "policy", &source.path) && policy_document_read(context, source, document);
+    struct grade_policy_source source = {NULL, 1};
+    return judge_path(context, "policy", &source.path) && grade_policy_load(context, source, document);
 }
 
 static void string_set(struct arena *arena, const struct json_value *items, struct text_set *set)

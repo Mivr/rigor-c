@@ -8453,6 +8453,32 @@
    }
   ]
  },
+ "judged-buckfiles-product-arrays-493": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"buckfiles\",\"metadata\":{},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "buckfiles: PASS (0 findings)\n"
+   }
+  ]
+ },
+ "judged-buckfiles-product-arrays-494": {
+  "calls": [],
+  "files": {
+   "out.json": "644 {\"findings\":[],\"gate\":\"buckfiles\",\"metadata\":{},\"status\":\"PASS\"}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "buckfiles: PASS (0 findings)\n"
+   }
+  ]
+ },
  "judged-buckfiles-product-bad-name": {
   "calls": [],
   "files": {

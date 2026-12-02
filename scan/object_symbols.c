@@ -130,14 +130,18 @@ bool object_symbols_read(struct work work, const struct object_file *object, str
     return true;
 }
 
-static struct list cells_of(struct arena *arena, struct text line)
+static bool read_cells(struct text line, struct text *cells)
 {
-    struct list cells = pytext_split_on(arena, line, '|');
-    struct text *items = cells.items;
-    for (size_t i = 0; i < cells.count; i++) {
-        items[i] = pytext_strip(items[i]);
+    size_t start = 0;
+    for (size_t i = 0; i < SYSV_CELLS; i++) {
+        size_t end = text_find(line, text_of("|"), start);
+        if ((end == line.length) != (i == SYSV_CELLS - 1)) {
+            return false;
+        }
+        cells[i] = pytext_strip(text_slice(line, start, end));
+        start = end + 1;
     }
-    return cells;
+    return true;
 }
 
 static bool is_read_only_after_relocation(struct text section)
@@ -153,9 +157,9 @@ bool object_mutable_read(struct work work, const struct object_file *object, str
         return false;
     }
     for (size_t i = 0; i < lines.count; i++) {
-        struct list cells = cells_of(work.arena, list_text(&lines, i));
-        if (cells.count == SYSV_CELLS && is_read_only_after_relocation(list_text(&cells, CELL_SECTION))) {
-            list_add_text(work.arena, &sealed, list_text(&cells, CELL_NAME));
+        struct text cells[SYSV_CELLS];
+        if (read_cells(list_text(&lines, i), cells) && is_read_only_after_relocation(cells[CELL_SECTION])) {
+            list_add_text(work.arena, &sealed, cells[CELL_NAME]);
         }
     }
     struct text_set sealed_names = set_of(work.arena, &sealed);
@@ -209,17 +213,17 @@ static bool read_size(struct work work, const struct object_file *object, struct
 
 static bool read_data_line(struct work work, const struct object_file *object, struct text line, struct list *found)
 {
-    struct list cells = cells_of(work.arena, line);
-    if (cells.count != SYSV_CELLS) {
+    struct text cells[SYSV_CELLS];
+    if (!read_cells(line, cells)) {
         return true;
     }
-    bool thread_local_object = text_is(list_text(&cells, CELL_KIND), "TLS");
-    const char *section = class_of_section(list_text(&cells, CELL_SECTION), thread_local_object);
-    if (section == NULL || (!thread_local_object && !text_is(list_text(&cells, CELL_KIND), "OBJECT"))) {
+    bool thread_local_object = text_is(cells[CELL_KIND], "TLS");
+    const char *section = class_of_section(cells[CELL_SECTION], thread_local_object);
+    if (section == NULL || (!thread_local_object && !text_is(cells[CELL_KIND], "OBJECT"))) {
         return true;
     }
-    struct data_object data = {list_text(&cells, CELL_NAME), {NULL, 0}, section, pytext_is_lowercase(list_text(&cells, CELL_LETTER))};
-    if (!read_size(work, object, list_text(&cells, CELL_SIZE), &data.size)) {
+    struct data_object data = {cells[CELL_NAME], {NULL, 0}, section, pytext_is_lowercase(cells[CELL_LETTER])};
+    if (!read_size(work, object, cells[CELL_SIZE], &data.size)) {
         return false;
     }
     struct data_object *item = list_add(work.arena, found, sizeof *item);

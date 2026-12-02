@@ -38,6 +38,99 @@
    }
   ]
  },
+ "answers-merge-base-space-00": {
+  "calls": [],
+  "files": {
+   "answers.json": "644 {\"rev-parse a\": [0, \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\n\", \"\"], \"rev-parse b\": [0, \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\\n\", \"\"], \"merge-base\": [0, \"cccccccccccccccccccccccccccccccccccccccc\\u0000\", \"\"], \"diff --raw\": [0, \":100644 100644 1111111111111111111111111111111111111111 2222222222222222222222222222222222222222 M\\u0000a.c\\u0000\", \"\"], \"diff -U0\": [0, \"diff --git a/a.c b/a.c\\nindex 1..2 100644\\n--- a/a.c\\n+++ b/a.c\\n@@ -1 +1,2 @@ f\\n-old\\n+new\\n+more\\n\", \"\"], \"ls-tree\": [0, \"100644 blob 2222222222222222222222222222222222222222\\ta.c\\u0000\", \"\"], \"cat-file\": [0, \"2222222222222222222222222222222222222222 blob 4\\nnew\\n\\n\", \"\"]}"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: git returned an odd merge base\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "answers-merge-base-space-0a8b": {
+  "calls": [],
+  "files": {
+   "answers.json": "644 {\"rev-parse a\": [0, \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\n\", \"\"], \"rev-parse b\": [0, \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\\n\", \"\"], \"merge-base\": [0, \"cccccccccccccccccccccccccccccccccccccccc\\n\\u008b\", \"\"], \"diff --raw\": [0, \":100644 100644 1111111111111111111111111111111111111111 2222222222222222222222222222222222222222 M\\u0000a.c\\u0000\", \"\"], \"diff -U0\": [0, \"diff --git a/a.c b/a.c\\nindex 1..2 100644\\n--- a/a.c\\n+++ b/a.c\\n@@ -1 +1,2 @@ f\\n-old\\n+new\\n+more\\n\", \"\"], \"ls-tree\": [0, \"100644 blob 2222222222222222222222222222222222222222\\ta.c\\u0000\", \"\"], \"cat-file\": [0, \"2222222222222222222222222222222222222222 blob 4\\nnew\\n\\n\", \"\"]}"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: git returned an odd merge base\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "answers-merge-base-space-1c0b200a": {
+  "calls": [],
+  "files": {
+   "answers.json": "644 {\"rev-parse a\": [0, \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\n\", \"\"], \"rev-parse b\": [0, \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\\n\", \"\"], \"merge-base\": [0, \"cccccccccccccccccccccccccccccccccccccccc\\u001c\\u000b \\n\", \"\"], \"diff --raw\": [0, \":100644 100644 1111111111111111111111111111111111111111 2222222222222222222222222222222222222222 M\\u0000a.c\\u0000\", \"\"], \"diff -U0\": [0, \"diff --git a/a.c b/a.c\\nindex 1..2 100644\\n--- a/a.c\\n+++ b/a.c\\n@@ -1 +1,2 @@ f\\n-old\\n+new\\n+more\\n\", \"\"], \"ls-tree\": [0, \"100644 blob 2222222222222222222222222222222222222222\\ta.c\\u0000\", \"\"], \"cat-file\": [0, \"2222222222222222222222222222222222222222 blob 4\\nnew\\n\\n\", \"\"]}",
+   "facts/blobs/2222222222222222222222222222222222222222": "444 new\n",
+   "facts/gitfacts.json": "444 {\"base\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"changed\":[{\"added\":[[1,\"new\"],[2,\"more\"]],\"new_blob\":\"2222222222222222222222222222222222222222\",\"new_mode\":\"100644\",\"old_blob\":\"1111111111111111111111111111111111111111\",\"old_mode\":\"100644\",\"patch_error\":null,\"path\":\"a.c\",\"status\":\"M\"}],\"frozen\":null,\"head\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"merge_base\":\"cccccccccccccccccccccccccccccccccccccccc\",\"tree\":[{\"blob\":\"2222222222222222222222222222222222222222\",\"kind\":\"blob\",\"mode\":\"100644\",\"path\":\"a.c\"}],\"version\":1}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "gitfacts: 1 changed paths, 1 blobs in @WORK@/facts\n"
+   }
+  ]
+ },
+ "answers-merge-base-space-85": {
+  "calls": [],
+  "files": {
+   "answers.json": "644 {\"rev-parse a\": [0, \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\n\", \"\"], \"rev-parse b\": [0, \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\\n\", \"\"], \"merge-base\": [0, \"cccccccccccccccccccccccccccccccccccccccc\\u0085\", \"\"], \"diff --raw\": [0, \":100644 100644 1111111111111111111111111111111111111111 2222222222222222222222222222222222222222 M\\u0000a.c\\u0000\", \"\"], \"diff -U0\": [0, \"diff --git a/a.c b/a.c\\nindex 1..2 100644\\n--- a/a.c\\n+++ b/a.c\\n@@ -1 +1,2 @@ f\\n-old\\n+new\\n+more\\n\", \"\"], \"ls-tree\": [0, \"100644 blob 2222222222222222222222222222222222222222\\ta.c\\u0000\", \"\"], \"cat-file\": [0, \"2222222222222222222222222222222222222222 blob 4\\nnew\\n\\n\", \"\"]}"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: git returned an odd merge base\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "answers-merge-base-space-a00a": {
+  "calls": [],
+  "files": {
+   "answers.json": "644 {\"rev-parse a\": [0, \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\n\", \"\"], \"rev-parse b\": [0, \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\\n\", \"\"], \"merge-base\": [0, \"cccccccccccccccccccccccccccccccccccccccc\\u00a0\\n\", \"\"], \"diff --raw\": [0, \":100644 100644 1111111111111111111111111111111111111111 2222222222222222222222222222222222222222 M\\u0000a.c\\u0000\", \"\"], \"diff -U0\": [0, \"diff --git a/a.c b/a.c\\nindex 1..2 100644\\n--- a/a.c\\n+++ b/a.c\\n@@ -1 +1,2 @@ f\\n-old\\n+new\\n+more\\n\", \"\"], \"ls-tree\": [0, \"100644 blob 2222222222222222222222222222222222222222\\ta.c\\u0000\", \"\"], \"cat-file\": [0, \"2222222222222222222222222222222222222222 blob 4\\nnew\\n\\n\", \"\"]}"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: git returned an odd merge base\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "answers-merge-base-space-c285": {
+  "calls": [],
+  "files": {
+   "answers.json": "644 {\"rev-parse a\": [0, \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\n\", \"\"], \"rev-parse b\": [0, \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\\n\", \"\"], \"merge-base\": [0, \"cccccccccccccccccccccccccccccccccccccccc\\u00c2\\u0085\", \"\"], \"diff --raw\": [0, \":100644 100644 1111111111111111111111111111111111111111 2222222222222222222222222222222222222222 M\\u0000a.c\\u0000\", \"\"], \"diff -U0\": [0, \"diff --git a/a.c b/a.c\\nindex 1..2 100644\\n--- a/a.c\\n+++ b/a.c\\n@@ -1 +1,2 @@ f\\n-old\\n+new\\n+more\\n\", \"\"], \"ls-tree\": [0, \"100644 blob 2222222222222222222222222222222222222222\\ta.c\\u0000\", \"\"], \"cat-file\": [0, \"2222222222222222222222222222222222222222 blob 4\\nnew\\n\\n\", \"\"]}"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: git returned an odd merge base\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "answers-merge-base-space-e280a8": {
+  "calls": [],
+  "files": {
+   "answers.json": "644 {\"rev-parse a\": [0, \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\n\", \"\"], \"rev-parse b\": [0, \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\\n\", \"\"], \"merge-base\": [0, \"cccccccccccccccccccccccccccccccccccccccc\\u00e2\\u0080\\u00a8\", \"\"], \"diff --raw\": [0, \":100644 100644 1111111111111111111111111111111111111111 2222222222222222222222222222222222222222 M\\u0000a.c\\u0000\", \"\"], \"diff -U0\": [0, \"diff --git a/a.c b/a.c\\nindex 1..2 100644\\n--- a/a.c\\n+++ b/a.c\\n@@ -1 +1,2 @@ f\\n-old\\n+new\\n+more\\n\", \"\"], \"ls-tree\": [0, \"100644 blob 2222222222222222222222222222222222222222\\ta.c\\u0000\", \"\"], \"cat-file\": [0, \"2222222222222222222222222222222222222222 blob 4\\nnew\\n\\n\", \"\"]}"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: git returned an odd merge base\n",
+    "stdout": ""
+   }
+  ]
+ },
  "answers-out-of-order": {
   "calls": [],
   "files": {
@@ -88,6 +181,99 @@
    {
     "exit": 2,
     "stderr": "rigor: internal error: InternalError: git diff --raw failed (3): bad \ufffd thing\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "answers-rev-parse-b-space-00": {
+  "calls": [],
+  "files": {
+   "answers.json": "644 {\"rev-parse a\": [0, \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\n\", \"\"], \"rev-parse b\": [0, \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\\u0000\", \"\"], \"merge-base\": [0, \"cccccccccccccccccccccccccccccccccccccccc\\n\", \"\"], \"diff --raw\": [0, \":100644 100644 1111111111111111111111111111111111111111 2222222222222222222222222222222222222222 M\\u0000a.c\\u0000\", \"\"], \"diff -U0\": [0, \"diff --git a/a.c b/a.c\\nindex 1..2 100644\\n--- a/a.c\\n+++ b/a.c\\n@@ -1 +1,2 @@ f\\n-old\\n+new\\n+more\\n\", \"\"], \"ls-tree\": [0, \"100644 blob 2222222222222222222222222222222222222222\\ta.c\\u0000\", \"\"], \"cat-file\": [0, \"2222222222222222222222222222222222222222 blob 4\\nnew\\n\\n\", \"\"]}"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: git returned an odd commit id for 'base'\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "answers-rev-parse-b-space-0a8b": {
+  "calls": [],
+  "files": {
+   "answers.json": "644 {\"rev-parse a\": [0, \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\n\", \"\"], \"rev-parse b\": [0, \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\\n\\u008b\", \"\"], \"merge-base\": [0, \"cccccccccccccccccccccccccccccccccccccccc\\n\", \"\"], \"diff --raw\": [0, \":100644 100644 1111111111111111111111111111111111111111 2222222222222222222222222222222222222222 M\\u0000a.c\\u0000\", \"\"], \"diff -U0\": [0, \"diff --git a/a.c b/a.c\\nindex 1..2 100644\\n--- a/a.c\\n+++ b/a.c\\n@@ -1 +1,2 @@ f\\n-old\\n+new\\n+more\\n\", \"\"], \"ls-tree\": [0, \"100644 blob 2222222222222222222222222222222222222222\\ta.c\\u0000\", \"\"], \"cat-file\": [0, \"2222222222222222222222222222222222222222 blob 4\\nnew\\n\\n\", \"\"]}"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: git returned an odd commit id for 'base'\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "answers-rev-parse-b-space-1c0b200a": {
+  "calls": [],
+  "files": {
+   "answers.json": "644 {\"rev-parse a\": [0, \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\n\", \"\"], \"rev-parse b\": [0, \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\\u001c\\u000b \\n\", \"\"], \"merge-base\": [0, \"cccccccccccccccccccccccccccccccccccccccc\\n\", \"\"], \"diff --raw\": [0, \":100644 100644 1111111111111111111111111111111111111111 2222222222222222222222222222222222222222 M\\u0000a.c\\u0000\", \"\"], \"diff -U0\": [0, \"diff --git a/a.c b/a.c\\nindex 1..2 100644\\n--- a/a.c\\n+++ b/a.c\\n@@ -1 +1,2 @@ f\\n-old\\n+new\\n+more\\n\", \"\"], \"ls-tree\": [0, \"100644 blob 2222222222222222222222222222222222222222\\ta.c\\u0000\", \"\"], \"cat-file\": [0, \"2222222222222222222222222222222222222222 blob 4\\nnew\\n\\n\", \"\"]}",
+   "facts/blobs/2222222222222222222222222222222222222222": "444 new\n",
+   "facts/gitfacts.json": "444 {\"base\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"changed\":[{\"added\":[[1,\"new\"],[2,\"more\"]],\"new_blob\":\"2222222222222222222222222222222222222222\",\"new_mode\":\"100644\",\"old_blob\":\"1111111111111111111111111111111111111111\",\"old_mode\":\"100644\",\"patch_error\":null,\"path\":\"a.c\",\"status\":\"M\"}],\"frozen\":null,\"head\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"merge_base\":\"cccccccccccccccccccccccccccccccccccccccc\",\"tree\":[{\"blob\":\"2222222222222222222222222222222222222222\",\"kind\":\"blob\",\"mode\":\"100644\",\"path\":\"a.c\"}],\"version\":1}\n"
+  },
+  "runs": [
+   {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "gitfacts: 1 changed paths, 1 blobs in @WORK@/facts\n"
+   }
+  ]
+ },
+ "answers-rev-parse-b-space-85": {
+  "calls": [],
+  "files": {
+   "answers.json": "644 {\"rev-parse a\": [0, \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\n\", \"\"], \"rev-parse b\": [0, \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\\u0085\", \"\"], \"merge-base\": [0, \"cccccccccccccccccccccccccccccccccccccccc\\n\", \"\"], \"diff --raw\": [0, \":100644 100644 1111111111111111111111111111111111111111 2222222222222222222222222222222222222222 M\\u0000a.c\\u0000\", \"\"], \"diff -U0\": [0, \"diff --git a/a.c b/a.c\\nindex 1..2 100644\\n--- a/a.c\\n+++ b/a.c\\n@@ -1 +1,2 @@ f\\n-old\\n+new\\n+more\\n\", \"\"], \"ls-tree\": [0, \"100644 blob 2222222222222222222222222222222222222222\\ta.c\\u0000\", \"\"], \"cat-file\": [0, \"2222222222222222222222222222222222222222 blob 4\\nnew\\n\\n\", \"\"]}"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: git returned an odd commit id for 'base'\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "answers-rev-parse-b-space-a00a": {
+  "calls": [],
+  "files": {
+   "answers.json": "644 {\"rev-parse a\": [0, \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\n\", \"\"], \"rev-parse b\": [0, \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\\u00a0\\n\", \"\"], \"merge-base\": [0, \"cccccccccccccccccccccccccccccccccccccccc\\n\", \"\"], \"diff --raw\": [0, \":100644 100644 1111111111111111111111111111111111111111 2222222222222222222222222222222222222222 M\\u0000a.c\\u0000\", \"\"], \"diff -U0\": [0, \"diff --git a/a.c b/a.c\\nindex 1..2 100644\\n--- a/a.c\\n+++ b/a.c\\n@@ -1 +1,2 @@ f\\n-old\\n+new\\n+more\\n\", \"\"], \"ls-tree\": [0, \"100644 blob 2222222222222222222222222222222222222222\\ta.c\\u0000\", \"\"], \"cat-file\": [0, \"2222222222222222222222222222222222222222 blob 4\\nnew\\n\\n\", \"\"]}"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: git returned an odd commit id for 'base'\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "answers-rev-parse-b-space-c285": {
+  "calls": [],
+  "files": {
+   "answers.json": "644 {\"rev-parse a\": [0, \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\n\", \"\"], \"rev-parse b\": [0, \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\\u00c2\\u0085\", \"\"], \"merge-base\": [0, \"cccccccccccccccccccccccccccccccccccccccc\\n\", \"\"], \"diff --raw\": [0, \":100644 100644 1111111111111111111111111111111111111111 2222222222222222222222222222222222222222 M\\u0000a.c\\u0000\", \"\"], \"diff -U0\": [0, \"diff --git a/a.c b/a.c\\nindex 1..2 100644\\n--- a/a.c\\n+++ b/a.c\\n@@ -1 +1,2 @@ f\\n-old\\n+new\\n+more\\n\", \"\"], \"ls-tree\": [0, \"100644 blob 2222222222222222222222222222222222222222\\ta.c\\u0000\", \"\"], \"cat-file\": [0, \"2222222222222222222222222222222222222222 blob 4\\nnew\\n\\n\", \"\"]}"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: git returned an odd commit id for 'base'\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "answers-rev-parse-b-space-e280a8": {
+  "calls": [],
+  "files": {
+   "answers.json": "644 {\"rev-parse a\": [0, \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\n\", \"\"], \"rev-parse b\": [0, \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\\u00e2\\u0080\\u00a8\", \"\"], \"merge-base\": [0, \"cccccccccccccccccccccccccccccccccccccccc\\n\", \"\"], \"diff --raw\": [0, \":100644 100644 1111111111111111111111111111111111111111 2222222222222222222222222222222222222222 M\\u0000a.c\\u0000\", \"\"], \"diff -U0\": [0, \"diff --git a/a.c b/a.c\\nindex 1..2 100644\\n--- a/a.c\\n+++ b/a.c\\n@@ -1 +1,2 @@ f\\n-old\\n+new\\n+more\\n\", \"\"], \"ls-tree\": [0, \"100644 blob 2222222222222222222222222222222222222222\\ta.c\\u0000\", \"\"], \"cat-file\": [0, \"2222222222222222222222222222222222222222 blob 4\\nnew\\n\\n\", \"\"]}"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: InternalError: git returned an odd commit id for 'base'\n",
     "stdout": ""
    }
   ]

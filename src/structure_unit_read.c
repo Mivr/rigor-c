@@ -2,8 +2,6 @@
 
 #include "buffer.h"
 
-#include <stdlib.h>
-
 static const char *const file_keys[] = {"path", "lines", "bytes", "longest_line"};
 static const char *const unit_keys[] = {"src", "files", "functions", "refs"};
 static const char *const unit_optional_keys[] = {"conversions", "pointer_casts", "int_casts", "unions", "names", "declared_types", "gate_files"};
@@ -13,9 +11,9 @@ static bool parse_file(const struct facts_reader *reader, const struct json_valu
     struct name_list keys = {file_keys, 4};
     return structure_exact(reader, entry, keys, "file") &&
            structure_text(reader, json_get_literal(entry, "path"), "file path", &file->path) &&
-           structure_natural(reader, json_get_literal(entry, "lines"), "lines", &file->lines) &&
-           structure_natural(reader, json_get_literal(entry, "bytes"), "bytes", &file->bytes) &&
-           structure_natural(reader, json_get_literal(entry, "longest_line"), "longest_line", &file->longest_line);
+           facts_natural(reader, json_get_literal(entry, "lines"), "lines", &file->lines) &&
+           facts_natural(reader, json_get_literal(entry, "bytes"), "bytes", &file->bytes) &&
+           facts_natural(reader, json_get_literal(entry, "longest_line"), "longest_line", &file->longest_line);
 }
 
 static bool distinct_paths(struct arena *arena, const struct structure_unit *unit)

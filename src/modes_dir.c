@@ -68,12 +68,6 @@ static bool fail_message(struct dir_loader *loader, const char *before, const ch
     return failure_raise(loader->reader.failure, "InternalError", buffer_text(&message));
 }
 
-static bool has_suffix(struct text name, const char *suffix)
-{
-    size_t length = strlen(suffix);
-    return name.length >= length && memcmp(name.bytes + name.length - length, suffix, length) == 0;
-}
-
 static bool second_facts(struct dir_loader *loader, struct text label)
 {
     struct buffer why;
@@ -122,10 +116,10 @@ static bool classify(struct dir_loader *loader, struct text name)
 {
     const char *path = directory_join(loader->reader.arena, loader->directory, name);
     loader->reader.path = path;
-    if (!has_suffix(name, ".json") || !file_is_regular(path) || path_is_link(path)) {
+    if (!text_ends_with(name, text_of(".json")) || !file_is_regular(path) || path_is_link(path)) {
         return fail_message(loader, "", path, ": not a facts file (only regular *.json files belong here)");
     }
-    if (has_suffix(name, calls_suffix)) {
+    if (text_ends_with(name, text_of(calls_suffix))) {
         struct text stem = {name.bytes, name.length - (sizeof calls_suffix - 1)};
         loader->calls[loader->calls_count++] = stem;
         return true;

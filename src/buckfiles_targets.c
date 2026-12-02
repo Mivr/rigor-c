@@ -46,21 +46,10 @@ void buck_walk_start(struct buck_walk *walk, struct judge_context *context)
     }
 }
 
-static bool starts_with(struct text value, struct text prefix)
-{
-    return value.length >= prefix.length && memcmp(value.bytes, prefix.bytes, prefix.length) == 0;
-}
-
-static bool ends_with(struct text value, const char *suffix)
-{
-    size_t length = strlen(suffix);
-    return value.length >= length && memcmp(value.bytes + value.length - length, suffix, length) == 0;
-}
-
 static struct target_label split_label(struct text path, struct text label)
 {
     struct target_label split = {false, {label.bytes, 0}, {label.bytes, 0}, layout_dirname(path)};
-    if (!starts_with(label, text_of("//"))) {
+    if (!text_starts_with(label, text_of("//"))) {
         split.name = (struct text){label.bytes + 1, label.length - 1};
         return split;
     }
@@ -104,7 +93,7 @@ static struct text without_suffix(struct text name, size_t length)
 static bool test_owner(const struct owner_index *index, struct text directory, struct text name)
 {
     for (size_t i = 0; i < sizeof test_suffixes / sizeof test_suffixes[0]; i++) {
-        if (ends_with(name, test_suffixes[i]) && has_owner(index, directory, without_suffix(name, strlen(test_suffixes[i])))) {
+        if (text_ends_with(name, text_of(test_suffixes[i])) && has_owner(index, directory, without_suffix(name, strlen(test_suffixes[i])))) {
             return true;
         }
     }
@@ -117,7 +106,7 @@ static size_t shard_suffix(struct text name)
     while (digits < name.length && name.bytes[name.length - 1 - digits] >= '0' && name.bytes[name.length - 1 - digits] <= '9') {
         digits++;
     }
-    return digits > 0 && ends_with(without_suffix(name, digits), "__shard") ? digits + 7 : 0;
+    return digits > 0 && text_ends_with(without_suffix(name, digits), text_of("__shard")) ? digits + 7 : 0;
 }
 
 static bool sim_owner(const struct owner_index *index, struct text directory, struct text name)
@@ -125,7 +114,7 @@ static bool sim_owner(const struct owner_index *index, struct text directory, st
     static const char *const suffixes[] = {"", "__bin", "__soak", "__facts_unit", "_facts", "_facts_san", "_facts_msan",
                                            "_facts_tsan"};
     for (size_t i = 0; i < sizeof suffixes / sizeof suffixes[0]; i++) {
-        if (ends_with(name, suffixes[i]) && has_owner(index, directory, without_suffix(name, strlen(suffixes[i])))) {
+        if (text_ends_with(name, text_of(suffixes[i])) && has_owner(index, directory, without_suffix(name, strlen(suffixes[i])))) {
             return true;
         }
     }

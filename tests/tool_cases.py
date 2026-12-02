@@ -109,6 +109,17 @@ def observe(command, case):
         shutil.rmtree(scratch)
 
 
+def key_of(case):
+    return json.dumps([case["args"], case["files"]], sort_keys=True)
+
+
+def unrecorded(tool, cases):
+    """The names of the cases of `tool_written.py` that the case file of TOOL does not hold."""
+    import tool_written
+    recorded = {key_of(case) for case in cases}
+    return [case["name"] for case in tool_written.cases(tool) if key_of(case) not in recorded]
+
+
 def record(gate, tools):
     import tool_harvest
     import tool_written
@@ -119,10 +130,9 @@ def record(gate, tools):
     for tool in tools:
         kept, seen = [], set()
         for case in tool_written.cases(tool) + tool_harvest.cases(tool, gate):
-            key = json.dumps([case["args"], case["files"]], sort_keys=True)
-            if key in seen:
+            if key_of(case) in seen:
                 continue
-            seen.add(key)
+            seen.add(key_of(case))
             script = [sys.executable, "-I", "-B", os.path.join(gate, SCRIPTS[tool])]
             kept.append(dict(case, expected=observe(script, case)))
         with open(os.path.join(CASES, tool + ".json"), "w", encoding="ascii") as handle:
@@ -146,6 +156,9 @@ def run(programs):
             missed += bool(problems)
             for problem in problems:
                 print("%s %s: %s" % (tool, case["name"], problem))
+        for name in unrecorded(tool, cases):
+            missed += 1
+            print("%s %s: not recorded" % (tool, name))
         print("%s: %d cases, %d differ" % (tool, len(cases), missed))
         failed += missed
     return 1 if failed else 0

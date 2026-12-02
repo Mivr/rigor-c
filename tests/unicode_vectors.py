@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Write tests/unicode_vectors.txt: what CPython says of NFC, NFKC, casefold and identifier characters.
+"""Write tests/unicode_vectors.txt: what CPython says of NFC, NFKC, casefold, lower, decimal digits, isupper and identifier characters.
 
     python3 -I tests/unicode_vectors.py > tests/unicode_vectors.txt
 
 Each line is `<hex of MODE NUL ARGUMENT> OK <hex of the canonical JSON result>` (the format of tests/vectors.c).
-MODE is nfc, nfkc, casefold, xid_start or xid_continue on a list of strings, or the same with _block on one block of
-code points. A string is its code points in hex separated by spaces, the strings of a list are separated by `;`, and
-the result is one item per string: the code points of `unicodedata.normalize` or `str.casefold`, or for each code point
-whether `chr(c).isidentifier()` (xid_start) or `("a" + chr(c)).isidentifier()` (xid_continue). A block is `FIRST LAST`
+MODE is nfc, nfkc, casefold, lower, xid_start, xid_continue or upper on a list of strings, or the same or decimal with
+_block on one block of code points. decimal changes a decimal digit of any script to its value. A string is its code points in hex separated by spaces, the strings of a list are separated by `;`, and
+the result is one item per string: the code points of `unicodedata.normalize`, `str.casefold` or `str.lower` (whose
+capital sigma depends on the letters around it), or for each code point whether `chr(c).isidentifier()` (xid_start),
+`("a" + chr(c)).isidentifier()` (xid_continue) or `chr(c).isupper()` (upper). A block is `FIRST LAST`
 and the result lists each code point the function changes as [code point, result] (normalize, casefold) or the ranges
 [first, last] where the answer is true (xid). The blocks cover every code point; the strings put starters,
 combining marks in odd orders, composition pairs, Hangul jamo, lone surrogates and edge code points together.
@@ -33,6 +34,12 @@ def apply(mode, text):
         return [ord(character) for character in unicodedata.normalize(NORMALIZERS[mode], text)]
     if mode == "casefold":
         return [ord(character) for character in text.casefold()]
+    if mode == "lower":
+        return [ord(character) for character in text.lower()]
+    if mode == "decimal":
+        return [unicodedata.decimal(character, ord(character)) for character in text]
+    if mode == "upper":
+        return [character.isupper() for character in text]
     if mode == "xid_start":
         return [character.isidentifier() for character in text]
     return [("a" + character).isidentifier() for character in text]
@@ -49,7 +56,7 @@ def string_line(mode, strings):
 
 
 def block_result(mode, first, last):
-    if mode.startswith("xid"):
+    if mode.startswith("xid") or mode == "upper":
         ranges = []
         for code_point in range(first, last + 1):
             if apply(mode, chr(code_point))[0] and ranges and ranges[-1][1] == code_point - 1:
@@ -67,7 +74,7 @@ def block_result(mode, first, last):
 
 def block_lines():
     lines = []
-    for mode in ("nfc", "nfkc", "casefold", "xid_start", "xid_continue"):
+    for mode in ("nfc", "nfkc", "casefold", "lower", "decimal", "xid_start", "xid_continue", "upper"):
         for first in range(0, LAST + 1, BLOCK):
             last = first + BLOCK - 1
             lines.append(line(mode + "_block", "%X %X" % (first, last), block_result(mode, first, last)))
@@ -156,8 +163,16 @@ def string_lines(generator):
                                                                                      for index in range(0, len(foldable), 9)]
     lines += grouped("casefold", folding)
     identifiers = random_strings(EDGES + marks[::3] + list(range(0x20, 0x80)) + foldable[::3], generator, 1000)
-    lines += grouped("xid_start", identifiers) + grouped("xid_continue", identifiers)
+    lines += grouped("xid_start", identifiers) + grouped("xid_continue", identifiers) + grouped("upper", identifiers)
+    lines += grouped("lower", folding + sigma_strings(foldable, marks, generator))
     return lines
+
+
+def sigma_strings(foldable, marks, generator):
+    """Strings around a capital sigma: cased letters, case-ignorable ones (marks, apostrophes, modifiers) and others."""
+    ignorable = [0x27, 0x2E, 0x3A, 0x5E, 0x60, 0xAD, 0xB7, 0x2B0, 0x37A, 0x387, 0x2019, 0x2024, 0xFE13] + marks[:40]
+    alphabet = [0x3A3] * 6 + ignorable + foldable[::40] + [0x20, 0x21, 0x31, 0x5F, 0x2160, 0x24B6, 0x1D400, 0x10400, 0x3C3]
+    return [text_of(generator.choice(alphabet) for _ in range(generator.randrange(1, 9))) for _ in range(3000)]
 
 
 def main():

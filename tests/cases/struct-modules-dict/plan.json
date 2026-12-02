@@ -1,0 +1,1 @@
+{"every": ["//core:core"], "header_only": [], "modules": {"//core:core": 1, "//z:z": 2}, "built": ["//core:core"]}

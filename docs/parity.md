@@ -4,8 +4,8 @@ Owner decision, 2026-12-02: work on the Python gate has stopped. All effort goes
 as soon as the C version reaches parity.
 
 The Python is frozen at c-rigor-gate commit `64b6e93`, about 37,000 lines plus 43,000 lines of unit tests. Nothing
-merges to it any more, so every recording and comparison uses that commit. `oracle/GATE_COMMIT` moves to it once the
-open judge PRs are merged; the golden cases are the same files at both commits.
+merges to it any more, so every recording and comparison uses that commit. `oracle/GATE_COMMIT` names it since
+2026-12-02, when all 23 judges were merged.
 
 ## What parity means
 All of these hold, on one commit, with the output of each run kept:
@@ -43,7 +43,7 @@ Lines are code lines at the frozen commit, unit tests excluded. "Own directory" 
 | Grade driver, graph engine only | `grade*`, `graph_*`, `cells`, `product_layout`, `profiles`, `toolchain_verify`, ... | about 6,000 | `driver/` | not started |
 | Agent trajectory check | `trajectory*` | 6,181 | `trajectory/` | not started |
 | Android, toolchain and third-party helpers | `rules/*.py`, `toolchains/*.py`, `third_party/*.py` | about 1,600 | `package/` | not started |
-| Canary runner, witness and perf tools | `canaries/*.py`, `gate/tools/*.py`, `tools/sim`, `tools/lanes` | about 2,500 | `canary/` | not started |
+| Canary runner, witness and perf tools | `canaries/*.py`, `gate/tools/*.py`, `tools/sim`, `tools/lanes` | about 2,500 | `canary/` | merged (#39): `prove`, `jq` and shell. `canary/ledger.md` has each feature and what is left |
 | Development helpers | `tools/pydeps.py`, `tools/agents`, `tools/backlog_fold.py`, `tools/affected*.py`, ... | about 1,500 | none | decide per file: most exist only to manage the Python |
 
 The graph engine is the only engine ported. The in-process engine exists to check the graph engine against, and goes

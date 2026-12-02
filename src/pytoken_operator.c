@@ -46,11 +46,9 @@ static bool fstring_punctuation(struct py_tokenizer *tokenizer, int character, b
         return true;
     }
     int cursor = mode->curly_depth - (character != '{');
-    if (cursor == 0) {
-        mode->expression_ended = character != '{';
-    }
     if (character == ':' && cursor == mode->expression_depth) {
         mode->regular = false;
+        mode->expression_ended = true;
         *done = true;
     }
     return true;
@@ -88,6 +86,7 @@ static bool close_bracket(struct py_tokenizer *tokenizer, int character)
         if (character == '}' && mode->curly_depth == mode->expression_depth) {
             mode->expression_depth--;
             mode->regular = false;
+            mode->expression_ended = false;
         }
     }
     return true;

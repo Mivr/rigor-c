@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"file\":\"core/core.c\",\"function\":\"main\",\"limit\":4,\"line\":3,\"module\":\"//app:one\",\"rule\":\"parameter-count\",\"severity\":\"error\",\"value\":5},{\"file\":\"core/core.c\",\"function\":\"main\",\"limit\":4,\"line\":3,\"module\":\"//app:two\",\"rule\":\"parameter-count\",\"severity\":\"error\",\"value\":6},{\"header\":\"rt/platform.h\",\"module\":\"//app:one\",\"rule\":\"platform-asserts-missing\",\"severity\":\"error\"},{\"header\":\"rt/platform.h\",\"module\":\"//app:two\",\"rule\":\"platform-asserts-missing\",\"severity\":\"error\"},{\"module\":\"//core:core\",\"rule\":\"policy-module-without-facts\",\"severity\":\"error\"}],\"gate\":\"structure\",\"metadata\":{\"address_taken\":[],\"calls\":0,\"functions\":2,\"indirect_sites\":{},\"library_callbacks\":{},\"limits\":{\"cyclomatic\":10,\"file_lines\":500,\"function_lines\":20,\"line_length\":160,\"nesting\":3,\"params\":4,\"statements\":20},\"modules\":{\"//app:one\":{\"functions\":1},\"//app:two\":{\"functions\":1}},\"typing\":{\"converted\":[],\"enabled\":false,\"untyped\":null}},\"status\":\"FAIL\"}\n",
+ "stdout": "structure FAIL (5 findings)\n"
+}

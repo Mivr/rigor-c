@@ -79,23 +79,13 @@ static struct py_node *comprehension(struct py_parser *parser, enum py_kind kind
     return py_add_list(parser, py_add(parser, py_new(parser, kind, element->line), element), &clauses);
 }
 
-static struct py_node *genexp_element(struct py_parser *parser)
-{
-    struct py_node *element = py_assignment_expression(parser);
-    if (element != NULL || py_stopped(parser)) {
-        return element;
-    }
-    element = py_expression(parser);
-    return element != NULL && py_check_op(parser, ":=") ? NULL : element;
-}
-
 struct py_node *py_genexp(struct py_parser *parser)
 {
     size_t mark = parser->position;
     if (!py_take_op(parser, "(")) {
         return NULL;
     }
-    struct py_node *node = comprehension(parser, PY_GENERATOR_EXP, genexp_element(parser), ")");
+    struct py_node *node = comprehension(parser, PY_GENERATOR_EXP, py_unmemoized_named_expression(parser), ")");
     return node == NULL ? py_fail(parser, mark) : node;
 }
 

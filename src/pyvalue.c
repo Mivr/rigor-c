@@ -10,7 +10,6 @@ static bool pyvalue_is_number(const struct json_value *value)
     return value->kind == JSON_INTEGER || value->kind == JSON_FLOAT || value->kind == JSON_TRUE || value->kind == JSON_FALSE;
 }
 
-static bool pyvalue_equal(const struct json_value *left, const struct json_value *right);
 
 static bool members_equal(const struct json_value *left, const struct json_value *right)
 {
@@ -27,7 +26,7 @@ static bool members_equal(const struct json_value *left, const struct json_value
     return true;
 }
 
-static bool pyvalue_equal(const struct json_value *left, const struct json_value *right)
+bool pyvalue_equal(const struct json_value *left, const struct json_value *right)
 {
     if (pyvalue_is_number(left) && pyvalue_is_number(right)) {
         return pycheck_number_compare(left, right) == 0;

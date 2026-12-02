@@ -1,0 +1,25 @@
+#include "role_judge.h"
+
+#include "contract_task.h"
+#include "file_io.h"
+#include "toml_read.h"
+
+bool role_judge_not_applicable(struct judge_context *context, size_t extra_frames, bool *not_applicable)
+{
+    const char *path = NULL;
+    struct json_value *table = NULL;
+    struct contract_task task;
+    struct toml_input input = {{"", 0}, extra_frames};
+    if (!judge_path(context, "task", &path) || !file_read(context->arena, path, &input.bytes, context->failure) ||
+        !toml_parse_deeper(context->arena, input, &table, context->failure) ||
+        !contract_task_load(context->arena, table, &task, context->failure)) {
+        return false;
+    }
+    *not_applicable = text_is(task.role, "test-author");
+    if (*not_applicable) {
+        struct json_value *finding = judge_finding(context, "not-applicable", SEVERITY_INFO);
+        json_put_literal(context->arena, finding, "role", json_string(context->arena, task.role));
+        json_put_literal(context->arena, context->result->metadata, "role", json_string(context->arena, task.role));
+    }
+    return true;
+}

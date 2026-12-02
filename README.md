@@ -2,10 +2,8 @@
 
 A C rewrite of the judges of [c-rigor-gate](https://github.com/Mivr/c-rigor-gate) (`rigor judge GATE --inputs
 MANIFEST --out RESULT`), one gate at a time, byte for byte against the Python gate's golden cases (`oracle/`).
-Implemented: `build`, `contract`, `semantic-suppressions`, `symbols`, `layering`, `tests-stub`, `tests-release`,
-`tests-san`, `tests-msan`, `tests-tsan`, `mode-divergence`, `applicability`, `buckfiles`,
-`suppressions`, `structure`. A gate that is not implemented yet exits 3 and leaves no result file (a stale one is
-removed): judge it with the Python gate.
+The implemented gates are listed in `oracle/IMPLEMENTED`. A gate that is not implemented yet exits 3 and leaves no result
+file (a stale one is removed): judge it with the Python gate.
 
 - Build on the RE farm with the pinned LLVM 19 and sysroot: `buck2 build //src:rigor` (`--target-platforms
   toolchains//:linux_san` for ASan/UBSan). Without the farm: `buck2 build --config-file .buckconfig.local-exec ...`,
@@ -25,7 +23,8 @@ removed): judge it with the Python gate.
   directories (`tests/differential_modes.py`), structure facts, profiles and the applicability table
   (`tests/differential_applicability.py`, `tests/differential_structure_data.py`), BUCK files, product views and layouts
   (`tests/differential_buckfiles.py`), every rule of `structure`, its plans, policies and the lexed headers of
-  header-only modules (`tests/differential_structure.py`), and internal errors
+  header-only modules (`tests/differential_structure.py`), perf records, plans, policies and bundles
+  (`tests/differential_perf.py`), and internal errors
   from the Python gate (`tests/cases/`), and replays them against rigor-c: exit code, stdout, the internal-error line
   and the result file must match (`buck2 build //tests:differential`).
 - Generators and mutation tools (`generate/`, `mutate/`): programs that the gate's Buck2 rules run as build actions, each

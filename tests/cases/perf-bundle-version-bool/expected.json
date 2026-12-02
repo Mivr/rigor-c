@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: perf.toml: version must be an integer",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"perf\",\"metadata\":{\"error\":\"InternalError: perf.toml: version must be an integer\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

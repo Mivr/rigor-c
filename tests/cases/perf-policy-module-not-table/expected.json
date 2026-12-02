@@ -1,0 +1,6 @@
+{
+ "exit": 0,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"rule\":\"no-perf-targets\",\"severity\":\"info\"}],\"gate\":\"perf\",\"metadata\":{\"targets\":{}},\"status\":\"PASS\"}\n",
+ "stdout": "perf PASS (1 findings)\n"
+}

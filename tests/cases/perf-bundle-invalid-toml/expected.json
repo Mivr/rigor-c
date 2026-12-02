@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: perf.toml is not valid UTF-8 TOML: Invalid value (at line 1, column 11)",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"perf\",\"metadata\":{\"error\":\"InternalError: perf.toml is not valid UTF-8 TOML: Invalid value (at line 1, column 11)\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

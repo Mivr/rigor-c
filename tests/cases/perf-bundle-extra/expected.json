@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: perf bundle: files that perf.toml does not name: a/b.c, extra.c",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"perf\",\"metadata\":{\"error\":\"InternalError: perf bundle: files that perf.toml does not name: a/b.c, extra.c\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

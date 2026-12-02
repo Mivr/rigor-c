@@ -2,6 +2,7 @@
 
 #include "buffer.h"
 #include "json_read_number.h"
+#include "pyint.h"
 
 #include <string.h>
 
@@ -23,14 +24,6 @@ static struct signed_digits digits_of(struct arena *arena, const struct json_val
     }
     size_t sign = digits.bytes[0] == '-' ? 1 : 0;
     return (struct signed_digits){sign == 1, {digits.bytes + sign, digits.length - sign}};
-}
-
-static int compare_magnitudes(struct text left, struct text right)
-{
-    if (left.length != right.length) {
-        return left.length < right.length ? -1 : 1;
-    }
-    return memcmp(left.bytes, right.bytes, left.length);
 }
 
 static int add_digit(char *digit, int change)
@@ -71,7 +64,7 @@ struct json_value *pydigits_add(struct arena *arena, const struct json_value *le
 {
     struct signed_digits first = digits_of(arena, left);
     struct signed_digits second = digits_of(arena, right);
-    bool ordered = compare_magnitudes(first.digits, second.digits) >= 0;
+    bool ordered = pyint_compare(first.digits, second.digits) >= 0;
     return json_integer_from_digits(arena, ordered ? combine(arena, first, second) : combine(arena, second, first));
 }
 

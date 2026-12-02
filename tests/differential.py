@@ -27,6 +27,7 @@ import differential_applicability  # noqa: E402  (a sibling module: python3 -I l
 import differential_buckfiles  # noqa: E402
 import differential_facts  # noqa: E402
 import differential_modes  # noqa: E402
+import differential_perf  # noqa: E402
 import differential_structure  # noqa: E402
 import differential_suppressions  # noqa: E402
 import differential_tests  # noqa: E402
@@ -219,6 +220,13 @@ CASES = {
     "out-trailing-slash": manifest_case(None, out="@WORK@/sub/"),
     "out-relative-missing-directory": manifest_case(None, out="no/such/dir/out.json"),
 }
+# The deepest array tomllib reads, and the first it refuses, by what is inside: each way to write a value or a key takes its own
+# number of Python frames.
+TOML_LEAVES = {"comment": (493, "1 #c\n"), "quoted-key": (491, "{'a' = 1}"), "escaped-key": (491, '{"\\t" = 1}'), "escape": (493, '"\\t"'),
+               "character": (492, '"\\u00e9"'), "continuation": (492, '"""\\\n a"""'), "multiline-escape": (492, '"""\\t"""')}
+for _leaf, (_limit, _text) in TOML_LEAVES.items():
+    for _depth in (_limit, _limit + 1):
+        CASES["contract-toml-%s-%d" % (_leaf, _depth)] = contract_case('id = "c"\nallowed = ["**"]\nx = ' + "[" * _depth + _text + "]" * _depth + "\n")
 CASES.update(differential_facts.CASES)
 CASES.update(differential_tests.CASES)
 CASES.update(differential_modes.CASES)
@@ -226,6 +234,7 @@ CASES.update(differential_applicability.CASES)
 CASES.update(differential_buckfiles.CASES)
 CASES.update(differential_suppressions.CASES)
 CASES.update(differential_structure.CASES)
+CASES.update(differential_perf.CASES)
 
 
 def render(value, case_dir, work):

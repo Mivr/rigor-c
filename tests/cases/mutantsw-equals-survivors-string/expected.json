@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: AttributeError: 'str' object has no attribute 'items'",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"mutants-witness\",\"metadata\":{\"error\":\"AttributeError: 'str' object has no attribute 'items'\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

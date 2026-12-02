@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: mutants: the planner built ['//core:core'], the judge mutates ['//core:core', '//util:util']",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"mutants-witness\",\"metadata\":{\"error\":\"InternalError: mutants: the planner built ['//core:core'], the judge mutates ['//core:core', '//util:util']\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

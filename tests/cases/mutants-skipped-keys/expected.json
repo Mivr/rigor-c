@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: @CASE@/reports/000.json: skipped function must be an object with exactly the keys ['file', 'name', 'reason']",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"mutants\",\"metadata\":{\"error\":\"InternalError: @CASE@/reports/000.json: skipped function must be an object with exactly the keys ['file', 'name', 'reason']\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

@@ -1,0 +1,6 @@
+{
+ "exit": 0,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"modules\":[\"//core:core\",\"//util:util\"],\"rule\":\"witness-scope\",\"severity\":\"info\"},{\"rule\":\"witness-equals-head\",\"severity\":\"info\"}],\"gate\":\"mutants-witness\",\"metadata\":{\"approvals_used\":[],\"cached_actions\":0,\"equals_head\":true,\"executed_actions\":0,\"modules\":{\"//core:core\":{\"survivors\":[{\"at\":\"a:1\",\"id\":\"x\",\"operator\":\"o\"}],\"total\":1,\"verdicts\":{\"killed-assert\":1}},\"//util:util\":{\"survivors\":[{\"at\":\"a:1\",\"id\":\"x\",\"operator\":\"o\"}],\"total\":1,\"verdicts\":{\"killed-assert\":1}}},\"scope\":[\"//core:core\",\"//util:util\"],\"tier\":\"full\"},\"status\":\"PASS\"}\n",
+ "stdout": "mutants-witness PASS (2 findings)\n"
+}

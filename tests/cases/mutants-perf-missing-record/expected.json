@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"file\":\"core/core.c\",\"function\":\"add\",\"id\":\"0000000000000003\",\"line\":3,\"module\":\"//core:core\",\"operator\":\"arithmetic\",\"original\":\"a + b\",\"replacement\":\"a - b\",\"rule\":\"survived-mutant\",\"severity\":\"error\"},{\"module\":\"//core:core\",\"mutant\":\"0000000000000003\",\"rule\":\"perf-evidence-missing\",\"severity\":\"error\",\"target\":\"//gate-perf:walk_perf\"}],\"gate\":\"mutants\",\"metadata\":{\"approvals_used\":[],\"modules\":{\"//core:core\":{\"operators\":{\"arithmetic\":2},\"perf\":{\"candidates\":1,\"killed\":[],\"targets\":[\"//gate-perf:walk_perf\"]},\"survivors\":[{\"at\":\"core/core.c:3\",\"id\":\"0000000000000003\",\"operator\":\"arithmetic\",\"replacement\":\"a - b\"}],\"tce\":{\"equivalent_o0\":0,\"equivalent_o2\":0},\"total\":2,\"verdicts\":{\"duplicate\":0,\"equivalent\":0,\"killed-assert\":1,\"killed-crash\":0,\"killed-perf\":0,\"survived\":1,\"unrun\":0,\"unviable\":0}}},\"targets\":{\"//core:core\":\"//gate-mutants:m_core_core_e8c011ea\"},\"tier\":\"full\"},\"status\":\"FAIL\"}\n",
+ "stdout": "mutants FAIL (2 findings)\n"
+}

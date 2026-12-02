@@ -49,11 +49,8 @@ static bool read_translation(const struct po_catalog *catalog, const struct pot 
     }
     for (size_t i = 0; i < table->count; i++) {
         if (po_find(&pot->entries, table->items[i].msgid) == NULL) {
-            struct po_place place = {.path = file->name, .line = table->items[i].line, .msgid = &table->items[i].msgid};
-            struct buffer why;
-            po_message_start(&why, catalog->work.arena, "not in ");
-            buffer_add_text(&why, pot->file.name);
-            return po_fail(catalog->work, place, &why);
+            struct po_place place = {file->name, table->items[i].line, &table->items[i].msgid, pot->file.name};
+            return po_fail_with_subject(catalog->work, place, "not in ", "");
         }
     }
     return true;
@@ -73,23 +70,14 @@ static bool read_pot(const struct po_catalog *catalog, struct pot *pot)
     return true;
 }
 
-static bool refuse_missing(struct work work, struct po_place place)
-{
-    struct buffer why;
-    po_message_start(&why, work.arena, "no ");
-    buffer_add_text(&why, place.language);
-    buffer_add_string(&why, " translation (empty or missing msgstr)");
-    return po_fail(work, place, &why);
-}
-
 static bool translate(const struct po_catalog *catalog, const struct pot *pot, size_t language, struct po_message *message)
 {
     const struct po_entry *translated = po_find(&pot->tables[language], message->msgid);
-    struct po_place place = {.msgid = &message->msgid, .language = list_text(&catalog->languages, language)};
+    struct po_place place = {.msgid = &message->msgid, .subject = list_text(&catalog->languages, language)};
     place.path = translated == NULL ? pot->file.name : file_of(catalog, pot, language)->name;
     place.line = translated == NULL ? po_find(&pot->entries, message->msgid)->line : translated->line;
     if (translated == NULL || translated->msgstr.length == 0) {
-        return refuse_missing(catalog->work, place);
+        return po_fail_with_subject(catalog->work, place, "no ", " translation (empty or missing msgstr)");
     }
     message->texts[language] = translated->msgstr;
     return po_check_translation(catalog->work, place, message->msgid, translated->msgstr);
@@ -125,11 +113,8 @@ static bool check_same(const struct po_catalog *catalog, const struct po_message
     if (changed == catalog->languages.count) {
         return true;
     }
-    struct buffer why;
-    po_message_start(&why, catalog->work.arena, "also in an earlier pot, with a different ");
-    buffer_add_text(&why, list_text(&catalog->languages, changed));
-    buffer_add_string(&why, " translation");
-    return po_fail(catalog->work, place, &why);
+    place.subject = list_text(&catalog->languages, changed);
+    return po_fail_with_subject(catalog->work, place, "also in an earlier pot, with a different ", " translation");
 }
 
 static bool add_message(struct po_catalog *catalog, const struct pot *pot, const struct po_entry *entry)

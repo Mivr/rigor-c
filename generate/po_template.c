@@ -99,7 +99,7 @@ static bool refuse_indices(struct work work, struct po_place place, const struct
 {
     struct buffer why;
     po_message_start(&why, work.arena, "");
-    buffer_add_text(&why, place.language);
+    buffer_add_text(&why, place.subject);
     buffer_add_string(&why, " uses placeholders ");
     add_indices(&why, found);
     buffer_add_string(&why, ", the source uses ");
@@ -111,7 +111,7 @@ static bool refuse_count(struct work work, struct po_place place, size_t index, 
 {
     struct buffer why;
     po_message_start(&why, work.arena, "");
-    buffer_add_text(&why, place.language);
+    buffer_add_text(&why, place.subject);
     buffer_add_string(&why, " uses {");
     buffer_add_unsigned(&why, index);
     buffer_add_string(&why, "} ");

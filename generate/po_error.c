@@ -67,3 +67,12 @@ bool po_fail_showing(struct work work, struct po_place place, const char *why, s
     po_show(&message, shown);
     return po_fail(work, place, &message);
 }
+
+bool po_fail_with_subject(struct work work, struct po_place place, const char *before, const char *after)
+{
+    struct buffer message;
+    po_message_start(&message, work.arena, before);
+    buffer_add_text(&message, place.subject);
+    buffer_add_string(&message, after);
+    return po_fail(work, place, &message);
+}

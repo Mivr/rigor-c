@@ -15,5 +15,8 @@ struct code_points unicode_normalize(struct arena *arena, struct code_points inp
 struct code_points unicode_casefold(struct arena *arena, struct code_points input);
 bool unicode_is_xid_start(unsigned long code_point);
 bool unicode_is_xid_continue(unsigned long code_point);
+bool unicode_is_alnum(unsigned long code_point);
+bool unicode_is_decimal(unsigned long code_point);
+bool unicode_is_space(unsigned long code_point);
 
 #endif

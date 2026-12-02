@@ -32,8 +32,8 @@ _COMPILE_BY_MODE = {
 }
 
 _LINK_BY_MODE = {
-    "toolchains//:release": [],
-    "toolchains//:san": [_SAN],
+    "toolchains//:release": ["-lm"],
+    "toolchains//:san": [_SAN, "-lm"],
 }
 
 def _compile_flags():

@@ -3,9 +3,9 @@
 A C rewrite of the judges of [c-rigor-gate](https://github.com/Mivr/c-rigor-gate) (`rigor judge GATE --inputs
 MANIFEST --out RESULT`), one gate at a time, byte for byte against the Python gate's golden cases (`oracle/`).
 Implemented: `build`, `contract`, `semantic-suppressions`, `symbols`, `layering`, `tests-stub`, `tests-release`,
-`tests-san`, `tests-msan`, `tests-tsan`, `mode-divergence`, `applicability`, `buckfiles`.
-A gate that is not implemented yet exits 3 and leaves no result file (a stale one is removed): judge it with the Python
-gate.
+`tests-san`, `tests-msan`, `tests-tsan`, `mode-divergence`, `applicability`, `buckfiles`,
+`suppressions`. A gate that is not implemented yet exits 3 and leaves no result file (a stale one is removed): judge it
+with the Python gate.
 
 - Build on the RE farm with the pinned LLVM 19 and sysroot: `buck2 build //src:rigor` (`--target-platforms
   toolchains//:linux_san` for ASan/UBSan). Without the farm: `buck2 build --config-file .buckconfig.local-exec ...`,
@@ -15,7 +15,8 @@ gate.
   Python gate's `jsonio` and `tomllib` (`tests/json_vectors.py`, `tests/toml_vectors.py`), error messages included. The
   small regular-expression engine (`src/regex.c`: the subset of Python's `re` the judges' patterns use, no third-party
   library) is checked against Python's `re` on generated inputs (`tests/regex_vectors.py`); it refuses to compile
-  anything outside that subset (`^`, `\A`, `\Z`, `\b`, a repeated `$`, a repeated group, class escapes, flags, ...).
+  anything outside that subset (`\A`, `\Z`, a repeated assertion, a repeated capturing group, lookarounds other than a
+  one-character `(?<!...)`, flags, ...).
 - The parser of BUCK files (`src/pytoken*.c`, `src/pyparse*.c`) is checked against CPython 3.12's `ast.parse`
   (`tests/pyparse_vectors.py`), the Unicode tables against `unicodedata` and `str` (`tests/unicode_vectors.py`).
 - Edge cases: `tests/differential.py` records malformed manifests, refused roles and outputs, odd statuses, contracts
@@ -54,3 +55,5 @@ gate.
     argument, a comprehension's condition, a nested format specification), so a file with thousands of nested operators
     inside them may be a `parse-error` on one side only. Nothing such a file holds is allowed: it fails either way.
   - `buckfiles`: a TOML date as the product name is refused; a read error in the middle of a directory is not emulated.
+  - `suppressions`: an added line whose number is a float, a boolean or an integer beyond 64 bits stops the judge with an
+    internal error; Python judges it. The gate's own git facts hold only small integers.

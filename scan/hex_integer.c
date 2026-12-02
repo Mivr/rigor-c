@@ -8,6 +8,7 @@
 #include <string.h>
 
 enum { HEX_DIGITS_LIMIT = 3600, DECIMAL_DIGITS_LIMIT = 4300, LIMB = 1000000000, LIMB_DIGITS = 9, HEX_DIGITS_PER_LIMB = 7 };
+enum { SMALL_HEX_DIGITS = 16, SMALL_CAPACITY = 20 };
 
 struct decimal_number {
     unsigned long long *limbs;
@@ -110,7 +111,28 @@ static struct text decimal_digits(struct arena *arena, struct text digits)
     return buffer_text(&out);
 }
 
-enum hex_outcome hex_integer_digits(struct arena *arena, struct text value, struct text *decimal)
+static bool read_small(struct arena *arena, struct text value, struct text *decimal)
+{
+    unsigned long long number = 0;
+    for (size_t i = 0; i < value.length; i++) {
+        int digit = hex_value(value.bytes[i]);
+        if (digit < 0) {
+            return false;
+        }
+        number = number * 16 + (unsigned)digit;
+    }
+    char digits[SMALL_CAPACITY];
+    size_t start = sizeof digits;
+    do {
+        digits[--start] = (char)('0' + number % 10);
+        number /= 10;
+    } while (number > 0);
+    decimal->bytes = arena_copy(arena, digits + start, sizeof digits - start);
+    decimal->length = sizeof digits - start;
+    return true;
+}
+
+static enum hex_outcome read_any(struct arena *arena, struct text value, struct text *decimal)
 {
     struct text ascii = pytext_strip(to_ascii(arena, value));
     bool negative = ascii.length > 0 && ascii.bytes[0] == '-';
@@ -132,6 +154,12 @@ enum hex_outcome hex_integer_digits(struct arena *arena, struct text value, stru
         *decimal = text_concat(arena, text_of("-"), *decimal);
     }
     return HEX_READ;
+}
+
+enum hex_outcome hex_integer_digits(struct arena *arena, struct text value, struct text *decimal)
+{
+    bool small = value.length > 0 && value.length <= SMALL_HEX_DIGITS && read_small(arena, value, decimal);
+    return small ? HEX_READ : read_any(arena, value, decimal);
 }
 
 static int compare_magnitudes(struct text left, struct text right)

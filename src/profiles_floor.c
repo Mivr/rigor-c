@@ -1,5 +1,6 @@
 #include "profiles.h"
 
+#include "pycheck.h"
 #include "utf8.h"
 
 #include <string.h>
@@ -25,25 +26,10 @@ struct prefix_list {
     size_t count;
 };
 
-static bool starts_with(struct text value, struct text prefix)
-{
-    return value.length >= prefix.length && memcmp(value.bytes, prefix.bytes, prefix.length) == 0;
-}
-
 static bool has_prefix(struct text value, struct prefix_list prefixes)
 {
     for (size_t i = 0; i < prefixes.count; i++) {
-        if (starts_with(value, text_of(prefixes.items[i]))) {
-            return true;
-        }
-    }
-    return false;
-}
-
-static bool in_list(struct text value, const char *const *items, size_t count)
-{
-    for (size_t i = 0; i < count; i++) {
-        if (text_is(value, items[i])) {
+        if (text_starts_with(value, text_of(prefixes.items[i]))) {
             return true;
         }
     }
@@ -53,7 +39,7 @@ static bool in_list(struct text value, const char *const *items, size_t count)
 static bool has_any_prefix(struct text value, const struct text_set *prefixes)
 {
     for (size_t i = 0; i < prefixes->count; i++) {
-        if (starts_with(value, prefixes->items[i])) {
+        if (text_starts_with(value, prefixes->items[i])) {
             return true;
         }
     }
@@ -101,9 +87,10 @@ struct floor_state {
 static void adapter_reasons(struct floor_state *state)
 {
     const struct text_set *prefixes = &state->input->third->prefixes;
+    struct name_list syscalls = {syscall_symbols, sizeof syscall_symbols / sizeof syscall_symbols[0]};
     for (size_t i = 0; i < state->undefined.count; i++) {
         struct text symbol = state->undefined.items[i];
-        if (in_list(symbol, syscall_symbols, sizeof syscall_symbols / sizeof syscall_symbols[0]) || has_any_prefix(symbol, prefixes)) {
+        if (pycheck_name_in(symbol, syscalls) || has_any_prefix(symbol, prefixes)) {
             add_reason(state->reasons, "adapter", symbol);
         }
     }
@@ -165,7 +152,7 @@ static void ui_reasons(struct floor_state *state)
     }
     const struct text_set *deps = &state->input->facts->deps;
     for (size_t i = 0; i < deps->count; i++) {
-        if (in_list(deps->items[i], ui_labels, 1)) {
+        if (pycheck_name_in(deps->items[i], (struct name_list){ui_labels, 1})) {
             add_reason(state->reasons, "ui", deps->items[i]);
         }
     }
@@ -187,7 +174,7 @@ static void wiring_reasons(struct floor_state *state)
         for (size_t j = 0; j < facts->units[i].data_count; j++) {
             const struct data_object *object = &facts->units[i].data[j];
             found[count] = object->name;
-            count += in_list(object->section, writable_sections, 3) ? 1 : 0;
+            count += pycheck_name_in(object->section, (struct name_list){writable_sections, 3}) ? 1 : 0;
         }
     }
     add_sorted(state, "wiring", found, count);

@@ -40,30 +40,12 @@ static bool exact(const struct facts_reader *reader, const struct json_value *ob
     return facts_fail_text(reader, buffer_text(&why));
 }
 
-static bool fail_with(const struct facts_reader *reader, const char *what, const char *tail)
-{
-    struct buffer why;
-    buffer_start(&why, reader->arena);
-    buffer_add_string(&why, what);
-    buffer_add_string(&why, tail);
-    return facts_fail_text(reader, buffer_text(&why));
-}
-
 static bool text_field(const struct facts_reader *reader, const struct json_value *value, const char *what, struct text *out)
 {
     if (value->kind != JSON_STRING) {
-        return fail_with(reader, what, " must be a string");
+        return facts_fail_with(reader, what, " must be a string");
     }
     *out = value->string;
-    return true;
-}
-
-static bool natural_field(const struct facts_reader *reader, struct json_value *value, const char *what, struct json_value **out)
-{
-    if (!json_is_natural(value)) {
-        return fail_with(reader, what, " must be a non-negative integer");
-    }
-    *out = value;
     return true;
 }
 
@@ -75,11 +57,11 @@ static bool site_fields(const struct facts_reader *reader, const struct site_sha
     struct json_value *file = json_get_literal(entry, "file");
     struct json_value *line = json_get_literal(entry, "line");
     if (shape->file_first) {
-        return text_field(reader, file, what, &site->file) && natural_field(reader, line, what, &site->line) &&
+        return text_field(reader, file, what, &site->file) && facts_natural(reader, line, what, &site->line) &&
                text_field(reader, key, what, &site->name);
     }
     return text_field(reader, key, what, &site->name) && text_field(reader, file, what, &site->file) &&
-           natural_field(reader, line, what, &site->line);
+           facts_natural(reader, line, what, &site->line);
 }
 
 struct site_reader {
@@ -172,7 +154,7 @@ static bool data_fields(const struct facts_reader *reader, const struct json_val
     object->name = name->string;
     object->section = section->string;
     object->local = local->kind == JSON_TRUE;
-    return natural_field(reader, json_get_literal(entry, "size"), "data object size", &object->size);
+    return facts_natural(reader, json_get_literal(entry, "size"), "data object size", &object->size);
 }
 
 static bool data_entry(const struct facts_reader *reader, const struct json_value *entry, struct data_object *object)

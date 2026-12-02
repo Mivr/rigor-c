@@ -1,7 +1,6 @@
 #include "json_read_string.h"
 
 #include "buffer.h"
-#include "utf8.h"
 
 enum { HEX_DIGIT_COUNT = 4, SURROGATE_PAIR_LENGTH = 6 };
 
@@ -60,8 +59,7 @@ static bool read_unicode_escape(struct json_reader *reader, struct buffer *out)
     if (!join_low_surrogate(reader, &code_point)) {
         return false;
     }
-    char encoded[4];
-    buffer_add(out, encoded, utf8_encode(code_point, encoded));
+    buffer_add_code_point(out, code_point);
     return true;
 }
 

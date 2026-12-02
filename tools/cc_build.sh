@@ -26,6 +26,14 @@ for source in "$here"/src/*.c; do
   jobs="$jobs $!"
   objects="$objects $object"
 done
+scan_objects=""
+for source in "$here"/scan/*.c; do
+  object="$out/obj/scan-$(basename "$source" .c).o"
+  # shellcheck disable=SC2086
+  "$cc" $flags $sealed -I"$here/src" -I"$here/scan" -c "$source" -o "$object" &
+  jobs="$jobs $!"
+  scan_objects="$scan_objects $object"
+done
 failed=0
 for job in $jobs; do
   wait "$job" || failed=1
@@ -34,6 +42,11 @@ done
 # shellcheck disable=SC2086
 "$cc" $link -o "$out/rigor" $objects
 library_objects="$(echo "$objects" | tr ' ' '\n' | grep -v '/main\.o$' | tr '\n' ' ')"
+# shellcheck disable=SC2086
+"$cc" $link -o "$out/rigor-scan" $scan_objects $library_objects
+scan_library_objects="$(echo "$scan_objects" | tr ' ' '\n' | grep -v '/scan-main\.o$' | tr '\n' ' ')"
+# shellcheck disable=SC2086
+"$cc" $flags $sealed $link -I"$here/src" -I"$here/scan" -o "$out/scan-probe" "$here/tests/scan/probe.c" $scan_library_objects $library_objects
 helpers=""
 for helper in "$here"/tests/*.c; do
   case "$helper" in *_test.c) continue ;; esac

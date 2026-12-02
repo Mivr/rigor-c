@@ -1,10 +1,11 @@
 #include "baseline_approvals.h"
 
 #include "directory.h"
-#include "file_io.h"
+#include "files.h"
 #include "json_read.h"
 
 #include <stdlib.h>
+#include <sys/stat.h>
 
 static const char approval_suffix[] = ".json";
 
@@ -14,10 +15,6 @@ static bool read_scope(struct pyaccess access, const char *path, struct text *sc
     struct json_value *document = NULL;
     struct failure problem;
     failure_clear(&problem);
-    *scope = text_of("");
-    if (path_is_link(path) || !file_is_regular(path)) {
-        return true;
-    }
     if (!file_read(access.arena, path, &bytes, access.failure)) {
         return false;
     }
@@ -27,6 +24,13 @@ static bool read_scope(struct pyaccess access, const char *path, struct text *sc
     const struct json_value *value = json_get_literal(document, "scope");
     *scope = value != NULL && value->kind == JSON_STRING ? value->string : text_of("");
     return true;
+}
+
+static bool take_scope(struct pyaccess access, const char *path, struct text *scope)
+{
+    mode_t type = 0;
+    *scope = text_of("");
+    return files_look(access.arena, path, &type, access.failure) && (!S_ISREG(type) || read_scope(access, path, scope));
 }
 
 static bool is_approval_name(struct text name)
@@ -60,7 +64,7 @@ static bool take_names(struct pyaccess access, const char *directory, struct tex
     for (size_t i = 0; i < listing.count; i++) {
         struct text name = listing.names[i];
         struct text scope = text_of("");
-        if (is_approval_name(name) && !read_scope(access, directory_join(access.arena, directory, name), &scope)) {
+        if (is_approval_name(name) && !take_scope(access, directory_join(access.arena, directory, name), &scope)) {
             return false;
         }
         if (text_starts_with(scope, prefix)) {
@@ -72,8 +76,12 @@ static bool take_names(struct pyaccess access, const char *directory, struct tex
 
 bool baseline_approvals_versions(struct pyaccess access, const char *directory, struct text prefix, struct named_versions *named)
 {
+    mode_t type = 0;
     *named = (struct named_versions){NULL, 0};
-    if (directory == NULL || !directory_exists(directory)) {
+    if (directory != NULL && !files_look_behind(access.arena, directory, &type, access.failure)) {
+        return false;
+    }
+    if (!S_ISDIR(type)) {
         return true;
     }
     if (!take_names(access, directory, prefix, named)) {

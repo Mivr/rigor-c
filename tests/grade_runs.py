@@ -48,8 +48,8 @@ def left(world):
     return found
 
 
-def start(world, **more):
-    return subprocess.Popen(world.command(), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, text=True, errors="replace",
+def start(world, *options, **more):
+    return subprocess.Popen(world.command(*options), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, text=True, errors="replace",
                             start_new_session=True, **more)
 
 
@@ -65,10 +65,10 @@ def end(process):
     return process.returncode, output
 
 
-def interrupted(stage, number):
+def interrupted(stage, number, *options):
     def case(make):
         world = make("daemon wait-" + stage)
-        process = start(world, preexec_fn=lambda: signal.signal(number, signal.SIG_DFL))   # a shell ignores some for what it starts with `&`
+        process = start(world, *options, preexec_fn=lambda: signal.signal(number, signal.SIG_DFL))   # a shell ignores some for what it starts with `&`
         await_stage(world)
         os.kill(process.pid, number)
         expect(world, end(process), *STOP, "Interrupted")
@@ -266,6 +266,7 @@ def without_contract(make):
 
 
 CASES = {"%s in the command %s" % (number.name, stage): interrupted(stage, number) for number in SIGNALS for stage in ("first", "later")}
+CASES.update({"SIGTERM in the %s of the toolchain" % step: interrupted(step, signal.SIGTERM, "--uncached") for step in ("fetch", "verify")})
 CASES.update({"a signal that the caller ignores": ignored, "a grade after one that was killed": killed, "two grades in one work directory": two_at_once,
               "--only without contract": without_contract, "descriptors that the caller closed": closed, "odd callers": odd_callers,
               "links in the work directory": links_in_the_work_directory, "few descriptors": limited(resource.RLIMIT_NOFILE, [*range(3, 20), 32]),

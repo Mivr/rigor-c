@@ -370,6 +370,7 @@ bool oracle_parse_trace(struct judge_context *context, const struct oracle_sourc
     reader.source = source;
     buffer_start(&reader.steps, context->arena);
     buffer_start(&reader.effects, context->arena);
+    buffer_add(&reader.effects, "", 0);
     if (!check_bytes(context, source) || !next_line(&reader)) {
         return false;
     }

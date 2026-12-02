@@ -127,9 +127,18 @@ that make their product themselves. `canary/test` has the cases in which `change
 | `gate/tests/trajectory_real.sh:28` | the trajectory check | left: goes with it (docs/parity.md) |
 
 ### `rigor` itself
-`fuzz.sh`, `mutate.sh`, `product_checks.sh`, `profiles.sh`, `require.sh`, `structure.sh` and `third_party.sh` run `gate/rigor` and need no change. These have
-`python3 -I -B` in front of it: `selftest/android.sh` (4 places), `selftest/grade.sh` (2), `selftest/mutants_cache.sh`, `selftest/mutants_lane.sh`, `selftest/sim.sh` and `tools/mutants`.
-It goes when `gate/rigor` is the C one. `selftest/grade_engine.sh:29` goes with the in-process engine.
+`fuzz.sh`, `mutate.sh`, `product_checks.sh`, `profiles.sh`, `require.sh`, `structure.sh` and `third_party.sh` run `gate/rigor` and needed no change. These had
+`python3 -I -B` in front of it, and `gate/patches/5-selftests-driver.patch` takes it away. `tools/mutants` is a file of its own (#50). `selftest/grade_engine.sh:29` goes with
+the in-process engine. What each script needs of the C driver:
+
+| Script | Needs |
+|---|---|
+| `android.sh` (4 places), `sim.sh` | `gate/rigor` with `facts`, `buckfiles`, `mutants`, `sim` and `oracle`, and their exit codes |
+| `mutants_cache.sh` | the event logs of the `bxl` commands in `WORK/tree/buck-out/v2/log`, and `gate/tools/buck2` beside them, for `buck2 log what-ran` |
+| `mutants_lane.sh` | the same; `rigor lane-mutants` with its table, `mutant actions: N executed` and `WORK/mutants-reports/` (#50). A grade keeps no reports, so the test builds the one target again in the grade's tree, from the cache |
+| `grade.sh`, all steps | the results, the verdict, `executed_actions` and `cached_actions` of each gate, no daemon left, and the work directory's `tree` |
+| `grade.sh`, "old tests fail on a stubbed function" | nothing of its own: a grade keeps no `test-results/`, so the test builds the three `_results` targets again in the grade's tree |
+| `grade.sh`, "toolchain mismatch" | `gate/rigor grade --uncached` ends with exit 2 and no verdict, and names the manifest and the first path. `gate/programs/rigor`, which any command builds, gives the FAIL verdict |
 
 ### Inline programs that imported the gate's library
 | Place | Imported | Calls |

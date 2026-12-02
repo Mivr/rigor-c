@@ -173,6 +173,21 @@ printf '%s\n' 'case $* in' '*/1_build_*) echo '\''{"identity":"x","reproducer":{
 check 'what ran in a grading tree' 0 '' ran graded
 echo 'exit 1' > graded/gate/tools/buck2
 check 'a log that Buck2 cannot read' 1 '' ran graded
+made() { printf 'case $1 in build) %s ;; *) touch stopped ;; esac\n' "$1" > graded/gate/tools/buck2; }
+touch graded/buck-out/a graded/buck-out/b
+made 'echo noise >&2; echo buck-out/a; echo buck-out/b'
+check 'two files of a grading tree' 0 $'/graded/buck-out/a\n' made graded linux_san //a //b
+check 'one file for two targets' 1 '3 targets of graded made 2 files' made graded linux_san //a //b //c
+check 'no target' 1 'made what?' made graded linux_san
+made 'echo BUILD SUCCEEDED'
+check 'a target without a file' 1 '1 targets of graded made 0 files' made graded linux_san //a
+made 'echo buck-out/gone'
+check 'a file that Buck2 did not write' 1 'has no buck-out/gone' made graded linux_san //a
+rm graded/stopped
+made 'echo buck-out/a; echo it broke >&2; exit 3'
+check 'a target that does not build' 1 'it broke' made graded linux_san //a
+number=$((number + 1))
+if [ -e graded/stopped ]; then echo "ok $number - its daemon is stopped"; else echo "not ok $number - its daemon is stopped"; failed=$((failed + 1)); fi
 check 'a word that is no command' 1 'what is nonsense?' nonsense
 check 'no command' 1 'what is nothing?'
 

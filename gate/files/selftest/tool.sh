@@ -11,6 +11,7 @@
 #   modes LOG DIR SUFFIX                   the same for :NAME_factsSUFFIX and its [calls], the two files of each target that has [calls]
 #   take FROM DIR FILE...                  copy these files of the directory FROM, which must all be there
 #   pin FILE                               print the image of the workers that the `[rbe]` section of a .buckconfig pins
+#   made TREE PLATFORM TARGET...           print the file that the grading tree TREE has for each TARGET, which is in the action cache after the grade
 #   ran TREE                               {identity: [executor, digest]} of each mutant_run action of the grading tree TREE
 # A null is less than any number and has the length 0, so a FILTER says `number`, `list`, `text` or `need("key")` where a missing key could look right.
 # shellcheck disable=SC2016 # the filters in single quotes have their own $
@@ -139,11 +140,28 @@ ran() {
     bash gate/tools/buck2 log what-ran --filter-category mutant_run --format json "$log"
   done | jq -n 'reduce inputs as $action ({}; .[$action.identity] = [$action.reproducer.executor, $action.reproducer.details.digest])'
 }
+made() {
+  local tree=$1 platform=$2 said file files
+  [ "$#" -gt 2 ] || die 'made what?'
+  shift 2
+  cd "$tree"
+  if ! said=$(bash gate/tools/buck2 build --target-platforms "toolchains//:$platform" --show-simple-output "$@" 2>&1); then
+    bash gate/tools/buck2 kill > /dev/null 2>&1 || true
+    die "$tree cannot build $*: $(tail -n 20 <<< "$said")"
+  fi
+  bash gate/tools/buck2 kill > /dev/null 2>&1
+  mapfile -t files < <(grep -E '^buck-out/[^ ]+$' <<< "$said")
+  [ "${#files[@]}" = "$#" ] || die "$# targets of $tree made ${#files[@]} files: ${files[*]}"
+  for file in "${files[@]}"; do
+    [ -f "$file" ] || die "$tree has no $file"
+    echo "$PWD/$file"
+  done
+}
 
 command=${1-}
 shift || true
 case $command in
-  holds | say | errors | tests | passed | collect | modes | take | pin | ran) "$command" "$@" ;;
+  holds | say | errors | tests | passed | collect | modes | take | pin | made | ran) "$command" "$@" ;;
   findings) found true "$@" ;;
   *) die "what is ${command:-nothing}?" ;;
 esac

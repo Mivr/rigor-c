@@ -166,7 +166,7 @@ static bool check_approval(const struct verification *verification, struct check
         return true;
     }
     if (!file_read(signing.arena, approval->json_path, &approval->data, signing.failure)) {
-        return false;
+        return files_failed_as_bytes(signing.arena, approval->json_path, signing.failure);
     }
     if (!is_named_by_hash(signing.arena, approval)) {
         *reason = "name-mismatch";
@@ -249,8 +249,11 @@ struct json_value *approvals_verify(struct signing signing, const struct approva
             refuse_path(signing, "approvals path is not a directory: ", sources->directory);
             return NULL;
         }
-        if (!directory_list(signing.arena, sources->directory, &listing, signing.failure) ||
-            (listing.count > 0 && !verify_names(&verification, &listing))) {
+        if (!directory_list(signing.arena, sources->directory, &listing, signing.failure)) {
+            files_failed_as_bytes(signing.arena, sources->directory, signing.failure);
+            return NULL;
+        }
+        if (listing.count > 0 && !verify_names(&verification, &listing)) {
             return NULL;
         }
     }

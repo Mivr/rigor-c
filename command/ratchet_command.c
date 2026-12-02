@@ -26,10 +26,11 @@ static const struct option_parser parser = {"rigor ratchet",
 
 static bool read_table(struct command *command, size_t option, struct json_value **table)
 {
+    enum { SPEC_FRAMES = 1 };
     struct pyaccess access = judge_access(&command->context);
-    struct text bytes;
-    return file_read(access.arena, command_option(command, option), &bytes, access.failure) &&
-           toml_document_parse(access, bytes, command_option_text(command, option), table);
+    struct toml_input input = {{"", 0}, option == SPEC ? SPEC_FRAMES : 0};
+    return file_read(access.arena, command_option(command, option), &input.bytes, access.failure) &&
+           toml_document_parse(access, input, command_option_text(command, option), table);
 }
 
 static bool read_spec(struct command *command, struct ratchet_leaves *spec)

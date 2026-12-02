@@ -58,6 +58,10 @@ def places(world):
             ratchet(world, spec="none.toml"), ratchet(world, new="new.toml/"), ratchet(world, out="directory")]
 
 
+def lists(levels):
+    return "\nz = " + "[" * levels + "]" * levels + "\n"
+
+
 def nested(levels, value="1"):
     return "[a%s]\nx = %s\n" % (".a" * (levels - 2), value)
 
@@ -118,6 +122,11 @@ CASES = {
     "ratchet-deep-values": files(nested(995), nested(995, "2"), "[a.x]\ndirection = \"up\"\n"),
     "ratchet-too-deep-values": files(nested(996), nested(996, "2"), "[a.x]\ndirection = \"up\"\n"),
     "ratchet-too-many-parts": files(nested(1200), nested(1200, "2"), "[a.x]\ndirection = \"up\"\n"),
+    "ratchet-deep-lists": files(OLD + lists(495), OLD + lists(495)),
+    "ratchet-too-deep-lists-old": files(OLD, OLD + lists(496)),
+    "ratchet-too-deep-lists-new": files(OLD + lists(496), OLD),
+    "ratchet-deep-lists-spec": files(spec=SPEC + lists(494)),
+    "ratchet-too-deep-lists-spec": files(spec=SPEC + lists(495)),
     "ratchet-deep-spec": files("", "", nested(995, '{direction = "up"}')),
     "ratchet-too-deep-spec": files("", "", nested(996, '{direction = "up"}')),
     "ratchet-deep-bad-spec": files(spec=nested(994)),

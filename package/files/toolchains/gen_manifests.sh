@@ -16,6 +16,6 @@ targets=("${trees[@]/#/toolchains//:}")
 tools/buck2 build --no-remote-cache --materializations all "${targets[@]/%/[manifest]}" --show-output > "$list"
 for name in "${trees[@]}"; do
   path=$(awk -v label="toolchains//:${name}[manifest]" '$1 == label { print $2 }' "$list")
-  cat -- "$path" > "toolchains/$name.manifest"
+  cp -- "$path" "toolchains/$name.manifest"
   echo "$name: $(wc -l < "toolchains/$name.manifest") lines"
 done

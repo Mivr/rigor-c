@@ -1,5 +1,5 @@
 diff --git a/docs/products.md b/docs/products.md
-index b4a142f..5b62618 100644
+index b4a142f..d0a3804 100644
 --- a/docs/products.md
 +++ b/docs/products.md
 @@ -49,9 +49,9 @@ Self-test: the last steps of `selftest/mutate.sh` (a real pthread in release and
@@ -9,9 +9,9 @@ index b4a142f..5b62618 100644
 -`rules/elf_check.py` before it is published as the target's output: ELF64 AArch64 shared object with the standard header
 -sizes, every `PT_LOAD` segment aligned to a power of two that is a multiple of 16384 with offset and vaddr congruent, a real
 -string table, and a dynamic symbol table that defines exactly `exports` (no more, none missing, none twice). Nothing may
-+`rules/elf_check.sh` (the NDK's `llvm-readelf`, whose every warning is a refusal) before it is published as the target's output: ELF64
++`rules/elf_check.sh` (the NDK's `llvm-readelf`, whose every warning is a refusal, and its `llvm-nm`) before it is published as the target's output: ELF64
 +AArch64 shared object, every `PT_LOAD` segment aligned to a power of two that is a multiple of 16384 with offset and vaddr congruent,
-+and a dynamic symbol table that defines exactly `exports` (no more, none missing, none twice). Nothing may
++no program interpreter, and a dynamic symbol table that defines exactly `exports` (no more, none missing, none twice). Nothing may
  `deps` on a `c_android_so` or on what it derives (`<name>_facts`, `<name>__lib`, `<name>__map`): `buckfiles` refuses it.
  
  **What `rigor grade` does with it** (`grade_checks._android_facts`): `<name>_facts` (kind `c_android_so`, rule
@@ -60,14 +60,15 @@ index b4a142f..5b62618 100644
  
  `<name>_check` (a build action; `buck2 build` of it fails when the APK is not acceptable, and the grader builds the
 -`_check` of every `c_apk`, `grade_checks._android_facts`) runs `rules/apk_check.py`: **entries** (exactly the manifest,
-+`_check` of every `c_apk`, `grade_checks._android_facts`) runs `rules/apk_check.sh`: **entries** (exactly the manifest,
- `resources.arsc`, the object, the declared assets, `res/xml/<name>.xml` for each `res_xml` and `classes.dex` exactly when there is Java; no other file, no META-INF, no repeated name), **dex**
+-`resources.arsc`, the object, the declared assets, `res/xml/<name>.xml` for each `res_xml` and `classes.dex` exactly when there is Java; no other file, no META-INF, no repeated name), **dex**
 -(`classes.dex` parses as a dex file by the small parser in `apk_check.py`: magic, header, adler32, bounds; its `class_defs` are exactly `java_classes`, none missing, none extra), **library** (STORED,
 -data at a multiple of 16384, then `rules/elf_check.py`: AArch64 shared object, LOAD alignment 16384, dynamic exports exactly
 -`ANativeActivity_onCreate`), **zipalign** (`-c -P 16 -v 4`), **signature** (`apksigner verify --min-sdk-version 28`: one
-+(the pinned `dexdump` accepts `classes.dex`, checksum included, the file is as long as its header says, and its classes are exactly `java_classes`, none missing, none extra), **library** (STORED,
-+then `rules/elf_check.sh`: AArch64 shared object, LOAD alignment 16384, dynamic exports exactly
-+`ANativeActivity_onCreate`), **zipalign** (`-c -P 16 -v 4`: the object's data starts at a multiple of 16384), **signature** (`apksigner verify --min-sdk-version 28`: one
++`_check` of every `c_apk`, `grade_checks._android_facts`) runs `rules/apk_check.sh`: **entries** (exactly the manifest,
++`resources.arsc`, the object, the declared assets, `res/xml/<name>.xml` for each `res_xml` and `classes.dex` exactly when there is Java; no other file, no META-INF, no repeated name; all STORED, with the right CRC), **dex**
++(the pinned `dexdump` accepts `classes.dex`, checksum included, the file is as long and has as many classes as its header says, and the classes are exactly `java_classes`, none missing, none extra), **library**
++(`rules/elf_check.sh`: AArch64 shared object, LOAD alignment 16384, dynamic exports exactly
++`ANativeActivity_onCreate`), **zipalign** (`-c -P 16 -v 4`: the object's data starts at a multiple of 16384; it finds the same entries as `zipinfo`), **signature** (`apksigner verify --min-sdk-version 28`: one
  signer, v2 or v3 scheme (with minSdk 28 apksigner writes v3 only), and the signer certificate's SHA-256 equals the debug
 -certificate's), **manifest** (`aapt2 dump xmltree` of the APK equals that of the manifest rendered again from the declaration, receivers, application class and activity attributes included; the expected one is linked with stand-in `res/xml` files of the same names, so the resource ids agree).
 +certificate's), **manifest** (`aapt2 dump xmltree` of the APK equals that of the base APK, which `aapt2 link` made from the declared manifest).
@@ -98,7 +99,7 @@ index b4a142f..5b62618 100644
  ## G25: the allocation deny list (P002)
  `business-apps` adds, to annas-c's standard `[global]` deny list, every way to get memory outside a caller-supplied arena
 diff --git a/docs/third-party.md b/docs/third-party.md
-index 4b32593..b6ed367 100644
+index 4b32593..0b5bcdc 100644
 --- a/docs/third-party.md
 +++ b/docs/third-party.md
 @@ -15,7 +15,7 @@ The first library is mbedTLS 3.6 LTS (TLS for annas-c); the second is LVGL 9.6.0
@@ -110,6 +111,18 @@ index 4b32593..b6ed367 100644
  `library/` are unpacked, only regular files are accepted, and the set of `*.c` / `*.h` files in the archive must
  equal `third_party/mbedtls/files.bzl` exactly (an extra or a missing file fails the build). Every file is a
  sub-target (`:mbedtls_src[library/aes.c]`), so a compile action has that file as input, never the whole release.
+@@ -152,9 +152,9 @@ authors build and configure no crypto. The API, the time values and the PKI tabl
+ 
+ How it is built (`third_party/tls_peer/BUCK`): the pinned mbedTLS tarball a second time with
+ `srv_config.h` (the gate config plus `MBEDTLS_SSL_SRV_C`), every exported symbol renamed `srv_*` by
+-`llvm-objcopy --redefine-syms` from the map that `rename.py` derives from that copy's own computed export list,
++`llvm-objcopy --redefine-syms` from the map that `rename.sh` writes of the symbols which `llvm-nm` finds in that copy,
+ so both libraries live in one process; the glue `tls_peer.c` (in-memory BIOs, `tls_peer_*` API); and the PKI as
+-a generated header (`embed_pki.py`, `pki.bzl`: the checked-in `pki/*.pem` files, nothing else, become
++a generated header (`embed_pki.sh`, `pki.bzl`: the checked-in `pki/*.pem` files, nothing else, become
+ `static const char` arrays at build time). The private copy is not sanitizer-instrumented in `san` (two
+ instrumented copies of one library in a process are an ASan odr-violation by construction); the client library
+ is. `tls_peer_symbols` is its facts target (kind `c_third_party`, symbols of the glue computed by `llvm-nm`).
 @@ -313,8 +313,8 @@ rm -rf "$W"
  ## How to bump mbedTLS (owner-approved task only)
  
@@ -143,7 +156,7 @@ index 4b32593..b6ed367 100644
  4. Compare `lv_conf_template.h` of the new release with `gate_lv_conf.h`; a new option that defaults to on and
     pulls in files, drivers or libc calls must be set to 0 explicitly. `lv_conf_internal.h` shows the defaults.
 diff --git a/docs/toolchain.md b/docs/toolchain.md
-index c76be5c..eb506b9 100644
+index c76be5c..5fc13cf 100644
 --- a/docs/toolchain.md
 +++ b/docs/toolchain.md
 @@ -28,15 +28,15 @@ archive, about two minutes, once per Buck2 daemon). The action cache is client-w
@@ -241,19 +254,20 @@ index c76be5c..eb506b9 100644
  
  ## Modes
  
-@@ -314,18 +318,17 @@ to grade, and nothing about it enters a verdict. The module's native `c_test` (a
+@@ -314,18 +318,18 @@ to grade, and nothing about it enters a verdict. The module's native `c_test` (a
  the wasm32 build only proves that the same sources compile freestanding, link without libc, and export what the
  Worker calls.
  
 -**Checking a module's exports.** `gate/rigor_lib/wasm_exports.py` (stdlib only) reads the export section (id 7) of a
 -`.wasm` file and prints the exported function names, one per line; `--expect NAME` (repeated) exits 1 unless they are
 -exactly those names; a malformed file exits 2:
-+**Checking a module's exports.** The pinned LLVM reads them. `llvm-nm` takes the names of the `name` section when there is one, and
-+those of the export section when there is none, so that section goes first:
++**Checking a module's exports.** The pinned LLVM parses the module and writes the bytes of its export section: the number of exports, then
++for each the length of its name, the name, its kind (0 a function, 2 the memory) and its index. `llvm-nm` is not the tool for it: it takes
++the names of the sections `linking` and `name` when there are any.
  
 -    python3 -I -B gate/rigor_lib/wasm_exports.py <file>.wasm --expect tally_char
-+    tools/buck2 run toolchains//:llvm-objcopy -- --remove-section=name <file>.wasm /some/scratch/exports.wasm
-+    tools/buck2 run toolchains//:llvm-nm -- --extern-only --defined-only --just-symbol-name /some/scratch/exports.wasm
++    tools/buck2 run toolchains//:llvm-objcopy -- --dump-section=EXPORT=/some/scratch/exports <file>.wasm /dev/null
++    od -An -c /some/scratch/exports
  
  **Example.** `examples/wasm`: the freestanding module `tally` (`tally_char`, counts a byte in a string with `strchr`),
  its native `c_test` `tally_test`, and `c_wasm(name = "tally_wasm", deps = [":tally"], exports = ["tally_char"])`.

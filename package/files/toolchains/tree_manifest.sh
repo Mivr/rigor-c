@@ -7,14 +7,16 @@ shopt -s inherit_errexit
 export LC_ALL=C
 
 manifest() { # manifest TREE: lines `VALUE  PATH`
-  local odd
-  odd=$(cd "$1" && find . \( -name '*[[:cntrl:]\\]*' -o -name '*  *' -o -lname '*[[:cntrl:]\\]*' -o -lname '*  *' \) -print -o ! -type d ! -type f ! -type l -print)
+  local odd tests=() text
+  for text in '*[[:cntrl:]\\]*' '*  *' ' *' '* '; do tests+=(-name "$text" -o -lname "$text" -o); done # two spaces stand between VALUE and PATH
+  odd=$(cd "$1" && find . "${tests[@]}" ! -type d ! -type f ! -type l)
   [ -z "$odd" ] || { echo "a name or a kind of file that cannot be in a manifest: $odd" >&2; return 1; }
   (cd "$1" && find . -mindepth 1 \( -type d -printf 'directory  %P\n' \) -o \( -type l -printf 'link to %l  %P\n' \) -o \( -type f -perm -u+x -printf 'executable  %P\n' \)) | sort
   (cd "$1" && find . -type f -print0 | sort -z | xargs -0 -r sha256sum) | sed 's|  \./|  |'
 }
 
 found=$(manifest "$1")
+[ -n "$found" ] || { echo "there is nothing in $1" >&2; exit 1; }
 [ "$#" -gt 1 ] || { printf '%s\n' "$found"; exit 0; }
 if ! cmp -s "$2" - <<< "$found"; then
   echo "the tree is not the one of $2:" >&2

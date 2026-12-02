@@ -1,10 +1,11 @@
 #!/bin/bash
-# package/test [CLANG READELF]: what the scripts of package/files must refuse, and that a tool which fails or is missing is never a yes.
-# Needs unzip and zipinfo (Info-ZIP), as on the workers, and no farm. With clang (and lld) and llvm-readelf also elf_check.sh on real objects.
+# package/test [CLANG READELF NM]: what the scripts of package/files must refuse, and that a tool which fails or is missing is never a yes.
+# Needs unzip and zipinfo (Info-ZIP), as on the workers, and no farm. With clang (and lld), llvm-readelf and llvm-nm also elf_check.sh on real objects.
 # The Android tools run only on the farm: rules/apk_lab.sh there tests the real apk_check.sh, apk_java.sh and apk_pack.sh.
 # shellcheck disable=SC2016 # the stand-ins for tools, in single quotes, have their own $
 set -euo pipefail
 shopt -s inherit_errexit
+umask 022 # as on the workers
 here=$(dirname "$(realpath "$0")")
 files=$here/files
 work=$(mktemp -d)
@@ -35,6 +36,8 @@ make_tree() {
 }
 make_tree
 list "$work/tree" > "$work/manifest"
+check 'a manifest' 0 "$(cd "$work/tree" && printf '%s\n' 'directory  bin' 'directory  lib' 'directory  lib/empty' 'executable  bin/tool' 'link to tool  bin/alias' && sha256sum bin/tool lib/data.h)" \
+  cat "$work/manifest"
 check 'the same tree' 0 '' list "$work/tree" "$work/manifest" "$work/marker"
 check 'the marker of a verified tree' 0 "$(sha256sum < "$work/manifest")" cat "$work/marker"
 rm "$work/marker"
@@ -58,6 +61,8 @@ a name with a line break|touch $'x\ndirectory  lib'|cannot be in a manifest
 a link with a line break|ln -s $'x\ny' bin/other|cannot be in a manifest
 a link with two spaces|ln -s 'x  y' bin/other|cannot be in a manifest
 a name with two spaces|touch 'tool  bin'|cannot be in a manifest
+a name that starts with a space|mkdir ' bin'|cannot be in a manifest
+a link that ends in a space|ln -s 'x ' bin/other|cannot be in a manifest
 CASES
 make_tree
 while IFS= read -r change; do
@@ -72,6 +77,9 @@ tr x y
 cat; echo
 CHANGES
 check 'no marker of a refused tree' 1 '' test -e "$work/marker"
+mkdir "$work/empty"
+echo > "$work/nothing"
+check 'an empty tree' 1 'there is nothing in' list "$work/empty" "$work/nothing"
 check 'no tree' 1 '' list "$work/none" /dev/null
 check 'no manifest' 2 'cannot open' list "$work/tree" "$work/none"
 
@@ -95,7 +103,7 @@ unpack() { # unpack ARCHIVE KIND MEMBER...: into a new directory, against $work/
   mkdir "$work/place"
   bash "$files/toolchains/unpack.sh" "$files/toolchains/tree_manifest.sh" "$1" "$work/place/out" "$work/manifest" "$2" 1 "$work/members"
 }
-outside() { find "$work/place" -mindepth 1 -maxdepth 1 ! -name out; }
+left() { find "$work/place" -mindepth 1 | head; } # what a refused archive has written
 while IFS='|' read -r name archive; do
   base64 -d <<< "$archive" > "$work/a.zip"
   if [ "$name" = honest ]; then
@@ -103,18 +111,19 @@ while IFS='|' read -r name archive; do
     bash "$files/toolchains/unpack.sh" "$files/toolchains/tree_manifest.sh" "$work/a.zip" - "$work/manifest" zip 0 "$work/members"
     check 'the manifest of an honest archive' 0 'link to run  t/link' cat "$work/manifest"
     check 'an honest archive' 0 '' unpack "$work/a.zip" zip '**'
+    check 'its tree is there' 0 plain cat "$work/place/out/t/plain"
     check 'a member that is not there' 11 'filename not matched' unpack "$work/a.zip" zip 't/**' gone
     check 'a pattern stays in its directory' 1 'missing: t/run' unpack "$work/a.zip" zip 't/pl*'
     check 'no members' 2 'no members' unpack "$work/a.zip" zip
     check 'another kind of archive' 2 'what is rar?' unpack "$work/a.zip" rar '**'
-    check 'unzip does nothing' 1 'missing: t/run' replace unzip 'exit 0' unpack "$work/a.zip" zip '**'
+    check 'unzip does nothing' 1 'there is nothing in' replace unzip 'exit 0' unpack "$work/a.zip" zip '**'
     continue
   fi
   [ "$name" != 'the name t/sub/more' ] || check 'a * in a zip stays in its directory' 0 '' unpack "$work/a.zip" zip 't/*'
   code=0
   unpack "$work/a.zip" zip '**' > "$work/said" 2>&1 || code=$?
   check "an archive with $name is refused" 0 refused echo "$([ "$code" = 0 ] || echo refused) $(tail -n 3 "$work/said")"
-  check "an archive with $name writes nothing beside its tree" 0 '[]' echo "[$(outside)]"
+  check "an archive with $name leaves nothing" 0 '[]' echo "[$(left)]"
 done < "$here/hostile_zips.txt"
 make_release() { rm -rf "${work:?}/release"; mkdir -p "$work/release"; mv "$work/tree" "$work/release/top"; make_tree; }
 make_release
@@ -131,7 +140,7 @@ mv "$work/all.manifest" "$work/manifest"
 check 'a tar with one more file' 1 'extra: planted' unpack "$work/b.tar.gz" tar top
 (cd "$work/release" && tar -P --transform 's|top/planted|top/../../x|' -czf "$work/b.tar.gz" top)
 check 'a tar with .. in a name' 2 "Member name contains '..'" unpack "$work/b.tar.gz" tar top
-check 'it writes nothing beside its tree' 0 '[]' echo "[$(outside)]"
+check 'it leaves nothing' 0 '[]' echo "[$(left)]"
 
 # third_party/unpack.sh
 release() { # release CHANGE: a tar.gz of a release after CHANGE, unpacked against its list
@@ -159,6 +168,7 @@ check 'a link' 1 'not a plain file' release 'ln -s a.c src/link.c'
 check 'a link that is no source' 1 'not a plain file' release 'ln -s /etc src/link'
 check 'a hard link' 1 'not a plain file' release 'ln src/a.c src/hard'
 check 'a special file' 1 'not a plain file' release 'mkfifo src/fifo'
+check 'a directory whose name is two lines of the list' 1 'not a plain file' release "mkdir src/a.c\$'\\n'src && mv src/inner/b.h src/a.c\$'\\n'src/ && rm -r src/inner"
 check 'a source that comes twice' 2 'File exists' release '' 'tar -cf ../release.tar lib-1 && tar -rf ../release.tar lib-1/src/a.c'
 check 'an empty list of sources prints the new one' 1 '> include/c.h' \
   bash "$files/third_party/unpack.sh" "$work/release.tar" lib-1 "$work/place/other" /dev/null include
@@ -193,7 +203,7 @@ check 'a part of a listed package' 1 'which is not in java_packages' java 'packa
 check 'a source without a package' 1 'has no package line' java 'class A {}'
 echo 'exit 3' > "$work/compile"
 check 'javac fails' 3 '' java 'package org.x;'
-echo 'true' > "$work/compile"
+echo 'touch "$out/A.txt"' > "$work/compile"
 check 'javac writes no class' 1 'there is no class' java 'package org.x;'
 echo 'touch "$out/A.class"' > "$work/compile"
 echo 'echo dex > "$out/classes.dex"; echo dex > "$out/classes2.dex"' > "$work/dex"
@@ -202,24 +212,70 @@ echo 'echo dex > "$out/classes.dex"; exit 1' > "$work/dex"
 check 'd8 fails' 1 '' java 'package org.x;'
 check 'no classes.dex after a failure' 1 '' test -e "$work/classes.dex"
 
+# rules/apk_pack.sh, with a stand-in for jar
+tool() { printf '#!/bin/bash\n%s\n' "$2" > "$work/$1"; chmod +x "$work/$1"; }
+pack() { rm -f "$work/packed"; bash "$files/rules/apk_pack.sh" "$work/jar x" "$1" "$work/a.so" "$work/packed" "${@:2}"; }
+echo so > "$work/a.so"
+echo dex > "$work/a.dex"
+sed -n 's/^honest|//p' "$here/hostile_zips.txt" | base64 -d > "$work/base"
+sed -n 's/^an APK|//p' "$here/apk.txt" | base64 -d > "$work/other"
+tool jar 'out=$4; while [ "$1" != -C ]; do echo "$1"; shift; done > "$out"; while [ "$#" -gt 0 ]; do echo "$3: $(head -n 1 "$2/$3")"; shift 3; done >> "$out"'
+check 'a packed APK' 0 '' pack "$work/base" "$work/a.dex"
+check 'its options' 0 $'\n--no-compress\n--no-manifest\n--date=1980-01-01T00:00:02Z\n' cat "$work/packed"
+check 'its entries in their order' 0 $'\nt/run: #!/bin/sh\nt/plain: plain\nt/link: #!/bin/sh\nclasses.dex: dex\nlib/arm64-v8a/a.so: so' cat "$work/packed"
+check 'a base APK with a dex and an object' 1 $'must not hold classes.dex\nlib/arm64-v8a/liba.so' pack "$work/other"
+tool jar 'echo half > "$4"; exit 3'
+check 'jar fails' 3 '' pack "$work/base"
+check 'no APK after a failure' 1 '' test -e "$work/packed"
+
+# third_party/tls_peer
+block() { printf -- '-----BEGIN %s-----\nMIIB+/aa\nQg==\n-----END %s-----\n' "$1" "${2-$1}"; }
+embed() { # embed NAME COMMAND: what COMMAND prints is the file NAME
+  eval "$2" > "$work/$1"
+  rm -f "$work/pki.h"
+  bash "$files/third_party/tls_peer/embed_pki.sh" "$work/pki.h" "$work/$1"
+}
+check 'two blocks and a comment' 0 '' embed a.crt.pem 'echo "# throwaway"; block CERTIFICATE; block "PRIVATE KEY"'
+check 'their array' 0 $'tls_peer_pem_a_crt[] =\n    "-----BEGIN CERTIFICATE-----\\n"\n    "MIIB+/aa\\n"\n' cat "$work/pki.h"
+check 'the end of the array' 0 $'    "-----END PRIVATE KEY-----\\n";\n\n#endif' cat "$work/pki.h"
+while IFS='|' read -r name command; do
+  check "a file that is $name" 1 'is not whole certificates and private keys' embed a.pem "$command"
+  check "a file that is $name: no header" 1 '' test -e "$work/pki.h"
+done <<'PEMS'
+empty|true
+only a comment|echo "# block"
+of another kind|block "RSA PRIVATE KEY"
+of two kinds|block CERTIFICATE "PRIVATE KEY"
+followed by text|block CERTIFICATE; echo "; int x"
+without its last line break|block CERTIFICATE | head -c -1
+followed by an empty line|block CERTIFICATE; echo
+C in a block|block CERTIFICATE | sed "s/Qg==/\";x/"
+PEMS
+check 'another file name' 1 'what is a-b.pem' embed a-b.pem 'block CERTIFICATE'
+check 'no files' 2 'no files' bash "$files/third_party/tls_peer/embed_pki.sh" "$work/pki.h"
+rename() { tool nm "$1"; bash "$files/third_party/tls_peer/rename.sh" "$work/nm" lib.a "$work/map" "$work/header"; }
+check 'symbols of two members' 0 '' rename 'printf "%s\n" "lib.a[b.o]: two T 0 1" "lib.a[a.o]: one D 0 4" "lib.a[b.o]: one W 0 4"'
+check 'their map' 0 '[one srv_one two srv_two ]' echo "[$(tr '\n' ' ' < "$work/map")]"
+check 'their header' 0 $'\n#define one srv_one\n#define two srv_two\n#endif' cat "$work/header"
+for script in true 'echo "lib.a[a.o]: a.b T 0 1"' 'echo "a line"' 'echo "lib.a[a.o]: one T 0 1"; exit 1'; do check "llvm-nm is '$script', and nothing is renamed" 1 '' rename "$script"; done
+
 # rules/apk_check.sh, with stand-ins for the tools: each one that fails, says nothing or is missing is a refusal
 sed -n 's/^an APK|//p' "$here/apk.txt" | base64 -d > "$work/app.apk"
 printf '%s\n' AndroidManifest.xml classes.dex lib/arm64-v8a/liba.so > "$work/entries"
 echo org.x.A > "$work/classes"
 echo entry > "$work/exports"
 echo 00ff > "$work/cert"
-tool() { printf '#!/bin/bash\n%s\n' "$2" > "$work/$1"; chmod +x "$work/$1"; }
 tools() {
-  tool elf_check.sh 'cat "$3" > "$4"'
+  tool elf_check.sh 'cat "$4" > "$5"'
   tool readelf true
   tool dexdump 'echo "  Class descriptor  : '"'Lorg/x/A;'"'"'
-  tool zipalign 'echo "(OK)"'
+  tool zipalign 'sed "s/.*/  64 & (OK)/" "${0%/*}/entries"'
   tool apksigner 'printf "%s\n" "Verified using v2 scheme (x): true" "Number of signers: 1" "Signer #1 certificate SHA-256 digest: 00ff"'
   tool aapt2 'echo "E: manifest"'
 }
 apk() { # apk [OPTION VALUE]...
   bash "$files/rules/apk_check.sh" --lib liba.so --declared "$work/app.apk" --cert "$work/cert" --entries "$work/entries" --classes "$work/classes" \
-    --exports "$work/exports" --elf-check "$work/elf_check.sh" --readelf "$work/readelf" --dexdump "$work/dexdump" --zipalign "$work/zipalign" \
+    --exports "$work/exports" --elf-check "$work/elf_check.sh" --readelf "$work/readelf" --nm "$work/nm" --dexdump "$work/dexdump" --zipalign "$work/zipalign" \
     --apksigner "$work/apksigner" --aapt2 "$work/aapt2" "$@" "$work/app.apk" "$work/checked"
 }
 tools
@@ -246,6 +302,18 @@ tool aapt2 '[[ "$5" = */declared.apk ]]'
 check 'aapt2 cannot read the manifest' 1 '[manifest] aapt2 cannot read it' apk --declared "$work/declared.apk"
 tool aapt2 'echo "$5"'
 check 'the manifest is another one' 1 '[manifest]' apk --declared "$work/declared.apk"
+tool aapt2 '[[ "$5" = */declared.apk ]] || echo "warn: there is no such path" >&2'
+check 'aapt2 warns about the APK only' 1 '[manifest]' apk --declared "$work/declared.apk"
+tools
+tool zipalign 'echo "  64 AndroidManifest.xml (OK)"; echo "  64 evil (OK)"; echo "  64 lib/arm64-v8a/liba.so (OK)"'
+check 'Android reads another name' 1 '[zipalign] it finds other entries than zipinfo' apk
+tool zipalign 'sed "s/.*/  64 & (OK)/" "${0%/*}/entries"; echo "  64 evil (OK - compressed)"'
+check 'Android reads one more entry' 1 '[zipalign] it finds other entries than zipinfo' apk
+tools
+tool dexdump 'printf "  Class descriptor  : '"'L%s;'"'\n" org/x/A org/x/B'
+printf '%s\n' org.x.A org.x.B > "$work/classes"
+check 'a text of the dex that looks like a declared class' 1 '[dex] classes.dex has 112 bytes and 2 classes, its header says 112 bytes and 1 classes' apk
+echo org.x.A > "$work/classes"
 tools
 tool apksigner 'printf "%s\n" "Verified using v2 scheme (x): true" "Number of signers: 2" "Signer #1 certificate SHA-256 digest: 00ff"'
 check 'two signers' 1 'exactly one signer' apk
@@ -254,6 +322,11 @@ check 'only the v1 scheme' 1 'neither the v2 nor the v3 scheme' apk
 tools
 echo 00fe > "$work/othercert"
 check 'another certificate' 1 'signer certificate SHA-256 is [00ff]' apk --cert "$work/othercert"
+check 'no certificate' 1 'No such file' apk --cert "$work/gone"
+tool apksigner 'printf "%s\n" "Verified using v2 scheme (x): true" "Number of signers: 1"'
+check 'no certificate, and apksigner names none' 1 'No such file' apk --cert "$work/gone"
+check 'apksigner names no certificate' 1 'signer certificate SHA-256 is []' apk
+tools
 echo org.x.B > "$work/classes"
 check 'another class' 1 '[dex] unexpected class org.x.A' apk
 echo org.x.A > "$work/classes"
@@ -263,20 +336,22 @@ echo AndroidManifest.xml | cat - "$work/entries" > "$work/more" && mv "$work/mor
 check 'zipinfo fails' 1 'not a readable zip archive' replace zipinfo 'exit 1' apk
 check 'unzip fails' 1 '[library] liba.so cannot be unpacked' replace unzip 'exit 1' apk
 check 'unzip fails, dex' 1 '[dex] classes.dex cannot be unpacked' replace unzip 'exit 1' apk
-for name in sort comm uniq; do check "$name fails" 1 '' replace "$name" 'exit 1' apk; done
+for name in sort comm uniq awk od stat; do check "$name fails" 1 '' replace "$name" 'exit 1' apk; done
 while IFS='|' read -r name said; do
   sed -n "s/^$name|//p" "$here/apk.txt" | base64 -d > "$work/app.apk"
   check "$name" 1 "$said" apk
 done <<'APKS'
 a repeated entry|repeated entry lib/arm64-v8a/liba.so
-a compressed object|liba.so is compressed, it must be stored
-a longer dex|classes.dex is not as long as its header says
+a compressed object|[entries] every entry must be stored
+a longer dex|classes.dex has 113 bytes and 1 classes, its header says 112 bytes and 1 classes
+a dex with one more class|classes.dex has 112 bytes and 1 classes, its header says 112 bytes and 2 classes
+a manifest with another checksum|[entries] unzip cannot read every entry
 APKS
 check 'no marker of a refused APK' 1 '' test -e "$work/checked"
 
 # rules/elf_check.sh on objects that clang links
-if [ "$#" = 2 ]; then
-  clang=$1 readelf=$2 arm=--target=aarch64-linux-gnu
+if [ "$#" = 3 ]; then
+  clang=$1 readelf=$2 nm=$3 arm=--target=aarch64-linux-gnu
   echo 'int entry(void); int other(void); int entry(void) { return 1; } int other(void) { return 2; }' > "$work/a.c"
   link() { # link EXPORTS FLAG...
     echo "{ global: $1 local: *; };" > "$work/exports.map"
@@ -286,7 +361,7 @@ if [ "$#" = 2 ]; then
     local code=1
     [ -n "$2" ] || code=0
     rm -f "$work/accepted.so"
-    check "$1" "$code" "$2" bash "$files/rules/elf_check.sh" "${use:-$readelf}" 16384 "$work/a.so" "$work/accepted.so" "${@:3}"
+    check "$1" "$code" "$2" bash "$files/rules/elf_check.sh" "${use:-$readelf}" "${use_nm:-$nm}" 16384 "$work/a.so" "$work/accepted.so" "${@:3}"
     if [ "$code" = 0 ]; then check "$1: the output" 0 '' cmp "$work/a.so" "$work/accepted.so"; else check "$1: no output" 1 '' test -e "$work/accepted.so"; fi
   }
   link 'entry;' $arm -Wl,-z,max-page-size=65536 -shared
@@ -305,29 +380,63 @@ if [ "$#" = 2 ]; then
   accepts 'a missing export' 'exports [entry], expected [entry gone]' entry gone
   accepts 'another export' 'exports [entry], expected [other]' other
   accepts 'no exports expected' 'exports [entry], expected []'
+  echo 'void a(void) __asm__("entry "); void a(void) {}' > "$work/a.c"
+  link '"entry ";' $arm -Wl,-z,max-page-size=16384 -shared
+  accepts 'a name that ends in a space' 'exports [entry ], expected [entry]' entry
+  echo 'void a(void) __asm__(" entry"); void a(void) {}' > "$work/a.c"
+  link '" entry";' $arm -Wl,-z,max-page-size=16384 -shared
+  accepts 'a name that starts with a space' 'exports [ entry], expected [entry]' entry
+  cat > "$work/a.c" <<'INTERPRETER'
+void entry(void);
+void entry(void) {}
+__attribute__((section(".interp"), used)) static const char interpreter[] =
+  "x]\n  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x000100 0x000100 R   0x4000\n\n Section to Segment mapping:";
+INTERPRETER
+  link 'entry;' $arm -Wl,-z,max-page-size=4096 -shared
+  accepts 'an interpreter that looks like an aligned segment and the end of the list' 'names a program interpreter' entry
+  echo 'int entry(void); int entry(void) { return 1; }' > "$work/a.c"
+  link 'entry;' $arm -Wl,-z,max-page-size=16384 -shared
   table="$("$readelf" --wide --file-header --program-headers --dyn-syms "$work/a.so")"
   odd() { # odd NAME TEXT SED: llvm-readelf prints something else
     printf '%s\n' "$table" | sed "$3" > "$work/table"
     tool readelf "cat '$work/table'"
-    use=$work/readelf accepts "$1" "$2" entry
+    tool nm 'echo entry'
+    use=$work/readelf use_nm=$work/nm accepts "$1" "$2" entry
   }
   odd 'the same table' '' ''
   odd 'a warning' malformed '$a x: warning: odd'
   odd 'no segment' 'no LOAD segment' '/^  LOAD/d'
+  odd 'an alignment that is no power of two' 'is aligned to 49152, not 16384' 's/0x4000$/0xc000/'
   odd 'an offset that disagrees with its address' 'disagrees with its address' 's/^  LOAD  *0x000000 /  LOAD 0x000008 /'
   odd 'a symbol too few' 'cannot be read' '/ UND $/d'
   odd 'a name that ends in a line break' 'cannot be read' 's/ entry$/&\n/'
-  odd 'a name with a space' 'cannot be read' 's/ entry$/ entry more/'
+  odd 'a name with a space' 'exports [entry more], expected [entry]' 's/ entry$/ entry more/'
+  odd 'a section symbol with the name of its section' 'cannot be read' 's/ FUNC \(.* entry\)$/ SECTION \1/'
+  odd 'a line that is no symbol' 'cannot be read' 's/^.* entry$/entry/'
+  odd 'a number of sections that is in the first section' 'is not in the file header' 's/^\(  Number of section headers: *\)[0-9]*$/\10 (9)/'
   odd 'a name with a line break' 'cannot be read' '$a more'
   odd 'no table' 'cannot be read' '/^Symbol table/,$d'
   odd 'nothing' 'not an AArch64 shared object' d
+  odd 'the same table again' '' ''
+  for script in 'echo other' 'echo entry; echo other' 'echo entry; echo warning: odd >&2' true 'echo entry; exit 1'; do
+    tool nm "$script"
+    use=$work/readelf use_nm=$work/nm accepts "llvm-nm is '$script'" 'llvm-nm' entry
+  done
+  rm "$work/nm"
+  use=$work/readelf use_nm=$work/nm accepts 'llvm-nm is missing' 'llvm-nm cannot read it' entry
   tool readelf "printf '%s\\n' \"\$(cat '$work/table')\"; exit 1"
-  use=$work/readelf accepts 'llvm-readelf fails' 'llvm-readelf cannot read it' entry
+  use=$work/readelf use_nm=$work/nm accepts 'llvm-readelf fails' 'llvm-readelf cannot read it' entry
   use=$work/gone accepts 'llvm-readelf is missing' 'llvm-readelf cannot read it' entry
   head -c 400 "$work/a.so" > "$work/cut" && mv "$work/cut" "$work/a.so"
   accepts 'a cut file' 'llvm-readelf cannot read it' entry
   : > "$work/a.so"
   accepts 'an empty file' 'llvm-readelf cannot read it' entry
 fi
+# install
+mkdir "$work/gate"
+echo mine > "$work/gate/file"
+check 'another tree than the frozen gate' 1 'is not the tree of c-rigor-gate 64b6e93' "$here/install" "$work/gate"
+check 'it is as it was' 0 '[./file mine]' echo "[$(cd "$work/gate" && find . -type f -exec sh -c 'echo "$1 $(cat "$1")"' _ {} \;)]"
+check 'no tree to install into' 1 'usage' "$here/install"
 echo "1..$number"
 [ "$failures" = 0 ]

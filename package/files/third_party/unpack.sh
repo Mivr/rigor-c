@@ -8,7 +8,7 @@ archive=$1 top=$2 out=$3 files=$4
 shift 4
 mkdir -p "$out"
 tar -xf "$archive" -C "$out" --no-same-owner --keep-old-files --strip-components=1 "${@/#/$top/}"
-odd=$(find "$out" \( ! -type d ! -type f \) -o \( -type f -links +1 \))
+odd=$(find "$out" \( ! -type d ! -type f \) -o \( -type f -links +1 \) -o -name $'*\n*')
 [ -z "$odd" ] || { echo "unpack: not a plain file: $odd" >&2; exit 1; }
 find "$out" -type f ! -name '*.[ch]' -delete
 find "$out" -mindepth 1 -type d -empty -delete

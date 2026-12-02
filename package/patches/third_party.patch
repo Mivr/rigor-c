@@ -1,5 +1,5 @@
 diff --git a/rules/third_party.bzl b/rules/third_party.bzl
-index d5ff00e..8597d07 100644
+index d5ff00e..6a9d6b7 100644
 --- a/rules/third_party.bzl
 +++ b/rules/third_party.bzl
 @@ -3,7 +3,7 @@
@@ -45,6 +45,31 @@ index d5ff00e..8597d07 100644
      },
  )
  
+@@ -153,7 +137,6 @@ def c_third_party(
+         config_macro,
+         extra_headers = {},
+         defines = [],
+-        symbols_in_every_mode = False,
+         instrument = True,
+         public_header_map = None,
+         tree_input = False,
+@@ -163,8 +146,6 @@ def c_third_party(
+     `files`: the manifest (every `.c`/`.h` below `dirs`). `srcs`, `private_headers`, `public_headers`:
+     paths in the manifest (public headers are exported with their `include/` prefix removed).
+     `own_srcs`: gate-owned sources in this package (platform glue), compiled with the library.
+-    `symbols_in_every_mode`: `<name>_symbols` normally exists in release only (like every facts target);
+-    the self-test's private copy needs it in each mode.
+     `instrument`: False builds the sanitizer modes without instrumentation (self-test copy only).
+     `extra_headers`: further gate-owned exported headers (name -> source).
+     `public_header_map`: exported header name -> path in the manifest, instead of the `include/` prefix
+@@ -226,6 +207,6 @@ def c_third_party(
+         lib_name = name,
+         unit = ":" + name,
+         expected_units = len(srcs) + len(own_srcs),
+-        target_compatible_with = [] if symbols_in_every_mode else ["toolchains//:release"],
++        target_compatible_with = ["toolchains//:release"],
+         visibility = ["PUBLIC"],
+     )
 diff --git a/third_party/BUCK b/third_party/BUCK
 index c42aad0..61fc681 100644
 --- a/third_party/BUCK
@@ -77,3 +102,90 @@ index 23547d7..a3d095e 100644
  
  The build fails if the tarball's .c/.h files below include/ and library/ differ from this list.
  """
+diff --git a/third_party/tls_peer/BUCK b/third_party/tls_peer/BUCK
+index d66df88..7b36725 100644
+--- a/third_party/tls_peer/BUCK
++++ b/third_party/tls_peer/BUCK
+@@ -10,9 +10,9 @@ load("//third_party/mbedtls:files.bzl", "MBEDTLS_FILES")
+ # Only a `c_test` may name `gate//third_party/tls_peer:tls_peer` (third_party/ALLOWED_TEST_LABELS;
+ # `rigor buckfiles` and `rigor facts --gate symbols`). Every other target here is internal: they are
+ # PUBLIC only because the macros of the gate cell need to see them, and the gate refuses them as deps.
+-export_file(name = "rename.py", visibility = ["PUBLIC"])
++export_file(name = "rename.sh", visibility = ["PUBLIC"])
+ 
+-export_file(name = "embed_pki.py", visibility = ["PUBLIC"])
++export_file(name = "embed_pki.sh", visibility = ["PUBLIC"])
+ 
+ c_third_party(
+     name = "mbedtls_srv",
+@@ -28,7 +28,6 @@ c_third_party(
+     public_headers = [f for f in MBEDTLS_FILES if f.startswith("include/")],
+     config_header = "srv_config.h",
+     config_macro = "MBEDTLS_CONFIG_FILE",
+-    symbols_in_every_mode = True,
+     instrument = False,
+     extra_headers = {"gate_mbedtls_config.h": "//third_party/mbedtls:gate_mbedtls_config.h"},
+ )
+@@ -36,7 +35,6 @@ c_third_party(
+ srv_rename(
+     name = "srv_lib",
+     lib = ":mbedtls_srv",
+-    symbols = ":mbedtls_srv_symbols",
+ )
+ 
+ prebuilt_cxx_library(
+diff --git a/third_party/tls_peer/pki.bzl b/third_party/tls_peer/pki.bzl
+index b3a219d..9355338 100644
+--- a/third_party/tls_peer/pki.bzl
++++ b/third_party/tls_peer/pki.bzl
+@@ -1,17 +1,14 @@
+-"""The test PKI of the TLS test peer as one generated C header (see embed_pki.py)."""
++"""The test PKI of the TLS test peer as one generated C header (see embed_pki.sh)."""
+ 
+ def _impl(ctx: AnalysisContext) -> list[Provider]:
+     out = ctx.actions.declare_output("tls_peer_pki.h")
+-    cmd = cmd_args("/usr/bin/env", "python3", "-I", "-B", ctx.attrs._script, out.as_output())
+-    for src in ctx.attrs.pems:
+-        cmd.add(src)
+-    ctx.actions.run(cmd, category = "tls_peer_pki")
++    ctx.actions.run(cmd_args("bash", ctx.attrs._script, out.as_output(), ctx.attrs.pems), category = "tls_peer_pki")
+     return [DefaultInfo(default_output = out)]
+ 
+ tls_peer_pki = rule(
+     impl = _impl,
+     attrs = {
+         "pems": attrs.list(attrs.source()),
+-        "_script": attrs.source(default = "gate//third_party/tls_peer:embed_pki.py"),
++        "_script": attrs.source(default = "gate//third_party/tls_peer:embed_pki.sh"),
+     },
+ )
+diff --git a/third_party/tls_peer/rename.bzl b/third_party/tls_peer/rename.bzl
+index 1d276b4..b1d0e88 100644
+--- a/third_party/tls_peer/rename.bzl
++++ b/third_party/tls_peer/rename.bzl
+@@ -1,12 +1,11 @@
+-"""A private, renamed copy of a library archive (see rename.py)."""
++"""A private, renamed copy of a library archive (see rename.sh)."""
+ 
+ def _impl(ctx: AnalysisContext) -> list[Provider]:
+-    symbols = ctx.attrs.symbols[DefaultInfo].default_outputs[0]
+     archive = ctx.attrs.lib[DefaultInfo].default_outputs[0]
+     mapping = ctx.actions.declare_output("rename.map")
+     header = ctx.actions.declare_output("srv_rename.h")
+     ctx.actions.run(
+-        cmd_args("/usr/bin/env", "python3", "-I", "-B", ctx.attrs._script, symbols, mapping.as_output(), header.as_output()),
++        cmd_args("bash", ctx.attrs._script, ctx.attrs._nm[RunInfo], archive, mapping.as_output(), header.as_output()),
+         category = "srv_rename_map",
+     )
+     out = ctx.actions.declare_output("libsrv.a")
+@@ -20,8 +19,8 @@ srv_rename = rule(
+     impl = _impl,
+     attrs = {
+         "lib": attrs.dep(),
+-        "symbols": attrs.dep(),
++        "_nm": attrs.exec_dep(default = "toolchains//:llvm-nm", providers = [RunInfo]),
+         "_objcopy": attrs.exec_dep(default = "toolchains//:llvm-objcopy", providers = [RunInfo]),
+-        "_script": attrs.source(default = "gate//third_party/tls_peer:rename.py"),
++        "_script": attrs.source(default = "gate//third_party/tls_peer:rename.sh"),
+     },
+ )

@@ -11,5 +11,7 @@ rules/apk_manifest.py
 rules/apk_pack.py
 rules/elf_check.py
 third_party/extract.py
+third_party/tls_peer/embed_pki.py
+third_party/tls_peer/rename.py
 toolchains/unzip_members.py
 toolchains/verify_tree.py

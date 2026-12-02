@@ -10,7 +10,8 @@ base=$2 lib=$3 out=$4 dex=${5-}
 work=$(mktemp -d)
 trap 'rm -rf -- "${work:?}"' EXIT
 zipinfo -1 "$base" > "$work/names"
-if grep -E '/$|^lib/|^classes[0-9]*\.dex$' "$work/names" >&2; then echo "apk_pack: the base APK must not hold these" >&2; exit 1; fi
+odd=$(sed -n '/\/$/p;/^lib\//p;/^classes[0-9]*\.dex$/p' "$work/names")
+[ -z "$odd" ] || { echo "apk_pack: the base APK must not hold $odd" >&2; exit 1; }
 unzip -q -d "$work/tree" "$base" < /dev/null
 [ -z "$dex" ] || { cat "$dex" > "$work/tree/classes.dex"; echo classes.dex >> "$work/names"; }
 mkdir -p "$work/tree/lib/arm64-v8a"

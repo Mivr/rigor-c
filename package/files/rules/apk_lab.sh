@@ -69,7 +69,7 @@ refused misaligned "$work/misaligned.apk" zipalign "$lib (BAD"
 
 tree compressed
 repack compressed --verbose
-refused compressed "$work/compressed.apk" library 'is compressed, it must be stored'
+refused compressed "$work/compressed.apk" entries 'every entry must be stored, not compressed'
 
 tree extra_file
 mkdir -p "$work/extra_file/assets"
@@ -119,7 +119,7 @@ if [ -s "${given[classes]}" ]; then
   tree longer_dex
   printf '\0' >> "$work/longer_dex/classes.dex"
   repack longer_dex
-  refused longer_dex "$work/longer_dex.apk" dex 'classes.dex is not as long as its header says'
+  refused longer_dex "$work/longer_dex.apk" dex ' classes, its header says '
   tree no_dex
   rm -- "$work/no_dex/classes.dex"
   repack no_dex

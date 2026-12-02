@@ -11,10 +11,10 @@ index d0142cb..70604fa 100644
  rigor_py(name = "witness_bundle", deps = [":errors", ":globs", ":jsonio", ":paths"])
  
 diff --git a/selftest/android.sh b/selftest/android.sh
-index d2053d9..c39b27a 100755
+index d2053d9..8363c50 100755
 --- a/selftest/android.sh
 +++ b/selftest/android.sh
-@@ -62,28 +62,17 @@ print("  LOAD align:", [hex(a) for a in aligns])
+@@ -62,28 +62,18 @@ print("  LOAD align:", [hex(a) for a in aligns])
  assert aligns and all(a >= 16384 for a in aligns), aligns
  PY
  
@@ -40,7 +40,8 @@ index d2053d9..c39b27a 100755
 -grep -q "exports ANativeActivity_onCreate" "$out/e2.log" && grep -q "does not define the export other_entry" "$out/e2.log" || fail "$CUR: refused for the wrong reason" "$out/e2.log"
 +begin "the build's own check (rules/elf_check.sh) refuses an object with a smaller alignment, and one with other exports"
 +readelf="$("${B[@]}" run --target-platforms $AND toolchains//:ndk-llvm-readelf --emit-shell 2> "$log")" || fail "$CUR: no llvm-readelf" "$log"
-+check() { bash rules/elf_check.sh "$readelf" "$1" "$so" "$out/$2.so" "${@:3}" > "$out/$2.log" 2>&1; }
++nm="$("${B[@]}" run --target-platforms $AND toolchains//:ndk-llvm-nm --emit-shell 2> "$log")" || fail "$CUR: no llvm-nm" "$log"
++check() { bash rules/elf_check.sh "$readelf" "$nm" "$1" "$so" "$out/$2.so" "${@:3}" > "$out/$2.log" 2>&1; }
 +check 65536 never ANativeActivity_onCreate && fail "$CUR: an object with 16 KB alignment was accepted for 64 KB pages"
 +grep -q "is aligned to 16384, not 65536" "$out/never.log" || fail "$CUR: refused for the wrong reason" "$out/never.log"
 +check 16384 never other_entry && fail "$CUR: a wrong export list was accepted"
@@ -53,7 +54,7 @@ index d2053d9..c39b27a 100755
  
  begin "the symbols gate (NDK libc list, android-mode facts) accepts the example"
  mkdir -p "$out/facts" "$out/res"
-@@ -201,14 +190,28 @@ must_fail_with "incompatible|Incompatible" build //examples/android:app
+@@ -201,14 +191,28 @@ must_fail_with "incompatible|Incompatible" build //examples/android:app
  echo "  linux_release refuses the APK (android mode only)"
  
  begin "the pinned SDK tools read the APK back, then break it (misaligned, extra file, other manifest, extra or wrong export, other key, tampered): each refused for its own reason"
@@ -84,7 +85,7 @@ index d2053d9..c39b27a 100755
  BUCK
  cat > "$scratch/wide.c" <<'C'
  #include <stddef.h>
-@@ -223,6 +226,8 @@ C
+@@ -223,6 +227,8 @@ C
  must_pass build --target-platforms $AND //selftest/scratch_android:lab --show-output
  lab="$root/$(output "$out/$step.log" '//selftest/scratch_android:lab')"
  [ -f "$lab" ] && grep -q "^APK LAB PASSED$" "$lab" || fail "$CUR: the lab did not pass" "$out/$step.log"
@@ -93,7 +94,7 @@ index d2053d9..c39b27a 100755
  cat "$lab"
  rm -rf "$scratch"
  
-@@ -232,19 +237,33 @@ japk="$root/$(output "$out/$step.log" '//examples/android:app_java')"
+@@ -232,19 +238,33 @@ japk="$root/$(output "$out/$step.log" '//examples/android:app_java')"
  [ -f "$japk" ] && [ "$(basename "$japk")" = "app_java.apk" ] || fail "$CUR: no app_java.apk ($japk)" "$out/$step.log"
  echo "  $japk"
  
@@ -130,7 +131,7 @@ index d2053d9..c39b27a 100755
    grep -q "$want" "$lab" || fail "$CUR: the lab did not report: $want" "$lab"; done
  cat "$lab"
  rm -rf "$scratch"
-@@ -302,6 +321,9 @@ PY
+@@ -302,6 +322,9 @@ PY
    rm -rf "$scratch"
  done <<'CASES'
  package|"Bad Package"|c_apk app: `package`
@@ -140,7 +141,7 @@ index d2053d9..c39b27a 100755
  label|"a<b"|c_apk app: `label`
  version_name|"1 2"|c_apk app: `version_name`
  version_code|0|c_apk app: `version_code`
-@@ -343,6 +365,14 @@ printf '#include <stddef.h>\nvoid ANativeActivity_onCreate(void *a, void *b, siz
+@@ -343,6 +366,14 @@ printf '#include <stddef.h>\nvoid ANativeActivity_onCreate(void *a, void *b, siz
  must_fail_with "must export exactly ANativeActivity_onCreate" build --target-platforms $AND //selftest/scratch_android:app
  rm -rf "$scratch"
  
@@ -221,7 +222,7 @@ index 7cef9f7..2a5968d 100755
  took
  
 diff --git a/selftest/toolchain.sh b/selftest/toolchain.sh
-index ebad62d..aa44d4a 100755
+index ebad62d..666a0ca 100755
 --- a/selftest/toolchain.sh
 +++ b/selftest/toolchain.sh
 @@ -144,31 +144,24 @@ for m in release san; do
@@ -319,17 +320,19 @@ index ebad62d..aa44d4a 100755
  begin "hardened release profile (T139): automatic variables start zeroed; an array overrun is NOT trapped"
  mkdir -p "$scratch"
  cat > "$scratch/BUCK" <<'BUCK'
-@@ -337,7 +364,9 @@ log="$out/$step.default.log"
+@@ -337,8 +364,10 @@ log="$out/$step.default.log"
  run "$log" build //examples/wasm:tally_wasm --show-output || fail "$CUR: build failed" "$log"
  w1="$(wasm_out "$log")"
  [ -f "$w1" ] && [ "${w1##*/}" = tally_wasm.wasm ] || fail "$CUR: no tally_wasm.wasm" "$log"
 -python3 -I -B gate/rigor_lib/wasm_exports.py "$w1" --expect tally_char > "$out/exports.txt" 2>&1 || fail "$CUR: exports" "$out/exports.txt"
-+# llvm-nm takes the names of the `name` section when there is one; without it, those of the export section.
-+run "$out/exports.log" run toolchains//:llvm-objcopy -- --remove-section=name "$root/$w1" "$out/exports.wasm" || fail "$CUR: llvm-objcopy" "$out/exports.log"
-+"${B[@]}" run toolchains//:llvm-nm -- --extern-only --defined-only --just-symbol-name "$out/exports.wasm" > "$out/exports.txt" 2> "$out/exports.log" || fail "$CUR: llvm-nm" "$out/exports.log"
- [ "$(cat "$out/exports.txt")" = tally_char ] || fail "$CUR: exports are not exactly tally_char" "$out/exports.txt"
+-[ "$(cat "$out/exports.txt")" = tally_char ] || fail "$CUR: exports are not exactly tally_char" "$out/exports.txt"
++# The bytes of the export section: two exports, memory 0 as "memory" and a function as "tally_char". Its index is the last byte.
++run "$out/exports.log" run toolchains//:llvm-objcopy -- --dump-section=EXPORT="$out/exports" "$root/$w1" /dev/null || fail "$CUR: llvm-objcopy" "$out/exports.log"
++printf '\2\6memory\2\0\12tally_char\0' > "$out/expected"
++head -c -1 "$out/exports" | cmp - "$out/expected" || fail "$CUR: the exports are not exactly the memory and tally_char"
  log="$out/$step.flag.log"
  run "$log" build --target-platforms toolchains//:wasm32_release //examples/wasm:tally_wasm --show-output || fail "$CUR: build failed" "$log"
+ w2="$(wasm_out "$log")"
 diff --git a/tools/affected.toml b/tools/affected.toml
 index afc02b2..24eb07b 100644
 --- a/tools/affected.toml

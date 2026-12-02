@@ -18,4 +18,4 @@ jobs:
       - name: Shellcheck
         run: grep -rlE '^#!/bin/(ba)?sh' package | xargs shellcheck
       - name: What the scripts must refuse
-        run: PATH=/usr/lib/llvm-18/bin:$PATH package/test clang llvm-readelf
+        run: PATH=/usr/lib/llvm-18/bin:$PATH package/test clang llvm-readelf llvm-nm

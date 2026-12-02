@@ -39,7 +39,7 @@ index b2b5c2a..59b4cd5 100644
      visibility = ["PUBLIC"],
  )
 diff --git a/rules/android.bzl b/rules/android.bzl
-index 6a2fb18..113343d 100644
+index 6a2fb18..087d8f3 100644
 --- a/rules/android.bzl
 +++ b/rules/android.bzl
 @@ -15,13 +15,10 @@ android_version_script = rule(
@@ -54,21 +54,22 @@ index 6a2fb18..113343d 100644
 -    for symbol in ctx.attrs.exports:
 -        cmd.add("--export", symbol)
 -    cmd.add(lib, out.as_output())
-+    cmd = cmd_args("bash", ctx.attrs._check, ctx.attrs._readelf[RunInfo], str(ctx.attrs.page_size), lib, out.as_output(), ctx.attrs.exports)
++    cmd = cmd_args("bash", ctx.attrs._check, ctx.attrs._readelf[RunInfo], ctx.attrs._nm[RunInfo], str(ctx.attrs.page_size), lib, out.as_output(), ctx.attrs.exports)
      ctx.actions.run(cmd, category = "android_so_check", identifier = ctx.attrs.soname)
      return [DefaultInfo(default_output = out), AndroidSoInfo(exports = ctx.attrs.exports, so = out)]
  
-@@ -32,6 +29,7 @@ android_so = rule(
+@@ -32,6 +29,8 @@ android_so = rule(
          "lib": attrs.dep(),
          "page_size": attrs.int(),
          "soname": attrs.string(),
 -        "_check": attrs.source(default = "gate//rules:elf_check.py"),
 +        "_check": attrs.source(default = "gate//rules:elf_check.sh"),
++        "_nm": attrs.exec_dep(default = "toolchains//:ndk-llvm-nm", providers = [RunInfo]),
 +        "_readelf": attrs.exec_dep(default = "toolchains//:ndk-llvm-readelf", providers = [RunInfo]),
      },
  )
 diff --git a/rules/apk.bzl b/rules/apk.bzl
-index b1e0471..f2ffed6 100644
+index b1e0471..061eb9c 100644
 --- a/rules/apk.bzl
 +++ b/rules/apk.bzl
 @@ -1,67 +1,64 @@
@@ -241,7 +242,7 @@ index b1e0471..f2ffed6 100644
  
  apk = rule(
      impl = _apk_impl,
-@@ -167,85 +171,72 @@ apk = rule(
+@@ -167,85 +171,73 @@ apk = rule(
          "_aapt2": attrs.exec_dep(default = "toolchains//:aapt2", providers = [RunInfo]),
          "_apksigner": attrs.exec_dep(default = "toolchains//:apksigner", providers = [RunInfo]),
          "_d8": attrs.exec_dep(default = "toolchains//:d8", providers = [RunInfo]),
@@ -282,7 +283,7 @@ index b1e0471..f2ffed6 100644
 -        command.add("--asset", name)
 +    command = cmd_args("bash", ctx.attrs._check, "--lib", info.lib, "--declared", info.base, "--entries", info.entries, "--classes", info.classes)
 +    command.add("--exports", info.exports, "--cert", ctx.attrs._cert, "--elf-check", ctx.attrs._elf_check)
-+    for name, tool in [("readelf", ctx.attrs._readelf), ("dexdump", ctx.attrs._dexdump), ("zipalign", ctx.attrs._zipalign), ("apksigner", ctx.attrs._apksigner), ("aapt2", ctx.attrs._aapt2)]:
++    for name, tool in [("readelf", ctx.attrs._readelf), ("nm", ctx.attrs._nm), ("dexdump", ctx.attrs._dexdump), ("zipalign", ctx.attrs._zipalign), ("apksigner", ctx.attrs._apksigner), ("aapt2", ctx.attrs._aapt2)]:
 +        command.add("--" + name, _as_command(tool[RunInfo]))
 +    return command
 +
@@ -303,6 +304,7 @@ index b1e0471..f2ffed6 100644
 +    "_check": attrs.source(default = "gate//rules:apk_check.sh"),
 +    "_dexdump": attrs.exec_dep(default = "toolchains//:dexdump", providers = [RunInfo]),
 +    "_elf_check": attrs.source(default = "gate//rules:elf_check.sh"),
++    "_nm": attrs.exec_dep(default = "toolchains//:ndk-llvm-nm", providers = [RunInfo]),
 +    "_readelf": attrs.exec_dep(default = "toolchains//:ndk-llvm-readelf", providers = [RunInfo]),
 +    "_zipalign": attrs.exec_dep(default = "toolchains//:zipalign", providers = [RunInfo]),
 +}
@@ -366,7 +368,7 @@ index b1e0471..f2ffed6 100644
          ),
          category = "apk_lab",
          identifier = ctx.label.name,
-@@ -254,22 +245,12 @@ def _lab_impl(ctx: AnalysisContext) -> list[Provider]:
+@@ -254,22 +246,12 @@ def _lab_impl(ctx: AnalysisContext) -> list[Provider]:
  
  apk_lab = rule(
      impl = _lab_impl,

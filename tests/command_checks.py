@@ -1,5 +1,8 @@
-"""Cases of the standalone checks (`facts`, `buckfiles`, `structure`, `policy-check`, `fuzz`, `guards`, `suppressions`): the inputs
-of the judges' own cases (`differential_*.py`) given to the commands, and what only the commands do."""
+"""Cases of the standalone checks (`facts`, `buckfiles`, `structure`, `policy-check`, `fuzz`, `guards`, `sim`,
+`suppressions`): the inputs of the judges' own cases (`differential_*.py`) given to the commands, and what only the
+commands do."""
+
+import hashlib
 
 import command_approvals as approvals
 import command_baselines as baselines
@@ -9,6 +12,7 @@ import differential_buckfiles
 import differential_facts as facts
 import differential_fuzz
 import differential_modes
+import differential_sim
 import differential_structure
 import differential_structure_data as data
 import differential_suppressions as lines
@@ -59,6 +63,11 @@ def fuzz(world, case):
     return [given + out(world), given + ["--product-root", "./product"] + out(world, "cell.json")]
 
 
+def sim(world, case):
+    given = ["sim"] + [word for name in ("results", "policy", "facts", "applicability", "spec", "salt", "regressions") for word in option(world, case, name)]
+    return [given + out(world), given + ["--tier", "merge"] + out(world, "merge.json")]
+
+
 def tables(world, case):
     """`policy-check` and `guards` read the third-party lists of the gate they belong to."""
     world.installed = True
@@ -77,14 +86,14 @@ def judged(command, case):
 
 # The README's differences: the recursion limit is the judges', and the warnings of Python's own parser are not printed.
 DIFFERENT = {"appl-policy-arrays-495", "policy-nested-495", "policy-ram-budget-empty-tables-493", "policy-ram-budget-nested-494", "policy-ram-budget-strings-493",
-             "policy-ram-budget-tables-329", "symbols-ram-budget-strings-493", "buckfiles-parse-number-keyword"}
-COMMANDS = {"semantic-suppressions": facts_gate, "symbols": facts_gate, "mode-divergence": modes, "structure": structure, "fuzz": fuzz, "buckfiles": buckfiles, "applicability": tables}
+             "policy-ram-budget-tables-329", "symbols-ram-budget-strings-493", "buckfiles-parse-number-keyword", "sim-spec-depth-as-494"}
+COMMANDS = {"semantic-suppressions": facts_gate, "symbols": facts_gate, "mode-divergence": modes, "structure": structure, "fuzz": fuzz, "sim": sim, "buckfiles": buckfiles, "applicability": tables}
 
 
 def of_the_judges():
     """{name: case} of every judge's case whose inputs a command can take."""
     found = {}
-    for module in (facts, differential_modes, differential_structure, differential_buckfiles, differential_applicability, differential_fuzz):
+    for module in (facts, differential_modes, differential_structure, differential_buckfiles, differential_applicability, differential_fuzz, differential_sim):
         for name, case in module.CASES.items():
             usable = case.get("manifest") is None and case.get("inputs_path") is None and case.get("root", "@CASE@") == "@CASE@"
             needed = [role for role in ("facts", "policy", "third_party", "view", "results") if role in (case.get("inputs") or {})]
@@ -170,6 +179,20 @@ def fuzz_options(world):
     return runs + [given + ["--applicability", ""], given + ["--regressions", ""], given + ["--regressions", world.at("none")], given + ["--applicability", world.at("none")] + out(world),
                    given + ["--product-root", "x", "--applicability", world.at("none")], given[:5] + ["--facts", world.at("none"), "--product-root", "x"],
                    ["fuzz", "--results", world.at("none")] + given[3:] + ["--product-root", "x"], ["fuzz", "--results", world.at("none")] + given[3:] + ["--regressions", world.at("none")]]
+
+
+@alone
+def sim_options(world):
+    case = differential_sim.sim_case(inputs={"salt": "salt"}, files={"salt": b"00ff\n"})
+    placed(world, case)
+    given = sim(world, case)[0][:7]
+    salt = ["--salt", world.at("salt")]
+    idents = (hashlib.sha256(bytes.fromhex("00ff")).hexdigest(), differential_sim.EMPTY, "", "x", "é'", "\udcff")
+    runs = [given + more + ["--salt-id", ident] for ident in idents for more in ([], salt)]
+    runs += [given + [name, value] for name in ("--applicability", "--spec", "--salt", "--regressions") for value in ("", world.at("none"), world.at("facts"))]
+    broken = ["--policy", world.at("none"), "--applicability", world.at("none"), "--spec", world.at("none"), "--salt", world.at("none"), "--salt-id", "x", "--facts", world.at("none"), "--results", world.at("none"),
+              "--regressions", world.at("none")]
+    return runs + [given + broken[2 * first:] for first in range(8)] + [given + ["--tier", "bad"], given + ["--tier", ""], given + ["--tier", "bad", "--tier", "merge"]]
 
 
 @alone
@@ -312,7 +335,7 @@ SUPPRESSIONS = {
 
 CASES = {
     "check-usage": baselines.usage(["facts", "--gate", "tests"], ["facts", "x"], ["buckfiles"], ["structure", "--facts", "f"], ["guards"],
-                                   ["policy-check", "--facts", "f"], ["policy-check", "--emit-profiles=1"], ["facts"], ["facts", "--out", "kept"], ["fuzz"], ["fuzz", "--results", "r", "x"]),
+                                   ["policy-check", "--facts", "f"], ["policy-check", "--emit-profiles=1"], ["facts"], ["facts", "--out", "kept"], ["fuzz"], ["fuzz", "--results", "r", "x"], ["sim"], ["sim", "--results", "r", "--tier", "x"]),
     "check-facts-options": facts_options,
     "check-facts-order-1": broken_order(("policy", "libc", "third", "facts")),
     "check-facts-order-2": broken_order(("policy", "libc", "third")),
@@ -322,6 +345,7 @@ CASES = {
     "check-buckfiles-options": buckfiles_options,
     "check-no-gate-lists": no_gate_lists,
     "check-fuzz-options": fuzz_options,
+    "check-sim-options": sim_options,
     "check-structure-cast-module": structure_policy(CORE, with_global('cast_module = "//core:core"'), with_global('cast_module = "//no:no"'), with_global('cast_module = ""'),
                                                     with_global("cast_module = 1"), with_global("cast_module = []"), with_global("cast_module = {a = 1}"), structures=POINTER),
     "check-structure-trusted": structure_policy(CORE, with_global('trusted = ["//lib:lib"]'), with_global('trusted = ["//lib:lib", "//other:other", "//lib:lib"]'),

@@ -12,19 +12,11 @@ struct digested {
     const struct bundle_files *files;
 };
 
-static struct json_value *sha256_of(struct arena *arena, struct text bytes)
-{
-    struct buffer out;
-    buffer_start(&out, arena);
-    sha256_hex(&out, bytes);
-    return json_string(arena, buffer_text(&out));
-}
-
 static void add_entry(struct arena *arena, struct json_value *entries, struct buffer *path, struct text bytes)
 {
     struct json_value *entry = json_new(arena, JSON_ARRAY);
     json_append(arena, entry, json_string(arena, buffer_text(path)));
-    json_append(arena, entry, sha256_of(arena, bytes));
+    json_append(arena, entry, json_string(arena, sha256_text(arena, bytes)));
     json_append(arena, entries, entry);
 }
 
@@ -46,7 +38,7 @@ static bool digest_bundle(struct judge_context *context, const struct digested *
     if (!json_canonical_bytes(arena, entries, &bytes, context->failure)) {
         return false;
     }
-    *digest = sha256_of(arena, bytes);
+    *digest = json_string(arena, sha256_text(arena, bytes));
     return true;
 }
 

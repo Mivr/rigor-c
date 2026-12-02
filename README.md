@@ -40,7 +40,7 @@ file (a stale one is removed): judge it with the Python gate.
 - Commands (`command/`): the other commands of `rigor`, each with the output files, stdout, stderr and exit code of the
   Python one: `approve`, `countersign`, `approvals resolve`, `baseline seed`, `baseline digest`, `ratchet`, `verdict`,
   `verify`, `gitfacts`, and the checks that run alone: `facts`, `buckfiles`, `structure`, `suppressions`, `policy-check`,
-  `guards`, `fuzz`, `mutants`. They start `git` and `ssh-keygen` with the same arguments, environment and input; nothing
+  `guards`, `fuzz`, `mutants`, `sim`. They start `git` and `ssh-keygen` with the same arguments, environment and input; nothing
   here implements cryptography. `tests/command_cases/` holds cases recorded from the Python gate in scratch worlds
   (throwaway keys, a small git repository: `tests/command_world.py`), replayed by `tests/command_cases.py` with a stand-in `ssh-keygen` that writes down its calls and, where it runs, with the real one
   (`buck2 build //tests:command_approvals`, and so on). Functions for the grade driver that have no command line yet (the
@@ -68,9 +68,9 @@ file (a stale one is removed): judge it with the Python gate.
     them (`docs/parity.md`).
   - `gitfacts --product P` refuses a product with a `decoupling.toml` beside `product.toml` (`NotImplementedError`, exit
     2), until the decoupling judge and its model are in C.
-  - `facts`, `structure`, `policy-check` and `guards` count Python's stack frames as their judges do. Python starts these
-    commands a frame or two higher, so it still reads a policy that is nested one level deeper than the last one that is
-    read here (`RecursionError`, exit 2).
+  - `facts`, `structure`, `policy-check`, `guards` and, for the spec, `sim` count Python's stack frames as their judges do.
+    Python starts these commands a frame or two higher, so it still reads a file that is nested one level deeper than the
+    last one that is read here (`RecursionError`, exit 2).
   - `buckfiles` does not print the `SyntaxWarning`s of CPython's parser (`1if`, `"\d"`) on stderr; the result is the same.
   - `guards` refuses a line total beyond 64 bits with `NotImplementedError`.
   - stdout is encoded as in the C locale (UTF-8 with `surrogateescape`), whatever the locale is.

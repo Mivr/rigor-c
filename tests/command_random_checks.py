@@ -151,5 +151,5 @@ def random_suppressions(world, rng):
 
 
 GROUPS = {"facts": random_case("semantic-suppressions"), "symbols": random_case("symbols"), "modes": random_case("mode-divergence"), "structure": random_case("structure"),
-          "buckfiles": random_case("buckfiles"), "policy-check": random_case("applicability"), "guards": random_guards, "suppressions": random_suppressions, "fuzz": random_case("fuzz"),
+          "buckfiles": random_case("buckfiles"), "policy-check": random_case("applicability"), "guards": random_guards, "suppressions": random_suppressions, "fuzz": random_case("fuzz"), "sim": random_case("sim"),
           "mutants": random_mutants, "bundles": random_bundle}

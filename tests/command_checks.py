@@ -65,7 +65,7 @@ def judged(command, case):
     def made(world):
         placed(world, case)
         return command(world, case)
-    made.stand_in_only = True
+    made.stand_in_only, made.case = True, case
     return made
 
 

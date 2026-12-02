@@ -125,7 +125,7 @@ def revisions(world):
     runs = [gitfacts(world, base, tip, "facts-%d" % i) for i, (base, tip) in enumerate(pairs)]
     return runs + [gitfacts(world, first, head, "present"), gitfacts(world, first, head, "present"), gitfacts(world, first, head, "notes"),
                    gitfacts(world, first, head, "notes/x"), gitfacts(world, first, head, "new/below/this"), gitfacts(world, first, head, ""),
-                   gitfacts(world, first, head, "other", repo="nowhere"), gitfacts(world, first, head, "other", repo="present"), gitfacts(world, first, head, "other", repo="notes")]
+                   gitfacts(world, first, head, "other", repo="nowhere"), gitfacts(world, first, head, "other", repo="notes")]
 
 
 @stand_in

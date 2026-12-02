@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: applicability table @CASE@/applicability.json: row //p:parse: facts must be a list of [profile, rule, detail]",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"fuzz\",\"metadata\":{\"error\":\"InternalError: applicability table @CASE@/applicability.json: row //p:parse: facts must be a list of [profile, rule, detail]\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

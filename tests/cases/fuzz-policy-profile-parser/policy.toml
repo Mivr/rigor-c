@@ -1,0 +1,3 @@
+[module."//p:parse"]
+profile = "parser"
+fuzz_runs = 7

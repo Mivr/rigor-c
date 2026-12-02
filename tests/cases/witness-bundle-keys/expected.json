@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: witness.toml must have exactly the keys product and [module]",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"witness-tests\",\"metadata\":{\"error\":\"InternalError: witness.toml must have exactly the keys product and [module]\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

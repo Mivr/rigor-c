@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: witness-tests: the manifest leaves 'release' null",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"witness-tests\",\"metadata\":{\"error\":\"InternalError: witness-tests: the manifest leaves 'release' null\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: policy: module //core:core: impl must be a non-empty list of globs",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"witness-tests\",\"metadata\":{\"error\":\"InternalError: policy: module //core:core: impl must be a non-empty list of globs\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

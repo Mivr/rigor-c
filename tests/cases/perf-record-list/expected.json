@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: //gate-perf:walk_perf:1: a record must be an object",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"perf\",\"metadata\":{\"error\":\"InternalError: //gate-perf:walk_perf:1: a record must be an object\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

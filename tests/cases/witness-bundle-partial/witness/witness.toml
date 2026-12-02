@@ -1,0 +1,4 @@
+product = "p"
+[module."//core:core"]
+origin = "o"
+written_against = "0000000000000000000000000000000000000000"

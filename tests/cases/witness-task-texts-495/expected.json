@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: RecursionError: maximum recursion depth exceeded",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"witness-tests\",\"metadata\":{\"error\":\"RecursionError: maximum recursion depth exceeded\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

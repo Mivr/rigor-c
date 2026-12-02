@@ -136,15 +136,6 @@ static bool declaration(struct judge_context *context, const struct json_value *
     return true;
 }
 
-static struct json_value *text_list(struct arena *arena, const struct text_set *set)
-{
-    struct json_value *list = json_new(arena, JSON_ARRAY);
-    for (size_t i = 0; i < set->count; i++) {
-        json_append(arena, list, json_string(arena, set->items[i]));
-    }
-    return list;
-}
-
 static bool test_finding(struct judge_context *context, const struct facts_set *facts, const struct json_value *declared,
                          struct text label)
 {
@@ -155,8 +146,8 @@ static bool test_finding(struct judge_context *context, const struct facts_set *
     struct thread_reach reach = reached(context->arena, facts, label);
     if (reach.functions.count > 0 && !threads) {
         struct json_value *finding = symbols_finding(context, "threads-undeclared", label);
-        json_put_literal(context->arena, finding, "functions", text_list(context->arena, &reach.functions));
-        json_put_literal(context->arena, finding, "via", text_list(context->arena, &reach.modules));
+        json_put_literal(context->arena, finding, "functions", text_set_json(context->arena, &reach.functions));
+        json_put_literal(context->arena, finding, "via", text_set_json(context->arena, &reach.modules));
     } else if (threads && reach.functions.count == 0) {
         symbols_finding(context, "threads-vacuous", label);
     }

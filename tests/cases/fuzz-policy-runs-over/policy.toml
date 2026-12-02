@@ -1,0 +1,3 @@
+[module."//p:parse"]
+fuzz = true
+fuzz_runs = 2000001

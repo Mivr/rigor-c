@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: contract key 'role' must be one of implementer, test-author, audit",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"witness-tests\",\"metadata\":{\"error\":\"InternalError: contract key 'role' must be one of implementer, test-author, audit\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

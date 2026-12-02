@@ -28,21 +28,35 @@ static void schedule(const unsigned char *block, uint32_t *words)
     }
 }
 
+static void mix(uint32_t *work, unsigned turn, uint32_t input)
+{
+    uint32_t first = work[turn];
+    uint32_t second = work[(turn + 1) & 7];
+    uint32_t third = work[(turn + 2) & 7];
+    uint32_t fifth = work[(turn + 4) & 7];
+    uint32_t big_sum = rotate(fifth, 6) ^ rotate(fifth, 11) ^ rotate(fifth, 25);
+    uint32_t choice = (fifth & work[(turn + 5) & 7]) ^ (~fifth & work[(turn + 6) & 7]);
+    uint32_t added = work[(turn + 7) & 7] + big_sum + choice + input;
+    uint32_t small_sum = rotate(first, 2) ^ rotate(first, 13) ^ rotate(first, 22);
+    work[(turn + 3) & 7] += added;
+    work[(turn + 7) & 7] = added + small_sum + ((first & second) ^ (first & third) ^ (second & third));
+}
+
 static void compress(uint32_t *state, const unsigned char *block)
 {
     uint32_t words[64];
     uint32_t work[8];
     schedule(block, words);
     memcpy(work, state, sizeof work);
-    for (size_t i = 0; i < 64; i++) {
-        uint32_t big_sum = rotate(work[4], 6) ^ rotate(work[4], 11) ^ rotate(work[4], 25);
-        uint32_t choice = (work[4] & work[5]) ^ (~work[4] & work[6]);
-        uint32_t first = work[7] + big_sum + choice + round_constants[i] + words[i];
-        uint32_t small_sum = rotate(work[0], 2) ^ rotate(work[0], 13) ^ rotate(work[0], 22);
-        uint32_t second = small_sum + ((work[0] & work[1]) ^ (work[0] & work[2]) ^ (work[1] & work[2]));
-        memmove(work + 1, work, 7 * sizeof work[0]);
-        work[4] += first;
-        work[0] = first + second;
+    for (size_t i = 0; i < 64; i += 8) {
+        mix(work, 0, round_constants[i] + words[i]);
+        mix(work, 7, round_constants[i + 1] + words[i + 1]);
+        mix(work, 6, round_constants[i + 2] + words[i + 2]);
+        mix(work, 5, round_constants[i + 3] + words[i + 3]);
+        mix(work, 4, round_constants[i + 4] + words[i + 4]);
+        mix(work, 3, round_constants[i + 5] + words[i + 5]);
+        mix(work, 2, round_constants[i + 6] + words[i + 6]);
+        mix(work, 1, round_constants[i + 7] + words[i + 7]);
     }
     for (size_t i = 0; i < 8; i++) {
         state[i] += work[i];

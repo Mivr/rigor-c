@@ -24,8 +24,9 @@ def judged(case):
     def made(world):
         kept = {name: data for name, data in case["files"].items() if name.split("/")[0] in ("reports", "perf")}
         checks.placed(world, dict(case, files=kept))
-        world.write("modules.toml", MODULES)
-        world.write("perf.toml", MODULES + PERF_TABLE)
+        modules = "".join('[module."%s"]\n' % label for label in (judge.CORE, judge.UTIL) if any(label.encode() in data for data in kept.values())) or MODULES
+        world.write("modules.toml", modules)
+        world.write("perf.toml", modules + (PERF_TABLE if any(name.startswith("perf/") for name in kept) else ""))
         world.hidden += ["modules.toml", "perf.toml"]
         return [mutants(world, "perf.toml", "reports", "--perf-results", world.at("perf"), "--product-cell", "product", "--out", world.at("perf.json")),
                 mutants(world, "modules.toml", "reports", "--out", world.at("out.json"))]

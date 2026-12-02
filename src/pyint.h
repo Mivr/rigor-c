@@ -7,6 +7,7 @@
 struct text pyint_digits(struct arena *arena, const struct json_value *integer);
 int pyint_compare(struct text left, struct text right);
 struct text pyint_add(struct arena *arena, struct text left, struct text right);
+struct text pyint_subtract(struct arena *arena, struct text larger, struct text smaller);
 struct text pyint_round_up(struct arena *arena, struct text signed_digits, long long multiple);
 struct text pyint_tenth(struct text digits);
 bool pyint_divides(struct arena *arena, struct text divisor, struct text dividend);

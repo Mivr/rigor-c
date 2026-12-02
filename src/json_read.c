@@ -118,10 +118,10 @@ static bool next_separator(struct json_reader *reader, char closing, bool *close
 
 static bool call_pairs_hook(struct json_reader *reader, struct json_value *object)
 {
-    if (reader->depth + PAIRS_HOOK_DEPTH > MAX_DEPTH) {
+    if (reader->depth + reader->hook_depth > MAX_DEPTH) {
         return failure_raise(reader->failure, "RecursionError", text_of("maximum recursion depth exceeded"));
     }
-    return check_duplicates(reader, object);
+    return reader->loose || check_duplicates(reader, object);
 }
 
 static bool read_object_members(struct json_reader *reader, struct json_value *object)
@@ -135,7 +135,7 @@ static bool read_object_members(struct json_reader *reader, struct json_value *o
             return false;
         }
     }
-    return reader->loose || call_pairs_hook(reader, object);
+    return call_pairs_hook(reader, object);
 }
 
 static bool read_array_items(struct json_reader *reader, struct json_value *array)
@@ -228,13 +228,19 @@ static bool parse_document(struct json_reader *reader, struct json_value **resul
 
 bool json_parse(struct arena *arena, struct text input, struct json_value **result, struct failure *failure)
 {
-    struct json_reader reader = {arena, input, 0, 0, failure, false};
+    struct json_reader reader = {arena, input, 0, 0, failure, false, PAIRS_HOOK_DEPTH};
     return parse_document(&reader, result);
 }
 
 bool json_parse_loose(struct arena *arena, struct text input, struct json_value **result, struct failure *failure)
 {
-    struct json_reader reader = {arena, input, 0, 0, failure, true};
+    struct json_reader reader = {arena, input, 0, 0, failure, true, 0};
+    return parse_document(&reader, result);
+}
+
+bool json_parse_hooked(struct arena *arena, struct text input, struct json_value **result, struct failure *failure)
+{
+    struct json_reader reader = {arena, input, 0, 0, failure, true, PAIRS_HOOK_DEPTH};
     return parse_document(&reader, result);
 }
 
@@ -242,6 +248,6 @@ bool json_parse_loose_bytes(struct arena *arena, struct text input, struct json_
 {
     size_t skipped = starts_with_mark(input) ? 3 : 0;
     struct text body = {input.bytes + skipped, input.length - skipped};
-    struct json_reader reader = {arena, body, 0, 0, failure, true};
+    struct json_reader reader = {arena, body, 0, 0, failure, true, 0};
     return utf8_require_valid(arena, body, failure) && read_document(&reader, result);
 }

@@ -13,6 +13,7 @@ struct json_reader {
     size_t depth;
     struct failure *failure;
     bool loose;
+    size_t hook_depth;
 };
 
 bool json_reader_at_end(const struct json_reader *reader);

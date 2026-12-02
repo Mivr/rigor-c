@@ -131,11 +131,11 @@ def grade(world, rng):
 def inputs(world, rng):
     """The snapshot of a grade's inputs, with files left out, linked or replaced by directories."""
     verdicts.sources(world, [name for name in verdicts.PRODUCT_FILES if rng.random() < 0.7])
+    if rng.random() < 0.4:
+        world.write("products/demo/sim-salt.public", common.mutate(b"00ff\n", rng))
     for name in rng.sample(verdicts.PRODUCT_FILES, rng.choice((0, 0, 1))):
         if world.missing("products/demo/" + name):
             rng.choice((world.mkdir, lambda path: world.link(path, "product.toml"), lambda path: world.link(path, "gone")))("products/demo/" + name)
-    if rng.random() < 0.4:
-        world.write("products/demo/sim-salt.public", common.mutate(b"00ff\n", rng))
     if rng.random() < 0.3:
         verdicts.odd_bundle(world)
     if rng.random() < 0.3:

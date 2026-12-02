@@ -224,7 +224,7 @@ CASES = {
     "decoupling-paths-repeated-source": decoupling_case(paths=sorted(SHOP) + ["parts/cart/src/cart.c"]),
     "decoupling-paths-missing-file": decoupling_case(paths=sorted(SHOP) + ["ghost/BUCK"]),
     "decoupling-paths-missing-source": decoupling_case(paths=sorted(SHOP) + ["parts/cart/src/ghost.c"]),
-    "decoupling-paths-surrogate": decoupling_case(plan=b'{"product_paths": ["\\ud800/BUCK"]}'),
+    "decoupling-paths-surrogate": dict(decoupling_case(plan=b'{"product_paths": ["\\ud800/BUCK"]}'), root="."),
     "decoupling-paths-nul": decoupling_case(plan=b'{"product_paths": ["a\\u0000/BUCK"]}'),
     "decoupling-paths-absolute": decoupling_case(plan={"product_paths": ["/ghost-of-rigor/BUCK"]}),
     "decoupling-paths-double-slash": decoupling_case(paths=sorted(SHOP) + ["sim//BUCK", "sim//a.c", "sim/b.c"], files={

@@ -18,6 +18,7 @@
 #include <unistd.h>
 
 enum { READ_CHUNK = 1 << 16, MILLISECONDS = 1000, NANOSECONDS_PER_MILLISECOND = 1000000, FIRST_PAUSE = 100000, LONGEST_PAUSE = 50000000 };
+enum { STATUS_LOST = SIGKILL };
 
 struct exchange {
     struct child_process child;
@@ -41,6 +42,8 @@ void child_seal_descriptors(void)
         fcntl(descriptor, F_SETFD, FD_CLOEXEC);
     }
     signal(SIGPIPE, SIG_IGN);
+    signal(SIGXFSZ, SIG_IGN);
+    signal(SIGCHLD, SIG_DFL);
 }
 
 bool child_path_setting(struct arena *arena, const char **setting)
@@ -179,7 +182,7 @@ static int exchange_streams(struct exchange *exchange)
 
 static int wait_for_end(struct exchange *exchange)
 {
-    int status = 0;
+    int status = STATUS_LOST;
     long pause = FIRST_PAUSE;
     while (waitpid(exchange->child.process, &status, WNOHANG) == 0) {
         exchange->late = exchange->late || now() >= exchange->deadline;
@@ -250,10 +253,10 @@ static bool child_run(struct arena *arena, const struct child_call *call, struct
     }
     struct child_program program = {candidates_of(arena, arguments[0]), arguments, copied_strings(arena, call->environment),
                                     call->input != NULL};
-    struct exchange exchange = {.late = false};
+    struct exchange exchange = {.child = {.process = 0}};
     int problem = child_process_start(&program, &exchange.child);
     if (problem != 0) {
-        return file_os_error(arena, problem, arguments[0], failure);
+        return file_os_error(arena, problem, exchange.child.process > 0 ? arguments[0] : NULL, failure);
     }
     prepare(&exchange, arena, call);
     problem = converse(&exchange, result);

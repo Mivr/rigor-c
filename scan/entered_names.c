@@ -40,26 +40,30 @@ static bool read_names(struct entered_names *entered, struct text path, struct i
     return true;
 }
 
-static const struct id_map *names_of_header(struct entered_names *entered, struct text path)
+static bool find_place(struct entered_names *entered, struct text path, size_t *place)
 {
     unsigned path_name = names_add(entered->names, path);
-    if (!id_map_has(&entered->by_path, path_name)) {
-        struct id_map names = {{NULL, 0, 0}, NULL, 0};
-        if (!read_names(entered, names_spelling(entered->names, path_name), &names)) {
-            return NULL;
-        }
-        id_map_add(entered->work.arena, &entered->by_path, path_name, (unsigned)entered->headers.count);
-        struct id_map *fresh = list_add(entered->work.arena, &entered->headers, sizeof *fresh);
-        *fresh = names;
+    const unsigned *known = id_map_value(&entered->by_path, path_name);
+    struct id_map names = {{NULL, 0, 0}, NULL, 0};
+    if (known != NULL) {
+        *place = *known;
+        return true;
     }
-    const struct id_map *headers = entered->headers.items;
-    return &headers[*id_map_value(&entered->by_path, path_name)];
+    if (!read_names(entered, names_spelling(entered->names, path_name), &names)) {
+        return false;
+    }
+    *place = entered->headers.count;
+    id_map_add(entered->work.arena, &entered->by_path, path_name, (unsigned)*place);
+    struct id_map *fresh = list_add(entered->work.arena, &entered->headers, sizeof *fresh);
+    *fresh = names;
+    return true;
 }
 
-bool entered_names_have(struct entered_names *entered, struct text path, struct text name, bool *found)
+const struct id_map *entered_names_of(struct entered_names *entered, struct scanned_file *file)
 {
-    const struct id_map *names = names_of_header(entered, path);
-    unsigned path_name = names_find(entered->names, name);
-    *found = names != NULL && path_name != NAME_NONE && id_map_has(names, path_name);
-    return names != NULL;
+    if (!file->has_header_place) {
+        file->has_header_place = find_place(entered, file->path, &file->header_place);
+    }
+    const struct id_map *headers = entered->headers.items;
+    return file->has_header_place ? &headers[file->header_place] : NULL;
 }

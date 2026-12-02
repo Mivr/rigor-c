@@ -2,8 +2,8 @@
 
 struct code_body {
     struct id_map names;
-    bool reached;
-    struct list watched;
+    struct id_map watched;
+    struct list callees;
 };
 
 static void report_pending(struct toolchain_code *code)
@@ -146,28 +146,49 @@ void toolchain_code_leave(struct toolchain_code *code)
     }
 }
 
-static void collect_reach(const struct toolchain_code *code, struct id_map *visited, struct list *watched)
+static void list_callees(const struct toolchain_code *code, struct code_body *body)
 {
-    for (size_t i = 0; i < visited->pairs.count; i++) {
-        const struct code_body *body = find_body(code, id_map_key(visited, i));
-        size_t count = body == NULL ? 0 : body->names.pairs.count;
-        for (size_t j = 0; j < count; j++) {
-            unsigned callee = id_map_key(&body->names, j);
-            if (id_map_add(code->names->arena, visited, callee, 0) && names_is(code->names, callee, NAME_WATCHED)) {
-                head_add(code->names, watched, callee);
-            }
+    struct arena *arena = code->names->arena;
+    for (size_t i = 0; i < body->names.pairs.count; i++) {
+        unsigned name = id_map_key(&body->names, i);
+        struct code_body *callee = find_body(code, name);
+        if (names_is(code->names, name, NAME_WATCHED)) {
+            id_map_add(arena, &body->watched, name, 0);
+        }
+        if (callee != NULL && callee != body) {
+            struct code_body **slot = list_add(arena, &body->callees, sizeof *slot);
+            *slot = callee;
         }
     }
 }
 
-const struct list *toolchain_code_reach(struct toolchain_code *code, unsigned name)
+static bool charge_callees(struct arena *arena, struct code_body *body)
 {
-    struct code_body *body = find_body(code, name);
-    if (body != NULL && !body->reached) {
-        struct id_map visited = {{NULL, 0, 0}, NULL, 0};
-        id_map_add(code->names->arena, &visited, name, 0);
-        body->reached = true;
-        collect_reach(code, &visited, &body->watched);
+    size_t before = body->watched.pairs.count;
+    struct code_body *const *callees = body->callees.items;
+    for (size_t i = 0; i < body->callees.count; i++) {
+        id_map_add_all(arena, &body->watched, &callees[i]->watched);
     }
+    return body->watched.pairs.count > before;
+}
+
+void toolchain_code_settle(struct toolchain_code *code)
+{
+    struct code_body *bodies = code->bodies.items;
+    for (size_t i = 0; i < code->bodies.count; i++) {
+        list_callees(code, &bodies[i]);
+    }
+    bool changed = true;
+    while (changed) {
+        changed = false;
+        for (size_t i = 0; i < code->bodies.count; i++) {
+            changed = charge_callees(code->names->arena, &bodies[i]) || changed;
+        }
+    }
+}
+
+const struct id_map *toolchain_code_reach(const struct toolchain_code *code, unsigned name)
+{
+    const struct code_body *body = find_body(code, name);
     return body == NULL ? NULL : &body->watched;
 }

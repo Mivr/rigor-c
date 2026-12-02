@@ -96,7 +96,7 @@ bool directive_body(struct text line, struct text *body)
 
 bool directive_word(struct text body, const char *word, struct text *rest)
 {
-    if (!text_starts(body, text_of(word))) {
+    if (!text_starts_with(body, text_of(word))) {
         return false;
     }
     *rest = text_from(body, text_of(word).length);
@@ -159,7 +159,7 @@ static bool is_flag_list(struct text flags)
 bool directive_marker(struct text line, struct line_marker *marker)
 {
     size_t end = 2;
-    if (!text_starts(line, text_of("# "))) {
+    if (!text_starts_with(line, text_of("# "))) {
         return false;
     }
     while (is_digit(byte_at(line, end))) {

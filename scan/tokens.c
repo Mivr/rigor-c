@@ -116,7 +116,7 @@ static void read_punctuator(struct token_reader *reader, struct token *token)
     token->kind = TOKEN_PUNCTUATOR;
     for (size_t i = 0; i < sizeof digraphs / sizeof digraphs[0]; i++) {
         struct text spelling = text_of(digraphs[i].spelling);
-        if (text_starts(rest, spelling)) {
+        if (text_starts_with(rest, spelling)) {
             token->name = names_add(reader->names, text_of(digraphs[i].meaning));
             reader->offset += spelling.length;
             return;

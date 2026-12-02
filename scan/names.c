@@ -117,7 +117,7 @@ static unsigned computed_classes(struct text spelling)
     }
     unsigned classes = NAME_IDENTIFIER | (is_reserved(spelling) ? NAME_RESERVED : 0);
     for (size_t i = 0; i < sizeof watched_prefixes / sizeof watched_prefixes[0]; i++) {
-        if (text_starts(spelling, text_of(watched_prefixes[i]))) {
+        if (text_starts_with(spelling, text_of(watched_prefixes[i]))) {
             return classes | NAME_WATCHED;
         }
     }

@@ -8,7 +8,7 @@ decompositions of `unicodedata.decomposition` (canonical and compatibility, Hang
 algorithmic), `unicodedata.combining`, the composition pairs (the two-code-point canonical decompositions whose
 first code point is a starter and that NFC really recomposes, so the composition exclusions drop out), `str.casefold`
 and `str.lower` of each code point, `str.isidentifier`, the classes of `re` (`str.isalnum`, `str.isdecimal`,
-`str.isspace`), `str.isupper` and the two properties of the final sigma of `str.lower` (`sigma_flags`). Runs of code
+`str.isspace`), `str.isdigit`, `str.isupper` and the two properties of the final sigma of `str.lower` (`sigma_flags`). Runs of code
 points with the same value, or mapped with a constant shift, are stored as ranges. Each table sits in one file behind a getter; the searches are in src/unicode_lookup.c.
 """
 
@@ -87,7 +87,7 @@ def identifier_flags(code_point):
     character = chr(code_point)
     return ((1 if character.isidentifier() else 0) | (2 if ("a" + character).isidentifier() else 0)
             | (4 if character.isalnum() else 0) | (8 if character.isdecimal() else 0) | (16 if character.isspace() else 0)
-            | (32 if character.isupper() else 0) | sigma_flags(character))
+            | (32 if character.isupper() else 0) | (256 if character.isdigit() else 0) | sigma_flags(character))
 
 
 def sigma_flags(character):

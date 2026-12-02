@@ -38,6 +38,7 @@ tool_objects=""
 tool_mains=""
 jobs=""
 for source in "$here"/scan/*.c "$here"/generate/*.c "$here"/mutate/*.c; do
+  case "$source" in */scan/main.c) continue ;; esac
   [ -e "$source" ] || continue
   object="$out/obj/$(basename "$(dirname "$source")")-$(basename "$source" .c).o"
   # shellcheck disable=SC2086

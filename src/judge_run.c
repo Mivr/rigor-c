@@ -257,36 +257,47 @@ static bool judge_and_write(struct run *run, int *exit_code)
     return true;
 }
 
-enum { FIRST_SURROGATE = 0xD800, LAST_SURROGATE = 0xDFFF };
+enum { FIRST_NON_ASCII = 0x80, FIRST_SURROGATE = 0xD800, LAST_SURROGATE = 0xDFFF };
 
 static size_t ascii_run(struct text message, size_t offset)
 {
     size_t end = offset;
-    while (end < message.length && (unsigned char)message.bytes[end] < 0x80) {
+    while (end < message.length && (unsigned char)message.bytes[end] < FIRST_NON_ASCII) {
         end++;
     }
     return end - offset;
 }
 
-static void put_backslash_replaced(struct text message, FILE *stream)
+static void add_backslash_replaced(struct buffer *line, struct text message)
 {
     for (size_t i = 0; i < message.length;) {
         size_t length = ascii_run(message, i);
         unsigned long code_point = length > 0 ? 0 : utf8_decode(message, i, &length);
         if (code_point >= FIRST_SURROGATE && code_point <= LAST_SURROGATE) {
-            fprintf(stream, "\\u%04lx", code_point);
+            buffer_add_string(line, "\\u");
+            buffer_add_hex(line, code_point, 4);
         } else {
-            fwrite(message.bytes + i, 1, length, stream);
+            buffer_add(line, message.bytes + i, length);
         }
         i += length;
     }
 }
 
+static void print_internal_error(struct run *run)
+{
+    struct buffer line;
+    buffer_start(&line, run->arena);
+    buffer_add_string(&line, "rigor: internal error: ");
+    buffer_add_string(&line, run->failure->kind);
+    buffer_add_string(&line, ": ");
+    add_backslash_replaced(&line, run->failure->message);
+    buffer_add_byte(&line, '\n');
+    fwrite(line.bytes, 1, line.length, stderr);
+}
+
 static int report_internal_error(struct run *run)
 {
-    fprintf(stderr, "rigor: internal error: %s: ", run->failure->kind);
-    put_backslash_replaced(run->failure->message, stderr);
-    fputc('\n', stderr);
+    print_internal_error(run);
     struct failure write_failure;
     failure_clear(&write_failure);
     struct text bytes;

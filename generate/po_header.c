@@ -21,7 +21,7 @@ static size_t charset_key_length(struct text line, size_t start)
     static const char wanted[] = "charset=";
     size_t offset = start;
     for (size_t i = 0; wanted[i] != '\0'; i++) {
-        bool long_letter = wanted[i] == 's' && text_starts(text_from(line, offset), text_of("\xC5\xBF"));
+        bool long_letter = wanted[i] == 's' && text_starts_with(text_from(line, offset), text_of("\xC5\xBF"));
         char byte = offset < line.length ? line.bytes[offset] : '\0';
         bool same = (byte >= 'A' && byte <= 'Z' ? (char)(byte - 'A' + 'a') : byte) == wanted[i];
         if (!same && !long_letter) {

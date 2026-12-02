@@ -144,7 +144,7 @@ static size_t skip_spaces(struct text value, size_t offset)
 
 static bool take_literal(struct text value, const char *literal, size_t *offset)
 {
-    if (!text_starts(text_from(value, *offset), text_of(literal))) {
+    if (!text_starts_with(text_from(value, *offset), text_of(literal))) {
         return false;
     }
     *offset += text_of(literal).length;

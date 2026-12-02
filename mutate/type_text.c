@@ -1,7 +1,6 @@
 #include "type_text.h"
 
 #include "pytext.h"
-#include "unicode_classes.h"
 #include "unicode_normal.h"
 #include "utf8.h"
 
@@ -33,7 +32,7 @@ static bool is_word_at(struct text value, size_t offset)
 {
     size_t length = 1;
     unsigned long code_point = offset < value.length ? utf8_decode(value, offset, &length) : ' ';
-    return code_point == '_' || unicode_is_alphanumeric(code_point);
+    return code_point == '_' || unicode_is_alnum(code_point);
 }
 
 static bool is_word_before(struct text value, size_t offset)

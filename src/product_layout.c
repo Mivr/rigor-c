@@ -20,15 +20,6 @@ static bool refuse(struct judge_context *context, const char *message)
     return judge_internal_error(context, text_of(message));
 }
 
-static bool refuse_value(struct judge_context *context, const char *before, const struct json_value *value)
-{
-    struct buffer message;
-    buffer_start(&message, context->arena);
-    buffer_add_string(&message, before);
-    pyrepr_value(&message, value);
-    return judge_internal_error(context, buffer_text(&message));
-}
-
 static bool compile_list(struct judge_context *context, const struct json_value *value, struct layout_globs *globs)
 {
     globs->items = arena_allocate(context->arena, (value->count + 1) * sizeof *globs->items);
@@ -69,7 +60,7 @@ static bool name_ok(struct judge_context *context, const struct json_value *name
     if (name->kind == JSON_STRING && regex_matches(context->arena, "[a-z0-9][a-z0-9-]*", name->string)) {
         return true;
     }
-    return refuse_value(context, "product.toml: bad name ", name);
+    return judge_error_value(context, "product.toml: bad name ", name);
 }
 
 bool product_load(struct judge_context *context, const char *path, struct product_config *config)

@@ -186,3 +186,8 @@ struct json_member *json_sorted_members(struct arena *arena, const struct json_v
     qsort(sorted, object->count, sizeof *sorted, json_member_compare);
     return sorted;
 }
+
+void json_put_text(struct arena *arena, struct json_value *object, const char *key, struct text value)
+{
+    json_put_literal(arena, object, key, json_string(arena, value));
+}

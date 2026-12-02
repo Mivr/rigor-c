@@ -1,8 +1,9 @@
-"""Random histories, and random answers of a scripted git, for `rigor gitfacts`."""
+"""Random histories, merge bases with frozen interfaces, and answers of a scripted git, for `rigor gitfacts`."""
 
 import os
 import shutil
 
+import command_frozen as frozen
 import command_gitfacts as gitfacts
 import command_random as common
 
@@ -65,4 +66,58 @@ def answers(world, rng):
     return gitfacts.answered(given)(world)
 
 
-GROUPS = {"gitfacts": history, "gitfacts-answers": answers}
+
+JUDGED = [case for case in frozen.of_the_judge().values()]
+PIECES = ('"//contracts/clock:clock"', '":clock"', '"//lib/base:base"', '"//parts/cart:cart"', 'headers = ["clock.h"]', 'headers = glob(["*.h"])', 'headers = ["BUCK", "gone.h"]',
+          'glob(["*.h", "src/*"]) + ["x.h"]', "exported_deps = ", "deps = ", "runtime = ", "c_library(", "c_catalog(", "c_enum(", "c_test(", 'name = "base"', 'name = "clock"', "[]", ")", "\n", "x")
+CONFIGS = ('contract = ["//contracts/**"]', 'frozen = ["//lib/**", "//parts/**"]', 'frozen = ["//lib/base:base"]', 'fake = ["//contracts/clock:fake"]', 'component = ["//**"]', "frozen = []", "[modules]",
+           "[tests]", 'frozen = ["low"]')
+
+
+def changed_build(text, rng):
+    """A build file with a word or two of it in the place of others, or with random bytes."""
+    if rng.random() < 0.3:
+        return common.mutate(text, rng)
+    text = text.decode("utf-8", "surrogateescape")
+    for _ in range(rng.choice((1, 1, 2))):
+        old = [piece for piece in PIECES if piece in text]
+        at = text.index(rng.choice(old)) if old else 0
+        end = at + rng.choice([len(piece) for piece in PIECES if text.startswith(piece, at)] or [0])
+        text = text[:at] + rng.choice(PIECES) + text[rng.choice((at, end, end)):]
+    return text.encode("utf-8", "surrogateescape")
+
+
+def changed_tree(tree, rng):
+    tree = dict(tree)
+    builds = sorted(name for name in tree if name.endswith("BUCK"))
+    for name in rng.sample(builds, min(len(builds), rng.choice((0, 1, 1, 2)))):
+        tree[name] = changed_build(tree[name], rng)
+    for name in rng.sample(sorted(tree), min(len(tree), rng.choice((0, 0, 1, 3)))):
+        tree.pop(name)
+    for name in rng.sample(("lib/base/x.h", "contracts/clock/é.h", "contracts/clock/x.h", "lib/BUCK", "BUCK", "contracts/BUCK", "parts/cart/src/BUCK"), rng.choice((0, 0, 1, 2))):
+        tree[name] = rng.choice(list(tree.values()) or [b"x"])
+    return tree
+
+
+def interfaces(world, rng):
+    """The product of a judge's case with its build files, its tree and its gate files changed."""
+    case = rng.choice(JUDGED)
+    beside = dict(case.beside) if rng.random() < 0.3 else dict(frozen.FREEZES)
+    for name in sorted(beside):
+        if rng.random() < 0.2:
+            beside[name] = common.mutate(beside[name].encode() if isinstance(beside[name], str) else beside[name], rng)
+        elif rng.random() < 0.3:
+            beside[name] = "[modules]\n" + "".join(line + "\n" for line in rng.sample(CONFIGS, rng.randint(1, 3)))
+    return frozen.frozen(beside, [changed_tree(tree, rng) for tree in case.found])(world)
+
+
+def frozen_answers(world, rng):
+    """A git that gives one or two damaged answers about the merge base."""
+    given = dict(frozen.ANSWERS)
+    for key in rng.sample(sorted(given), rng.choice((1, 1, 2))):
+        data = common.mutate(given[key].encode("latin-1"), rng)
+        given[key] = data.decode("latin-1")
+    return frozen.answered(given)(world)
+
+
+GROUPS = {"frozen": interfaces, "frozen-answers": frozen_answers, "gitfacts": history, "gitfacts-answers": answers}

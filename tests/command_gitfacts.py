@@ -149,9 +149,10 @@ import json, sys
 words = sys.argv[sys.argv.index("-C") + 2:]
 while words[0] == "-c":
     words = words[2:]
-key = words[0] + (" " + words[1] if words[0] == "diff" else " " + words[-1][:1] if words[0] == "rev-parse" else "")
-code, out, err = json.load(open(%(answers)r))[key]
-sys.stdin.buffer.read()
+asked = sys.stdin.buffer.read().decode("latin-1").split("\n")
+more = words[1] if words[0] == "diff" else "".join(line[:1] for line in asked) if words[0] == "cat-file" else words[-1][:1]
+answers = json.load(open(%(answers)r))
+code, out, err = answers.get(words[0] + " " + more) or answers[words[0]]
 sys.stdout.buffer.write(out.encode("latin-1"))
 sys.stderr.buffer.write(err.encode("latin-1"))
 sys.exit(code)

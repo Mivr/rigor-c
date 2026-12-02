@@ -52,12 +52,16 @@ outside() { # the programs and their build are in no tree that a grade reads or 
   done
 }
 
+misfit() { # what Buck2 said of a tree that is not the one of its manifest: the manifest and the first path
+  awk '/the tree is not the one of / { sub(/.*the tree is not the one of /, ""); sub(/:.*/, ""); printf ": it is not what %s says", $0; if ((getline) > 0) printf " (%s)", $0; exit }' "$scratch/log"
+}
+
 verify() { # the toolchain trees may come from the cache, for this daemon, when workers compared every byte with the manifests, and did it now
   local tree trees=(llvm sysroot ndk android_build_tools android_platform jdk) base=(build --target-platforms toolchains//:linux_release --materializations none) ran refs checks
   refs=("${trees[@]/%/_ref}") checks=("${trees[@]/%/_verified}")
   refs=("${refs[@]/#/toolchains//:}") checks=("${checks[@]/#/toolchains//:}")
-  buck2 "${base[@]}" "${refs[@]}" || failed "cannot fetch the toolchain"
-  buck2 "${base[@]}" --no-remote-cache "${checks[@]}" || failed "cannot verify the toolchain"
+  buck2 "${base[@]}" "${refs[@]}" || failed "cannot fetch the toolchain$(misfit)"
+  buck2 "${base[@]}" --no-remote-cache "${checks[@]}" || failed "cannot verify the toolchain$(misfit)"
   : > "$scratch/ran"
   buck2 log what-ran || failed "cannot say what verified the toolchain"
   for tree in "${trees[@]}"; do

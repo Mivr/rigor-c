@@ -43,7 +43,9 @@ if [ "$1" = kill ]; then [ ! -e buck-out/daemon ] || kill "$(cat buck-out/daemon
 if [ "$1" = log ]; then cat buck-out/ran; exit 0; fi
 if [[ "$*" = *toolchains//:llvm_* ]]; then # the two commands that verify the toolchain
   mkdir -p buck-out
-  [ ! -e "$seen/differs" ] || [[ "$*" != *_verified* ]] || { echo "TOOLCHAIN TREE DIFFERS"; exit 3; } >&2
+  [ ! -e "$seen/differs" ] || [[ "$*" != *_verified* ]] || { printf 'Stderr:\nthe tree is not the one of toolchains/jdk.manifest:\nchanged: bin/a b\nextra: c\n\nBUILD FAILED\n'; exit 3; } >&2
+  [ ! -e "$seen/misfit" ] || [[ "$*" != *_ref* ]] || { printf 'Stderr:\nthe tree is not the one of toolchains/llvm.manifest:\nmissing: bin/clang\n\nBUILD FAILED\n'; exit 3; } >&2
+  [ ! -e "$seen/no-archive" ] || [[ "$*" != *_ref* ]] || { echo "no such archive"; exit 3; } >&2
   : > buck-out/ran
   for word; do
     how='re(x)'
@@ -120,8 +122,13 @@ check 'the flag reaches the build' 'build --no-remote-cache gate//native:program
 check 'a cached grade without programs builds them' '*exit 0, 1 builds' tamper 'rm programs.sha256'
 check 'with the cache' 'build gate//native:programs --out *' cat "$seen/builds"
 broken_toolchain() { touch "$seen/$1"; run grade --uncached; rm "$seen/$1"; }
-check 'an uncached grade with another toolchain' '*TOOLCHAIN TREE DIFFERS*cannot verify the toolchain
+check 'an uncached grade with another toolchain' '*extra: c*gate/rigor: cannot verify the toolchain: it is not what toolchains/jdk.manifest says (changed: bin/a b)
 exit 2, 0 builds' broken_toolchain differs
+check 'an uncached grade whose toolchain archive is not what its manifest says' '*gate/rigor: cannot fetch the toolchain: it is not what toolchains/llvm.manifest says (missing: bin/clang)
+exit 2, 0 builds' broken_toolchain misfit
+check 'an uncached grade whose toolchain cannot be fetched' '*no such archive
+gate/rigor: cannot fetch the toolchain
+exit 2, 0 builds' broken_toolchain no-archive
 check 'an uncached grade whose toolchain was verified by the cache' '*the toolchain tree jdk was not verified by a worker
 exit 2, 0 builds' broken_toolchain from-cache
 check 'an uncached grade whose toolchain was verified in part' '*the toolchain tree jdk was not verified by a worker

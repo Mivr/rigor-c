@@ -12,10 +12,11 @@ import os
 import sys
 import unittest
 
+import tool_harvest_mutate
 from tool_cases import CSCAN, pack
 
 TESTS = {"bin2c": ["tests.test_embed"], "enum2c": ["tests.test_enum2c"], "sim_merge": ["tests.test_sim_merge"],
-         "po2c": ["tests.test_po2c"]}
+         "po2c": ["tests.test_po2c"], **tool_harvest_mutate.TESTS}
 
 
 def is_text(*values):
@@ -93,7 +94,15 @@ def po2c_text_case(text):
 WRAPPED = {"bin2c": [("rigor_lib.bin2c", "build", bin2c_case)], "enum2c": [("rigor_lib.enum2c", "build", enum2c_case)],
            "sim_merge": [("rigor_lib.sim_merge", "merge", sim_merge_case), ("rigor_lib.sim_merge", "compare_modes", sim_compare_case)],
            "po2c": [("rigor_lib.po2c", "build", po2c_case), ("rigor_lib.po2c", "parse_po", po2c_file_case),
-                    ("rigor_lib.po2c", "placeholders", po2c_text_case), ("rigor_lib.po2c", "enum_words", po2c_text_case)]}
+                    ("rigor_lib.po2c", "placeholders", po2c_text_case), ("rigor_lib.po2c", "enum_words", po2c_text_case)],
+           **tool_harvest_mutate.WRAPPED}
+
+
+def resolve(name):
+    """The module NAME, or with `module:attribute` the module that a test module loaded itself."""
+    module, _, attribute = name.partition(":")
+    loaded = importlib.import_module(module)
+    return getattr(loaded, attribute) if attribute else loaded
 
 
 def wrap(module, name, make, found):
@@ -115,7 +124,7 @@ def cases(tool, gate):
     try:
         loaded = [importlib.import_module(name) for name in TESTS[tool]]
         for module, name, make in WRAPPED[tool]:
-            undo.append(wrap(importlib.import_module(module), name, make, found))
+            undo.append(wrap(resolve(module), name, make, found))
         suite = unittest.TestSuite(unittest.defaultTestLoader.loadTestsFromModule(module) for module in loaded)
         log = io.StringIO()
         with contextlib.redirect_stdout(io.StringIO()):

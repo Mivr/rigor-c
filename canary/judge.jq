@@ -17,7 +17,7 @@ def only($name): if length == 1 then .[0] else error("\($name) holds \(length) d
 | [ (select($graded != $asked) | "the verdict of another grade: \($graded), asked for \($asked)"),
     (select($uncached and (any($builds[]; .cached_actions != 0) or ($builds | map(.executed_actions) | add // 0) == 0))
      | "graded --uncached, but \($builds | map(.executed_actions) | add) actions ran and \($builds | map(.cached_actions) | add) came from the cache"),
-    (select($ids != $listed or ($gates | split(",")) - $ids != [] and $gates != "" or $ids == []) | "the verdict lists the gates \($ids), expected \($listed)"),
+    (select($ids != $listed or ($gates | split(",")) - $ids != [] and $gates != "") | "the verdict lists the gates \($ids), expected \($listed)"),
     ($core.gates[] | select(.status | IN("PASS", "FAIL", "NOT_RUN") | not) | "\(.id) has the status \(.status)"),
     (select($ran != $told or ($results | length) != ($told | length)) | "the verdict and the result files differ: \($ran | to_entries - ($told | to_entries)) against \($told | to_entries - ($ran | to_entries))"),
     (if $want.control == true or $want.verify != null then

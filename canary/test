@@ -63,8 +63,12 @@ check 'a missing finding' 1 'failed {"tests":["weaker"]}' fault weak-test missin
 check 'a gate that should not fail' 1 'failed {"clone":["broken"],"tests":["weak","weaker"]}' fault weak-test extra-gate
 check 'a gate that should fail' 1 'MISS weak-test: grade: failed {}' fault weak-test missing-gate
 check 'a red control' 1 'MISS control: grade: must PASS: overall FAIL' fault control red
+check 'a control that says PASS over a red gate' 1 'must PASS: overall PASS, exit 0, failed {"build":["broken"]}' fault control painted
+check 'a control with a gate that did not run' 1 'must PASS: overall PASS, exit 0, failed {}, not run ["clone"]' fault control skipped
 check 'a control that says FAIL and exits 0' 1 'must PASS: overall FAIL, exit 0, failed {}' fault control contradiction
 check 'a gate that should have run' 1 'not run ["clone"], expected []' fault weak-test skipped
+check 'a gate that should not have run' 1 'not run [], expected ["tests"]' fault not-built ran-on
+check 'a verdict that says PASS over the right red gates' 1 'MISS weak-test: grade: overall PASS' fault weak-test says-pass
 check 'a verdict that leaves gates out' 1 'the verdict lists the gates ["clone"]' fault control short-verdict
 check 'a status nobody knows' 1 'clone has the status SKIPPED' fault control odd-status
 check 'a verdict without its core' 1 'MISS control' fault control no-core
@@ -74,6 +78,7 @@ check 'a verdict that is there twice' 1 'the verdict holds 2 documents' fault co
 check 'a key that is twice in a verdict' 1 'a key twice' fault weak-test key-twice
 check 'a verdict in another spelling' 1 'another order or spelling' fault control spaced
 check 'a torn result file' 1 'judge.jq did not finish' fault weak-test torn-result
+check 'a result file with two results' 1 'the verdict and the result files differ' fault weak-test two-results
 check 'two result files that changed their names' 1 ' is the result of ' fault weak-test swapped-results
 check 'a digest that is not the one of the core' 1 'core_sha256 is not the digest' fault control other-digest
 check 'the verdict of another head' 1 'the verdict of another grade' fault control other-head
@@ -90,6 +95,8 @@ check 'a result file that says otherwise' 1 'the verdict and the result files di
 check 'a leaked daemon' 1 'MISS weak-test: grade: a process is still running in the grading tree: /proc/' fault weak-test daemon
 check 'code ran that must not run' 1 'proof exists: code that must never run did run' fault not-built ran
 check 'a verdict of the wrong tier is accepted' 1 'verify --require-tier nightly: exit 0, expected 1' fault forged-tier lax-verify
+check 'a verdict of the wrong tier is refused for another reason' 1 "expected 1 with 'tier is merge" fault forged-tier other-reason
+check 'a verify that gives up with the right words' 1 'verify --require-tier nightly: exit 2, expected 1' fault forged-tier verify-code
 check 'a verdict of the right tier is refused' 1 'verify --require-tier merge: exit 1, expected 0' fault forged-tier strict-verify
 canary elsewhere '{"fail": {"tests": ["weak"]}, "contains": {"tests": "line 7 of core.c"}}'
 check 'the right rule in the wrong place' 1 'results/tests.json lacks "line 7 of core.c"' "$pack"
@@ -104,6 +111,7 @@ check 'a selection without a control' 2 'leaves out controls: ["control"]' selec
 check 'a selection of an unknown canary' 2 'unknown canaries: ["ghost"]' select_only control ghost
 check 'a selection grades what it names' 0 'grading 2 of 5 canaries' select_only control weak-test
 check 'a selection that is not there' 2 absent "$pack" --select "$scratch/absent"
+check 'a selection of nothing' 2 'no canary is selected' "$pack" --root tripwires --select /dev/null
 check 'an unknown canary to grade uncached' 2 'there is no canary typo to grade --uncached' "$pack" --uncached typo
 check 'an empty pack' 2 'the pack is empty' "$pack" --root empty
 check 'a pack that is not there' 2 '' "$pack" --root absent
@@ -122,6 +130,10 @@ for name in .hidden 'two words' 'star*' -dash '#hash' 'end '; do
 done
 mv "$GATE/canaries/not-built" "$scratch/"
 check 'a gate without a canary' 1 'no live canary expects these gates to fail: ["build"]' "$pack"
+check 'a gate without a canary when some are selected' 1 'no live canary expects these gates to fail: ["build"]' select_only control
+canary waiting '{"pending": "T1", "fail": {"build": ["x"]}}'
+check 'a gate with only a pending canary' 1 'no live canary expects these gates to fail: ["build"]' "$pack"
+forget waiting
 mv "$scratch/not-built" "$GATE/canaries/"
 while IFS='|' read -r text name expect; do
   canary odd "$expect"
@@ -190,6 +202,7 @@ check 'prove runs nothing and exits 0' 1 ', 5 live misses' replace prove 'exit 0
 check 'prove leaves one canary out and exits 0' 1 'MISS weak-test: no outcome' replace prove '
   for argument; do shift; [[ $argument = */weak-test/* ]] || set -- "$@" "$argument"; done; exec "$real" "$@"' "$pack"
 check 'jq fails when it judges' 1 'judge.jq did not finish, exit 5' replace jq '[[ $* != *judge.jq* ]] || exit 5; exec "$real" "$@"' "$pack"
+check 'jq fails after it judged' 1 'judge.jq did not finish, exit 3' replace jq '[[ $* != *judge.jq* ]] || { "$real" "$@"; exit 3; }; exec "$real" "$@"' "$pack"
 check 'jq says nothing when it judges' 1 'judge.jq did not finish, exit 0' replace jq '[[ $* != *judge.jq* ]] || exit 0; exec "$real" "$@"' "$pack"
 check 'jq says nothing when it plans' 2 'plan.jq said' replace jq '[[ $* != *plan.jq* ]] || exit 0; exec "$real" "$@"' "$pack"
 check 'jq does not find the text it looks for' 1 'it failed for another reason' replace jq '[[ $* != *--rawfile\ text* ]] || exit 4; exec "$real" "$@"' "$pack"
@@ -209,9 +222,38 @@ canary later '{"pending": "T1", "fail": {"tests": ["x"]}}'
 check 'a pending canary does not fail the pack' 0 'PENDING later: grade: no verdict' fault later no-verdict
 check 'a pending canary is counted as one' 0 'SUMMARY: 6 canaries (5 live, 1 pending), 0 live misses' fault later no-verdict
 forget later
-options() { : > "$GRADES"; "$pack" --only weak-test "$@" > /dev/null; cat "$GRADES"; }
-check 'the options reach the grade' 0 '--product-cell=cn_x --engine=graph --tier merge' options --tier merge --engine graph --product-cell cn_x
+options() { : > "$GRADES"; "$pack" "$@" > /dev/null; cat "$GRADES"; }
+check 'the options reach the grade' 0 '--product-cell=cn_x --engine=graph --tier merge' options --only weak-test --tier merge --engine graph --product-cell cn_x
 check 'an unknown option' 2 'what is --onyl?' "$pack" --onyl control
+
+# what a canary brings with it reaches the grade, and what it does not bring comes from the shared directories
+own=$GATE/canaries/own
+canary own '{"fail": {"tests": ["x"]}}'
+mkdir "$own/witness" "$own/oracle" "$own/approvals" "$own/product" "$GATE/canaries/_oracle"
+echo 1 > "$own/product/own.c"
+echo 'echo 2 > edited.c' > "$own/edit.sh"
+canary history '{"fail": {"tests": ["x"]}}'
+touch "$GATE/canaries/history/oracle-policy.toml"
+echo 'echo 3 > "$CANARY_SCRATCH/made"; git commit -q --allow-empty -m mine; echo noise; echo "$BASE $(git rev-parse HEAD)"' > "$GATE/canaries/history/history.sh"
+check 'its own witness, oracle and approvals' 0 "--witness $own/witness --oracle $own/oracle --approvals $own/approvals --work" options --only own
+check 'the shared witness and oracle' 0 "--witness $GATE/canaries/_base/witness --oracle $GATE/canaries/_oracle/bundle --work" options --only history
+check 'no oracle and no approvals' 0 "--witness $GATE/canaries/_base/witness --work" options --only not-built
+"$pack" --keep --only own --only history --only weak-test > /dev/null
+made=$(echo "$TMPDIR"/rigor-canaries.*)
+check 'its own product with its edit' 0 $'edited.c\nown.c' git -C "$made/own/repo" ls-tree --name-only HEAD
+check 'the base is the product without the edit' 0 $'A\tedited.c' git -C "$made/own/repo" diff --name-status HEAD^ HEAD
+check 'the shared product' 0 main.c git -C "$made/weak-test/repo" ls-tree --name-only HEAD
+check 'its own history' 0 $'mine\nbase' git -C "$made/history/repo" log --format=%s
+mv "$made" "$scratch/made"
+echo 'false' > "$own/edit.sh"
+check 'an edit that fails' 1 'canary/one stopped with exit 1' "$pack" --only own
+echo 'exit 1' >> "$GATE/canaries/history/history.sh"
+check 'a history that fails at its end' 1 'canary/one stopped with exit 1' "$pack" --only history
+export GIT_DIR=$scratch/elsewhere GIT_INDEX_FILE=$scratch/elsewhere/index
+check 'a pack that is started by a hook of git' 0 ', 0 live misses' "$pack" --only weak-test
+unset GIT_DIR GIT_INDEX_FILE
+forget own
+forget history
 
 # historical canaries: a.c has two defects, b.c a missing line end, gone.c was deleted and new.c added by the fix
 history=$scratch/history
@@ -241,6 +283,10 @@ sed 's/a\.c/later.txt/g' "$scratch/half" > "$scratch/other"
 red_base() { FAULTY=hist-x FAULT=base-red historical "$scratch/half"; }
 check 'a historical canary with the whole defect' 0 ', 0 live misses' historical "$scratch/whole"
 check 'a historical canary with a part of the defect' 0 ', 0 live misses' historical "$scratch/half"
+forgotten() { FAULTY=hist-x FAULT=forgotten-gate historical "$scratch/half" '$a gates = ["build", "tests"]'; }
+some() { : > "$GRADES"; historical "$scratch/half" '$a gates = ["build", "tests"]' && cat "$GRADES"; }
+check 'a historical canary of some gates' 0 '--only build,tests' some
+check 'a verdict that leaves out a gate that was asked for' 1 'the verdict lists the gates ["clone","tests"]' forgotten
 check 'the unpatched base is red' 1 'MISS hist-x: control: must PASS' red_base
 check 'an invented change' 1 'refused: not the reverse of a change of the fix' historical "$scratch/invented"
 check 'a file the fix did not delete' 1 'refused: not the reverse of a change of the fix' historical "$scratch/extra"
@@ -252,6 +298,7 @@ check 'a fix that is not in the ref' 1 'refused: the fix' historical "$scratch/h
 check 'a bug that does not precede the fix' 1 'is not an ancestor of the fix' historical "$scratch/half" "s/^bug_commit.*/bug_commit = \"$base\"/"
 check 'a patch that no longer applies' 1 'refused: stale' historical "$scratch/half" "s/^base.*/base = \"$bug\"/"
 check 'a pin nobody can read' 1 'pin.toml: cannot read pahts' historical "$scratch/half" '$a pahts = ["**"]'
+check 'a pin with two bases' 1 'a key is there twice' historical "$scratch/half" "\$a base = \"$bug\""
 check 'a pin without its base' 1 'pin.toml: missing base' historical "$scratch/half" '/^base/d'
 mv "$GATE/canaries/hist-x/regress.patch" "$scratch/patch"
 check 'a historical canary without a patch' 1 'MISS hist-x: no regress.patch' "$pack" --only hist-x
@@ -262,7 +309,16 @@ keep() { "$pack" --keep > /dev/null; mv "$TMPDIR"/rigor-canaries.* "$1"; }
 keep "$scratch/old"
 keep "$scratch/new"
 check 'two runs of the same code are equal' 0 'equal: 21 files of 5 grades' "$compare" "$scratch/old" "$scratch/new"
-changed() { # changed NAME EXIT TEXT SCRIPT: SCRIPT, run in a copy of the new pack, makes the comparison fail in both directions
+more() { # more PACK: the grade of a control beside the first one, and an `assemble` with files of the gate and of the product
+  cp -r "$1/control/grade" "$1/control/control"
+  jq -cSan '{gate: "assemble", status: "PASS", findings: [], metadata: {manifest: [["gate/rigor", "1"], ["grade/a.c", "2"]]}}' > "$1/control/grade/results/assemble.json"
+  cp "$1/control/verdict.json" "$1/control/control.json"
+  jq -cSa '.metadata.gate_metadata.assemble.manifest = [["gate/rigor", "1"], ["grade/a.c", "2"]]' "$1/control/control.json" > "$1/control/verdict.json"
+}
+more "$scratch/old"
+more "$scratch/new"
+check 'two packs with a control and an assemble are equal' 0 'equal: 27 files of 6 grades' "$compare" "$scratch/old" "$scratch/new"
+changed() { # changed NAME EXIT TEXT SCRIPT: SCRIPT, run in a copy of the new pack, has this effect on the comparison in both directions
   local copy=$scratch/changed.$number
   cp -r "$scratch/new" "$copy"
   (cd "$copy" && bash -e -c "$4")
@@ -270,6 +326,14 @@ changed() { # changed NAME EXIT TEXT SCRIPT: SCRIPT, run in a copy of the new pa
   check "$1, the other way round" "$2" '' "$compare" "$copy" "$scratch/old"
 }
 changed 'a changed rule in a result file' 1 '+        "rule": "weakest"' 'sed -i s/weaker/weakest/ weak-test/grade/results/tests.json'
+changed 'another file of the gate in the manifests' 0 'equal: 27 files' 'sed -i "s/\"gate.rigor\",\"1\"/\"gate\/other\",\"3\"/" control/verdict.json control/grade/results/assemble.json'
+changed 'another file of the product in the manifest' 1 'the packs differ' 'sed -i "s/a\.c\",\"2\"/a.c\",\"3\"/" control/grade/results/assemble.json'
+changed 'another file of the product in the manifest of the verdict' 1 'the packs differ' 'sed -i "s/a\.c\",\"2\"/a.c\",\"3\"/" control/verdict.json'
+changed 'a changed result of the control' 1 'the packs differ' 'sed -i "s/PASS/FAIL/" control/control/results/tests.json'
+changed 'a changed verdict of the control' 1 'the packs differ' 'sed -i "s/nightly/merge/" control/control.json'
+changed 'a changed overall' 1 'the packs differ' 'sed -i "s/\"overall\":\"FAIL\"/\"overall\":\"PASS\"/" weak-test/verdict.json'
+changed 'something new in the core of a verdict' 1 'the packs differ' 'sed -i "s/\"core\":{/\"core\":{\"a\":[],/" weak-test/verdict.json'
+changed 'a time in a finding' 1 'the packs differ' 'sed -i "s/\"severity\":/\"seconds\":1,\"severity\":/" weak-test/grade/results/tests.json'
 changed 'a changed status in a verdict' 1 'the packs differ' 'sed -i 0,/PASS/s//FAIL/ control/verdict.json'
 changed 'a result file that is not there' 1 'the packs differ' 'mv control/grade/results/build.json control/'
 changed 'a new result file' 1 'the packs differ' 'cp control/grade/results/build.json control/grade/results/more.json'

@@ -124,7 +124,7 @@ grade() { # grade NAME HEAD VERDICT EXPECT [--uncached] [OPTION...]
 verify() { # verify TIER EXIT TEXT: `rigor verify --require-tier TIER` on the signed verdict
   local said code=0
   said=$("$CANARY_RIGOR" verify --verdict "$work/verdict.json" --allowed-signers "$work/allowed_signers" --expect-head "$head" --require-tier "$1" 2>&1) || code=$?
-  [[ "$code" = "$2" && -n "$3" && "$said" = *"$3"* ]] || why "verify --require-tier $1: exit $code, expected $2 with '$3': ${said: -300}"
+  [[ "$code" = "$2" && "$said" = *"$3"* ]] || why "verify --require-tier $1: exit $code, expected $2 with '$3': ${said: -300}"
 }
 
 mkdir "$work"

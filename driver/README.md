@@ -1,8 +1,8 @@
 # driver: the graph engine as `buck2 bxl` commands
 
-The design is `docs/driver.md`. This directory holds its first part: all 23 judges through one BXL script, in three commands
-(`first`, `later`, `witness`), on trees that a Python grade left behind. The C driver does not exist yet. `stand_in.py` plays its part and takes
-the driver's decisions from the recorded grade.
+The design is `docs/driver.md`. This directory holds the BXL script: all 23 judges in three commands
+(`first`, `later`, `witness`). The C driver that runs them is `grade/`. `stand_in.py` plays its part on trees that a Python grade left behind, and takes
+the driver's decisions from the recorded grade. It tests the script alone.
 
 ```
 export BUCK2=/path/to/the/pinned/buck2 GATE=/path/to/c-rigor-gate/at/64b6e93 GATE_TREE=/new/directory PROGRAMS=/another/one

@@ -96,16 +96,16 @@ static void add_limb(struct buffer *out, unsigned long long limb)
 
 static struct text decimal_digits(struct arena *arena, struct text digits)
 {
-    struct decimal_number *number = arena_allocate(arena, sizeof *number);
-    number->count = 0;
+    struct decimal_number number;
+    number.count = 0;
     for (size_t i = 0; i < digits.length; i++) {
-        multiply_add(number, (unsigned)digits.bytes[i]);
+        multiply_add(&number, (unsigned)digits.bytes[i]);
     }
     struct buffer out;
     buffer_start(&out, arena);
-    buffer_add_unsigned(&out, number->count > 0 ? number->limbs[number->count - 1] : 0);
-    for (size_t i = number->count; i > 1; i--) {
-        add_limb(&out, number->limbs[i - 2]);
+    buffer_add_unsigned(&out, number.count > 0 ? number.limbs[number.count - 1] : 0);
+    for (size_t i = number.count; i > 1; i--) {
+        add_limb(&out, number.limbs[i - 2]);
     }
     return buffer_text(&out);
 }

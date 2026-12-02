@@ -57,3 +57,11 @@ with the Python gate.
   - `buckfiles`: a TOML date as the product name is refused; a read error in the middle of a directory is not emulated.
   - `suppressions`: an added line whose number is a float, a boolean or an integer beyond 64 bits stops the judge with an
     internal error; Python judges it. The gate's own git facts hold only small integers.
+
+## Fact scanners (`scan/`)
+
+What the gate's fact scanners share, in C: the one lexer (translation phases 1 and 2, directives, the text rules), the
+`buck-out` layout, the product root, label binding, include guards and the names a header declares.
+
+- `tests/scan/probe.py`: single functions (lexing, refusals, header names, macro shapes, labels, paths) against answers
+  recorded from the Python gate; `fuzz --gate CHECKOUT` compares any number of fresh ones.

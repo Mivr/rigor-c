@@ -285,8 +285,9 @@ class World:
         found = {}
         for directory, names, files in os.walk(os.fsencode(self.root)):
             shown = os.path.relpath(directory, os.fsencode(self.root)).decode("utf-8", "backslashreplace")
+            has_programs = b"programs" in names and self.is_hidden(shown, b"programs")
             names[:] = sorted(n for n in names if not self.is_hidden(shown, n) and n != b".git")
-            if not names and not files:
+            if not names and not files and not has_programs:
                 found[shown + "/"] = "empty"
             for name in files + [n for n in names if os.path.islink(os.path.join(directory, n))]:
                 if not self.is_hidden(shown, name):

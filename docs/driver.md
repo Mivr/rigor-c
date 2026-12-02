@@ -132,6 +132,10 @@ writes the code, not at the end.
 | 20 | A judge or host binary that is not the gate's | built from the gate commit and copied by the driver. An earlier build is used only under the rules of decision 3 below | tested: `gate/test` |
 | 21 | The evidence of one target under the file name of another (products with 1,000 targets and more) | every number has its own name | tested |
 
+**What the driver does not protect against:** forged objects in the gate's own repository. It reads the gate's files from the gate checkout, and the wrapper clones that
+repository with `--shared`, so git does not hash these objects again (the Python did not either). Whoever can forge them can also change the wrapper that would check them, so
+the protection has to come from outside: a grade that counts uses a gate that was cloned freshly, because then git hashes every object.
+
 ## Differences from the Python graph engine
 The comparison is `canary/twice` (#39): the pack with two gates. It lists these and hides nothing else:
 - `buckconfig_sha256`: the `file_watcher` and `tools` lines. It is in three places.
@@ -143,8 +147,10 @@ The comparison is `canary/twice` (#39): the pack with two gates. It lists these 
 - `stderr_tail`. Paths inside the text of an internal error can differ too. No canary shows one so far.
 - An outage that gave `build-failed` gives exit 2, and so does one while the toolchain is verified, which gave `toolchain-mismatch`.
 - A toolchain archive that is not what its manifest says now fails while it is unpacked (`package/`). The driver finds that action in the event log and writes the finding
-  of the Python: step `verify`, manifest, first path. But `gate/rigor --uncached` checks the toolchain before it compiles the programs, so there such a gate ends with exit 2
-  and Buck2's text, without a verdict. The Python ended with exit 1 and a FAIL. The driver's own check is for the daemons of the grade.
+  of the Python: step `verify`, manifest, first path.
+- But `gate/rigor --uncached` compares the toolchain before it compiles the programs. There a toolchain that is not what its manifest says ends with exit 2 and no verdict, and
+  the last line names the manifest and the first path. The Python ended with exit 1 and a FAIL. It is a broken gate and not a failed product, and it never passes. The
+  driver's own check, with its verdict, is for the daemons of the grade.
 
 ## What the later commands judge, and who proves it
 `first` judges the same gates in every grade. For `later` and `witness` the driver chooses. Each choice below is in the pack, where the result files are compared with the

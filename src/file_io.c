@@ -67,9 +67,9 @@ static bool rename_error(const struct atomic_write *write, int error_number)
     buffer_start(&message, write->arena);
     start_os_message(&message, error_number);
     buffer_add_string(&message, ": ");
-    pyrepr_text(&message, text_of(write->temporary));
+    pyrepr_text(&message, native_text_decode(write->arena, write->temporary));
     buffer_add_string(&message, " -> ");
-    pyrepr_text(&message, text_of(write->path));
+    pyrepr_text(&message, native_text_decode(write->arena, write->path));
     return failure_raise(write->failure, error_kind(error_number), buffer_text(&message));
 }
 

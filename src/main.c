@@ -1,6 +1,6 @@
-#include "cli.h"
+#include "commands.h"
 
 int main(int argument_count, char **arguments)
 {
-    return cli_main(argument_count, arguments);
+    return commands_main(argument_count, arguments);
 }

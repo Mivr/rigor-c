@@ -48,6 +48,7 @@ LATE = (2, None)   # found at the end: there is no verdict yet, and none is writ
 CASES = {
     "nothing wrong": ("", PASS, ""),
     "a program failed": ("program-failed", PASS, ""),
+    "nothing of the caller's environment": ("sealed", PASS, ""),
     "a judge fails": ("fails:symbols", FAIL, ""),
     "a judge that may be absent did not run": ("not-judged:symbols", FAIL, "symbols        NOT_RUN"),
     "a judge of the first command did not run": ("not-judged:build", STOP, "Buck2 did not judge build"),
@@ -98,6 +99,8 @@ CASES = {
     "a product file changed": ("product-changed", LATE, "wrote into the product's directory"),
     "a product file written again with its bytes": ("product-rewritten", LATE, "wrote into the product's directory"),
     "a file added to the product": ("product-grew", LATE, "wrote into the product's directory"),
+    "a directory added to the product": ("product-directory", LATE, "wrote into the product's directory"),
+    "a directory of the product is a link now": ("product-moved", LATE, "wrote into the product's directory"),
     "a product file removed": ("product-shrank", LATE, "wrote into the product's directory"),
     "a process that stays": ("daemon-stays", LATE, "still running in"),
 }
@@ -262,6 +265,7 @@ def only_some(make):
     assert gates == ["clone", "assemble", "toolchain", "buckfiles", "symbols"], gates
     expect(world, world.grade("--only", "symbols", "--sign-key", world.key()), 2, None, "never signed")
     expect(world, world.grade("--only", "symbol"), 2, None, "want distinct known gate ids")
+    expect(world, world.grade("--only", "symbols,symbols"), 2, None, "want distinct known gate ids")
 
 
 def unknown_gate(make):
@@ -269,6 +273,27 @@ def unknown_gate(make):
     world.write("gate/gate/order.txt", "clone\nnothing\n")
     world.commit("gate")
     expect(world, world.grade(), *STOP, "unknown gate: nothing")
+
+
+def cell_names(make):
+    """The product is a cell beside the gate's own, and may not have the name of one."""
+    for name in ("gate", "grade", "project", "toolchains", "prelude", "config", "cache", "Core", "9", "a-b", "a/b", "..", "", "a" * 33):
+        world = make("")
+        expect(world, world.grade("--product-cell", name), 2, None, "not a product cell name: " + name)
+    world = make("")
+    expect(world, world.grade("--product-cell", "a" * 32), *PASS)
+
+
+def worker_images(make):
+    """The gate pins one image for the workers. Without it nothing says which image judged, so there is no PASS."""
+    line = "  worker_image_digest = sha256:%s\n"
+    for lines, image in ((line % ("a" * 64), "sha256:" + "a" * 64), (2 * (line % ("a" * 64)), None), (line % ("a" * 63), None), (line % ("A" * 64), None), ("", None)):
+        world = make("")
+        world.write("gate/.buckconfig", GATE[".buckconfig"].replace(line % ("a" * 64), lines))
+        world.commit("gate")
+        expect(world, world.grade(), *(PASS if image else LATE), "" if image else "a PASS without every input bound: ['worker_image_sha256']")
+        with open(world.at("work/results/assemble.json"), encoding="utf-8") as file:
+            assert json.load(file)["metadata"]["worker_image"] == image, lines
 
 
 def tools_of_the_gate(make):
@@ -369,6 +394,15 @@ TOOLCHAIN = {
 }
 
 
+def bad_path(make):
+    """A file whose name the gate does not write is not graded, so the product fails."""
+    world = make("")
+    with open(os.path.join(os.fsencode(world.at("repo")), b"core/\xff.c"), "wb") as file:
+        file.write(b"int x;\n")
+    world.head = world.commit("repo")
+    expect(world, world.grade(), *FAIL, "assemble       FAIL")
+
+
 def odd_directories(make):
     for place in ("core/x\\y/notes.txt", "core/x\\y/BUCK", "core/x\\/deep/er/a.c"):
         world = make("")
@@ -431,8 +465,9 @@ def odd_witness(make):
     expect(world, world.grade("--witness", world.at("given/witness")), *STOP, "cannot read a directory with a backslash in its name: core/x\\y/a.c")
 
 
-OTHERS = [retried_once, later_is_repeated, product_failures_are_not_repeated, earlier_verdict, earlier_verdict_without_a_grade, earlier_work, dirty_gate,
-          signed, not_signed, no_key, only_some, unknown_gate, tools_of_the_gate, other_programs, stops_there, own_rules, verified_toolchain, odd_witness, odd_directories, odd_file, forged_objects, borrowed_objects]
+OTHERS = [cell_names, worker_images, retried_once, later_is_repeated, product_failures_are_not_repeated, earlier_verdict, earlier_verdict_without_a_grade,
+          earlier_work, dirty_gate, signed, not_signed, no_key, only_some, unknown_gate, tools_of_the_gate, other_programs, stops_there, own_rules, verified_toolchain,
+          odd_witness, bad_path, odd_directories, odd_file, forged_objects, borrowed_objects]
 
 
 def run_one(name, case, rigor):

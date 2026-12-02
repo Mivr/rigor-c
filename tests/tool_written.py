@@ -21,6 +21,8 @@ def command_lines(good, extra):
         case("unknown-option-as-value", good + ["--symbol", "-x"]),
         case("dash-as-value", good + ["--symbol", "-"]),
         case("number-as-value", good + ["--symbol", "-5"]),
+        case("other-digits-as-value", good + ["--symbol", "-\u0663\U0001d7d7.\u0969"]),
+        case("superscript-as-value", good + ["--symbol", "-\u00b2"]),
         case("fraction-as-value", good + ["--symbol", "-.5"]),
         case("not-a-number-as-value", good + ["--symbol", "-5."]),
         case("space-in-value", good + ["--symbol", "-x y"]),
@@ -32,6 +34,8 @@ def command_lines(good, extra):
         case("attached-equals", good + ["--symbol=a=b"]),
         case("help-with-value", good + ["--help=x"]),
         case("short-help-with-value", good + ["-h=x"]),
+        case("short-help-twice-with-value", good + ["-hh=x"]),
+        case("short-help-twice-with-dash", good + ["-hh-h"]),
         case("invalid-utf-8", good + ["--symbol", "a\udcffé \U0001f600"]),
         case("quotes", good + ["--symbol", "it's \"x\"\\\n\t\x01"]),
         case("out-directory-missing", good + ["--out-c", "none/o.c"]),
@@ -43,8 +47,9 @@ def embed_cases():
     data = {"in.bin": "hello"}
     good = EMBED + ["--max-bytes", "100"]
     limits = ["0", "-1", "+5", " 7 ", "1_0", "1__0", "_1", "1_", "x", "", "5.0", "0x10", "16777216", "16777217", "007",
-              "99999999999999999999999", "-0", "- 1", "٥", "9" * 4300, "9" * 4301, "0" * 4301, "4"]
-    extra = [case("limit-%s" % limit[:24], EMBED + ["--max-bytes=" + limit], data) for limit in limits[:18] + limits[19:]]
+              "99999999999999999999999", "-0", "- 1", "\u0665", "\U0001d7ce\U0001d7d9_\uff12", "\u00b2", "\u00a0\u20287\u0085", "\x1c5",
+              "5\x1f", "\x1c\u0665", "\x0b\x0c5\r", "-\u00a05", "9" * 4300, "9" * 4301, "0" * 4301, "4"]
+    extra = [case("limit-%s" % limit[:24], EMBED + ["--max-bytes=" + limit], data) for limit in limits]
     extra += [
         case("nul-with-value", good + ["--nul=1"], data),
         case("nul-twice", good + ["--nul", "--nul"], data),

@@ -127,9 +127,9 @@ static bool run_step(const struct facts_reader *reader, const struct record_step
         return structure_text(reader, value, step->what, field_of(fact, step->field));
     case STEP_STRING:
         *field_of(fact, step->field) = value->string;
-        return value->kind == JSON_STRING || structure_fail_with(reader, step->what, " must be a string");
+        return value->kind == JSON_STRING || facts_fail_with(reader, step->what, " must be a string");
     case STEP_LINE:
-        return structure_natural(reader, value, step->what, &fact->line);
+        return facts_natural(reader, value, step->what, &fact->line);
     }
     return false;
 }

@@ -66,15 +66,19 @@ struct unicode_shifts unicode_table_folding_shifts(void);
 struct unicode_expansions unicode_table_canonical_expansions(void);
 struct unicode_expansions unicode_table_compatibility_expansions(void);
 struct unicode_expansions unicode_table_folding_expansions(void);
+struct unicode_shifts unicode_table_lowering_shifts(void);
+struct unicode_expansions unicode_table_lowering_expansions(void);
 struct unicode_values unicode_table_expansion_data(void);
 struct unicode_ranges unicode_table_combining_classes(void);
 struct unicode_ranges unicode_table_identifier_ranges(void);
 struct unicode_pairs unicode_table_compositions(void);
 
 unsigned int unicode_combining_class(unsigned long code_point);
+const struct unicode_range *unicode_identifier_run(unsigned long code_point);
 unsigned int unicode_identifier_flags(unsigned long code_point);
 struct unicode_mapping unicode_decomposition(unsigned long code_point, bool compatibility);
 struct unicode_mapping unicode_folding(unsigned long code_point);
+struct unicode_mapping unicode_lowering(unsigned long code_point);
 unsigned long unicode_composition(unsigned long first, unsigned long second);
 bool unicode_starts_composition(unsigned long code_point);
 

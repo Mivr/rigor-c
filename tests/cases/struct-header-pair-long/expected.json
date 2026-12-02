@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: ValueError: too many values to unpack (expected 2)",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"structure\",\"metadata\":{\"error\":\"ValueError: too many values to unpack (expected 2)\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

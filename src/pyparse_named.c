@@ -12,7 +12,7 @@ struct py_node *py_assignment_expression(struct py_parser *parser)
     return py_add(parser, node, value);
 }
 
-static struct py_node *named_expression_body(struct py_parser *parser)
+struct py_node *py_unmemoized_named_expression(struct py_parser *parser)
 {
     struct py_node *node = py_assignment_expression(parser);
     if (node != NULL || py_stopped(parser)) {
@@ -24,7 +24,7 @@ static struct py_node *named_expression_body(struct py_parser *parser)
 
 struct py_node *py_named_expression(struct py_parser *parser)
 {
-    return py_memoized(parser, PY_MEMO_NAMED_EXPRESSION, named_expression_body);
+    return py_memoized(parser, PY_MEMO_NAMED_EXPRESSION, py_unmemoized_named_expression);
 }
 
 static struct py_node *starred(struct py_parser *parser, py_rule *otherwise)
@@ -53,7 +53,7 @@ struct py_node *py_star_named_expression(struct py_parser *parser)
     return starred(parser, py_named_expression);
 }
 
-static bool gather(struct py_parser *parser, struct py_list *list, py_rule *element)
+bool py_gather(struct py_parser *parser, struct py_list *list, py_rule *element)
 {
     struct py_node *node = element(parser);
     if (node == NULL) {
@@ -73,7 +73,7 @@ static bool gather(struct py_parser *parser, struct py_list *list, py_rule *elem
 
 bool py_star_named_expressions(struct py_parser *parser, struct py_list *list)
 {
-    if (!gather(parser, list, py_star_named_expression)) {
+    if (!py_gather(parser, list, py_star_named_expression)) {
         return false;
     }
     py_take_op(parser, ",");

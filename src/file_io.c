@@ -104,6 +104,7 @@ int file_try_read(struct arena *arena, const char *path, struct text *contents)
         problem = errno;
     }
     close(descriptor);
+    buffer_trim(&out);
     *contents = buffer_text(&out);
     return problem;
 }
@@ -177,7 +178,7 @@ static char *temporary_template(struct arena *arena, const char *path, struct fa
     return name.bytes;
 }
 
-static bool write_all(int descriptor, struct text contents)
+bool file_write_all(int descriptor, struct text contents)
 {
     size_t written = 0;
     while (written < contents.length) {
@@ -192,7 +193,7 @@ static bool write_all(int descriptor, struct text contents)
 
 static bool fill_temporary(const struct atomic_write *write, int descriptor, struct text contents)
 {
-    if (!write_all(descriptor, contents)) {
+    if (!file_write_all(descriptor, contents)) {
         int problem = errno;
         close(descriptor);
         return file_os_error(write->arena, problem, NULL, write->failure);

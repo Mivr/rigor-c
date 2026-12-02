@@ -29,19 +29,6 @@ static bool refuse_value(struct judge_context *context, const char *before, cons
     return judge_internal_error(context, buffer_text(&message));
 }
 
-static bool strings_only(const struct json_value *value)
-{
-    if (value->kind != JSON_ARRAY) {
-        return false;
-    }
-    for (size_t i = 0; i < value->count; i++) {
-        if (value->items[i]->kind != JSON_STRING) {
-            return false;
-        }
-    }
-    return true;
-}
-
 static bool compile_list(struct judge_context *context, const struct json_value *value, struct layout_globs *globs)
 {
     globs->items = arena_allocate(context->arena, (value->count + 1) * sizeof *globs->items);
@@ -63,7 +50,7 @@ static bool glob_list(struct judge_context *context, const struct json_value *la
         bool required = strcmp(key, "include") == 0;
         return !required || refuse(context, "product.toml: [layout] is missing 'include'");
     }
-    if (!strings_only(value)) {
+    if (!json_is_string_list(value)) {
         return refuse(context, strcmp(key, "include") == 0 ? "product.toml: layout.include must be a list of strings"
                                                            : "product.toml: layout.exclude must be a list of strings");
     }
@@ -138,16 +125,11 @@ static struct text base_name(struct arena *arena, struct text path)
     return base;
 }
 
-static bool starts_with(struct text value, struct text prefix)
-{
-    return value.length >= prefix.length && memcmp(value.bytes, prefix.bytes, prefix.length) == 0;
-}
-
 static bool build_base(struct text base)
 {
     for (size_t i = 0; i < sizeof build_names / sizeof build_names[0]; i++) {
         struct text name = text_of(build_names[i]);
-        if (text_equal(base, name) || (starts_with(base, name) && base.length > name.length && base.bytes[name.length] == '.')) {
+        if (text_equal(base, name) || (text_starts_with(base, name) && base.length > name.length && base.bytes[name.length] == '.')) {
             return true;
         }
     }

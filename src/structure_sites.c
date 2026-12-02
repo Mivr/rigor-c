@@ -51,7 +51,7 @@ static bool parse_conversion(const struct facts_reader *reader, const struct jso
     parsed->kind = kind->string;
     return conversion_types(reader, json_get_literal(entry, "types"), parsed) &&
            structure_text(reader, json_get_literal(entry, "file"), "conversion file", &parsed->file) &&
-           structure_natural(reader, json_get_literal(entry, "line"), "line", &parsed->line);
+           facts_natural(reader, json_get_literal(entry, "line"), "line", &parsed->line);
 }
 
 bool structure_conversions(const struct facts_reader *reader, const struct json_value *value, struct structure_conversions *found)
@@ -88,7 +88,7 @@ static bool parse_site(const struct facts_reader *reader, const struct json_valu
     }
     const char *type_what = reference ? "refs type" : "indirect type";
     return structure_text(reader, json_get_literal(entry, "file"), spec.what, &site->file) &&
-           structure_natural(reader, json_get_literal(entry, "line"), spec.what, &site->line) &&
+           facts_natural(reader, json_get_literal(entry, "line"), spec.what, &site->line) &&
            structure_type(reader, json_get_literal(entry, "type"), type_what, &site->type);
 }
 

@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: structure: the manifest leaves 'structure' null",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"structure\",\"metadata\":{\"error\":\"InternalError: structure: the manifest leaves 'structure' null\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

@@ -5,14 +5,14 @@
 
 enum pynumber_order { PYNUMBER_LESS, PYNUMBER_EQUAL, PYNUMBER_GREATER, PYNUMBER_UNORDERED };
 
+enum pynumber_phase { PYNUMBER_INTEGERS, PYNUMBER_FLOATS, PYNUMBER_OBJECTS };
+
 struct pynumber_sum {
     struct json_value *total;
     double compensation;
-    bool compensates;
-    bool generic;
+    enum pynumber_phase phase;
 };
 
-bool pynumber_is_number(const struct json_value *value);
 enum pynumber_order pynumber_compare(const struct json_value *left, const struct json_value *right);
 bool pynumber_add(struct pyaccess access, const struct json_value *left, const struct json_value *right, struct json_value **sum);
 void pynumber_sum_start(struct arena *arena, struct pynumber_sum *sum);

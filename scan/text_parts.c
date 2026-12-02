@@ -15,16 +15,6 @@ struct text text_from(struct text value, size_t start)
     return text_slice(value, start, value.length);
 }
 
-bool text_starts(struct text value, struct text prefix)
-{
-    return value.length >= prefix.length && text_equal(text_slice(value, 0, prefix.length), prefix);
-}
-
-bool text_ends(struct text value, struct text suffix)
-{
-    return value.length >= suffix.length && text_equal(text_from(value, value.length - suffix.length), suffix);
-}
-
 size_t text_find(struct text value, struct text wanted, size_t start)
 {
     size_t offset = start;

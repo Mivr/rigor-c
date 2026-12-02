@@ -26,19 +26,26 @@ for source in "$here"/src/*.c; do
   jobs="$jobs $!"
   objects="$objects $object"
 done
+scan_objects=""
+for source in "$here"/scan/*.c; do
+  object="$out/obj/scan-$(basename "$source" .c).o"
+  # shellcheck disable=SC2086
+  "$cc" $flags $sealed -I"$here/src" -I"$here/scan" -c "$source" -o "$object" &
+  jobs="$jobs $!"
+  scan_objects="$scan_objects $object"
+done
 failed=0
 for job in $jobs; do
   wait "$job" || failed=1
 done
 [ "$failed" -eq 0 ] || { echo "cc_build.sh: compilation failed" >&2; exit 1; }
 library_objects="$(echo "$objects" | tr ' ' '\n' | grep -v '/main\.o$' | tr '\n' ' ')"
+scan_library_objects="$(echo "$scan_objects" | tr ' ' '\n' | grep -v '/scan-main\.o$' | tr '\n' ' ')"
 tool_objects=""
 tool_mains=""
 command_objects=""
-scan_objects=""
 jobs=""
-for source in "$here"/scan/*.c "$here"/command/*.c "$here"/generate/*.c "$here"/mutate/*.c; do
-  case "$source" in */scan/main.c) continue ;; esac
+for source in "$here"/command/*.c "$here"/generate/*.c "$here"/mutate/*.c; do
   [ -e "$source" ] || continue
   object="$out/obj/$(basename "$(dirname "$source")")-$(basename "$source" .c).o"
   # shellcheck disable=SC2086
@@ -46,7 +53,6 @@ for source in "$here"/scan/*.c "$here"/command/*.c "$here"/generate/*.c "$here"/
   jobs="$jobs $!"
   case "$source" in
     */command/*) command_objects="$command_objects $object" ;;
-    */scan/*) scan_objects="$scan_objects $object" ;;
     *_main.c) tool_mains="$tool_mains $object" ;;
     *) tool_objects="$tool_objects $object" ;;
   esac
@@ -56,15 +62,19 @@ for job in $jobs; do
 done
 [ "$failed" -eq 0 ] || { echo "cc_build.sh: compilation failed" >&2; exit 1; }
 # shellcheck disable=SC2086
-"$cc" $link -o "$out/rigor" $objects $command_objects $scan_objects -lm
+"$cc" $link -o "$out/rigor" $objects $command_objects $scan_library_objects -lm
 # shellcheck disable=SC2086
-"$cc" $flags $sealed $link -I"$here/src" -I"$here/command" -o "$out/command-probe" "$here/tests/command/probe.c" $command_objects $scan_objects \
+"$cc" $flags $sealed $link -I"$here/src" -I"$here/command" -o "$out/command-probe" "$here/tests/command/probe.c" $command_objects $scan_library_objects \
   $library_objects -lm
 for main_object in $tool_mains; do
   name="$(basename "$main_object" _main.o)"
   # shellcheck disable=SC2086
-  "$cc" $link -o "$out/${name#*-}" "$main_object" $tool_objects $scan_objects $library_objects -lm
+  "$cc" $link -o "$out/${name#*-}" "$main_object" $tool_objects $scan_library_objects $library_objects -lm
 done
+# shellcheck disable=SC2086
+"$cc" $link -o "$out/rigor-scan" $scan_objects $library_objects -lm
+# shellcheck disable=SC2086
+"$cc" $flags $sealed $link -I"$here/src" -I"$here/scan" -o "$out/scan-probe" "$here/tests/scan/probe.c" $scan_library_objects $library_objects -lm
 helpers=""
 for helper in "$here"/tests/*.c; do
   case "$helper" in *_test.c) continue ;; esac

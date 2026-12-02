@@ -3,7 +3,6 @@
 
 #include "work.h"
 
-struct text path_normal(struct arena *arena, struct text path);
 struct text path_absolute(struct arena *arena, struct text base, struct text path);
 struct text path_join(struct arena *arena, struct text directory, struct text name);
 struct text path_first_part(struct text path);

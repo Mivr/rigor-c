@@ -5,6 +5,7 @@
 #include "json_read.h"
 #include "json_write.h"
 #include "labels.h"
+#include "layout_text.h"
 #include "lexer.h"
 #include "macro_shape.h"
 #include "paths.h"
@@ -143,7 +144,7 @@ static struct json_value *probe_path(struct work work, const struct json_value *
     output_root_open(work.arena, text_of("v2"), member(request, "base"), &rules.output_root);
     bool placed = output_root_tree(work.arena, &rules.output_root, path, &tree);
     bool vendor = output_root_vendor_tail(work.arena, &rules.output_root, &rules.vendor_markers, &tail);
-    append_text(work.arena, found, path_normal(work.arena, path));
+    append_text(work.arena, found, layout_normpath(work.arena, path));
     append_text(work.arena, found, path_display(work.arena, path));
     json_append(work.arena, found, optional_text(work.arena, placed, tree.kind));
     json_append(work.arena, found, optional_text(work.arena, placed, tree.cell));

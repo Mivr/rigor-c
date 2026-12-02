@@ -1,50 +1,9 @@
 #include "paths.h"
 
+#include "layout_text.h"
 #include "pytext.h"
 
 enum { HASH_SEGMENT_LENGTH = 16 };
-
-static size_t leading_slashes(struct text path)
-{
-    size_t count = 0;
-    while (count < path.length && path.bytes[count] == '/') {
-        count++;
-    }
-    return count == 2 ? 2 : count > 0 ? 1 : 0;
-}
-
-static void keep_part(struct list *kept, struct text part, bool rooted)
-{
-    struct text *parts = kept->items;
-    if (part.length == 0 || text_is(part, ".")) {
-        return;
-    }
-    bool climbs = text_is(part, "..");
-    bool stays_open = kept->count == 0 ? !rooted : text_is(parts[kept->count - 1], "..");
-    if (!climbs || stays_open) {
-        parts[kept->count++] = part;
-    } else if (kept->count > 0) {
-        kept->count--;
-    }
-}
-
-struct text path_normal(struct arena *arena, struct text path)
-{
-    size_t slashes = leading_slashes(path);
-    struct list parts = pytext_split_on(arena, path, '/');
-    struct list kept = {arena_allocate(arena, parts.count * sizeof(struct text)), 0, parts.count};
-    for (size_t i = 0; i < parts.count; i++) {
-        keep_part(&kept, list_text(&parts, i), slashes > 0);
-    }
-    struct buffer out;
-    buffer_start(&out, arena);
-    buffer_add(&out, "//", slashes);
-    for (size_t i = 0; i < kept.count; i++) {
-        buffer_add_string(&out, i == 0 ? "" : "/");
-        buffer_add_text(&out, list_text(&kept, i));
-    }
-    return out.length == 0 ? text_of(".") : buffer_text(&out);
-}
 
 struct text path_join(struct arena *arena, struct text directory, struct text name)
 {
@@ -62,7 +21,7 @@ struct text path_join(struct arena *arena, struct text directory, struct text na
 
 struct text path_absolute(struct arena *arena, struct text base, struct text path)
 {
-    return path_normal(arena, path_join(arena, base, path));
+    return layout_normpath(arena, path_join(arena, base, path));
 }
 
 struct text path_first_part(struct text path)
@@ -72,7 +31,7 @@ struct text path_first_part(struct text path)
 
 bool path_is_under(struct text path, struct text directory)
 {
-    return path.length > directory.length && path.bytes[directory.length] == '/' && text_starts(path, directory);
+    return path.length > directory.length && path.bytes[directory.length] == '/' && text_starts_with(path, directory);
 }
 
 static bool is_hash_segment(struct text part)

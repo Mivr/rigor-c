@@ -35,5 +35,5 @@ struct text label_bind(struct arena *arena, struct text label, const struct labe
 
 bool label_is_of_gate(struct text label)
 {
-    return text_starts(label, text_of(gate_prefix));
+    return text_starts_with(label, text_of(gate_prefix));
 }

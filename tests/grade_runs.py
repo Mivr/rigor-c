@@ -236,6 +236,16 @@ def odd_witnesses(make):
         assert world.tries("first") == 0, "Buck2 was asked before the witness was checked"
 
 
+def perf_of_a_strange_module(make):
+    """The perf bundle measures modules that the policy lists."""
+    world = make("")
+    world.write_tree("given/perf", {"g.c": "int g;\n", "perf.toml": 'version = 1\nproduct = "fake"\n[[target]]\nid = "t"\nmodule = "//core:core"\nsrcs = ["g.c"]\n'
+                                                                   'sizes = [100, 400]\nseed = 1\nclass = "linear"\n'})
+    expect(world, world.grade("--perf", world.at("given/perf")), 2, None, "//core:core")
+    world.write("given/policy.toml", PRODUCT["policy.toml"] + '\n[module."//core:core"]\nimpl = ["core/*.c"]\nallow = []\nexports = []\n')
+    expect(world, world.grade("--perf", world.at("given/perf")), *PASS)
+
+
 def witness_that_is_not_copied(make):
     """The layout of the product says what is graded, also for the files of the witness."""
     world = make("with-module")
@@ -262,7 +272,7 @@ CASES.update({"a signal that the caller ignores": ignored, "a grade after one th
               "small files": limited(resource.RLIMIT_FSIZE, [0, 1, 100, 700, 2000, 4000, 8000, 16000, 64000, 300000, 100000000])})
 CASES.update({"beside product.toml, every file": all_copied, "odd witnesses": odd_witnesses,
               "a witness that the layout leaves out": witness_that_is_not_copied,
-              "an oracle without a replayer": oracle_without_a_replayer})
+              "a perf bundle for a strange module": perf_of_a_strange_module, "an oracle without a replayer": oracle_without_a_replayer})
 CASES.update({"beside product.toml, %s" % kind: not_copied(kind) for kind in ("link", "directory", "unreadable")})
 CASES.update({"what the planner of %s cannot read" % gate: unread(gate, *given) for gate, given in UNREAD.items()})
 

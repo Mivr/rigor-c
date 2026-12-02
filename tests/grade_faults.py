@@ -69,6 +69,7 @@ CASES = {
     "a judgement outside the outputs": ("elsewhere:symbols", STOP, "is not in an output of Buck2"),
     "a judgement in the product": ("in-product:symbols", STOP, "is not in an output of Buck2"),
     "metadata of the judge and of the driver": ("met-metadata:structure", STOP, "both have the metadata exit_code"),
+    "metadata that is not an object": ("odd-driver", STOP, "odd metadata for structure"),
     "the first command fails": ("exit-first:3", STOP, "`first` ended with exit 3: the farm is away"),
     "the second command fails": ("exit-later:3", STOP, "`later` ended with exit 3: the farm is away"),
     "an answer to another plan": ("stale-plan", STOP, "read another plan"),

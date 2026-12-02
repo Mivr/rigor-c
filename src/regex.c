@@ -133,7 +133,7 @@ static bool run_choice(struct regex_run *run, const struct regex_step *step, siz
 {
     for (size_t i = 0; i < step->node->child_count; i++) {
         struct regex_step child = {step->node->children[i], 0, position, step->next};
-        if (run_step(run, &child, position)) {
+        if (may_start(child.node->first, run->input, position) && run_step(run, &child, position)) {
             return true;
         }
     }
@@ -415,9 +415,19 @@ static size_t after_failed_start(struct regex_run *run, const struct regex_node 
     return position + length;
 }
 
+static size_t next_start(const struct regex_first *first, struct text input, size_t position)
+{
+    while (first != NULL && position < input.length && (unsigned char)input.bytes[position] < 128 &&
+           !in_first(first, (unsigned char)input.bytes[position])) {
+        position++;
+    }
+    return position;
+}
+
 static bool search_from(struct regex_run *run, const struct regex *regex, struct regex_found *found)
 {
     for (size_t position = found->end; position <= run->input.length; position = after_failed_start(run, regex->root, position)) {
+        position = next_start(regex->first, run->input, position);
         if (may_start(regex->first, run->input, position) && run_from(run, regex, position)) {
             *found = (struct regex_found){run->input, position, run->end, run->starts, run->ends};
             return true;

@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"modules\":[null],\"rule\":\"witness-scope\",\"severity\":\"info\"},{\"rule\":\"no-mutated-modules\",\"severity\":\"error\"}],\"gate\":\"mutants-witness\",\"metadata\":{\"approvals_used\":[],\"modules\":{},\"scope\":[null],\"tier\":\"full\"},\"status\":\"FAIL\"}\n",
+ "stdout": "mutants-witness FAIL (2 findings)\n"
+}

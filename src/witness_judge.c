@@ -124,18 +124,6 @@ static bool scope_findings(struct judge_context *context, const struct witness_i
     return true;
 }
 
-static struct json_value *copy_without(struct arena *arena, const struct json_value *item, const char *first, const char *second)
-{
-    struct json_value *copy = json_new(arena, JSON_OBJECT);
-    for (size_t i = 0; i < item->count; i++) {
-        struct text key = item->members[i].key;
-        if (!text_is(key, first) && !text_is(key, second)) {
-            json_put(arena, copy, key, item->members[i].value);
-        }
-    }
-    return copy;
-}
-
 static bool scratch_run(struct judge_context *context, struct gate_result *scratch, const struct tests_inputs *inputs,
                         const struct json_value *status)
 {
@@ -153,7 +141,8 @@ static bool mode_finding(struct judge_context *context, const char *mode, const 
     if (!pyaccess_key(judge_access(context), item, "rule", &rule) || !pyvalue_hashable(judge_access(context), rule)) {
         return false;
     }
-    struct json_value *copy = copy_without(context->arena, item, "rule", "mode");
+    static const char *const replaced[] = {"rule", "mode"};
+    struct json_value *copy = json_copy_without(context->arena, item, replaced, 2);
     rule = json_is_string(rule, "test-not-pass") ? json_literal(context->arena, "witness-test-not-pass") : rule;
     json_put_literal(context->arena, copy, "rule", rule);
     json_put_literal(context->arena, copy, "mode", json_literal(context->arena, mode));
@@ -190,6 +179,7 @@ static bool all_tests(struct judge_context *context)
 
 static bool witness_build(struct judge_context *context)
 {
+    static const char *const replaced[] = {"rule", "severity"};
     const char *path = NULL;
     struct json_value *status = NULL;
     struct gate_result scratch;
@@ -201,7 +191,7 @@ static bool witness_build(struct judge_context *context)
     json_put_literal(arena, context->result->metadata, "equals_head", json_boolean(arena, false));
     for (size_t i = 0; i < scratch.findings->count; i++) {
         const struct json_value *item = scratch.findings->items[i];
-        struct json_value *copy = copy_without(arena, item, "rule", "severity");
+        struct json_value *copy = json_copy_without(arena, item, replaced, 2);
         json_put_literal(arena, copy, "kind", json_get_literal(item, "rule"));
         json_put_literal(arena, copy, "rule", json_literal(arena, "witness-build-failed"));
         json_put_literal(arena, copy, "severity", json_literal(arena, "error"));

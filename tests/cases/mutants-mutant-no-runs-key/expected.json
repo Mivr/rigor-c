@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: @CASE@/reports/000.json: mutant must be an object with exactly the keys ['begin_offset', 'compile', 'end_offset', 'file', 'function', 'id', 'line', 'operator', 'original', 'replacement', 'runs']",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"mutants\",\"metadata\":{\"error\":\"InternalError: @CASE@/reports/000.json: mutant must be an object with exactly the keys ['begin_offset', 'compile', 'end_offset', 'file', 'function', 'id', 'line', 'operator', 'original', 'replacement', 'runs']\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

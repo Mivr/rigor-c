@@ -28,6 +28,7 @@ import differential_buckfiles  # noqa: E402
 import differential_facts  # noqa: E402
 import differential_fuzz  # noqa: E402
 import differential_modes  # noqa: E402
+import differential_mutants  # noqa: E402
 import differential_perf  # noqa: E402
 import differential_structure  # noqa: E402
 import differential_suppressions  # noqa: E402
@@ -238,6 +239,7 @@ CASES.update(differential_suppressions.CASES)
 CASES.update(differential_structure.CASES)
 CASES.update(differential_perf.CASES)
 CASES.update(differential_witness.CASES)
+CASES.update(differential_mutants.CASES)
 CASES.update(differential_fuzz.CASES)
 
 

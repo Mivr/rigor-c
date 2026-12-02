@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: TypeError: '<' not supported between instances of 'NoneType' and 'NoneType'",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"mutants\",\"metadata\":{\"error\":\"TypeError: '<' not supported between instances of 'NoneType' and 'NoneType'\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

@@ -26,9 +26,10 @@ file (a stale one is removed): judge it with the Python gate.
   header-only modules (`tests/differential_structure.py`), perf records, plans, policies and bundles
   (`tests/differential_perf.py`), the layouts, scopes, witness bundles and results of `witness-tests`
   (`tests/differential_witness.py`), the plans, policies, applicability tables, results directories, crash frames and
-  regressions of `fuzz` (`tests/differential_fuzz.py`), and internal errors from the Python gate (`tests/cases/`), and
-  replays them against rigor-c: exit code, stdout, the internal-error line and the result file must match (`buck2 build
-  //tests:differential`).
+  regressions of `fuzz` (`tests/differential_fuzz.py`), the layouts, build plans, reports, verdicts, perf evidence,
+  approvals and reused head results of `mutants` and `mutants-witness` (`tests/differential_mutants.py`), and internal
+  errors from the Python gate (`tests/cases/`), and replays them against rigor-c: exit code, stdout, the internal-error
+  line and the result file must match (`buck2 build //tests:differential`).
 - Generators and mutation tools (`generate/`, `mutate/`): programs that the gate's Buck2 rules run as build actions, each
   with the arguments, output bytes, exit code and messages of its Python original. `bin2c`, `enum2c`, `sim_merge` and `po2c` are done.
   `tests/tool_cases/` holds cases recorded from the Python programs: every call the gate's own unit tests make
@@ -96,3 +97,8 @@ file (a stale one is removed): judge it with the Python gate.
   - `witness-tests`: the labels of the layout are Python sets, checked in hash order. With two or more defects of the same
     kind (labels without `deps`, bad dependency labels) the message names a random one in Python, in rigor-c the first one
     as the layout lists them.
+  - `mutants`, `mutants-witness`: the libraries, binaries and tests of the layout and the unresolved labels a module's tests
+    reach are Python sets. With two or more tests without `deps` the `KeyError` names a random one in Python, the first one in
+    sorted order in rigor-c; with mixed types in one set the `TypeError` names the two types in hash order, in rigor-c in the
+    order of the document. A list the judge sorts (a chunk plan, the links of a library, the keys of a tier given as pairs) of
+    64 or more mixed items: as for the sanitizer plans above, a `TypeError` may name a different pair of types.

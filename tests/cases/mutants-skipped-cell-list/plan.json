@@ -1,0 +1,1 @@
+{"layout": {"libs": ["//core:core"], "binaries": [], "tests": ["//core:core_test"], "deps": {"//core:core": [], "//core:core_test": ["//core:core"]}, "external": ["gate//ctest:ctest"], "links": null, "apart": [], "sourceless": []}, "tier": {"tier": "full"}, "product_cell": ["product"], "modules": ["//core:core"], "chunks": [[0]], "built": [0], "perf_failed": []}

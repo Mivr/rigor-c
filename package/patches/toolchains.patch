@@ -146,7 +146,7 @@ index 712f3d8..3b03a44 100644
          ),
      )
 diff --git a/toolchains/fetch.bzl b/toolchains/fetch.bzl
-index f6bcd97..31d4a3a 100644
+index f6bcd97..205dc14 100644
 --- a/toolchains/fetch.bzl
 +++ b/toolchains/fetch.bzl
 @@ -1,52 +1,63 @@
@@ -177,7 +177,7 @@ index f6bcd97..31d4a3a 100644
 -    )
 +def _unpack(ctx: AnalysisContext, archive: Artifact, kind: str, strip: int) -> list[Provider]:
 +    def command(tree, manifest):
-+        return cmd_args("/bin/bash", ctx.attrs.unpack, ctx.attrs.tree_manifest, archive, tree, manifest, kind, str(strip), ctx.attrs.members)
++        return cmd_args("bash", ctx.attrs.unpack, ctx.attrs.tree_manifest, archive, tree, manifest, kind, str(strip), ctx.attrs.members)
  
 -    members, _ = ctx.actions.write("members.txt", ctx.attrs.members, allow_args = True)
 +    if len(ctx.attrs.members) == 0:
@@ -254,7 +254,7 @@ index f6bcd97..31d4a3a 100644
      out = ctx.actions.declare_output("verified.txt")
      ctx.actions.run(
 -        cmd_args(["python3", "-I", ctx.attrs.script, "verify", tree, ctx.attrs.manifest, out.as_output()]),
-+        cmd_args("/bin/bash", ctx.attrs.tree_manifest, tree, ctx.attrs.manifest, out.as_output()),
++        cmd_args("bash", ctx.attrs.tree_manifest, tree, ctx.attrs.manifest, out.as_output()),
          category = "verify_tree",
          identifier = ctx.label.name,
      )

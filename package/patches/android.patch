@@ -39,7 +39,7 @@ index b2b5c2a..59b4cd5 100644
      visibility = ["PUBLIC"],
  )
 diff --git a/rules/android.bzl b/rules/android.bzl
-index 6a2fb18..b0c87b2 100644
+index 6a2fb18..113343d 100644
 --- a/rules/android.bzl
 +++ b/rules/android.bzl
 @@ -15,13 +15,10 @@ android_version_script = rule(
@@ -54,7 +54,7 @@ index 6a2fb18..b0c87b2 100644
 -    for symbol in ctx.attrs.exports:
 -        cmd.add("--export", symbol)
 -    cmd.add(lib, out.as_output())
-+    cmd = cmd_args("/bin/bash", ctx.attrs._check, ctx.attrs._readelf[RunInfo], str(ctx.attrs.page_size), lib, out.as_output(), ctx.attrs.exports)
++    cmd = cmd_args("bash", ctx.attrs._check, ctx.attrs._readelf[RunInfo], str(ctx.attrs.page_size), lib, out.as_output(), ctx.attrs.exports)
      ctx.actions.run(cmd, category = "android_so_check", identifier = ctx.attrs.soname)
      return [DefaultInfo(default_output = out), AndroidSoInfo(exports = ctx.attrs.exports, so = out)]
  
@@ -68,7 +68,7 @@ index 6a2fb18..b0c87b2 100644
      },
  )
 diff --git a/rules/apk.bzl b/rules/apk.bzl
-index b1e0471..5247bd8 100644
+index b1e0471..f2ffed6 100644
 --- a/rules/apk.bzl
 +++ b/rules/apk.bzl
 @@ -1,67 +1,64 @@
@@ -188,7 +188,7 @@ index b1e0471..5247bd8 100644
          ctx.actions.run(
              cmd_args(
 -                _PY,
-+                "/bin/bash",
++                "bash",
                  ctx.attrs._java,
 -                packages,
 -                "--javac", _as_command(ctx.attrs._javac[RunInfo]),
@@ -214,7 +214,7 @@ index b1e0471..5247bd8 100644
 -        pack.add(dex)
      ctx.actions.run(
 -        pack,
-+        cmd_args("/bin/bash", ctx.attrs._pack, _as_command(ctx.attrs._jar[RunInfo]), base, so, packed.as_output(), [dex] if dex else []),
++        cmd_args("bash", ctx.attrs._pack, _as_command(ctx.attrs._jar[RunInfo]), base, so, packed.as_output(), [dex] if dex else []),
          category = "apk_pack",
          identifier = ctx.label.name,
      )
@@ -280,7 +280,7 @@ index b1e0471..5247bd8 100644
 -        command.add("--export", symbol)
 -    for name in info.assets:
 -        command.add("--asset", name)
-+    command = cmd_args("/bin/bash", ctx.attrs._check, "--lib", info.lib, "--declared", info.base, "--entries", info.entries, "--classes", info.classes)
++    command = cmd_args("bash", ctx.attrs._check, "--lib", info.lib, "--declared", info.base, "--entries", info.entries, "--classes", info.classes)
 +    command.add("--exports", info.exports, "--cert", ctx.attrs._cert, "--elf-check", ctx.attrs._elf_check)
 +    for name, tool in [("readelf", ctx.attrs._readelf), ("dexdump", ctx.attrs._dexdump), ("zipalign", ctx.attrs._zipalign), ("apksigner", ctx.attrs._apksigner), ("aapt2", ctx.attrs._aapt2)]:
 +        command.add("--" + name, _as_command(tool[RunInfo]))
@@ -333,7 +333,7 @@ index b1e0471..5247bd8 100644
      ctx.actions.run(
          cmd_args(
 -            _PY,
-+            "/bin/bash",
++            "bash",
              ctx.attrs._lab,
              "--apk", info.apk,
 -            "--spec", info.spec,

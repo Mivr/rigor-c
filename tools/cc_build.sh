@@ -37,11 +37,12 @@ library_objects="$(echo "$objects" | tr ' ' '\n' | grep -v '/main\.o$' | tr '\n'
 tool_objects=""
 tool_mains=""
 jobs=""
-for source in "$here"/generate/*.c "$here"/mutate/*.c; do
+for source in "$here"/scan/*.c "$here"/generate/*.c "$here"/mutate/*.c; do
+  case "$source" in */scan/main.c) continue ;; esac
   [ -e "$source" ] || continue
   object="$out/obj/$(basename "$(dirname "$source")")-$(basename "$source" .c).o"
   # shellcheck disable=SC2086
-  "$cc" $flags $sealed -I"$here/src" -I"$here/generate" -I"$here/mutate" -c "$source" -o "$object" &
+  "$cc" $flags $sealed -I"$here/src" -I"$here/scan" -I"$here/generate" -I"$here/mutate" -c "$source" -o "$object" &
   jobs="$jobs $!"
   case "$source" in *_main.c) tool_mains="$tool_mains $object" ;; *) tool_objects="$tool_objects $object" ;; esac
 done

@@ -6,6 +6,7 @@
 
 enum tool_exit { TOOL_DONE = 0, TOOL_FAILED = 1, TOOL_USAGE = 2 };
 
+bool report_as_refusal(struct failure *failure);
 bool report_refuse(struct failure *failure, const struct buffer *message);
 int report_failure(struct arena *arena, const char *program, const struct failure *failure);
 

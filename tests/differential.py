@@ -234,11 +234,15 @@ def manifest_bytes(case):
     return json.dumps({"gate": case["gate"], "inputs": case["inputs"], "schema": 1}, sort_keys=True).encode()
 
 
+def refused_by_buck2(name):
+    """Buck2 lists no directory that holds a name that is not UTF-8, and a build file in one makes it a package of ours."""
+    return any("\udc80" <= letter <= "\udcff" for letter in name) or os.path.basename(name) in ("TARGETS", "TARGETS.v2")
+
+
 def raw_files(case):
-    """The files whose names are not UTF-8, as {hex of the name: hex of the bytes}: Buck2 reads no directory that holds
-    one, so case.json carries them and `observe` makes them for the run."""
-    return {os.fsencode(name).hex(): data.hex() for name, data in case["files"].items()
-            if any("\udc80" <= letter <= "\udcff" for letter in name)}
+    """The files this repository cannot hold (`refused_by_buck2`), as {hex of the name: hex of the bytes}: case.json
+    carries them and `observe` makes them for the run."""
+    return {os.fsencode(name).hex(): data.hex() for name, data in case["files"].items() if refused_by_buck2(name)}
 
 
 def raw_paths(directory, spec):
@@ -274,6 +278,7 @@ def command(directory, work):
     for name in spec.get("dirs", []):
         os.makedirs(os.path.join(directory, name), exist_ok=True)
     for path, data in raw_paths(directory, spec):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "wb") as handle:
             handle.write(data)
     inputs = os.path.join(directory, spec.get("inputs_path") or "manifest.json")

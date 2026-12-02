@@ -2,6 +2,7 @@
 
 #include "buffer.h"
 
+#include <stdint.h>
 #include <string.h>
 
 static const char invalid_start[] = "invalid start byte";
@@ -68,11 +69,11 @@ static size_t check_sequence(struct text input, size_t offset, struct utf8_probl
     return needed;
 }
 
-static size_t after_ascii_words(struct text input, size_t offset)
+static size_t skip_ascii(struct text input, size_t offset)
 {
-    const unsigned long long high_bits = 0x8080808080808080ULL;
-    unsigned long long word = 0;
-    while (offset + sizeof word <= input.length) {
+    static const uint64_t high_bits = 0x8080808080808080u;
+    uint64_t word = 0;
+    while (input.length - offset >= sizeof word) {
         memcpy(&word, input.bytes + offset, sizeof word);
         if ((word & high_bits) != 0) {
             break;
@@ -84,13 +85,13 @@ static size_t after_ascii_words(struct text input, size_t offset)
 
 bool utf8_find_problem(struct text input, struct utf8_problem *problem)
 {
-    size_t offset = after_ascii_words(input, 0);
+    size_t offset = skip_ascii(input, 0);
     while (offset < input.length) {
         size_t length = check_sequence(input, offset, problem);
         if (length == 0) {
             return true;
         }
-        offset = length == 1 ? after_ascii_words(input, offset + length) : offset + length;
+        offset = length > 1 ? offset + length : skip_ascii(input, offset + length);
     }
     return false;
 }

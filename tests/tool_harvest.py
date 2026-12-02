@@ -7,13 +7,14 @@ run those functions are wrapped, and each call becomes the command line that doe
 import contextlib
 import importlib
 import io
+import json
 import os
 import sys
 import unittest
 
 from tool_cases import pack
 
-TESTS = {"bin2c": ["tests.test_embed"], "enum2c": ["tests.test_enum2c"]}
+TESTS = {"bin2c": ["tests.test_embed"], "enum2c": ["tests.test_enum2c"], "sim_merge": ["tests.test_sim_merge"]}
 
 
 def is_text(*values):
@@ -45,7 +46,22 @@ def enum2c_case(symbol, header, items):
     return {"args": args + ["--out-h", "o.h", "--out-c", "o.c"], "files": {}}
 
 
-WRAPPED = {"bin2c": [("rigor_lib.bin2c", "build", bin2c_case)], "enum2c": [("rigor_lib.enum2c", "build", enum2c_case)]}
+def sim_merge_case(shards, expect):
+    args, files = ["--expect=%s" % expect, "--out-stats", "o.json", "--out-hashes", "o.txt", "--out-verdict", "o.verdict"], {}
+    for index, shard in enumerate(shards):
+        names = ["%d.%s" % (index, kind) for kind in ("stats", "hashes", "verdict")]
+        args += ["--shard"] + names
+        texts = [json.dumps(shard["stats"], sort_keys=True), shard["hashes"], shard["verdict"]]
+        files.update((name, pack(text.encode("utf-8"))) for name, text in zip(names, texts))
+    return {"args": args, "files": files}
+
+
+def sim_compare_case(release, san):
+    return {"args": ["compare", "release", "san"], "files": {"release": pack(release.encode("utf-8")), "san": pack(san.encode("utf-8"))}}
+
+
+WRAPPED = {"bin2c": [("rigor_lib.bin2c", "build", bin2c_case)], "enum2c": [("rigor_lib.enum2c", "build", enum2c_case)],
+           "sim_merge": [("rigor_lib.sim_merge", "merge", sim_merge_case), ("rigor_lib.sim_merge", "compare_modes", sim_compare_case)]}
 
 
 def wrap(module, name, make, found):

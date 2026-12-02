@@ -1,0 +1,2 @@
+unused-dep = ["a -> b", "a : b", "z"]
+contract-has-behaviour = ["//x:y : puts"]

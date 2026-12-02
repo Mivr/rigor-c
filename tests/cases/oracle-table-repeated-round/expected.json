@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: oracle: normalise: two rows for the same field or port",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: normalise: two rows for the same field or port\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

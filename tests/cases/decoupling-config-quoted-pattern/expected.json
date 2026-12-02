@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: decoupling: [modules] component: \"it's \u00e9\\n\" is neither a module pattern nor a layer of architecture.toml",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"decoupling\",\"metadata\":{\"error\":\"InternalError: decoupling: [modules] component: \\\"it's \\u00e9\\\\n\\\" is neither a module pattern nor a layer of architecture.toml\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

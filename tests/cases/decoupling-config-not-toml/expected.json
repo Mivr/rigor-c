@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: decoupling is not valid TOML: Expected ']' at the end of a table declaration (at line 1, column 9)",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"decoupling\",\"metadata\":{\"error\":\"InternalError: decoupling is not valid TOML: Expected ']' at the end of a table declaration (at line 1, column 9)\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: oracle: files: files and [trace] differ (unlisted: ['a.trace', 'b.trace', 'd.trace']; missing: ['v.trace', 'w.trace', 'x.trace'])",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: files: files and [trace] differ (unlisted: ['a.trace', 'b.trace', 'd.trace']; missing: ['v.trace', 'w.trace', 'x.trace'])\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

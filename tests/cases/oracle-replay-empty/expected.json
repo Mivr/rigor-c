@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: oracle: one.trace: must be non-empty LF-terminated text without CR, at most 8388608 bytes",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: one.trace: must be non-empty LF-terminated text without CR, at most 8388608 bytes\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

@@ -85,6 +85,18 @@ static int compare_links(const void *left, const void *right)
     return order != 0 ? order : text_compare(first->test, second->test);
 }
 
+static void unique_links(struct test_index *index)
+{
+    size_t kept = 0;
+    qsort(index->links, index->count, sizeof *index->links, compare_links);
+    for (size_t i = 0; i < index->count; i++) {
+        if (kept == 0 || compare_links(&index->links[kept - 1], &index->links[i]) != 0) {
+            index->links[kept++] = index->links[i];
+        }
+    }
+    index->count = kept;
+}
+
 struct test_index mutants_plan_test_index(struct arena *arena, const struct layout *layout)
 {
     size_t total = 0;
@@ -99,14 +111,7 @@ struct test_index mutants_plan_test_index(struct arena *arena, const struct layo
             index.links[index.count++] = link;
         }
     }
-    qsort(index.links, index.count, sizeof *index.links, compare_links);
-    size_t kept = 0;
-    for (size_t i = 0; i < index.count; i++) {
-        if (kept == 0 || compare_links(&index.links[kept - 1], &index.links[i]) != 0) {
-            index.links[kept++] = index.links[i];
-        }
-    }
-    index.count = kept;
+    unique_links(&index);
     return index;
 }
 

@@ -83,6 +83,10 @@ def laid(**extra):
     return case(the_plan=plan(layout(**extra)))
 
 
+def problem(item):
+    return case(approvals={"error": None, "problems": [item], "valid": []})
+
+
 def deep(kind, depth):
     if kind == "arrays":
         return "x = " + "[" * depth + "]" * depth + "\n"
@@ -170,8 +174,8 @@ CASES = {
     "witness-layout-null": case(the_plan=plan(None) | {"layout": None}),
     "witness-layout-no-libs": laid(libs=...),
     "witness-layout-no-apart": laid(apart=...),
-    "witness-libs-string": laid(libs="//core:core"),
-    "witness-libs-one-char": laid(libs="x", deps={"x": []}),
+    "witness-libs-string": laid(libs="//core:core", tests=[], deps={name: [] for name in "/core:core" if name != "e"}),
+    "witness-libs-one-char": laid(libs="x", tests=[], deps={"x": []}),
     "witness-libs-number": laid(libs=5),
     "witness-libs-null": laid(libs=None),
     "witness-libs-unhashable": laid(libs=["//core:core", ["//util:util"]]),
@@ -230,6 +234,29 @@ CASES = {
     "witness-tests-approval-problems": case(approvals={"error": None, "problems": [{"rule": "approval-bad", "severity": "error",
                                                                                    "mode": "x", "file": "a"}], "valid": []}),
     "witness-tests-approvals-invalid": case(approvals=b"{"),
+    "witness-tests-problem-renamed": problem({"rule": "test-not-pass", "severity": "info"}),
+    "witness-tests-problem-no-rule": problem({"severity": "info"}),
+    "witness-tests-problem-no-severity": problem({"rule": "x"}),
+    "witness-tests-problem-rule-list": problem({"rule": ["x"], "severity": "info"}),
+    "witness-tests-problem-rule-dict": problem({"rule": {}, "severity": "info"}),
+    "witness-tests-problem-rule-number": problem({"rule": 1.5, "severity": ["error"]}),
+    "witness-tests-problem-rule-null": problem({"rule": None, "severity": "error", "nested": {"b": [1, 2**70], "a": "\ud800"}}),
+    "witness-tests-problem-string": problem("rule"),
+    "witness-tests-problem-list": problem(["rule"]),
+    "witness-tests-problem-null": problem(None),
+    "witness-tests-problem-number": problem(3),
+    "witness-tests-problems-string": case(approvals={"error": None, "problems": "x", "valid": []}),
+    "witness-tests-problems-empty-string": case(approvals={"error": None, "problems": "", "valid": []}),
+    "witness-tests-problems-number": case(approvals={"error": None, "problems": 1, "valid": []}),
+    "witness-tests-approvals-error": case(approvals={"error": "clone", "problems": [], "valid": []}),
+    "witness-nul-label": laid(external=["\u0000"], sourceless=["\ud800", "//core:core"]),
+    "witness-surrogate-dep": laid(deps=dict(layout()["deps"], **{"//util:util": ["\ud800"]})),
+    "witness-dep-newline": laid(deps=dict(layout()["deps"], **{"//util:util": ["//a:b\n"]})),
+    "witness-links-surrogate": laid(links=dict(LINKS, **{"//core:core_test": ["\ud800", "//core:core"]})),
+    "witness-sha-big": case(the_plan=plan(manifest_sha256=-2**80)),
+    "witness-sha-surrogate": case(the_plan=plan(manifest_sha256="\udc80")),
+    "witness-no-scope-odd-plan": case(changed=(), the_plan={"layout": layout()}),
+    "witness-failed-odd-plan": case(inputs={"witness": None}, the_plan={"layout": layout()}),
     "witness-task-missing": case(inputs={"task": "nowhere.toml"}),
     "witness-task-invalid": case(task="id = 1\n"),
     "witness-task-role-bad": case(task=TASK + 'role = "x"\n'),

@@ -4,6 +4,7 @@
 #include "gitfacts.h"
 #include "grade_policy.h"
 #include "results.h"
+#include "pyvalue.h"
 #include "role_judge.h"
 #include "test_ids.h"
 #include "tests_gate.h"
@@ -137,16 +138,6 @@ static bool scope_findings(struct judge_context *context, const struct witness_i
     return true;
 }
 
-static bool any_error(const struct gate_result *result)
-{
-    for (size_t i = 0; i < result->findings->count; i++) {
-        if (json_is_string(json_get_literal(result->findings->items[i], "severity"), "error")) {
-            return true;
-        }
-    }
-    return false;
-}
-
 static struct json_value *copy_without(struct arena *arena, const struct json_value *item, const char *first, const char *second)
 {
     struct json_value *copy = json_new(arena, JSON_OBJECT);
@@ -170,6 +161,20 @@ static bool scratch_run(struct judge_context *context, struct gate_result *scrat
     return judged;
 }
 
+static bool mode_finding(struct judge_context *context, const char *mode, const struct json_value *item)
+{
+    struct json_value *rule = NULL;
+    if (!pyaccess_key(judge_access(context), item, "rule", &rule) || !pyvalue_hashable(judge_access(context), rule)) {
+        return false;
+    }
+    struct json_value *copy = copy_without(context->arena, item, "rule", "mode");
+    rule = json_is_string(rule, "test-not-pass") ? json_literal(context->arena, "witness-test-not-pass") : rule;
+    json_put_literal(context->arena, copy, "rule", rule);
+    json_put_literal(context->arena, copy, "mode", json_literal(context->arena, mode));
+    json_append(context->arena, context->result->findings, copy);
+    return true;
+}
+
 static bool mode_tests(struct judge_context *context, const char *mode)
 {
     const char *paths[3] = {NULL, NULL, NULL};
@@ -185,13 +190,9 @@ static bool mode_tests(struct judge_context *context, const char *mode)
         return false;
     }
     for (size_t i = 0; i < scratch.findings->count; i++) {
-        const struct json_value *item = scratch.findings->items[i];
-        struct json_value *rule = json_get_literal(item, "rule");
-        struct json_value *copy = copy_without(context->arena, item, "rule", "mode");
-        rule = json_is_string(rule, "test-not-pass") ? json_literal(context->arena, "witness-test-not-pass") : rule;
-        json_put_literal(context->arena, copy, "rule", rule);
-        json_put_literal(context->arena, copy, "mode", json_literal(context->arena, mode));
-        json_append(context->arena, context->result->findings, copy);
+        if (!mode_finding(context, mode, scratch.findings->items[i])) {
+            return false;
+        }
     }
     return true;
 }
@@ -245,7 +246,7 @@ bool witness_judge(struct judge_context *context)
     if (!load_inputs(context, &inputs) || !scope_findings(context, &inputs, &judged)) {
         return false;
     }
-    if (judged.count == 0 || any_error(context->result)) {
+    if (judged.count == 0 || !result_passes(context->result)) {
         return true;
     }
     if (!pyaccess_key(access, inputs.plan, "manifest_sha256", &value)) {

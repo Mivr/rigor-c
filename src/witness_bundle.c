@@ -41,15 +41,20 @@ static bool non_empty(const struct module_check *check, const struct json_value 
     return module_problem(check, "module ", after.bytes);
 }
 
+static bool bad_label(const struct module_check *check)
+{
+    struct buffer message;
+    buffer_start(&message, check->context->arena);
+    buffer_add_string(&message, "witness.toml: bad module label ");
+    pyrepr_text(&message, check->name);
+    return judge_internal_error(check->context, buffer_text(&message));
+}
+
 static bool check_module(const struct module_check *check, const struct json_value *table)
 {
     struct name_list keys = {module_keys, MODULE_KEY_COUNT};
     if (!regex_fullmatch(check->label, check->name)) {
-        struct buffer message;
-        buffer_start(&message, check->context->arena);
-        buffer_add_string(&message, "witness.toml: bad module label ");
-        pyrepr_text(&message, check->name);
-        return judge_internal_error(check->context, buffer_text(&message));
+        return bad_label(check);
     }
     if (table->kind != JSON_OBJECT) {
         return module_problem(check, "module ", " must be a table");
@@ -124,33 +129,41 @@ static bool exact_entries(const struct bundle_reader *reader, const char *direct
     return judge_internal_error(reader->context, buffer_text(&message));
 }
 
+static bool check_root(const struct bundle_reader *reader, const char *directory)
+{
+    enum bundle_kind kind = BUNDLE_SPECIAL;
+    if (!bundle_kind_of(reader, directory, &kind)) {
+        return false;
+    }
+    if (kind == BUNDLE_DIRECTORY) {
+        return exact_entries(reader, directory);
+    }
+    struct buffer message;
+    buffer_start(&message, reader->context->arena);
+    buffer_add_string(&message, "witness bundle is not a directory (or is a symlink): ");
+    buffer_add_string(&message, directory);
+    return judge_internal_error(reader->context, buffer_text(&message));
+}
+
+static bool walk_files(const struct bundle_reader *reader, const char *directory, struct bundle_files *files)
+{
+    enum bundle_kind kind = BUNDLE_SPECIAL;
+    if (!bundle_kind_of(reader, directory, &kind)) {
+        return false;
+    }
+    return kind == BUNDLE_DIRECTORY ? bundle_walk(reader, directory, files)
+                                    : bundle_fail(reader, "files is not a directory", text_of(""));
+}
+
 bool witness_bundle_load(struct judge_context *context, struct bundle_source source, struct witness_bundle *bundle)
 {
     struct bundle_reader reader = {context, "witness bundle: ", "files/", true};
-    enum bundle_kind kind = BUNDLE_SPECIAL;
     struct toml_input input = {{"", 0}, source.extra_frames};
-    if (!bundle_kind_of(&reader, source.directory, &kind)) {
-        return false;
-    }
-    if (kind != BUNDLE_DIRECTORY) {
-        struct buffer message;
-        buffer_start(&message, context->arena);
-        buffer_add_string(&message, "witness bundle is not a directory (or is a symlink): ");
-        buffer_add_string(&message, source.directory);
-        return judge_internal_error(context, buffer_text(&message));
-    }
-    if (!exact_entries(&reader, source.directory) ||
+    if (!check_root(&reader, source.directory) ||
         !bundle_read_regular(&reader, directory_join(context->arena, source.directory, text_of("witness.toml")), &input.bytes) ||
         !parse_manifest(context, input, bundle)) {
         return false;
     }
     bundle->manifest = input.bytes;
-    const char *files = directory_join(context->arena, source.directory, text_of("files"));
-    if (!bundle_kind_of(&reader, files, &kind)) {
-        return false;
-    }
-    if (kind != BUNDLE_DIRECTORY) {
-        return bundle_fail(&reader, "files is not a directory", text_of(""));
-    }
-    return bundle_walk(&reader, files, &bundle->files);
+    return walk_files(&reader, directory_join(context->arena, source.directory, text_of("files")), &bundle->files);
 }

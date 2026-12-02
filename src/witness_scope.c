@@ -28,6 +28,17 @@ static bool repr_problem(struct judge_context *context, const char *before, cons
     return judge_internal_error(context, buffer_text(&message));
 }
 
+static bool compile_globs(struct judge_context *context, const struct text *patterns, size_t count, struct glob_list *globs)
+{
+    globs->globs = arena_allocate(context->arena, (count + 1) * sizeof *globs->globs);
+    globs->count = count;
+    for (size_t i = 0; i < count; i++) {
+        if (!glob_compile(context->arena, patterns[i], &globs->globs[i], context->failure)) {
+            return false;
+        }
+    }
+    return true;
+}
 
 static bool impl_globs(struct judge_context *context, struct text label, const struct json_value *value, struct glob_list *globs)
 {
@@ -45,19 +56,22 @@ static bool impl_globs(struct judge_context *context, struct text label, const s
     if (!text_set_build(context->arena, patterns, value->count, &unique)) {
         return module_problem(context, label, ": duplicate impl globs");
     }
-    globs->globs = arena_allocate(context->arena, (value->count + 1) * sizeof *globs->globs);
-    globs->count = value->count;
-    for (size_t i = 0; i < value->count; i++) {
-        if (!glob_compile(context->arena, patterns[i], &globs->globs[i], context->failure)) {
-            return false;
-        }
-    }
-    return true;
+    return compile_globs(context, patterns, value->count, globs);
 }
 
 static int compare_entries(const void *left, const void *right)
 {
     return text_compare(((const struct impl_entry *)left)->label, ((const struct impl_entry *)right)->label);
+}
+
+static bool impl_entry_of(struct judge_context *context, const struct regex *label, const struct json_member *module,
+                          struct impl_entry *entry)
+{
+    if (!regex_fullmatch(label, module->key)) {
+        return repr_problem(context, "policy: bad module label ", json_string(context->arena, module->key));
+    }
+    entry->label = module->key;
+    return impl_globs(context, module->key, json_get_literal(module->value, "impl"), &entry->globs);
 }
 
 bool witness_impl_map(struct judge_context *context, const struct json_value *document, struct impl_map *map)
@@ -71,16 +85,10 @@ bool witness_impl_map(struct judge_context *context, const struct json_value *do
     map->count = 0;
     for (size_t i = 0; i < tables->count; i++) {
         const struct json_member *module = &tables->members[i];
-        const struct json_value *impl = json_get_literal(module->value, "impl");
-        struct impl_entry *entry = &map->items[map->count];
-        if (impl == NULL) {
+        if (json_get_literal(module->value, "impl") == NULL) {
             continue;
         }
-        if (!regex_fullmatch(&label, module->key)) {
-            return repr_problem(context, "policy: bad module label ", json_string(context->arena, module->key));
-        }
-        entry->label = module->key;
-        if (!impl_globs(context, module->key, impl, &entry->globs)) {
+        if (!impl_entry_of(context, &label, module, &map->items[map->count])) {
             return false;
         }
         map->count++;

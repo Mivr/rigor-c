@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: <structure policy> is not valid TOML: Expected ']' at the end of a table declaration (at line 1, column 11)",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"structure\",\"metadata\":{\"error\":\"InternalError: <structure policy> is not valid TOML: Expected ']' at the end of a table declaration (at line 1, column 11)\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

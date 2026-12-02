@@ -19,6 +19,7 @@ void buffer_add_byte(struct buffer *buffer, char byte);
 void buffer_add_unsigned(struct buffer *buffer, unsigned long long number);
 void buffer_add_signed(struct buffer *buffer, long long number);
 void buffer_add_hex(struct buffer *buffer, unsigned long number, int digits);
+void buffer_add_code_point(struct buffer *buffer, unsigned long code_point);
 char *buffer_reserve(struct buffer *buffer, size_t extra);
 void buffer_commit(struct buffer *buffer, size_t count);
 struct text buffer_text(const struct buffer *buffer);

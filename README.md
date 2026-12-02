@@ -4,8 +4,8 @@ A C rewrite of the judges of [c-rigor-gate](https://github.com/Mivr/c-rigor-gate
 MANIFEST --out RESULT`), one gate at a time, byte for byte against the Python gate's golden cases (`oracle/`).
 Implemented: `build`, `contract`, `semantic-suppressions`, `symbols`, `layering`, `tests-stub`, `tests-release`,
 `tests-san`, `tests-msan`, `tests-tsan`, `mode-divergence`, `applicability`, `buckfiles`,
-`suppressions`. A gate that is not implemented yet exits 3 and leaves no result file (a stale one is removed): judge it
-with the Python gate.
+`suppressions`, `structure`. A gate that is not implemented yet exits 3 and leaves no result file (a stale one is
+removed): judge it with the Python gate.
 
 - Build on the RE farm with the pinned LLVM 19 and sysroot: `buck2 build //src:rigor` (`--target-platforms
   toolchains//:linux_san` for ASan/UBSan). Without the farm: `buck2 build --config-file .buckconfig.local-exec ...`,
@@ -24,7 +24,8 @@ with the Python gate.
   lists, resolved approvals and sanitizer plans (`tests/differential_tests.py`), mode plans, facts and calls
   directories (`tests/differential_modes.py`), structure facts, profiles and the applicability table
   (`tests/differential_applicability.py`, `tests/differential_structure_data.py`), BUCK files, product views and layouts
-  (`tests/differential_buckfiles.py`), and internal errors
+  (`tests/differential_buckfiles.py`), every rule of `structure`, its plans, policies and the lexed headers of
+  header-only modules (`tests/differential_structure.py`), and internal errors
   from the Python gate (`tests/cases/`), and replays them against rigor-c: exit code, stdout, the internal-error line
   and the result file must match (`buck2 build //tests:differential`).
 - Style: `python3 -I tools/style_check.py` (no comments, no macros, functions of at most 20 lines, ...).
@@ -57,23 +58,9 @@ with the Python gate.
   - `buckfiles`: a TOML date as the product name is refused; a read error in the middle of a directory is not emulated.
   - `suppressions`: an added line whose number is a float, a boolean or an integer beyond 64 bits stops the judge with an
     internal error; Python judges it. The gate's own git facts hold only small integers.
-
-## Fact scanners (`scan/`)
-
-`rigor-scan TOOL ARGUMENT...` is the gate's fact scanners in C (TOOL is `facts_modes`),
-with the arguments, output files, exit codes and error lines of the Python scripts of c-rigor-gate at 64b6e93 (`--cscan PATH`
-is taken and not read).
-Build it with `buck2 build //scan:rigor-scan` or `tools/cc_build.sh`.
-
-- `tests/scan/probe.py`: single functions (lexing, refusals, header names, macro shapes, labels, paths) against answers
-  recorded from the Python gate; `fuzz --gate CHECKOUT` compares any number of fresh ones.
-- `tests/scan/replay.py`: whole runs against results recorded from Python: exit code, error line, every written file.
-  `data/unit-*` are the runs and texts of the gate's own unit tests (`harvest.py`), `data/action-*` real build actions of its
-  canaries (`actions.py harvest`). The toolchain's answers are recorded too, so nothing of it is needed.
-- `tests/scan/actions.py compare`: the captured actions themselves, with the real llvm-nm and clang, against the files the
-  farm wrote.
-- Known differences from the Python scanners (3.12.14):
-  - Of a traceback or of argparse's usage text only the last line is printed (`Kind: message`, `PROG: error: ...`), and there is
-    no `-h`.
-  - A line marker whose number has more than 18 digits is refused; Python reads up to 4300. No compiler writes one.
-  - Arguments that are not UTF-8: Python's `surrogateescape` is not reproduced.
+  - `structure`: whether a call through a value may reach an address-taken function is decided over a Python set of
+    types, in hash order, stopping at the first compatible one. When that set also holds a malformed type (no `(` token)
+    and no unknown type, Python raises its `ValueError` or not depending on the hash seed; rigor-c always raises it. With
+    an unknown type, which Python nearly always meets first, the function is reachable on both sides.
+  - `structure`: a header path behind a chain of symbolic links deeper than Python's recursion limit resolves in rigor-c,
+    where `os.path.realpath` raises `RecursionError`.

@@ -152,6 +152,19 @@ bool json_is_integer(const struct json_value *value)
     return value->kind == JSON_INTEGER;
 }
 
+bool json_is_string_list(const struct json_value *value)
+{
+    if (value->kind != JSON_ARRAY) {
+        return false;
+    }
+    for (size_t i = 0; i < value->count; i++) {
+        if (value->items[i]->kind != JSON_STRING) {
+            return false;
+        }
+    }
+    return true;
+}
+
 const char *json_type_name(const struct json_value *value)
 {
     static const char *const names[] = {"NoneType", "bool", "bool", "int", "float", "str", "list", "dict"};

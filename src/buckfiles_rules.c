@@ -1,6 +1,7 @@
 #include "buckfiles.h"
 
 #include "layout_text.h"
+#include "pycheck.h"
 
 #include <string.h>
 
@@ -31,16 +32,6 @@ static bool is_macro(struct text name)
 {
     for (size_t i = 0; i < sizeof macros / sizeof macros[0]; i++) {
         if (text_is(name, macros[i])) {
-            return true;
-        }
-    }
-    return false;
-}
-
-static bool one_of(struct text value, const char *const *words, size_t count)
-{
-    for (size_t i = 0; i < count; i++) {
-        if (text_is(value, words[i])) {
             return true;
         }
     }
@@ -91,7 +82,7 @@ static enum dep_issue label_issue(const struct buck_site *site, struct text macr
     static const char *const runtime_labels[] = {"gate//rt:require", "gate//rt:conv"};
     static const char *const require_macros[] = {"c_library", "c_binary", "c_test"};
     const struct buck_walk *walk = site->walk;
-    if (one_of(label, runtime_labels, 2) && one_of(macro, require_macros, 3)) {
+    if (pycheck_name_in(label, (struct name_list){runtime_labels, 2}) && pycheck_name_in(macro, (struct name_list){require_macros, 3})) {
         return DEP_FINE;
     }
     if (text_set_has(walk->allowed, label) || (text_is(macro, "c_test") && text_set_has(walk->test_allowed, label))) {
@@ -217,7 +208,7 @@ static void register_call(const struct buck_site *site, const struct py_node *ca
     struct buck_walk *walk = site->walk;
     struct text macro = call->items[0]->text;
     struct text directory = layout_dirname(site->path);
-    if (one_of(macro, outputs, 4)) {
+    if (pycheck_name_in(macro, (struct name_list){outputs, 4})) {
         add_owners(&walk->tests, directory, call);
     }
     if (text_is(macro, "c_android_so")) {

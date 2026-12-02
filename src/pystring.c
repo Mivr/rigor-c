@@ -23,12 +23,6 @@ static int hex_digit(char digit)
     return digit >= 'A' && digit <= 'F' ? digit - 'A' + 10 : -1;
 }
 
-static void add_code_point(struct buffer *out, unsigned long code_point)
-{
-    char encoded[4];
-    buffer_add(out, encoded, utf8_encode(code_point, encoded));
-}
-
 static char simple_escape(char letter)
 {
     static const char letters[] = "\\'\"bftnrva";
@@ -97,7 +91,7 @@ static enum py_decode coded_escape(struct escape_reader *reader, char letter)
         decoded = hex_escape(reader, letter == 'x' ? 2 : letter == 'u' ? 4 : 8, &value);
     }
     if (decoded == PY_DECODE_OK) {
-        add_code_point(reader->out, value);
+        buffer_add_code_point(reader->out, value);
     }
     return decoded;
 }

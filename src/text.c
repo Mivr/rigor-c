@@ -28,6 +28,17 @@ int text_compare(struct text left, struct text right)
     return (left.length > right.length) - (left.length < right.length);
 }
 
+bool text_starts_with(struct text value, struct text prefix)
+{
+    return value.length >= prefix.length && text_equal((struct text){value.bytes, prefix.length}, prefix);
+}
+
+bool text_ends_with(struct text value, struct text suffix)
+{
+    return value.length >= suffix.length &&
+           text_equal((struct text){value.bytes + (value.length - suffix.length), suffix.length}, suffix);
+}
+
 struct text text_after_last(struct text value, char separator)
 {
     size_t start = value.length;

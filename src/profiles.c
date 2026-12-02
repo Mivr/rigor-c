@@ -1,8 +1,7 @@
 #include "profiles.h"
 
+#include "pycheck.h"
 #include "utf8.h"
-
-#include <string.h>
 
 const char *const profile_names[PROFILE_COUNT] = {"pure", "parser", "adapter", "concurrent", "wiring", "ui", "safety"};
 
@@ -106,20 +105,10 @@ static struct tokens split_words(struct arena *arena, struct text canonical)
     return found;
 }
 
-static bool in_names(struct text token, const char *const *names, size_t count)
-{
-    for (size_t i = 0; i < count; i++) {
-        if (text_is(token, names[i])) {
-            return true;
-        }
-    }
-    return false;
-}
-
 static bool byte_pair(const struct text *first, size_t first_length, const struct text *second, size_t second_length)
 {
-    return first_length == 2 && text_is(first[1], "*") && in_names(first[0], byte_pointees, 4) && second_length == 1 &&
-           in_names(second[0], integer_types, 13);
+    return first_length == 2 && text_is(first[1], "*") && pycheck_name_in(first[0], (struct name_list){byte_pointees, 4}) && second_length == 1 &&
+           pycheck_name_in(second[0], (struct name_list){integer_types, 13});
 }
 
 static size_t open_index(const struct tokens *tokens)

@@ -2,8 +2,7 @@
 
 #include "buffer.h"
 #include "pyrepr.h"
-
-#include <stdlib.h>
+#include "text_set.h"
 
 static const char *const known_keys[] = {"id", "allowed", "protected", "max_files", "role"};
 static const char *const roles[] = {"implementer", "test-author", "audit"};
@@ -29,11 +28,6 @@ static bool is_known(struct text key)
     return false;
 }
 
-static int compare_texts(const void *left, const void *right)
-{
-    return text_compare(*(const struct text *)left, *(const struct text *)right);
-}
-
 static bool check_unknown_keys(struct arena *arena, const struct json_value *table, struct failure *failure)
 {
     struct text *unknown = arena_allocate(arena, (table->count + 1) * sizeof *unknown);
@@ -45,7 +39,7 @@ static bool check_unknown_keys(struct arena *arena, const struct json_value *tab
     if (count == 0) {
         return true;
     }
-    qsort(unknown, count, sizeof *unknown, compare_texts);
+    text_sort(unknown, count);
     struct buffer message;
     buffer_start(&message, arena);
     buffer_add_string(&message, "unknown contract keys: ");
@@ -66,20 +60,6 @@ static bool refuse_key(const struct loader *loader, const char *before, const ch
     return raise_internal(loader->failure, buffer_text(&message));
 }
 
-static bool is_string_list(const struct json_value *value)
-{
-    if (value->kind != JSON_ARRAY) {
-        return false;
-    }
-    for (size_t i = 0; i < value->count; i++) {
-        if (value->items[i]->kind != JSON_STRING) {
-            return false;
-        }
-    }
-    return true;
-}
-
-
 static bool compile_list(const struct loader *loader, const char *key, bool required, struct glob_list *list)
 {
     const struct json_value *value = json_get_literal(loader->table, key);
@@ -88,7 +68,7 @@ static bool compile_list(const struct loader *loader, const char *key, bool requ
     if (value == NULL) {
         return !required || refuse_key(loader, "contract is missing key ", key, "");
     }
-    if (!is_string_list(value)) {
+    if (!json_is_string_list(value)) {
         return refuse_key(loader, "contract key ", key, " must be a list of strings");
     }
     list->globs = arena_allocate(loader->arena, (value->count + 1) * sizeof *list->globs);

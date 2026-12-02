@@ -4,8 +4,8 @@
     python3 -I tests/scan/replay.py run --scanner BIN [--jobs N] [FILE.json.xz ...]
     python3 -I tests/scan/replay.py record --gate CHECKOUT FILE.json.xz    (writes the expected results again)
 
-The files (default: tests/scan/data/*.json.xz) come from tests/scan/harvest.py (the gate's unit tests), tests/scan/edges.py
-and tests/scan/actions.py (real build actions). The exit code, the error line and every written file must be Python's.
+The files (default: tests/scan/data/*.json.xz) come from tests/scan/harvest.py (the gate's unit tests) and
+tests/scan/actions.py (real build actions). The exit code, the error line and every written file must be Python's.
 """
 
 import argparse

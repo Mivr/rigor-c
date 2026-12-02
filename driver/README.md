@@ -1,34 +1,31 @@
-# driver: the graph engine as one `buck2 bxl` command
+# driver: the graph engine as `buck2 bxl` commands
 
-The Python graph engine (`graph_*.py` in c-rigor-gate) runs a query, plans in Python and runs several builds. It parses build reports and
-event logs to learn what failed. [BXL](https://buck2.build/docs/bxl/) is Buck2's own script language. A script can load, configure, analyse
-and build with failures as values, and declare the judges' actions in the same command. `grade.bxl` does this for 10 gates: `build`,
-`tests-release`, `tests-san`, `tests-msan`, `tests-tsan`, `structure`, `mode-divergence`, `applicability`, `semantic-suppressions` and `symbols`.
-
-This is a prototype that runs over the tree a Python grade left behind. Whether the driver is built this way is the owner's decision.
+The design is `docs/driver.md`. This directory holds its first part: all 23 judges through one BXL script, in three commands
+(`first`, `later`, `witness`), on trees that a Python grade left behind. The C driver does not exist yet. `stand_in.py` plays its part and takes
+the driver's decisions from the recorded grade.
 
 ```
-export BUCK2=/path/to/the/pinned/buck2 RIGOR_BINARY=/path/to/a/static/rigor
-driver/grade_tree.sh GRADE_DIR > out.json                # the judgements of one tree (GRADE_DIR holds tree/, inputs/ and results/)
-python3 -I driver/compare.py GRADE_DIR out.json          # against the Python engine's results
-JOBS=3 driver/pack.sh KEPT_PACK                          # both, for every canary of a kept pack
+export BUCK2=/path/to/the/pinned/buck2 RIGOR_BINARY=/path/to/a/static/rigor GATE=/path/to/c-rigor-gate/at/64b6e93
+JOBS=5 python3 -I -B driver/stand_in.py KEPT_PACK [CANARY...]     # run every kept grade again, compare every judgement with Python's
+FARM=host:port python3 -B driver/faults.py CONTROL_GRADE          # break one thing at a time: no answer may be accepted
 ```
+
+Both write into the kept trees, so a tree must not be used by two runs at once.
 
 | File | What it does |
 |---|---|
-| `grade.bxl` | the command |
-| `rules.patch` | two changes to c-rigor-gate's rules: the structure facts of a module become a target beside it, `<name>_structure`, instead of a package that Python writes |
-| `grade_tree.sh` | puts the policy, the approvals and the judge binary into the tree as files Buck2 tracks, and runs the command |
-| `compare.py`, `pack.sh` | the comparison. They go when the Python goes |
+| `rules/grade.bxl` | the three commands |
+| `rules/grade_open.bzl` | the plan and the inputs, and a judge as an action |
+| `rules/grade_product.bzl` | loads the product's packages; the layout that `mutants` is planned from |
+| `rules/grade_evidence.bzl` | builds with failures as values |
+| `rules/grade_first.bzl`, `rules/grade_later.bzl` | which evidence each judge gets |
+| `rules/grade_judge.sh` | runs one judge; fails when the judge did not judge |
+| `rules.patch` | the changes to c-rigor-gate's own rules: the structure facts of a module are a target beside it, `<name>_structure` |
+| `stand_in.py`, `faults.py` | Python, and go with the Python |
 
-## What a real driver must add
-- The judges of `fuzz`, `sim`, `oracle`, `perf`, `mutants`, `witness-tests` and `mutants-witness`, and the gates that read only the driver's inputs.
-- The clone, the assembly of the tree, the toolchain check, the baselines and the verdict. BXL cannot do these.
-- `_structure` in the reserved target names of `buckfiles`.
-- A way to tell a short failure of the remote execution service from a failure of the product. Both arrive as an error text here. When the service is down for
-  good, the judges cannot run either and the command exits 2.
-- A judge that has no entry in `judged` counts as NOT_RUN, never as passed.
-
-A judge must get every file it reads as a declared input. `structure` reads `ram-budget.toml` beside the policy. When the file was not
-declared, it was not there, and the judge passed a product over its budget (canary `ram-over-budget`). The script now declares it. It would be
-safer if the C judge took the budget as a role of its manifest and refused to run without it.
+What `stand_in.py` does not compare, so it proves nothing about it:
+- A gate without a result in the recorded grade (NOT_RUN). The C driver decides that.
+- `seconds`, `executed_actions`, `cached_actions` and `stderr_tail`.
+- The metadata `baseline`, `package_sha256` and `table`, which the C driver adds after the judge.
+- The driver's metadata of a result that says there was nothing to do (`no-fuzz-targets`, `no-sim-targets`, `not-applicable`).
+- The gates `clone`, `assemble` and `toolchain`, and the verdict.

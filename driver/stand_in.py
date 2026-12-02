@@ -309,6 +309,23 @@ def pack(directory, archive):
                    input=listed, check=True)
 
 
+def forget_pages(directory):
+    """Give the page cache of a tree back. It counts as memory of this run, and a pack has 17 GB of files."""
+    for base, _, files in os.walk(directory):
+        for name in files:
+            try:
+                file = os.open(os.path.join(base, name), os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+            except OSError:
+                continue
+            try:
+                os.fdatasync(file)   # a dirty page stays
+                os.posix_fadvise(file, 0, 0, os.POSIX_FADV_DONTNEED)
+            except OSError:
+                pass
+            finally:
+                os.close(file)
+
+
 def one(work):
     grade = Grade(work)
     try:
@@ -317,6 +334,7 @@ def one(work):
     finally:
         grade.stop("tree")
         grade.stop("tree-witness")
+        forget_pages(os.path.dirname(work))
 
 
 def main():

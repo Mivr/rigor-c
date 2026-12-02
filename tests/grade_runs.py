@@ -105,7 +105,7 @@ def two_at_once(make):
     world = make("wait-first")
     process = start(world)
     await_stage(world)
-    second = world.grade()
+    second = end(start(world))
     assert second[0] == 2 and "another grade uses the work directory" in second[1], second
     os.unlink(world.at("waits"))
     expect(world, end(process), *PASS)
@@ -213,6 +213,12 @@ def witness_of(labels, files, product="fake"):
             **{"given/witness/files/" + name: "int x;\n" for name in files}}
 
 
+def oracle_without_a_replayer(make):
+    world = make("")
+    world.write_tree(".", {name: text for name, text in ORACLE.items() if "policy" not in name})
+    expect(world, world.grade("--oracle", world.at("given/oracle")), *STOP, "an oracle bundle needs `replayer` in oracle-policy.toml")
+
+
 def odd_witnesses(make):
     """What the witness may replace is said by the policy: each of its files belongs to one module, which the bundle lists."""
     policy = PRODUCT["policy.toml"] + "".join('\n[module."%s"]\nimpl = ["%s"]\nallow = []\nexports = []\n' % given for given in (
@@ -244,7 +250,8 @@ CASES.update({"a signal that the caller ignores": ignored, "a grade after one th
               "--only without contract": without_contract, "descriptors that the caller closed": closed, "odd callers": odd_callers,
               "links in the work directory": links_in_the_work_directory, "few descriptors": limited(resource.RLIMIT_NOFILE, [*range(3, 20), 32]),
               "small files": limited(resource.RLIMIT_FSIZE, [0, 1, 100, 700, 2000, 4000, 8000, 16000, 64000, 300000, 100000000])})
-CASES.update({"beside product.toml, every file": all_copied, "odd witnesses": odd_witnesses})
+CASES.update({"beside product.toml, every file": all_copied, "odd witnesses": odd_witnesses,
+              "an oracle without a replayer": oracle_without_a_replayer})
 CASES.update({"beside product.toml, %s" % kind: not_copied(kind) for kind in ("link", "directory", "unreadable")})
 CASES.update({"what the planner of %s cannot read" % gate: unread(gate, *given) for gate, given in UNREAD.items()})
 

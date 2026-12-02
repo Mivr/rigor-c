@@ -91,8 +91,11 @@ file (a stale one is removed): judge it with the Python gate.
     get that `PATH`. Python also runs a program of the current directory or below it when `PATH` is unset, is empty or has an empty
     or a relative entry, and whoever controls that directory then decides which signatures are valid.
   - `gitfacts` passes `--no-relative` to `git diff`. With `core.worktree` and `diff.relative` in its configuration, a repository
-    can hide its changes from Python. The objects of a repository are not checked against their names by git, so `--repo` is
-    still the grade's own clone, never the product's repository itself.
+    can hide its changes from Python.
+  - `git` gets `GIT_NO_LAZY_FETCH=1`, so a missing object is an error. In Python, a repository that says it is a partial clone has
+    git run a command of the repository's own configuration to fetch the object.
+  - Git does not check an object against its name when it reads it. So the `--repo` of a grade is the grade's own clone, as in
+    Python, and never the product's repository.
   - `gitfacts` takes a line number of more than 18 digits in a hunk header, which git cannot print, as an unparseable header.
   - stdout that cannot be written is exit 120, as in Python, without Python's `Exception ignored in` on stderr.
 - Known divergences from the Python gate (3.12.14):

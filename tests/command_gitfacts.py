@@ -132,6 +132,20 @@ def hiding_config(world):
 
 
 @stand_in
+def partial_clone(world):
+    """A file is missing. The configuration of a partial clone names a command that git runs to fetch it."""
+    head = start(world, {"core/a.c": "a\n"})
+    blob = world.git("rev-parse", head + ":core/a.c")
+    os.unlink(world.at("repo/.git/objects/%s/%s" % (blob[:2], blob[2:])))
+
+    def promise(_environment):
+        world.write("repo/.git/config", '[core]\nrepositoryformatversion = 1\n[extensions]\npartialClone = origin\n[remote "origin"]\npromisor = true\n'
+                    'url = %s\nuploadpack = "touch %s; false"\n' % (world.at("repo"), world.at("fetched")))
+    world.worsen = promise
+    return [gitfacts(world, head, head, product=product(world))]
+
+
+@stand_in
 def revisions(world):
     first = start(world, {"a.c": "a\n"})
     world.git("checkout", "-q", "-b", "side")
@@ -234,6 +248,7 @@ CASES = {
     "gitfacts-hostile-config": between({"a.c": "a\n"}, {"a.c": "a\nb\n", "café.c": "x\n", "tab\there.c": "y\n"}, (), hostile_config),
     "gitfacts-hostile-attributes": between({"a.c": "a\n"}, {"a.c": "a\nb\n", ".gitattributes": "* binary -diff export-ignore\n"}),
     "gitfacts-hiding-config": hiding_config,
+    "gitfacts-partial-clone": partial_clone,
     "gitfacts-planted": planted,
     "gitfacts-replaced": replaced,
     "gitfacts-revisions": revisions,

@@ -110,9 +110,10 @@ def ssh_keygen_works(scratch):
     return subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", key], capture_output=True).returncode == 0
 
 
-# What rigor-c adds to git's command lines on purpose: `diff.relative` and `core.worktree` of a repository hide changes from
-# the Python gate.
+# What rigor-c gives git beyond the Python gate, on purpose: with `diff.relative` and `core.worktree` a repository hides changes,
+# and one that says it is a partial clone has git run the command of its configuration to fetch what is missing.
 OWN_WORDS = ("--no-relative",)
+OWN_SETTINGS = (["GIT_NO_LAZY_FETCH", "1"],)
 
 
 class World:
@@ -315,7 +316,7 @@ class World:
             return []
         with open(self.at("calls.log"), encoding="utf-8") as handle:
             calls = [json.loads(line.replace(self.root, "@WORK@")) for line in handle]
-        return [[[word for word in call[0] if word not in OWN_WORDS]] + call[1:] for call in calls]
+        return [[[word for word in words if word not in OWN_WORDS], [pair for pair in settings if pair not in OWN_SETTINGS], *data] for words, settings, *data in calls]
 
     def files(self):
         """{relative path: what is there} of everything the commands could have written."""

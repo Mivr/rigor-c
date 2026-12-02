@@ -15,6 +15,7 @@ static const char *const fixed_environment[] = {"LC_ALL=C",
                                                 "GIT_CONFIG_NOSYSTEM=1",
                                                 "GIT_TERMINAL_PROMPT=0",
                                                 "GIT_NO_REPLACE_OBJECTS=1",
+                                                "GIT_NO_LAZY_FETCH=1",
                                                 "GIT_GRAFT_FILE=/dev/null",
                                                 NULL};
 static const char *const fixed_words[] = {"git", "--literal-pathspecs",         "-c", "core.fsmonitor=false",

@@ -32,7 +32,7 @@ Generated packages remain where a package is the interface: `gate-perf`, `gate-m
 | Approvals | `approvals_resolve` 64 | C command | in #29 |
 | Assembly of the tree, `.buckconfig`, manifest | `grade_steps` 197, `cells` 69, `grade_tree` | new C | `assemble`, `tree_files`, `tree_config`, `archive` |
 | Product layout (which file is copied) | `product_layout` 221 | C of the judges | exists |
-| Toolchain check (`--uncached` only) | `toolchain_verify` 106, `grade_toolchain` 64 | Buck2 targets, called by C | the cached grade; `--uncached` is refused until the next pull request |
+| Toolchain check (`--uncached` only) | `toolchain_verify` 106, `grade_toolchain` 64 | Buck2 targets, called by C | `toolchain` |
 | Query, plan | `graph_layout` 166, `graph_plan` 499, `grade_structure` 377, `grade_sanmodes` 166, `grade_checks` 236, `grade_applicability` 45, `grade_decoupling` 73 | BXL | works |
 | Build of evidence | `grade_build` 246, `graph_evidence` 230 | BXL | works |
 | Judge actions | `graph_judges` 265, `grade_judge` 66, `rules/grade_graph.bzl` 124 | BXL and `rigor judge` | works |
@@ -94,36 +94,40 @@ writes the code, not at the end.
 | 5 | A farm outage | the event log: exit 2 | tested |
 | 6 | An event log that is missing, cut, of another Buck2, or with an unknown event that could hide a failure | the reader refuses it: exit 2 | tested |
 | 7 | An input left out | a judge that needs it reports an internal error, and the driver ends with exit 2 | tested for 5 inputs |
-| 8 | An optional file the judge finds by itself, not declared: `ram-budget.toml`, the third-party lists | the driver declares them. The judge keeps the Python's behaviour, so this is the weak point: a file nobody declares is silently absent. CI traces every golden case and refuses an open outside the manifest's roles, so a new file of this kind fails a test | declared; trace to write |
+| 8 | An optional file the judge finds by itself, not declared: `ram-budget.toml`, the third-party lists | the driver declares them. The judge keeps the Python's behaviour, so this is the weak point: a file nobody declares is silently absent. CI traces every golden case and refuses an open outside the manifest's roles, so a new file of this kind fails a test | tested: `oracle/trace`, in CI |
 | 9 | A stale plan or stale tree | plan `id`, crawler, work directory cleared first | plan tested |
 | 10 | A product package that does not load | it is in `broken`, and `build` fails with `query-failed` | in the canaries |
 | 11 | A generated package that is broken, empty, or for other modules | it does not load: exit 2. The `mutants` judge plans again and refuses a difference | tested |
 | 12 | An unknown gate in the plan | the script fails | tested |
-| 13 | A product target named like a generated one (`x_structure`) | the names are reserved in `buckfiles`, and a duplicate does not load | to write |
+| 13 | A product target named like a generated one (`x_structure`) | the rules generate the same name, so the package does not load, and `build` fails with `query-failed` | tested |
 | 14 | A product file changed after assembly | hash, inode and ctime are compared at the end: exit 2, and nothing is signed | tested |
 | 15 | A verdict or result of an earlier run | removed before anything starts | tested |
 | 16 | A baseline or approval that is not signed | the C commands verify signatures over the snapshot the judges read | in #29, #30 |
 | 17 | A PASS with an input not bound | the verdict command refuses: exit 2 | in #33 |
 | 18 | A dirty gate, or a daemon left running | never signed; exit 2 | tested |
-| 19 | A forged entry in the action cache | nothing in a cached grade, as today. `--uncached` runs every action and verifies the toolchain trees by manifest, and refuses a verification that came from the cache | to write |
-| 20 | A judge or host binary that is not the gate's | built from the gate commit and copied by the driver. An earlier build is used only under the rules of decision 3 below | to write |
+| 19 | A forged entry in the action cache | nothing in a cached grade, as today. `--uncached` runs every action and verifies the toolchain trees by manifest in each daemon that builds, and refuses a verification that came from the cache or did not run | tested |
+| 20 | A judge or host binary that is not the gate's | built from the gate commit and copied by the driver. An earlier build is used only under the rules of decision 3 below | tested: `gate/test` |
 
 ## Differences from the Python graph engine
 The comparison is `canary/twice` (#39): the pack with two gates. It lists these and hides nothing else:
-- `buckconfig_sha256`: the `file_watcher` and `tools` lines. `toolchain_buck_sha256`, the gate commit and the gate manifest: the gate's own files.
+- `buckconfig_sha256`: the `file_watcher` and `tools` lines. It is in three places, which `canary/accepted` lists. `canary/compare` computes the value of each side from
+  that side's gate and refuses any other. `toolchain_buck_sha256` is equal today, because no patch touches `toolchains/BUCK`.
+- The gate commit and the gate's own files in the manifest.
 - `seconds`, `executed_actions` and `cached_actions`: the stages are cut differently. They are metadata, outside `core`. The counts of a gate are now those of its
   platform in the command that built its evidence, where the Python counts the build of that mode.
 - `stderr_tail`. Paths inside the text of an internal error can differ too. No canary shows one so far.
-- An outage that gave `build-failed` gives exit 2.
+- An outage that gave `build-failed` gives exit 2, and so does one while the toolchain is verified, which gave `toolchain-mismatch`.
 
 ## Rules and the gate tree
 Nothing is pushed to c-rigor-gate before parity. `gate/` in this repository will hold patches against `64b6e93` and new files. `gate/make_tree.sh CHECKOUT OUT`
 will apply them, add the C sources, and fail when the checkout is another commit or a patch does not apply exactly. It needs the two repositories and the pinned
 downloads, nothing else. Its output is the later pull request.
 
-Rules that call Python today and will call C: `facts`, `structure`, `third_party`, `catalog`, `embed`, `enum`, `sim`, `mutate`. `android`, `apk`,
-`toolchains/fetch.bzl` and `third_party/tls_peer` need the helpers of #37. The tools are compiled by the pinned toolchain.
-The host binary is the same source, built once per gate commit. `gate/rigor` becomes a shell wrapper that builds it with the pinned Buck2 and starts it.
+Rules that called Python and now call C: `facts`, `structure`, `third_party`, `catalog`, `embed`, `enum`, `sim`, `mutate` and `third_party/tls_peer`. `android`, `apk`,
+`toolchains/fetch.bzl` and `third_party/extract.py` need the helpers of #37. The tools are compiled by the pinned toolchain.
+The host binary is the same source, built once per gate commit. `gate/rigor` is a shell wrapper that builds all programs with the pinned Buck2 in a temporary clone of the gate's
+commit, keeps them in `gate/programs` with their hashes, and starts `gate/programs/rigor`. The pinned Buck2 allows no isolation directory of its own (ADR 0039), so the clone is
+what separates this build from others. A command holds a lock on the programs until it ends.
 
 The proof that no Python is left is a run with a `python3` that logs its caller and fails, on the host and in the actions. Event logs do not show the
 command lines of farm actions, so reading them proves nothing.

@@ -1,0 +1,1 @@
+{"gate": "oracle", "inputs": {"bundle": "bundle", "excluded": null, "normalise": null, "plan": "plan.json", "policy": null, "results": "results", "task": "TASK.toml"}, "schema": 1}

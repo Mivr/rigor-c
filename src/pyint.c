@@ -89,6 +89,43 @@ static void subtract(char *rest, size_t width, struct text divisor)
     }
 }
 
+static unsigned long long remainder_of(struct text digits, unsigned long long divisor)
+{
+    unsigned long long rest = 0;
+    for (size_t i = 0; i < digits.length; i++) {
+        rest = (rest * 10 + (unsigned long long)(digits.bytes[i] - '0')) % divisor;
+    }
+    return rest;
+}
+
+struct text pyint_subtract(struct arena *arena, struct text larger, struct text smaller)
+{
+    char *rest = arena_copy(arena, larger.bytes, larger.length);
+    subtract(rest, larger.length, smaller);
+    return without_leading_zeros(rest, larger.length);
+}
+
+struct text pyint_round_up(struct arena *arena, struct text signed_digits, long long multiple)
+{
+    bool negative = signed_digits.bytes[0] == '-';
+    struct text digits = {signed_digits.bytes + (negative ? 1 : 0), signed_digits.length - (negative ? 1 : 0)};
+    long long rest = (long long)remainder_of(digits, (unsigned long long)multiple);
+    struct buffer out;
+    buffer_start(&out, arena);
+    buffer_add_signed(&out, negative || rest == 0 ? rest : multiple - rest);
+    if (!negative) {
+        return pyint_add(arena, digits, buffer_text(&out));
+    }
+    struct text magnitude = pyint_subtract(arena, digits, buffer_text(&out));
+    if (magnitude.bytes[0] == '0') {
+        return magnitude;
+    }
+    buffer_start(&out, arena);
+    buffer_add_byte(&out, '-');
+    buffer_add_text(&out, magnitude);
+    return buffer_text(&out);
+}
+
 bool pyint_divides(struct arena *arena, struct text divisor, struct text dividend)
 {
     size_t width = divisor.length + 1;

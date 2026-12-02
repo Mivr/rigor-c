@@ -2,7 +2,6 @@
 
 #include "buckfiles.h"
 #include "directory.h"
-#include "file_io.h"
 #include "gitfacts.h"
 #include "json_read.h"
 #include "layout_text.h"
@@ -37,18 +36,8 @@ static bool refuse_type(struct judge_context *context, const struct json_value *
 
 static bool read_buck(struct judge_context *context, const char *view, struct text path, struct layout_buck *buck)
 {
-    struct buffer joined;
-    buffer_start(&joined, context->arena);
-    if (path.length == 0 || path.bytes[0] != '/') {
-        buffer_add_string(&joined, view);
-        size_t length = joined.length;
-        buffer_add(&joined, "/", length > 0 && joined.bytes[length - 1] != '/');
-    }
-    buffer_add_text(&joined, path);
-    const char *full = NULL;
     struct text bytes;
-    if (!layout_os_path(context->arena, buffer_text(&joined), &full, context->failure) ||
-        !file_read(context->arena, full, &bytes, context->failure)) {
+    if (!layout_read(context->arena, layout_join(context->arena, text_of(view), path), &bytes, context->failure)) {
         return false;
     }
     *buck = (struct layout_buck){path, layout_replaced(context->arena, bytes)};

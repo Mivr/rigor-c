@@ -1,0 +1,4 @@
+[soak.capacity.pool]
+event = 1
+bound = 1
+rate_per_day = 1

@@ -229,3 +229,8 @@ int pycheck_number_compare(const struct json_value *left, const struct json_valu
     long double second = small_number(right);
     return (first > second) - (first < second);
 }
+
+bool json_natural_below(const struct json_value *natural, long long limit)
+{
+    return natural->digits.length == 0 && natural->integer < limit;
+}

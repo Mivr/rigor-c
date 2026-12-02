@@ -14,17 +14,11 @@ struct layering_inputs {
     const char *paths[4];
 };
 
-struct json_value *layering_finding(const struct layering_run *run, const char *rule, struct text target)
-{
-    struct json_value *finding = judge_finding(run->context, rule, SEVERITY_ERROR);
-    json_put_literal(run->context->arena, finding, "target", json_string(run->context->arena, target));
-    return finding;
-}
-
 static bool load_inputs(struct judge_context *context, struct layering_inputs *inputs)
 {
     struct arena *arena = context->arena;
-    return layering_load(arena, inputs->paths[0], &inputs->architecture, context->failure) &&
+    struct layering_file contract = {inputs->paths[0], 1};
+    return layering_load(arena, contract, &inputs->architecture, context->failure) &&
            judge_path(context, "facts", &inputs->paths[1]) &&
            facts_load_directory(arena, inputs->paths[1], &inputs->facts, context->failure) &&
            judge_path(context, "policy", &inputs->paths[2]) &&
@@ -77,7 +71,7 @@ static bool govern(struct layering_run *run)
             return false;
         }
         if (!found) {
-            layering_finding(run, "ungoverned-module", module->label);
+            judge_target_finding(run->context, "ungoverned-module", module->label);
             continue;
         }
         run->governed[run->governed_count++] = module;
@@ -106,7 +100,7 @@ static long long dep_findings(const struct layering_run *run, size_t source)
         if (target != NULL && index < run->governed_count) {
             layering_edge_findings(run, source, index);
         } else if (target != NULL && is_test_only(run, target)) {
-            struct json_value *finding = layering_finding(run, "undeclared-edge", module->label);
+            struct json_value *finding = judge_target_finding(run->context, "undeclared-edge", module->label);
             json_put_literal(run->context->arena, finding, "dep", json_string(run->context->arena, dep));
             json_put_literal(run->context->arena, finding, "from_layer", json_string(run->context->arena, run->layer_of[source]));
             json_put_literal(run->context->arena, finding, "to_layer", json_literal(run->context->arena, "testkit"));

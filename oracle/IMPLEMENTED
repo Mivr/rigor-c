@@ -16,5 +16,8 @@ structure
 perf
 witness-tests
 fuzz
+sim
+oracle
 mutants
 mutants-witness
+decoupling

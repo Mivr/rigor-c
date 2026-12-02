@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: oracle: trace one line 2: not an input record of vm-trace/1 (op ['x'])",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 2: not an input record of vm-trace/1 (op ['x'])\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

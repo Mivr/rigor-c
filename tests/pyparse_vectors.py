@@ -716,6 +716,11 @@ class Programs:
     def soup(self):
         return "".join(self.pick(TOKENS) + self.pick(["", " ", " "]) for _ in range(self.random.randint(1, 25)))
 
+    def lines(self):
+        """An expression in parentheses with line ends between its tokens: where each node starts."""
+        words = re.findall(r"[fFrRbBuU]*(?:\"[^\"]*\"|'[^']*')|\w+|\s|[^\w\s]+", self.expression())
+        return "f(x = (" + "".join(word + self.pick(["", "", "\n"]) for word in words) + "))"
+
 
 LATIN_NAMES = {unicodedata.name(chr(code)) for code in range(256) if unicodedata.name(chr(code), None)}
 NAMED_ESCAPE = re.compile(r"\\N\{([^}]*)\}")
@@ -755,6 +760,7 @@ def main():
     sources += [programs.program() for _ in range(1500)]
     sources += [programs.indentation() for _ in range(400)]
     sources += [programs.soup() for _ in range(400)]
+    sources += [programs.lines() for _ in range(600)]
     lines = [vector(source) for source in sources]
     sys.stdout.write("\n".join(line for line in lines if line is not None) + "\n")
     return 0

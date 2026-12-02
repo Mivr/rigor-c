@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: decoupling: top level may only contain [modules], [contract] and [tests]",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"decoupling\",\"metadata\":{\"error\":\"InternalError: decoupling: top level may only contain [modules], [contract] and [tests]\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

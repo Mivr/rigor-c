@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: sim: @CASE@/results/t0.stats.json: bad failure row {'index': 3, 'rule': 1, 'seed': '7b201fa107828495'}",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"sim\",\"metadata\":{\"error\":\"InternalError: sim: @CASE@/results/t0.stats.json: bad failure row {'index': 3, 'rule': 1, 'seed': '7b201fa107828495'}\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

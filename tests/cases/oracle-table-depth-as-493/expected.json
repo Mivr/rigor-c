@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: oracle: normalise: may only contain [[row]] tables",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: normalise: may only contain [[row]] tables\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

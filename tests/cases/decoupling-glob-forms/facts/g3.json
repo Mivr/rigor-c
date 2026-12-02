@@ -1,0 +1,1 @@
+{"deps": [], "kind": "c_library", "label": "//g:g3", "schema": 1, "system_libs": [], "units": [{"attributes": [], "data": [], "defined": [], "guards": [], "identifiers": [], "line_directives": [], "mutable": [], "name": "g3.c.o", "pragmas": [], "system_includes": [], "undefined": [], "weak": []}]}

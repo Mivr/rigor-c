@@ -1,0 +1,9 @@
+{"k":"cfg","v":"vm-trace/1","id":"one","src":"s","seed":1,"start_ms":0,"lang":"bg","inventory":{},"codes":[],"pulse_units":5,"min_free_mb":10,"offline_age_ms":null}
+{"k":"in","t":0}
+{"k":"vw","t":0,"s":{"screen":"pad","entered":1}}
+{"k":"in","t":5,"op":"submit"}
+{"k":"fx","t":5,"port":"opener.open","locker":3}
+{"k":"fx","t":5,"port":"audit.append","n":7}
+{"k":"vw","t":5,"s":{"screen":"menu","n":12}}
+{"k":"in","t":9,"op":"digit","d":1}
+{"k":"vw","t":9,"s":{"screen":"pad","entered":1}}

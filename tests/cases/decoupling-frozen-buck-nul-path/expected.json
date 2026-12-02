@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: a\u0000/BUCK: not a build file the gate can read",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"decoupling\",\"metadata\":{\"error\":\"InternalError: a\\u0000/BUCK: not a build file the gate can read\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

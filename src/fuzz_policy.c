@@ -5,8 +5,6 @@
 #include "buffer.h"
 #include "grade_policy.h"
 #include "pyrepr.h"
-#include "pycheck.h"
-#include "pyvalue.h"
 #include "results_dir.h"
 
 #include <stdlib.h>
@@ -173,47 +171,9 @@ bool fuzz_load_policy(struct fuzz_run *run, const char *path, size_t extra_frame
     return true;
 }
 
-static int compare_regressions(const void *left, const void *right)
-{
-    return text_compare(((const struct fuzz_regression *)left)->label, ((const struct fuzz_regression *)right)->label);
-}
-
-static bool add_regression(struct fuzz_run *run, const char *path, const struct json_member *member)
-{
-    struct fuzz_regression *entry = &run->regressions.items[run->regressions.count];
-    bool label = regex_fullmatch(&run->patterns.label, member->key);
-    if (!label || pycheck_names(run->context->arena, member->value, &run->patterns.sha, &entry->shas) != PYCHECK_NAMES_VALID) {
-        struct buffer label_repr;
-        buffer_start(&label_repr, run->context->arena);
-        pyrepr_text(&label_repr, member->key);
-        const char *why = fuzz_why(run->context->arena, "bad entry for ", buffer_text(&label_repr),
-                                   " (a label and a list of distinct lowercase sha256)");
-        return fuzz_fail(run->context, text_of(path), why);
-    }
-    entry->label = member->key;
-    run->regressions.count++;
-    return true;
-}
-
 bool fuzz_load_regressions(struct fuzz_run *run, const char *path)
 {
-    struct json_value *document = NULL;
-    run->regressions.count = 0;
-    if (path == NULL) {
-        return true;
-    }
-    if (!results_json(run->context, path, true, &document)) {
-        return false;
-    }
-    if (document->kind != JSON_OBJECT) {
-        return fuzz_fail(run->context, text_of(path), "must be an object of target label -> list of sha256");
-    }
-    run->regressions.items = arena_allocate(run->context->arena, (document->count + 1) * sizeof *run->regressions.items);
-    for (size_t i = 0; i < document->count; i++) {
-        if (!add_regression(run, path, &document->members[i])) {
-            return false;
-        }
-    }
-    qsort(run->regressions.items, run->regressions.count, sizeof *run->regressions.items, compare_regressions);
-    return true;
+    static const struct regression_rules rules = {"fuzz", "[0-9a-f]{64}", "must be an object of target label -> list of sha256",
+                                                  " (a label and a list of distinct lowercase sha256)"};
+    return regressions_load(run->context, path, &rules, &run->regressions);
 }

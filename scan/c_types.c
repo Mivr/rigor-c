@@ -9,7 +9,7 @@ static struct type_tokens read_tokens(struct c_types *types, struct text type)
 {
     struct arena scratch;
     arena_open(&scratch);
-    const struct typedef_rules rules = {&types->vocabulary, &types->typedefs};
+    const struct typedef_rules rules = {types->work, &types->vocabulary, &types->typedefs};
     struct type_tokens tokens = type_expand(&rules, &scratch, type);
     if (tokens.known) {
         tokens = type_unify(&types->vocabulary, &scratch, &tokens);

@@ -8,6 +8,9 @@ struct site site_of_point(struct unit_files *files, const struct point *point)
         return site;
     }
     site.file = unit_files_show(files, point->file);
+    if (point->line == NO_LINE) {
+        work_fail_literal(files->work, "TypeError", "a place without a line");
+    }
     return site;
 }
 

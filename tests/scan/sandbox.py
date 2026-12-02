@@ -73,6 +73,31 @@ def play(directory, argv):
     return 99
 
 
+def listen(directory, real, argv):
+    """Run the program `real` as `argv` and keep what it answers: the other half of `play`."""
+    done = subprocess.run([argv[0]] + argv[1:], executable=real, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False)
+    stable, overlay = stable_argv(argv)
+    written = {}
+    if "-o" in argv:
+        with open(argv[argv.index("-o") + 1], "rb") as handle:
+            written[argv[argv.index("-o") + 1]] = handle.read()
+    with open(tempfile.mktemp(dir=directory), "xb") as handle:
+        handle.write(repr({"argv": stable, "overlay": overlay and overlay_digest(overlay), "code": done.returncode,
+                           "stdout": done.stdout, "stderr": done.stderr, "writes": written}).encode())
+    write_all(2, done.stderr)
+    write_all(1, done.stdout)
+    return done.returncode
+
+
+def write_listener(path, directory, real):
+    """Put a program at `path` that is `real`, and is listened to."""
+    script = "#!%s -IS\nimport sys\nsys.path.insert(0, %r)\nimport sandbox\nsys.exit(sandbox.listen(%r, %r, sys.argv))\n" % (
+        sys.executable, os.path.dirname(os.path.abspath(__file__)), directory, real)
+    if os.path.lexists(path):
+        os.unlink(path)
+    write_file(path, script.encode(), stat.S_IRWXU)
+
+
 def write_all(descriptor, data):
     view = memoryview(data)
     while view:

@@ -5,6 +5,7 @@
 #include "type_tokens.h"
 
 struct typedef_rules {
+    struct work work;
     const struct type_vocabulary *vocabulary;
     const struct id_map *typedefs;
 };

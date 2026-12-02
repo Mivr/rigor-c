@@ -65,9 +65,9 @@ static struct type_tokens expand_function_type(const struct type_vocabulary *voc
     return tokens_join(arena, parts, sizeof parts / sizeof parts[0]);
 }
 
-static struct type_tokens expand_function(const struct type_vocabulary *vocabulary, struct arena *arena,
-                                          const struct expansion *expansion)
+static struct type_tokens expand_function(const struct typedef_rules *rules, struct arena *arena, const struct expansion *expansion)
 {
+    const struct type_vocabulary *vocabulary = rules->vocabulary;
     const struct type_tokens *under = &expansion->under;
     size_t open = find_mark(vocabulary, under, MARK_OPEN_PARENTHESIS);
     bool starred = open + 1 < under->count && is_mark(vocabulary, under->items[open + 1], MARK_STAR);
@@ -77,6 +77,9 @@ static struct type_tokens expand_function(const struct type_vocabulary *vocabula
         return tokens_join(arena, parts, sizeof parts / sizeof parts[0]);
     }
     bool pointed = expansion->stars.count > 0 && !starred;
+    if (pointed && open + 1 == under->count) {
+        work_fail_literal(rules->work, "IndexError", "list index out of range");
+    }
     return pointed ? expand_function_type(vocabulary, arena, expansion, open) : unknown_tokens;
 }
 
@@ -106,7 +109,7 @@ static struct type_tokens expand(const struct typedef_rules *rules, struct arena
         return unknown_tokens;
     }
     if (find_mark(vocabulary, under, MARK_OPEN_PARENTHESIS) < under->count) {
-        return expand_function(vocabulary, arena, expansion);
+        return expand_function(rules, arena, expansion);
     }
     struct type_tokens parts[] = {expansion->before, *under, expansion->stars, expansion->after};
     return tokens_join(arena, parts, sizeof parts / sizeof parts[0]);

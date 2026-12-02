@@ -235,6 +235,7 @@ def scanner_run(scanner, tool, argv):
 
 TARGETS = {"text": Text, "nm": Listing, "trees": fuzz_trees.Trees, "sources": fuzz_trees.Sources}
 SHAPE_ERRORS = ("TypeError: ", "AttributeError: ", "IndexError: ", "KeyError: ")
+STRICTER = "TypeError: a place without a line\n"   # clang writes no such place; Python fails only when it sorts two of them
 STATE = {}
 
 
@@ -254,7 +255,7 @@ def one_round(options, seed):
             got = outcome(lambda: scanner_run(options.scanner, tool, argv))
             if wanted[0] != 0 and len(indexes) > 1:
                 yield tool
-            elif wanted != got and not (wanted[1].startswith(SHAPE_ERRORS) and got[0] == 1 and got[2] is None):
+            elif wanted != got and not (got[0] == 1 and got[2] is None and (got[1] == STRICTER or wanted[1].startswith(SHAPE_ERRORS))):
                 counts[2] += 1
                 print("seed %d units %s %s: python %.300r %.300r, c %.300r %.300r" % ((seed, indexes, tool) + wanted[:2] + got[:2]), flush=True)
             counts[0] += len(indexes) if wanted[0] == 0 else len(indexes) == 1

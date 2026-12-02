@@ -114,11 +114,11 @@ def touch_product(stage):
         os.unlink(os.path.join(product, "core", "core.c"))
 
 
-def verification(name, status, hit, errors=""):
+def verification(name, status, hit, errors="", category="verify_tree"):
     command = {"details": {"command_kind": {"command": {"RemoteCommand": {"cache_hit": hit}}}, "signed_exit_code": 1 if errors else 0, "stderr": errors},
                "status": {status: {}}}
     owner = {"TargetLabel": {"label": {"name": name, "package": "toolchains//"}, "configuration": {"full_name": "toolchains//:linux_release#1"}}}
-    return span(2, "ActionExecution", {"name": {"category": "verify_tree"}, "key": {"owner": owner}, "failed": status != "Success", "commands": [command]})
+    return span(2, "ActionExecution", {"name": {"category": category}, "key": {"owner": owner}, "failed": status != "Success", "commands": [command]})
 
 
 def build():
@@ -129,9 +129,18 @@ def build():
     lines, code = [{"trace_id": "t"}], 0
     if step + "-fails" in TWIST:
         code = 3
+    for tree in [target.removesuffix("_ref") for target in targets] if step == "fetch" else []:
+        if prefix + "unpacked-differently:" + tree in TWIST:
+            lines += verification(tree, "Failure", False, "the tree is not the one of x.manifest:\nchanged: lib/a\nmissing: lib/a b.so\n", "fetched_tree")
+            code = 3
+        elif "not-unpacked:" + tree in TWIST:
+            lines += verification(tree, "Failure", False, "tar: lib/a: Not found in archive\n", "fetched_tree")
+            code = 3
+        else:
+            lines += verification(tree, "Success", True, "", "fetched_tree")
     for target in targets if step == "verify" else []:
         if prefix + "differs:" + target in TWIST:
-            lines += verification(target, "Failure", False, "TREE DIFFERS\nchanged: lib/a b.so (manifest x, tree y)\nextra: z\n")
+            lines += verification(target, "Failure", False, "the tree is not the one of x.manifest:\nchanged: lib/a\nextra: lib/a b.so\n")
             code = 3
         elif "lost-farm:" + target in TWIST:
             lines += verification(target, "Error", False)
@@ -151,7 +160,8 @@ def lane(stage, plan):
     """The two commands of `rigor lane-mutants`. The report of a module is REPORT-<its name>, beside this file."""
     if stage == "lane_layout":
         layout = "odd" if "odd-layout" in TWIST else None if "no-layout" in TWIST else MODULE
-        return {"broken": {"product//core": "no rule"} if "broken" in TWIST else {}, "layout": layout, "plan": plan["id"]}
+        broken = None if "no-broken" in TWIST else {"product//core": "no rule"} if "broken" in TWIST else {}
+        return {"broken": broken, "layout": layout, "plan": plan["id"]}
     made = {}
     for name in ["core"]:
         place = "buck-out/%s.json" % name
@@ -202,6 +212,16 @@ def main():
         answer["layout"] = MODULE
     if "odd-layout" in TWIST:
         answer["layout"] = {"tests": [1]}
+    if "no-layout" in TWIST:
+        answer["layout"] = None
+    if "broken-target" in TWIST:
+        answer.update(broken={"product//core:core": "a select in deps"}, layout=None)
+    if "broken-package" in TWIST:
+        answer.update(broken={"product//core": "it does not parse"})
+    if "no-broken" in TWIST:
+        del answer["broken"]
+    if stage == "later" and {"broken-target", "broken-package", "no-layout"} & set(TWIST) and {"fuzz", "sim", "oracle", "mutants"} & set(gates):
+        return 1   # as the script does
     print("[]" if "odd-answer" in TWIST else json.dumps(answer))
     return 0
 

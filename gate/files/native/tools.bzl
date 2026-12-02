@@ -10,9 +10,7 @@ TOOLS = {
     "enum2c": "//native/generate:enum2c",
     "mutate_gen": "//native/mutate:mutate_gen",
     "mutate_tool": "//native/mutate:mutate_tool",
-    "pem2c": "//native/generate:pem2c",
     "po2c": "//native/generate:po2c",
-    "rename_map": "//native/generate:rename_map",
     "rigor-scan": "//native/scan:rigor-scan",
     "sim_merge": "//native/generate:sim_merge",
 }

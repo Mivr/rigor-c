@@ -36,7 +36,7 @@ file (a stale one is removed): judge it with the Python gate.
   internal-error line and the result file must match (`buck2 build //tests:differential`).
 - Generators and mutation tools (`generate/`, `mutate/`): programs that the gate's Buck2 rules run as build actions, each
   with the arguments, output bytes, exit code and messages of its Python original. `generate/` holds `bin2c`,
-  `enum2c`, `sim_merge`, `po2c`, and `pem2c` and `rename_map` (the two scripts of the TLS test peer); `mutate/` holds `mutate_gen` (the gate's `mutate/gen.py`) and `mutate_tool`
+  `enum2c`, `sim_merge`, `po2c`; `mutate/` holds `mutate_gen` (the gate's `mutate/gen.py`) and `mutate_tool`
   (`mutate/tool.py`).
   `tests/tool_cases/` holds cases recorded from the Python programs: every call the gate's own unit tests make
   (`tests/tool_harvest.py`), the odd command lines and inputs of `tests/tool_written.py`, and the inputs of real build
@@ -140,6 +140,9 @@ file (a stale one is removed): judge it with the Python gate.
     A file near the limit of 6000 rule frames above, in an argument this judge does not read, may stop one side only;
     `buckfiles` fails it on both.
   - `buckfiles`: a TOML date as the product name is refused.
+  - `buckfiles` reserves the name `<target>_structure` of every target of the same BUCK file, whatever its macro, because the gate's macros make a
+    target of that name beside a module. It is a `bad-argument` with the reason `value`, the Python's finding for a value that a macro does not take.
+    Python has no such rule, and its gate tree no such target.
   - `suppressions`: an added line whose number is a float, a boolean or an integer beyond 64 bits stops the judge with an
     internal error; Python judges it. The gate's own git facts hold only small integers.
   - `structure`: whether a call through a value may reach an address-taken function is decided over a Python set of

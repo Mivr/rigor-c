@@ -41,6 +41,19 @@ bool grade_run_set_apart(struct grade *grade)
     return true;
 }
 
+static bool read_product(struct grade *grade)
+{
+    const struct json_value *answer = grade->answers[STAGE_FIRST].document;
+    const struct json_value *broken = json_get_literal(answer, "broken");
+    struct json_value *layout = json_get_literal(answer, "layout");
+    if (broken == NULL || broken->kind != JSON_OBJECT) {
+        return grading_refuse(grade->grading, "Buck2 does not say what of the product does not load", text_of(""));
+    }
+    grade->layout = layout != NULL && layout->kind == JSON_OBJECT ? layout : NULL;
+    grade->is_loaded = broken->count == 0 && grade->layout != NULL;
+    return grade->layout == NULL || grade_run_set_apart(grade);
+}
+
 static bool run_first(struct grade *grade)
 {
     const struct grading *grading = grade->grading;
@@ -53,9 +66,7 @@ static bool run_first(struct grade *grade)
     if (!inputs_write(grading, &grade->head) || !later_write_perf(grade) || !stage_run(grading, &stage, &grade->answers[STAGE_FIRST])) {
         return false;
     }
-    struct json_value *layout = json_get_literal(grade->answers[STAGE_FIRST].document, "layout");
-    grade->layout = layout != NULL && layout->kind == JSON_OBJECT ? layout : NULL;
-    return grade->layout == NULL || grade_run_set_apart(grade);
+    return read_product(grade);
 }
 
 static bool run_toolchain(struct grade *grade)

@@ -147,18 +147,24 @@ static void count_command(struct log_reader *reader, const struct json_value *ac
     }
 }
 
-static bool keep_verification(struct log_reader *reader, const struct json_value *action, const struct json_value *command)
+static bool is_comparison(const struct json_value *action)
 {
     static const char *const category[] = {"name", "category"};
+    const struct json_value *what = member_at(action, category, sizeof category / sizeof category[0]);
+    bool is_failed_unpacking = what != NULL && json_is_string(what, "fetched_tree") && json_is_truthy(json_get_literal(action, "failed"));
+    return is_failed_unpacking || (what != NULL && json_is_string(what, "verify_tree"));
+}
+
+static bool keep_verification(struct log_reader *reader, const struct json_value *action, const struct json_value *command)
+{
     static const char *const owner[] = {"key", "owner", "TargetLabel", "label", "name"};
     static const char *const exit_code[] = {"details", "signed_exit_code"};
     static const char *const errors[] = {"details", "stderr"};
     struct event_summary *summary = reader->summary;
-    const struct json_value *what = member_at(action, category, sizeof category / sizeof category[0]);
     const struct json_value *target = member_at(action, owner, sizeof owner / sizeof owner[0]);
     const struct json_value *code = member_at(command, exit_code, sizeof exit_code / sizeof exit_code[0]);
     const struct json_value *said = member_at(command, errors, sizeof errors / sizeof errors[0]);
-    if (command == NULL || what == NULL || !json_is_string(what, "verify_tree")) {
+    if (command == NULL || !is_comparison(action)) {
         return true;
     }
     if (!is_string(target) || !is_string(said) || summary->verification_count == VERIFICATIONS) {

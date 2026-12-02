@@ -61,8 +61,12 @@ static bool is_wanted(struct assembly *assembly, const struct git_entry *entry)
 static bool write_product_file(struct assembly *assembly, const struct tree_file *file)
 {
     struct arena *arena = assembly->grading->arena;
+    struct text name = text_after_last(file->path, '/');
+    if (memchr(file->path.bytes, '\\', file->path.length - name.length) != NULL) {
+        return grading_refuse(assembly->grading, "Buck2 cannot read a directory with a backslash in its name: ", file->path);
+    }
     archive_add_file(&assembly->archive, file->path, file->data);
-    if (memchr(file->path.bytes, '\\', file->path.length) == NULL) {
+    if (memchr(name.bytes, '\\', name.length) == NULL) {
         return tree_write(&assembly->product, file);
     }
     json_put(arena, assembly->tree->product, file->path, json_string(arena, sha256_text(arena, file->data)));

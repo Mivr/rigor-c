@@ -35,6 +35,9 @@ static bool assemble(struct lane *lane)
 static bool refuse_broken(const struct grading *grading, const struct json_value *broken)
 {
     struct buffer message;
+    if (broken == NULL || broken->kind != JSON_OBJECT) {
+        return grading_refuse(grading, "Buck2 does not say what of the product does not load", text_of(""));
+    }
     buffer_start(&message, grading->arena);
     for (size_t i = 0; i < broken->count; i++) {
         buffer_add_string(&message, i > 0 ? "\n" : "");
@@ -56,7 +59,7 @@ static bool read_layout(struct lane *lane)
         return false;
     }
     const struct json_value *broken = json_get_literal(answer->document, "broken");
-    if (broken != NULL && broken->kind == JSON_OBJECT && broken->count > 0) {
+    if (broken == NULL || broken->kind != JSON_OBJECT || broken->count > 0) {
         return refuse_broken(grading, broken);
     }
     grade->layout = json_get_literal(answer->document, "layout");

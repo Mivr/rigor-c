@@ -160,7 +160,7 @@ static bool prepare(struct grade *grade, bool is_built)
 bool later_run(struct grade *grade)
 {
     const struct grading *grading = grade->grading;
-    bool is_built = grade_all_passed(grade, built, BUILT_COUNT);
+    bool is_built = grade->is_loaded && grade_all_passed(grade, built, BUILT_COUNT);
     grade->is_later_done = true;
     if (!prepare(grade, is_built)) {
         return false;

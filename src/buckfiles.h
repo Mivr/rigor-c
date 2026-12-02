@@ -34,6 +34,8 @@ struct buck_walk {
     struct buffer sos;
     struct buffer so_references;
     struct buffer calls;
+    struct buffer names;
+    struct buffer structures;
 };
 
 struct buck_site {

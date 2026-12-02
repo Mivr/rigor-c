@@ -1,4 +1,2 @@
 gate/rigor
-third_party/tls_peer/embed_pki.py
-third_party/tls_peer/rename.py
 tools/mutants

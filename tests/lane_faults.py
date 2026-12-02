@@ -101,6 +101,7 @@ CASES = {
     "a module of which Buck2 says nothing": twisted("no-module", 2, "Buck2 says nothing of //core:core"),
     "a report outside the outputs": twisted("elsewhere", 2, "not in an output of Buck2"),
     "a product that does not load": twisted("broken", 2, "the product does not load: product//core: no rule"),
+    "no word on what does not load": twisted("no-broken", 2, "Buck2 does not say what of the product does not load"),
     "no layout": twisted("no-layout", 2, "Buck2 answered without a layout"),
     "an odd layout": twisted("odd-layout", 2, "Buck2 answered without a layout"),
     "an answer to another plan": twisted("stale-plan-lane", 2, "read another plan"),

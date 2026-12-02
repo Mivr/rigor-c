@@ -1,0 +1,39 @@
+#!/bin/bash
+# canary/compare OLD NEW: every result file and verdict of two packs kept by `canary/pack --keep` is equal, apart from what results.jq
+# names. Run both with the same TMPDIR. Each file must also be byte for byte what `jq -cSa` makes of it, which is how the gate writes JSON, so
+# that nothing is lost when jq reads it: a key that is there twice, the order, or how a number is written. Exit 0 when they are, 1 with the differences, 2 or more when they cannot be compared.
+set -euo pipefail
+shopt -s inherit_errexit nullglob dotglob
+here=$(dirname "$(realpath "$0")")
+work=$(mktemp -d)
+trap 'rm -rf -- "$work"' EXIT
+
+settle() { # settle PACK OUT: one file for each grade, OUT/<canary>.<grade>
+  local canary verdict grade files count=0 pack=${1%/}
+  mkdir "$2"
+  for canary in "$pack"/*/; do
+    canary=${canary%/}
+    [ "${canary##*/}" != outcomes ] || continue
+    [ -f "$canary/verdict.json" ] || { echo "compare: $canary has no verdict" >&2; return 2; }
+    for grade in grade control; do
+      verdict=$canary/verdict.json
+      [ "$grade" = grade ] || verdict=$canary/control.json
+      [ -e "$verdict" ] || [ -e "$canary/$grade" ] || continue
+      files=("$canary/$grade/results"/*)
+      [ "${#files[@]}" -gt 0 ] || { echo "compare: $canary/$grade has no results" >&2; return 2; }
+      cmp <(jq -cSa . "${files[@]}" "$verdict") <(cat "${files[@]}" "$verdict") >&2 || { echo "compare: $canary/$grade is not in the form of jq -cSa" >&2; return 2; }
+      jq -S -n -f "$here/results.jq" --argjson files "$((${#files[@]} + 1))" "${files[@]}" "$verdict" < /dev/null > "$2/${canary##*/}.$grade"
+      count=$((count + ${#files[@]} + 1))
+    done
+  done
+  [ "$count" -gt 0 ] || { echo "compare: $pack holds no canary" >&2; return 2; }
+  echo "$count"
+}
+
+[ "$(realpath "$1")" != "$(realpath "$2")" ] || { echo "compare: $1 and $2 are one pack" >&2; exit 2; }
+old=$(settle "$1" "$work/old")
+new=$(settle "$2" "$work/new")
+diff -r -U2 -F '"file"' "$work/old" "$work/new" || { status=$?; echo "compare: the packs differ" >&2; exit "$status"; }
+[ "$old" = "$new" ]
+listed=("$work/old"/*)
+echo "equal: $old files of ${#listed[@]} grades"

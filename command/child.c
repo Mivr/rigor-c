@@ -18,6 +18,7 @@
 #include <unistd.h>
 
 enum { READ_CHUNK = 1 << 16, MILLISECONDS = 1000, NANOSECONDS_PER_MILLISECOND = 1000000, FIRST_PAUSE = 100000, LONGEST_PAUSE = 50000000 };
+enum { STATUS_LOST = SIGKILL };
 
 struct exchange {
     struct child_process child;
@@ -41,6 +42,8 @@ void child_seal_descriptors(void)
         fcntl(descriptor, F_SETFD, FD_CLOEXEC);
     }
     signal(SIGPIPE, SIG_IGN);
+    signal(SIGXFSZ, SIG_IGN);
+    signal(SIGCHLD, SIG_DFL);
 }
 
 bool child_path_setting(struct arena *arena, const char **setting)
@@ -54,10 +57,16 @@ bool child_path_setting(struct arena *arena, const char **setting)
     return path != NULL;
 }
 
-static char **candidates_of(struct arena *arena, const char *program)
+static struct text searched_path(const struct child_call *call)
 {
     const char *path = getenv("PATH");
-    struct text left = text_of(path == NULL ? "" : path);
+    const char *unset = call->environment == NULL ? "/bin:/usr/bin" : "";
+    return text_of(path == NULL ? unset : path);
+}
+
+static char **candidates_of(struct arena *arena, const struct child_call *call)
+{
+    struct text left = searched_path(call);
     char **candidates = arena_allocate(arena, (left.length + 2) * sizeof *candidates);
     size_t count = 0;
     for (bool more = true; more;) {
@@ -67,7 +76,7 @@ static char **candidates_of(struct arena *arena, const char *program)
         buffer_start(&candidate, arena);
         buffer_add(&candidate, left.bytes, length);
         buffer_add_string(&candidate, length == 0 || left.bytes[length - 1] == '/' ? "" : "/");
-        buffer_add_string(&candidate, program);
+        buffer_add_text(&candidate, call->arguments[0]);
         candidates[count++] = candidate.bytes;
         more = colon != NULL;
         left.bytes += more ? length + 1 : length;
@@ -181,7 +190,7 @@ static int exchange_streams(struct exchange *exchange)
 
 static int wait_for_end(struct exchange *exchange)
 {
-    int status = 0;
+    int status = STATUS_LOST;
     long pause = FIRST_PAUSE;
     while (waitpid(exchange->child.process, &status, WNOHANG) == 0) {
         exchange->late = exchange->late || now() >= exchange->deadline;
@@ -251,11 +260,11 @@ static bool child_run(struct arena *arena, const struct child_call *call, struct
         return failure_raise(failure, "ValueError", text_of("embedded null byte"));
     }
     char **environment = call->environment == NULL ? environ : copied_strings(arena, call->environment);
-    struct child_program program = {candidates_of(arena, arguments[0]), arguments, environment, call->input != NULL};
-    struct exchange exchange = {.late = false};
+    struct child_program program = {candidates_of(arena, call), arguments, environment, call->input != NULL};
+    struct exchange exchange = {.child = {.process = 0}};
     int problem = child_process_start(&program, &exchange.child);
     if (problem != 0) {
-        return file_os_error(arena, problem, arguments[0], failure);
+        return file_os_error(arena, problem, exchange.child.process > 0 ? arguments[0] : NULL, failure);
     }
     prepare(&exchange, arena, call);
     problem = converse(&exchange, result);

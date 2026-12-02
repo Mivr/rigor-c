@@ -90,6 +90,9 @@ file (a stale one is removed): judge it with the Python gate.
   - `buckfiles` does not print the `SyntaxWarning`s of CPython's parser (`1if`) on stderr; the result is the same.
   - `guards` refuses a line total beyond 64 bits with `NotImplementedError`.
   - stdout is encoded as in the C locale (UTF-8 with `surrogateescape`), whatever the locale is.
+  - When the caller left `SIGCHLD` ignored, Python cannot learn how `ssh-keygen` ended and takes that for success: a signature
+    over other bytes counts, also in `verify`. The C programs restore the signal first, and a lost exit code is a failure.
+  - stdout that cannot be written is exit 120, as in Python, without Python's `Exception ignored in` on stderr.
 - Known divergences from the Python gate (3.12.14):
   - TOML dates and times, and hex, octal or binary integers beyond 64 bits, are refused with `NotImplementedError`.
   - TOML nesting: the reader counts tomllib's Python frames from the depth each file is parsed at (`TASK.toml` and the

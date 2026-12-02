@@ -8,7 +8,8 @@ Who uses it: `selftest/canaries.sh`, `selftest/tripwires.sh`, `selftest/grade.sh
 
 | Feature | Now |
 |---|---|
-| `--root`, `--jobs`, `--only`, `--select`, `--uncached`, `--keep`, `--tier`, `--engine`, `--product-cell`, `--hist-repo` | kept, with the same names |
+| `--select` | kept, but only `validate.sh` passes it today, and that ends with the selection (below) |
+| `--root`, `--jobs`, `--only`, `--uncached`, `--keep`, `--tier`, `--engine`, `--product-cell`, `--hist-repo` | kept, with the same names |
 | exact failing gates and rules, NOT_RUN gates, exit code, `contains`, `absent`, `verify`, `control` | kept |
 | the verdict lists every gate, and each result file agrees with it | new |
 | coverage: each gate of `gate/order.txt` but `toolchain` is the expected failure of a live canary | kept |
@@ -97,13 +98,13 @@ Nothing here changes the gate. The lines are those of 64b6e93.
 | `selftest/grade.sh:234` | `gate/tools/witness.py from-commit` | `git archive` and `printf`, as above |
 | `selftest/grade_engine.sh:256` | `tools/engine_compare.py --jobs 6 --only ...` | `canary/twice inprocess graph --jobs 6 --only ...`. It goes with the in-process engine |
 | `tools/validate.sh:44` | no call: `GUARDED_RE` names `canaries/runner.py` | names `canary/*` |
-| `tools/affected.toml`, `tools/affected_canaries.toml` | no call: rules for the old files | rules for `canary/*` |
+| `tools/affected.toml`, `tools/affected_canaries.toml` | no call: the rules of the selection | dropped with the selection, see below |
 
 ### The selection
 | Place | Calls | Will call |
 |---|---|---|
-| `tools/validate.sh:88` | `tools/affected.py BASE HEAD` (157 lines): which selftests a change needs | **open**. Either the rules move from TOML to JSON and `jq` reads them, or every run is a full run. Without an answer `validate.sh` already runs everything |
-| `tools/validate.sh:122` | `tools/affected_canaries.py --why BASE HEAD` (276 lines): which canaries | **open**, the same. `canary/pack --select` takes the list in the same form |
+| `tools/validate.sh:88` | `tools/affected.py BASE HEAD` (157 lines): which selftests a change needs | dropped. `validate.sh` always runs every selftest, as it does today when there is no answer |
+| `tools/validate.sh:122` | `tools/affected_canaries.py --why BASE HEAD` (276 lines): which canaries | dropped. `validate.sh` always runs the whole pack: it takes 13 minutes, and a wrong selection rule could skip the canary that matters |
 | `.github/workflows/unit.yml` | `tools/affected.py --check`, `selftest/gate.sh` | goes with the unit tests |
 | `selftest/gate.sh:12`, `18`, `20` | `unittest`, `gate/tests/run_parallel.py` | the tests of rigor-c (`tools/test.sh`) |
 | `selftest/rigor_py.sh` (whole), `selftest/worker_image.sh:64` to `88` | `tools/pydeps.py --closures`, and a build of the Python judges | goes: the judges are one C program, whose sources Buck2 knows |
@@ -132,10 +133,10 @@ Nothing here changes the gate. The lines are those of 64b6e93.
 | `selftest/android.sh:80`, `82`, `83` | `rules/elf_check.py` | `package/elf_check.sh` (#37) |
 | `selftest/toolchain.sh:340` | `gate/rigor_lib/wasm_exports.py` | #37 |
 | `selftest/sim.sh:387` | `selftest/sim/oracle/gen_traces.py` of the fixture, whose output is committed | the committed traces are the fixture; the generator goes |
-| `tools/job` | is a Python program (416 lines): background jobs of an agent | not decided here |
+| `tools/job` | is a Python program (416 lines): background jobs of an agent | comes after the driver |
 
 ### Inline programs that read JSON and compare
-The numbers include the few of the section above. Each is a `python3 -c` or a here-document that loads a result, checks a few fields and exits 1. Each becomes `jq -e`, the two that compute with numbers become shell arithmetic,
+These come after the driver. The numbers include the few of the section above. Each is a `python3 -c` or a here-document that loads a result, checks a few fields and exits 1. Each becomes `jq -e`, the two that compute with numbers become shell arithmetic,
 and the ones that write a fixture (a flipped byte, a longer header) become `printf` and `dd`.
 
 | Script | Number of them |
@@ -160,3 +161,7 @@ and the ones that write a fixture (a flipped byte, a longer header) become `prin
 | `selftest/worker_image.sh` | 5, of which 3 go with the Python judges |
 
 The four `tool.py` do the same few things (collect the facts of a build, write a policy, compare the rules of a result), so one shared `selftest/tool.sh` with `jq` can serve them all.
+
+## Steps for the move into c-rigor-gate
+- The image of the farm validator needs `jq` 1.7 and `perl` (for `prove`).
+- `tools/validate.sh` loses its selection, and the two selftests that call `canaries/runner.py` call `canary/pack`.

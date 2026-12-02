@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"line\":3,\"path\":\"core/k.c\",\"pattern\":\"cloud-api-key\",\"rule\":\"forbidden-pattern-in-tree\",\"severity\":\"error\"}],\"gate\":\"suppressions\",\"metadata\":{\"approvals_used\":[],\"head\":\"2222222222222222222222222222222222222222\",\"merge_base\":\"3333333333333333333333333333333333333333\"},\"status\":\"FAIL\"}\n",
+ "stdout": "suppressions FAIL (1 findings)\n"
+}

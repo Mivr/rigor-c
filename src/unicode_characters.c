@@ -3,6 +3,9 @@
 
 static const unsigned int identifier_start_flag = 1;
 static const unsigned int identifier_continue_flag = 2;
+static const unsigned int alnum_flag = 4;
+static const unsigned int decimal_flag = 8;
+static const unsigned int space_flag = 16;
 
 static size_t add_folding(unsigned long *items, size_t written, unsigned long code_point)
 {
@@ -39,4 +42,19 @@ bool unicode_is_xid_start(unsigned long code_point)
 bool unicode_is_xid_continue(unsigned long code_point)
 {
     return (unicode_identifier_flags(code_point) & identifier_continue_flag) != 0;
+}
+
+bool unicode_is_alnum(unsigned long code_point)
+{
+    return (unicode_identifier_flags(code_point) & alnum_flag) != 0;
+}
+
+bool unicode_is_decimal(unsigned long code_point)
+{
+    return (unicode_identifier_flags(code_point) & decimal_flag) != 0;
+}
+
+bool unicode_is_space(unsigned long code_point)
+{
+    return (unicode_identifier_flags(code_point) & space_flag) != 0;
 }

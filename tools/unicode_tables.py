@@ -7,7 +7,7 @@ Run it with the CPython of the gate (3.12, Unicode 15.0.0). Everything comes fro
 decompositions of `unicodedata.decomposition` (canonical and compatibility, Hangul syllables excepted: those are
 algorithmic), `unicodedata.combining`, the composition pairs (the two-code-point canonical decompositions whose
 first code point is a starter and that NFC really recomposes, so the composition exclusions drop out), `str.casefold`
-of each code point and `str.isidentifier`. Runs of code points with the same value, or mapped with a constant shift,
+of each code point, `str.isidentifier` and the classes of `re` (`str.isalnum`, `str.isdecimal`, `str.isspace`). Runs of code points with the same value, or mapped with a constant shift,
 are stored as ranges. Each table sits in one file behind a getter; the searches are in src/unicode_lookup.c.
 """
 
@@ -84,7 +84,8 @@ def expansions(mapping, data):
 
 def identifier_flags(code_point):
     character = chr(code_point)
-    return (1 if character.isidentifier() else 0) | (2 if ("a" + character).isidentifier() else 0)
+    return ((1 if character.isidentifier() else 0) | (2 if ("a" + character).isidentifier() else 0)
+            | (4 if character.isalnum() else 0) | (8 if character.isdecimal() else 0) | (16 if character.isspace() else 0))
 
 
 def folding_split():
@@ -170,8 +171,8 @@ def all_tables():
         "compose": [("unicode_range", "combining_classes", constant_ranges(lambda code_point: unicodedata.combining(chr(code_point)))),
                     ("unicode_pair", "compositions", compositions(found))],
         "case": [("unicode_shift", "folding_shifts", shifts(single_foldings)),
-                 ("unicode_expansion", "folding_expansions", folding),
-                 ("unicode_range", "identifier_ranges", constant_ranges(identifier_flags))],
+                 ("unicode_expansion", "folding_expansions", folding)],
+        "class": [("unicode_range", "identifier_ranges", constant_ranges(identifier_flags))],
     }
 
 

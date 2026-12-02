@@ -144,8 +144,8 @@ static bool where_of(struct text text, struct frame_where *where)
 
 static bool holds(const struct fuzz_run *run, struct text path)
 {
-    if (run->cell_is_root || text_equal(path, run->cell)) {
-        return !run->cell_is_root;
+    if (text_equal(path, run->cell)) {
+        return true;
     }
     return path.length > run->cell.length && memcmp(path.bytes, run->cell.bytes, run->cell.length) == 0 &&
            path.bytes[run->cell.length] == '/';

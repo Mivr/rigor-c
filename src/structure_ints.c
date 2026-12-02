@@ -55,6 +55,7 @@ static void typedef_map(struct arena *arena, const struct structure_unit *unit, 
 {
     struct typedef_pair *pairs = NULL;
     size_t count = typedef_pairs(arena, unit, &pairs);
+    struct text *types = arena_allocate(arena, (count + 1) * sizeof *types);
     map->arena = arena;
     map->items = arena_allocate(arena, (count + 1) * sizeof *map->items);
     map->count = 0;
@@ -64,12 +65,13 @@ static void typedef_map(struct arena *arena, const struct structure_unit *unit, 
             last = &map->items[map->count++];
             memset(last, -1, sizeof *last);
             last->name = pairs[i].name;
-            last->types = arena_allocate(arena, (count + 1) * sizeof *last->types);
+            last->types = types;
             last->count = 0;
         } else if (text_equal(last->types[last->count - 1], pairs[i].type)) {
             continue;
         }
-        last->types[last->count++] = pairs[i].type;
+        last->count++;
+        *types++ = pairs[i].type;
     }
 }
 

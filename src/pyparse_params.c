@@ -18,6 +18,8 @@ struct param {
     struct py_node *value;
 };
 
+enum param_frames { LAMBDA_DEFAULT_FRAMES = 4, FUNCTION_DEFAULT_FRAMES = 11 };
+
 enum param_default { DEFAULT_NONE, DEFAULT_REQUIRED, DEFAULT_OPTIONAL };
 
 static bool param_end(struct py_parser *parser, const struct param_parts *parts)
@@ -52,6 +54,12 @@ static struct py_node *arg(struct py_parser *parser, const struct param_parts *p
     return value == NULL ? node : py_add(parser, node, value);
 }
 
+static struct py_node *default_value(struct py_parser *parser, const struct param_parts *parts)
+{
+    long frames = parts->lambda ? LAMBDA_DEFAULT_FRAMES : FUNCTION_DEFAULT_FRAMES;
+    return py_take_op(parser, "=") ? py_weighted(parser, py_expression, frames) : NULL;
+}
+
 static bool param(struct py_parser *parser, const struct param_parts *parts, enum param_default wanted, struct param *found)
 {
     size_t mark = parser->position;
@@ -59,7 +67,7 @@ static bool param(struct py_parser *parser, const struct param_parts *parts, enu
     found->arg = arg(parser, parts, false);
     if (found->arg != NULL && wanted != DEFAULT_NONE) {
         size_t before = parser->position;
-        found->value = py_take_op(parser, "=") ? py_expression(parser) : NULL;
+        found->value = default_value(parser, parts);
         if (found->value == NULL) {
             parser->position = before;
         }

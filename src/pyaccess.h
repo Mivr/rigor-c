@@ -18,5 +18,6 @@ bool pyaccess_index(struct pyaccess access, const struct json_value *container, 
 bool pyaccess_raise(struct pyaccess access, const char *kind, struct text message);
 bool pyaccess_no_attribute(struct pyaccess access, const struct json_value *value, const char *attribute);
 bool pyaccess_raise_typed(struct pyaccess access, const char *before, const struct json_value *value, const char *after);
+bool pyaccess_no_attribute(struct pyaccess access, const struct json_value *value, const char *name);
 
 #endif

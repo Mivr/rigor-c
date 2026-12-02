@@ -1,6 +1,6 @@
 #include "pytoken_state.h"
 
-enum { PY_NUMBER_BAD = -2 };
+enum { PY_NUMBER_BAD = -2, PY_MAX_INT_DIGITS = 4300 };
 
 static bool is_digit(int character)
 {
@@ -137,6 +137,16 @@ enum py_step py_fraction_token(struct py_tokenizer *tokenizer, int character)
     return after_mantissa(tokenizer, character, PY_NUMBER_FLOAT);
 }
 
+static bool too_many_digits(const struct py_tokenizer *tokenizer, int character)
+{
+    size_t end = tokenizer->cursor - (character == -1 ? 0 : 1);
+    size_t digits = 0;
+    for (size_t i = tokenizer->start; i < end; i++) {
+        digits += tokenizer->source.bytes[i] != '_';
+    }
+    return digits > PY_MAX_INT_DIGITS;
+}
+
 static enum py_step decimal_number(struct py_tokenizer *tokenizer, int character)
 {
     if (character == PY_NUMBER_BAD) {
@@ -144,6 +154,10 @@ static enum py_step decimal_number(struct py_tokenizer *tokenizer, int character
     }
     if (character == '.') {
         return py_fraction_token(tokenizer, py_next_char(tokenizer));
+    }
+    bool integer = character != 'e' && character != 'E' && character != 'j' && character != 'J';
+    if (integer && too_many_digits(tokenizer, character)) {
+        return PY_STEP_ERROR;
     }
     return after_mantissa(tokenizer, character, PY_NUMBER_INT);
 }

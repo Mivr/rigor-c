@@ -2,37 +2,19 @@
 
 #include "buffer.h"
 
-bool structure_fail_with(const struct facts_reader *reader, const char *what, const char *why)
-{
-    struct buffer message;
-    buffer_start(&message, reader->arena);
-    buffer_add_string(&message, what);
-    buffer_add_string(&message, why);
-    return facts_fail_text(reader, buffer_text(&message));
-}
-
 bool structure_text(const struct facts_reader *reader, const struct json_value *value, const char *what, struct text *text)
 {
     if (value->kind != JSON_STRING || value->string.length == 0) {
-        return structure_fail_with(reader, what, " must be a non-empty string");
+        return facts_fail_with(reader, what, " must be a non-empty string");
     }
     *text = value->string;
-    return true;
-}
-
-bool structure_natural(const struct facts_reader *reader, struct json_value *value, const char *what, struct json_value **number)
-{
-    if (!json_is_natural(value)) {
-        return structure_fail_with(reader, what, " must be a non-negative integer");
-    }
-    *number = value;
     return true;
 }
 
 bool structure_boolean(const struct facts_reader *reader, const struct json_value *value, const char *what, bool *truth)
 {
     if (value->kind != JSON_TRUE && value->kind != JSON_FALSE) {
-        return structure_fail_with(reader, what, " must be a boolean");
+        return facts_fail_with(reader, what, " must be a boolean");
     }
     *truth = value->kind == JSON_TRUE;
     return true;
@@ -40,7 +22,7 @@ bool structure_boolean(const struct facts_reader *reader, const struct json_valu
 
 bool structure_list(const struct facts_reader *reader, const struct json_value *value, const char *what)
 {
-    return value->kind == JSON_ARRAY || structure_fail_with(reader, what, " must be a list");
+    return value->kind == JSON_ARRAY || facts_fail_with(reader, what, " must be a list");
 }
 
 bool structure_exact(const struct facts_reader *reader, const struct json_value *object, struct name_list keys, const char *what)
@@ -103,7 +85,7 @@ bool structure_type(const struct facts_reader *reader, struct json_value *value,
         return true;
     }
     if (value->kind != JSON_STRING || !canonical(value->string)) {
-        return structure_fail_with(reader, what, " must be a canonical function type `RET ( PARAMS )` or null");
+        return facts_fail_with(reader, what, " must be a canonical function type `RET ( PARAMS )` or null");
     }
     *type = &value->string;
     return true;

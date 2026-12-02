@@ -67,6 +67,7 @@ MATCH = [
     r"invalid report from the test process|sanitizer report in a test that looked passing)",
 ]
 SEARCH = [
+    '[a-z]*b\\d', '[a-z]+?b\\b', '[\\w-]+ c', '[^=]*=$', 'x?[ab]+c', '[ab]{2,}c', '\\B', '^\\B', '(?<!a)\\B.?', '[a-c]+(?:b|cd)',
     '#\\s*pragma\\s+(clang|GCC)\\s+(diagnostic|optimize|system_header)',
     '_Pragma\\s*\\(',
     'NOLINT',
@@ -139,6 +140,7 @@ def search_inputs(pattern, generator):
     letters = alphabet(pattern) + ["\u0085", "\u00a0", "\u00aa", "\u00b2", "\u00b5", "\u00d7", "\u00ff", "\u2028", "\u0663",
                                    "\u3000", "\t", "\x1c", "-", "_", "=", '"', "'", "[", "("]
     found = list(SEARCH_HAND)
+    found.append("")
     for _ in range(150):
         found.append("".join(generator.choice(letters) for _ in range(generator.randrange(0, 30))))
     for _ in range(150):

@@ -2,6 +2,7 @@
 
 #include "buffer.h"
 #include "directory.h"
+#include "encode_problem.h"
 #include "file_io.h"
 #include "json_read.h"
 #include "pyaccess.h"
@@ -17,38 +18,15 @@ static bool raise_internal(struct failure *failure, const char *message)
     return failure_raise(failure, "InternalError", text_of(message));
 }
 
-static void add_character_range(struct buffer *message, unsigned long code_point, size_t position, size_t end)
-{
-    if (end == position + 1) {
-        buffer_add_string(message, "'latin-1' codec can't encode character '");
-        buffer_add_string(message, code_point <= 0xFFFF ? "\\u" : "\\U");
-        buffer_add_hex(message, code_point, code_point <= 0xFFFF ? 4 : 8);
-        buffer_add_string(message, "' in position ");
-        buffer_add_unsigned(message, position);
-        return;
-    }
-    buffer_add_string(message, "'latin-1' codec can't encode characters in position ");
-    buffer_add_unsigned(message, position);
-    buffer_add_byte(message, '-');
-    buffer_add_unsigned(message, end - 1);
-}
-
 static bool refuse_unencodable(struct pyaccess access, struct text text, size_t start)
 {
-    size_t position = utf8_count_code_points(text, start);
     size_t length = 1;
-    unsigned long code_point = utf8_decode(text, start, &length);
-    size_t end = position + 1;
-    size_t offset = start + length;
-    while (offset < text.length && utf8_decode(text, offset, &length) > 0xFF) {
-        end++;
-        offset += length;
+    size_t end = start;
+    while (end < text.length && utf8_decode(text, end, &length) > 0xFF) {
+        end += length;
     }
-    struct buffer message;
-    buffer_start(&message, access.arena);
-    add_character_range(&message, code_point, position, end);
-    buffer_add_string(&message, ": ordinal not in range(256)");
-    return pyaccess_raise(access, "UnicodeEncodeError", buffer_text(&message));
+    struct encode_problem problem = {"latin-1", "ordinal not in range(256)", start, end};
+    return encode_problem_raise(access.arena, text, problem, access.failure);
 }
 
 static bool raw_bytes(struct pyaccess access, const struct json_value *value, struct text *raw)

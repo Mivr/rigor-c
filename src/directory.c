@@ -33,17 +33,21 @@ static bool is_dot_entry(const char *name)
     return strcmp(name, ".") == 0 || strcmp(name, "..") == 0;
 }
 
-static size_t collect_names(struct arena *arena, DIR *stream, struct buffer *names)
+static struct dirent *next_entry(DIR *stream)
 {
-    size_t count = 0;
-    for (struct dirent *entry = readdir(stream); entry != NULL; entry = readdir(stream)) {
+    errno = 0;
+    return readdir(stream);
+}
+
+static int collect_names(struct arena *arena, DIR *stream, struct buffer *names)
+{
+    for (struct dirent *entry = next_entry(stream); entry != NULL; entry = next_entry(stream)) {
         if (!is_dot_entry(entry->d_name)) {
             struct text name = text_of(arena_copy(arena, entry->d_name, strlen(entry->d_name)));
             buffer_add(names, (const char *)&name, sizeof name);
-            count++;
         }
     }
-    return count;
+    return errno;
 }
 
 bool directory_list(struct arena *arena, const char *path, struct directory_listing *listing, struct failure *failure)
@@ -54,8 +58,12 @@ bool directory_list(struct arena *arena, const char *path, struct directory_list
     }
     struct buffer names;
     buffer_start(&names, arena);
-    listing->count = collect_names(arena, stream, &names);
+    int problem = collect_names(arena, stream, &names);
     closedir(stream);
+    if (problem != 0) {
+        return file_os_error(arena, problem, path, failure);
+    }
+    listing->count = names.length / sizeof *listing->names;
     listing->names = arena_allocate(arena, (listing->count + 1) * sizeof *listing->names);
     if (listing->count > 0) {
         memcpy(listing->names, names.bytes, listing->count * sizeof *listing->names);

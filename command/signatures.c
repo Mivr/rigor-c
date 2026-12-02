@@ -2,6 +2,7 @@
 
 #include "buffer.h"
 #include "child.h"
+#include "files.h"
 #include "layout_text.h"
 #include "pytext.h"
 
@@ -11,6 +12,7 @@ enum { SSH_TIMEOUT_SECONDS = 60, SSH_WORD_CAPACITY = 12 };
 
 const char signatures_approval_namespace[] = "c-rigor-gate";
 const char signatures_human_namespace[] = "c-rigor-gate-human";
+const char signatures_verdict_namespace[] = "c-rigor-gate-verdict";
 
 struct ssh_words {
     const char *items[SSH_WORD_CAPACITY];
@@ -116,4 +118,27 @@ bool signatures_sign_file(struct signing signing, const char *key, const char *p
     }
     *signed_file = result.code == 0;
     return true;
+}
+
+static bool refuse_signing(struct signing signing, const struct child_result *result)
+{
+    struct buffer message;
+    buffer_start(&message, signing.arena);
+    buffer_add_string(&message, "signing failed: ");
+    buffer_add_text(&message, pytext_strip(layout_replaced(signing.arena, result->errors)));
+    return failure_raise(signing.failure, "InternalError", buffer_text(&message));
+}
+
+bool signatures_sign_verdict(struct signing signing, const char *key, const char *path)
+{
+    const struct text arguments[] = {text_of("ssh-keygen"), text_of("-Y"), text_of("sign"), text_of("-n"),
+                                     text_of(signatures_verdict_namespace), text_of("-f"), text_of(key), text_of(path)};
+    struct child_call call = {.arguments = arguments, .count = sizeof arguments / sizeof arguments[0], .native_from = sizeof arguments / sizeof arguments[0],
+                              .timeout_seconds = SSH_TIMEOUT_SECONDS};
+    struct child_result result;
+    if (!child_run_or_refuse(signing.arena, &call, &result, signing.failure)) {
+        return false;
+    }
+    bool made = result.code == 0 && file_is_regular(files_with_suffix(signing.arena, path, ".sig"));
+    return made || refuse_signing(signing, &result);
 }

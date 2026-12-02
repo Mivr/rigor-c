@@ -156,6 +156,9 @@ class World:
         with open(self.at(name), "rb") as handle:
             return handle.read()
 
+    def missing(self, name):
+        return not os.path.lexists(self.at(name))
+
     def mkdir(self, name):
         os.makedirs(self.at(name), exist_ok=True)
         return self.at(name)
@@ -320,7 +323,8 @@ class World:
             return mode + "unreadable"
         with open(path, "rb") as handle:
             data = handle.read()
-        return mode + (self.clean(data) if len(data) <= 4000 else "sha256 " + hashlib.sha256(data).hexdigest())
+        shown = self.clean(data)
+        return mode + (shown if len(shown) <= 4000 else "sha256 " + hashlib.sha256(shown.encode("utf-8", "backslashreplace")).hexdigest())
 
 
 def probe_program(program):

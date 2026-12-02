@@ -7,6 +7,7 @@
 #include "native_text.h"
 #include "pyrepr.h"
 #include "ratchet_command.h"
+#include "verdict_commands.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -19,7 +20,8 @@ struct command_group {
 };
 
 static const struct command_entry *const entries[] = {&approve_command, &countersign_command, &approvals_resolve_command,
-                                                      &baseline_seed_command, &baseline_digest_command, &ratchet_command};
+                                                      &baseline_seed_command, &baseline_digest_command, &ratchet_command, &verdict_command,
+                                                      &verify_command};
 
 static const struct command_group groups[] = {
     {"approvals", "approvals_command", "usage: rigor approvals [-h] {resolve} ...\n", "resolve"},
@@ -28,9 +30,9 @@ static const struct command_group groups[] = {
 
 static const struct command_group top = {NULL, "command",
                                          "usage: rigor [-h]\n"
-                                         "             {approve,countersign,approvals,baseline,ratchet,judge}\n"
+                                         "             {ratchet,approve,countersign,verdict,verify,baseline,approvals,judge}\n"
                                          "             ...\n",
-                                         "approve, countersign, approvals, baseline, ratchet, judge"};
+                                         "ratchet, approve, countersign, verdict, verify, baseline, approvals, judge"};
 
 static int refuse_choice(const struct command_group *group, const char *given)
 {

@@ -44,12 +44,14 @@ file (a stale one is removed): judge it with the Python gate.
   them (`buck2 build //tests:sim_merge_cases`, and so on), `tests/tool_fuzz.py` compares the two programs on random
   inputs.
 - Commands (`command/`): the other commands of `rigor`, each with the output files, stdout, stderr and exit code of the
-  Python one: `approve`, `countersign`, `approvals resolve`, `baseline seed`, `baseline digest`, `ratchet`. They start `git` and `ssh-keygen` with the same arguments,
-  environment and input; nothing here implements cryptography. `tests/command_cases/` holds cases recorded from the Python
+  Python one: `approve`, `countersign`, `approvals resolve`, `baseline seed`, `baseline digest`, `ratchet`, `verdict`,
+  `verify`. They start `git` and `ssh-keygen` with the same arguments, environment and input; nothing here implements
+  cryptography. `tests/command_cases/` holds cases recorded from the Python
   gate in scratch worlds (throwaway keys, a small git repository: `tests/command_world.py`), replayed by
   `tests/command_cases.py` with a stand-in `ssh-keygen` that writes down its calls and, where it runs, with the real one
   (`buck2 build //tests:command_approvals`, and so on). Functions for the grade driver that have no command line yet (the
-  snapshot of the baselines, the baseline step over a gate result) are called by `tests/command/probe.c`.
+  snapshots of the baselines and of the grade's inputs, the baseline step over a gate result, the grade's verdict and its
+  signature) are called by `tests/command/probe.c`.
   `tests/command_fuzz.py` compares the two programs in random worlds.
 - Style: `python3 -I tools/style_check.py` (no comments, no macros, functions of at most 20 lines, ...).
 - Oracle: `oracle/judges` are the golden judge cases of c-rigor-gate at `oracle/GATE_COMMIT` (refresh with

@@ -3,7 +3,7 @@
 
     python3 -I tests/command_fuzz.py GATE_DIR --rigor BIN GROUP [--count N] [--seed N] [--workers N]
 
-BIN is a `san` build, so a bad read is a failure too. The worlds come from `command_random.py`; what is compared is what
+BIN is a `san` build, so a bad read is a failure too. The worlds come from `command_random*.py`; what is compared is what
 `command_cases.py` compares. A number that differs is printed with the difference: `--seed N --count 1` makes it again.
 """
 
@@ -19,16 +19,18 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, HERE)
 import command_cases  # noqa: E402  (a sibling module: python3 -I leaves the script's directory off sys.path)
 import command_random  # noqa: E402
+import command_random_verdict  # noqa: E402
 from command_world import python_program  # noqa: E402
 
 KILLED = (137, -9)
+GROUPS = {**command_random.GROUPS, **command_random_verdict.GROUPS}
 
 
 def work_on(job):
     gate_dir, rigor, group, number = job
     outcomes = []
     for program in (python_program(gate_dir), [rigor]):
-        outcomes.append(command_cases.observe(program, lambda world: command_random.GROUPS[group](world, random.Random(number)), "stand-in"))
+        outcomes.append(command_cases.observe(program, lambda world: GROUPS[group](world, random.Random(number)), "stand-in"))
         if any(run["exit"] in KILLED for run in outcomes[-1]["runs"]):
             raise SystemExit("killed: a resource limit is no result")
     return number, outcomes[0], outcomes[1]
@@ -38,7 +40,7 @@ def main(argv):
     parser = argparse.ArgumentParser()
     parser.add_argument("gate")
     parser.add_argument("--rigor", required=True)
-    parser.add_argument("group", choices=sorted(command_random.GROUPS))
+    parser.add_argument("group", choices=sorted(GROUPS))
     parser.add_argument("--count", type=int, default=1000)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--workers", type=int, default=4)

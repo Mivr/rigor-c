@@ -13,6 +13,7 @@ import json
 import os
 import re
 import resource
+import shlex
 import shutil
 import signal
 import stat
@@ -114,6 +115,17 @@ def ssh_keygen_works(scratch):
 # and one that says it is a partial clone has git run the command of its configuration to fetch what is missing.
 OWN_WORDS = ("--no-relative",)
 OWN_SETTINGS = (["GIT_NO_LAZY_FETCH", "1"],)
+
+# How every call of git starts.
+GIT_START = ("GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_GRAFT_FILE=/dev/null GIT_NO_REPLACE_OBJECTS=1 GIT_TERMINAL_PROMPT=0 LC_ALL=C "
+             "git --literal-pathspecs -c core.fsmonitor=false -c core.hooksPath=/dev/null -C ")
+
+
+def shown_call(words, settings, *data):
+    """A recorded call as one line of a shell, with the sha256 of its standard input."""
+    settings = [name + "=" + shlex.quote(value) for name, value in settings if [name, value] not in OWN_SETTINGS]
+    line = " ".join(settings + [shlex.join(word for word in words if word not in OWN_WORDS)] + ["< " + digest for digest in data])
+    return "@GIT@ " + line[len(GIT_START):] if line.startswith(GIT_START) else line
 
 
 class World:
@@ -315,8 +327,7 @@ class World:
         if not os.path.exists(self.at("calls.log")):
             return []
         with open(self.at("calls.log"), encoding="utf-8") as handle:
-            calls = [json.loads(line.replace(self.root, "@WORK@")) for line in handle]
-        return [[[word for word in words if word not in OWN_WORDS], [pair for pair in settings if pair not in OWN_SETTINGS], *data] for words, settings, *data in calls]
+            return [shown_call(*json.loads(line.replace(self.root, "@WORK@"))) for line in handle]
 
     def files(self):
         """{relative path: what is there} of everything the commands could have written."""

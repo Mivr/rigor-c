@@ -1,8 +1,7 @@
 #include "history_command.h"
 
 #include "cli.h"
-#include "directory.h"
-#include "file_io.h"
+#include "decoupling_config.h"
 #include "history.h"
 
 enum { REPOSITORY, BASE, HEAD, PRODUCT, DIRECTORY, OPTIONS };
@@ -18,25 +17,26 @@ static const struct option_parser parser = {"rigor gitfacts",
                                             "                      [--product PRODUCT] --dir DIR\n",
                                             options, OPTIONS};
 
-static bool refuse_interfaces(struct command *command, const char *product)
-{
-    struct arena *arena = command_arena(command);
-    const char *path = directory_join(arena, path_parent(arena, product), text_of("decoupling.toml"));
-    if (!file_is_regular(path)) {
-        return true;
-    }
-    return failure_raise(command_failure(command), "NotImplementedError", text_of("decoupling.toml: frozen interfaces are not read yet"));
-}
+struct product_files {
+    struct product_config product;
+    struct decoupling_config interfaces;
+};
 
-static bool read_product(struct command *command, struct product_config *config, const struct product_config **product)
+static bool read_product(struct command *command, struct product_files *files, struct history_scope *scope)
 {
     const char *path = command_option(command, PRODUCT);
-    *product = NULL;
+    struct decoupling_product place = {path, 0};
+    *scope = (struct history_scope){NULL, NULL};
     if (path == NULL || path[0] == '\0') {
         return true;
     }
-    *product = config;
-    return product_load(&command->context, path, config) && refuse_interfaces(command, path);
+    if (!product_load(&command->context, path, &files->product) ||
+        !decoupling_config_for_product(command_arena(command), place, &files->interfaces, command_failure(command))) {
+        return false;
+    }
+    scope->product = &files->product;
+    scope->frozen = decoupling_freezes(&files->interfaces) ? &files->interfaces : NULL;
+    return true;
 }
 
 static bool report(struct command *command, const struct history *history)
@@ -55,13 +55,13 @@ static bool report(struct command *command, const struct history *history)
 static bool run(struct command *command, int *exit_code)
 {
     struct git git = {command_arena(command), command_failure(command), command_option(command, REPOSITORY)};
-    struct product_config config;
-    const struct product_config *product = NULL;
+    struct product_files files;
+    struct history_scope scope;
     struct git_range range;
     struct history history;
     *exit_code = EXIT_PASS;
-    return read_product(command, &config, &product) && git_resolve_commit(&git, command_option(command, HEAD), &range.head) &&
-           git_resolve_commit(&git, command_option(command, BASE), &range.base) && history_read(&git, range, product, &history) &&
+    return read_product(command, &files, &scope) && git_resolve_commit(&git, command_option(command, HEAD), &range.head) &&
+           git_resolve_commit(&git, command_option(command, BASE), &range.base) && history_read(&git, range, scope, &history) &&
            history_write(judge_access(&command->context), command_option(command, DIRECTORY), &history) && report(command, &history);
 }
 

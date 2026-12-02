@@ -1,51 +1,15 @@
 #include "oracle_judge.h"
 
 #include "buffer.h"
-#include "json_write.h"
 #include "judge_optional.h"
 #include "oracle.h"
 #include "role_judge.h"
-#include "sha256.h"
-
-#include <string.h>
 
 enum { FILE_FRAMES = 1, SHOWN_NAMES = 3 };
-
-static bool compile_patterns(struct arena *arena, struct oracle_patterns *patterns)
-{
-    return regex_compile(arena, "[A-Za-z0-9_.-]*//[A-Za-z0-9_./+-]*:[A-Za-z0-9_.+-]+", &patterns->label) &&
-           regex_compile(arena, "[A-Za-z0-9_][A-Za-z0-9_.-]*", &patterns->name) &&
-           regex_compile(arena, "[A-Za-z0-9_][A-Za-z0-9_.-]{0,95}", &patterns->trace);
-}
 
 static void put_count(struct oracle_run *run, const char *key, size_t count)
 {
     json_put_literal(run->context->arena, run->context->result->metadata, key, json_integer(run->context->arena, (long long)count));
-}
-
-static struct json_value *pair(struct arena *arena, struct text name, struct text sha)
-{
-    struct json_value *entry = json_new(arena, JSON_ARRAY);
-    json_append(arena, entry, json_string(arena, name));
-    json_append(arena, entry, json_string(arena, sha));
-    return entry;
-}
-
-static bool bundle_digest(struct oracle_run *run, struct text *digest)
-{
-    struct arena *arena = run->context->arena;
-    struct json_value *entries = json_new(arena, JSON_ARRAY);
-    struct text bytes;
-    json_append(arena, entries, pair(arena, text_of("oracle.toml"), run->bundle_sha));
-    for (size_t i = 0; i < run->bundle.count; i++) {
-        const struct oracle_trace *trace = &run->bundle.items[i];
-        json_append(arena, entries, pair(arena, buffer_wrapped(arena, "files/", trace->ident, ".trace"), trace->sha));
-    }
-    if (!json_canonical_bytes(arena, entries, &bytes, run->context->failure)) {
-        return false;
-    }
-    *digest = sha256_text(arena, bytes);
-    return true;
 }
 
 static bool put_bundle(struct oracle_run *run)
@@ -53,7 +17,7 @@ static bool put_bundle(struct oracle_run *run)
     struct arena *arena = run->context->arena;
     struct json_value *metadata = run->context->result->metadata;
     struct text digest;
-    if (!bundle_digest(run, &digest)) {
+    if (!oracle_digest(run, &digest)) {
         return false;
     }
     json_put_literal(arena, metadata, "oracle_sha256", json_string(arena, digest));
@@ -187,30 +151,26 @@ static bool judge_replay(struct oracle_run *run)
     return judge_results(run) && put_metadata(run);
 }
 
-static bool load_inputs(struct oracle_run *run)
+static bool load_inputs(struct oracle_run *run, const struct oracle_inputs *inputs)
 {
-    struct judge_context *context = run->context;
-    return compile_patterns(context->arena, &run->patterns) &&
-           oracle_load_policy(run, judge_optional_path(context, "policy"), FILE_FRAMES) &&
-           oracle_load_bundle(run, judge_optional_path(context, "bundle"), FILE_FRAMES) &&
-           oracle_load_table(run, judge_optional_path(context, "normalise"), FILE_FRAMES) &&
-           oracle_load_excluded(run, judge_optional_path(context, "excluded"), FILE_FRAMES);
+    return oracle_load_policy(run, inputs->policy, inputs->extra_frames) && oracle_load_bundle(run, inputs->bundle, inputs->extra_frames) &&
+           oracle_load_table(run, inputs->normalise, inputs->extra_frames) &&
+           oracle_load_excluded(run, inputs->excluded, inputs->extra_frames);
 }
 
-bool oracle_judge(struct judge_context *context)
+bool oracle_report(struct judge_context *context, const struct oracle_inputs *inputs)
 {
-    bool not_applicable = false;
-    struct oracle_run *run = arena_allocate(context->arena, sizeof *run);
-    memset(run, 0, sizeof *run);
-    run->context = context;
-    if (!role_judge_not_applicable(context, FILE_FRAMES, &not_applicable)) {
-        return false;
-    }
-    if (not_applicable) {
-        put_count(run, "traces", 0);
-        return true;
-    }
-    if (!load_inputs(run)) {
+    struct oracle_run *run = oracle_start(context);
+    return run != NULL && load_inputs(run, inputs) && (!run->has_bundle || oracle_load_results(run, inputs->results)) && judge_results(run) &&
+           put_metadata(run);
+}
+
+static bool judge_inputs(struct oracle_run *run)
+{
+    struct judge_context *context = run->context;
+    const struct oracle_inputs inputs = {judge_optional_path(context, "policy"), judge_optional_path(context, "bundle"),
+                                         judge_optional_path(context, "normalise"), judge_optional_path(context, "excluded"), NULL, FILE_FRAMES};
+    if (!load_inputs(run, &inputs)) {
         return false;
     }
     if (!run->has_bundle && !run->policy.required) {
@@ -219,4 +179,18 @@ bool oracle_judge(struct judge_context *context)
         return true;
     }
     return judge_replay(run);
+}
+
+bool oracle_judge(struct judge_context *context)
+{
+    bool not_applicable = false;
+    struct oracle_run *run = oracle_start(context);
+    if (run == NULL || !role_judge_not_applicable(context, FILE_FRAMES, &not_applicable)) {
+        return false;
+    }
+    if (not_applicable) {
+        put_count(run, "traces", 0);
+        return true;
+    }
+    return judge_inputs(run);
 }

@@ -5,9 +5,8 @@ The design is `docs/driver.md`. This directory holds its first part: all 23 judg
 the driver's decisions from the recorded grade.
 
 ```
-export BUCK2=/path/to/the/pinned/buck2 GATE=/path/to/c-rigor-gate/at/64b6e93 GATE_TREE=/new/directory PROGRAMS=/another/one
+export BUCK2=/path/to/the/pinned/buck2 GATE=/path/to/c-rigor-gate/at/64b6e93 GATE_TREE=/new/directory
 gate/make_tree.sh "$GATE" "$GATE_TREE"
-(cd "$GATE_TREE" && "$BUCK2" build --target-platforms toolchains//:linux_release gate//native:programs --out "$PROGRAMS")
 JOBS=2 python3 -I -B driver/stand_in.py KEPT_PACK [CANARY...]     # run every kept grade again, compare every judgement with Python's
 FARM=host:port python3 -B driver/faults.py CONTROL_GRADE          # break one thing at a time: no answer may be accepted
 ```
@@ -35,6 +34,10 @@ Where the script differs from the Python:
 - A product package `gate-perf`, which the Python leaves out of every query, is graded like any other.
 - A name so long that Buck2 cannot write a file (`File name too long`) ends like a farm failure: the event log has no command for either. The Python
   fails the product.
+- A source file or a `names` key of a catalog that begins with `-`: the Python of the workers (3.12.3) takes it for an option, and the facts or the catalog
+  fail. The C tools take it as 3.12.14 does, so such a product is judged like any other and can pass.
+- A `deps` that names a program of the gate (`gate//native:...`, `project//grade/tools:...`): `buckfiles` and `symbols` refuse it, as any other label of the gate.
+  The Python has no such targets, so there `build` fails too.
 
 What `stand_in.py` does not compare, so it proves nothing about it:
 - A gate without a result in the recorded grade (NOT_RUN). The C driver decides that.

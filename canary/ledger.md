@@ -122,7 +122,7 @@ are the same, byte for byte and with the modes, for all 227 canaries and tripwir
 | `.github/workflows/unit.yml` | `tools/affected.py --check`, `selftest/gate.sh` | goes with the unit tests |
 | `selftest/gate.sh:12`, `18`, `20` | `unittest`, `gate/tests/run_parallel.py` | the tests of rigor-c (`tools/test.sh`) |
 | `selftest/rigor_py.sh` (whole), `selftest/worker_image.sh:64` to `88` | `tools/pydeps.py --closures`, and a build of the Python judges | goes: the judges are one C program, whose sources Buck2 knows |
-| `gate/tests/trajectory_real.sh:28` | the trajectory check | goes: agents run in a sandbox (#35) |
+| `gate/tests/trajectory_real.sh:28` | the trajectory check | goes: the check is dropped (docs/parity.md) |
 
 ### `rigor` itself
 `fuzz.sh`, `mutate.sh`, `product_checks.sh`, `profiles.sh`, `require.sh`, `structure.sh` and `third_party.sh` run `gate/rigor` and need no change. These put

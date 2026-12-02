@@ -108,6 +108,7 @@ writes the code, not at the end.
 | 19 | A forged entry in the action cache | nothing in a cached grade, as today. `--uncached` runs every action and verifies the toolchain trees by manifest, and refuses a verification that came from the cache | to write |
 | 20 | A judge or host binary that is not the gate's | built from the gate commit and copied by the driver. An earlier build is used only under the rules of decision 3 below | to write |
 | 21 | The evidence of one target under the file name of another (products with 1,000 targets and more) | every number has its own name | tested |
+| 22 | A tool of the rules crashes, writes nothing, writes empty files, or is missing | its action fails, and a gate says so. A missing output counts as a farm failure (point 3 above), and a judge does not read an empty file: exit 2 | tested |
 
 ## Differences from the Python graph engine
 The comparison is `canary/twice` (#39): the pack with two gates. It lists these and hides nothing else:
@@ -117,16 +118,18 @@ The comparison is `canary/twice` (#39): the pack with two gates. It lists these 
 - An outage that gave `build-failed` gives exit 2.
 
 ## Rules and the gate tree
-Nothing is pushed to c-rigor-gate before parity. `gate/` in this repository will hold patches against `64b6e93` and new files. `gate/make_tree.sh CHECKOUT OUT`
-will apply them, add the C sources, and fail when the checkout is another commit or a patch does not apply exactly. It needs the two repositories and the pinned
-downloads, nothing else. Its output is the later pull request.
+Nothing is pushed to c-rigor-gate before parity. `gate/make_tree.sh CHECKOUT OUT` builds the gate from `64b6e93`: `package/install`, the patches of `gate/patches`, the
+files of `gate/files` and `driver/rules`, and the C sources below `native/`. It reads commits only, of both repositories, so a commit of this one gives one commit of the
+gate. It stops when a patch does not apply at its own lines or a file would be written over, and then there is no tree. `gate/test_tree` tests that. The output is the
+later pull request.
 
-Rules that call Python today and will call C: `facts`, `structure`, `third_party`, `catalog`, `embed`, `enum`, `sim`, `mutate`. `android`, `apk`,
-`toolchains/fetch.bzl` and `third_party/tls_peer` need the helpers of #37. The tools are compiled by the pinned toolchain.
+The rules `facts`, `structure`, `third_party`, `catalog`, `embed`, `enum`, `sim` and `mutate` call the C tools. Two rules still name `python3`: `rules/grade_graph.bzl`, the
+judges of the Python graph engine, which `grade.bxl` does not use, and `rules/rigor_py.bzl`, the Python judges themselves. Both go with the Python.
 The host binary is the same source, built once per gate commit. `gate/rigor` becomes a shell wrapper that builds it with the pinned Buck2 and starts it.
 
 The proof that no Python is left is a run with a `python3` that logs its caller and fails, on the host and in the actions. Event logs do not show the
-command lines of farm actions, so reading them proves nothing.
+command lines of farm actions, so reading them proves nothing. For the rules I did it in the pinned worker image, with every action local and no cache: the recorded
+judgements came out, and no action called `python3`.
 
 ## Order of the pull requests
 1. All 23 judges through BXL, with a Python stand-in for the driver that takes its decisions from a recorded grade. The stand-in goes with the Python.

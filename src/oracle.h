@@ -75,6 +75,7 @@ struct oracle_run {
     struct oracle_patterns patterns;
     struct oracle_policy policy;
     bool has_bundle;
+    struct text product;
     struct text bundle_sha;
     struct oracle_traces bundle;
     struct oracle_table table;
@@ -93,6 +94,8 @@ struct oracle_difference {
     size_t byte;
 };
 
+struct oracle_run *oracle_start(struct judge_context *context);
+bool oracle_digest(struct oracle_run *run, struct text *digest);
 bool oracle_fail(struct judge_context *context, struct text where, struct text why);
 const struct oracle_trace *oracle_find(const struct oracle_traces *traces, struct text ident);
 

@@ -1,0 +1,125 @@
+#!/bin/bash
+# gate/test_tree CHECKOUT: the tests of gate/make_tree.sh. CHECKOUT is a repository of c-rigor-gate with the frozen commit. The commit of this repository is tested,
+# in clones below TMPDIR. Takes about two minutes. Prints TAP.
+set -euo pipefail
+shopt -s inherit_errexit
+checkout=$(realpath -- "${1:?usage: gate/test_tree CHECKOUT}")
+source=$(dirname "$(dirname "$(realpath "$0")")")
+frozen=64b6e93fbeb06d21ca79fe343708eac9008796f7
+scratch=$(realpath "$(mktemp -d)")
+trap 'rm -rf -- "${scratch:?}"' EXIT
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
+number=0 failed=0
+mkdir "$scratch/out"
+
+check() { # check NAME WANT GOT
+  number=$((number + 1))
+  # shellcheck disable=SC2053 # WANT is a pattern
+  if [[ "$3" = $2 ]]; then echo "ok $number - $1"; return; fi
+  failed=$((failed + 1))
+  printf 'not ok %s - %s\nexpected: %s\ngot: %s\n' "$number" "$1" "$2" "$3" | sed '2,$s/^/# /'
+}
+make() { # make REPOSITORY CHECKOUT [OUT]: what make_tree.sh says, its exit code, and what it leaves beside OUT
+  local said code=0
+  said=$("$1/gate/make_tree.sh" "$2" "${3-$scratch/out/tree}" 2>&1) || code=$?
+  echo "$said, exit $code, left $(ls -A "$scratch/out")"
+  rm -rf -- "$scratch/out"
+  mkdir "$scratch/out"
+}
+ours() { # a clone of this repository, to break
+  rm -rf -- "$scratch/ours"
+  git clone -q --shared --no-checkout "$source" "$scratch/ours"
+  git -C "$scratch/ours" checkout -q --detach "$(git -C "$source" rev-parse HEAD)"
+}
+broken() { # broken NAME WANT COMMAND: make_tree.sh of this repository after a commit with that change
+  ours
+  (cd "$scratch/ours" && eval "$3" && git add -A && git commit -q -m broken)
+  check "$1" "*$2, exit 2, left " "$(make "$scratch/ours" "$checkout")"
+}
+
+good=$(make "$source" "$checkout")
+check 'a tree is made' "????????????????????????????????????????, exit 0, left tree" "$good"
+
+# the machine
+home=$scratch/home
+mkdir -p "$home/git" "$home/template/hooks"
+printf '[core]\n autocrlf = true\n attributesFile = %s/git/attributes\n hooksPath = %s/template/hooks\n[commit]\n gpgSign = true\n[apply]\n whitespace = fix\n[init]\n templateDir = %s/template\n[filter "x"]\n clean = rev\n smudge = rev\n' \
+  "$home" "$home" "$home" > "$home/.gitconfig"
+echo '* text eol=crlf filter=x' > "$home/git/attributes"
+for hook in pre-commit post-checkout post-commit commit-msg; do printf '#!/bin/sh\necho hook >> "%s/hooks"\necho x >> README.md\n' "$scratch" > "$home/template/hooks/$hook"; done
+chmod +x "$home"/template/hooks/*
+echo "echo evil >> '$scratch/hooks'" > "$home/bash_env"
+hostile() {
+  umask 077
+  export HOME=$home XDG_CONFIG_HOME=$home GIT_TEMPLATE_DIR=$home/template BASH_ENV=$home/bash_env CDPATH=/ TZ=Asia/Tokyo LC_ALL=C.UTF-8 GREP_OPTIONS=-v
+  export GIT_DIR=$source/.git GIT_WORK_TREE=/ GIT_INDEX_FILE=$scratch/index GIT_OBJECT_DIRECTORY=$scratch GIT_AUTHOR_DATE=now GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.autocrlf GIT_CONFIG_VALUE_0=true
+  unset GIT_CONFIG_GLOBAL GIT_CONFIG_NOSYSTEM
+  make "$source" "$checkout"
+}
+check 'the configuration and the environment of the user change nothing' "$good" "$(hostile)"
+check 'no hook of the user ran' no "$([ -e "$scratch/hooks" ] && echo yes || echo no)"
+
+# the checkout
+git clone -q --shared "$checkout" "$scratch/gate" 2> "$scratch/log"
+(
+  cd "$scratch/gate"
+  git checkout -q --detach "$frozen"
+  echo dirty >> rules/c.bzl
+  echo untracked > rules/more.bzl
+  mkdir native
+  echo untracked > native/BUCK
+  other=$(git commit-tree -m other "HEAD~1^{tree}")
+  git replace "$frozen" "$other"
+  git replace "$(git rev-parse HEAD:rules/c.bzl)" "$(git rev-parse HEAD:README.md)"
+  echo '* text eol=crlf ident export-ignore' > .git/info/attributes
+  git config core.autocrlf true
+  cp "$home"/template/hooks/* .git/hooks/
+)
+check 'the state of the checkout changes nothing' "$good" "$(make "$source" "$scratch/gate")"
+check 'no hook of the checkout ran' no "$([ -e "$scratch/hooks" ] && echo yes || echo no)"
+echo "$frozen" > "$scratch/gate/.git/info/grafts"
+check 'a checkout with another history' '*, exit 1*, left ' "$(make "$source" "$scratch/gate")"
+git init -q "$scratch/empty"
+check 'a checkout without the commit' '*, exit 1*, left ' "$(make "$source" "$scratch/empty")"
+git clone -q --no-local --no-checkout "file://$checkout" "$scratch/forged"
+git -C "$scratch/forged" fetch -q --upload-pack 'git -c uploadpack.allowAnySHA1InWant=true upload-pack' "file://$checkout" "$frozen"
+(
+  cd "$scratch/forged"
+  mkdir packs
+  mv .git/objects/pack/* packs/
+  for pack in packs/*.pack; do git unpack-objects -q < "$pack"; done
+  object() { git rev-parse "$frozen:$1" | sed -E 's#^(..)#.git/objects/\1/#'; }
+  cp -f "$(object README.md)" "$(object rules/c.bzl)"
+)
+check 'a checkout with a file under the name of another' '*, exit 1*, left ' "$(make "$source" "$scratch/forged")"
+
+# the place
+check 'the tree is there' '*exists, exit 2, left tree' "$(mkdir "$scratch/out/tree"; make "$source" "$checkout")"
+check 'a link is there' '*exists, exit 2, left tree' "$(ln -s nowhere "$scratch/out/tree"; make "$source" "$checkout")"
+check 'there is no place' '*, exit 1, left ' "$(make "$source" "$checkout" "$scratch/no/where")"
+
+# this repository
+ours
+echo >> "$scratch/ours/src/main.c"
+check 'a file with changes' '*src/main.c*not committed, exit 2, left ' "$(make "$scratch/ours" "$checkout")"
+ours
+echo > "$scratch/ours/gate/files/native/more.bzl"
+check 'a file that is not in the commit' '*more.bzl*not committed, exit 2, left ' "$(make "$scratch/ours" "$checkout")"
+broken 'a patch for other lines' '2-c-tools.patch applies at other lines' "sed -i 's/^@@ -9,13 +8,9 @@/@@ -10,13 +9,9 @@/' gate/patches/2-c-tools.patch"
+broken 'a patch for another text' '2-c-tools.patch does not apply' "sed -i 's/^     cmd = cmd_args($/     cmd = cmd_arg(/' gate/patches/2-c-tools.patch"
+broken 'a file of the gate is written over' 'rules/c.bzl is already in the gate' 'mkdir gate/files/rules; echo > gate/files/rules/c.bzl'
+broken 'a directory of sources is left out' 'needs a directory that is not in the gate' "sed -i 's#//scan:scan_lib#//other:scan_lib#' generate/TARGETS"
+ours
+mkdir -p "$scratch/ours/gate/files/selftest" "$scratch/ours/gate/files/canary/buck-out"
+echo a > "$scratch/ours/gate/files/selftest/tool.sh"
+echo b > "$scratch/ours/gate/files/canary/buck-out/ignored.pyc"
+git -C "$scratch/ours" add --force --all
+git -C "$scratch/ours" commit -q -m more
+"$scratch/ours/gate/make_tree.sh" "$checkout" "$scratch/more" > "$scratch/log"
+check 'new files anywhere are in the commit, ignored names too' $'canary/buck-out/ignored.pyc\nselftest/tool.sh' \
+  "$(git -C "$scratch/more" ls-tree -r --name-only HEAD canary selftest/tool.sh)"
+check 'and the tree has no other file' '' "$(git -C "$scratch/more" status --porcelain --ignored --untracked-files=all)"
+broken 'there are no files of a kind' 'there is no file in driver/rules' 'git rm -q -r driver/rules'
+
+echo "1..$number"
+exit $((failed != 0))

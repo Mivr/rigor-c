@@ -24,6 +24,11 @@ const char *command_option(const struct command *command, size_t option)
     return options_last(&command->options, option);
 }
 
+const char *command_second_option(const struct command *command, size_t option)
+{
+    return options_last_values(&command->options, option)[1];
+}
+
 struct text command_option_text(const struct command *command, size_t option)
 {
     return native_text_decode(command_arena(command), command_option(command, option));

@@ -3,6 +3,7 @@
 #include "buffer.h"
 #include "file_io.h"
 #include "json_write.h"
+#include "policy_tables.h"
 #include "pyrepr.h"
 #include "pyvalue.h"
 #include "regex.h"
@@ -28,36 +29,17 @@ static bool parse_policy(struct judge_context *context, struct text path, struct
     return toml_parse_deeper(context->arena, input, document, &inner) || toml_problem(context, path, &inner);
 }
 
-static bool read_policy(struct judge_context *context, const char *path, struct json_value **document)
-{
-    struct toml_input input = {{"", 0}, 1};
-    if (!file_is_regular(path)) {
-        struct buffer message;
-        buffer_start(&message, context->arena);
-        buffer_add_string(&message, "missing ");
-        buffer_add_string(&message, path);
-        return judge_internal_error(context, buffer_text(&message));
-    }
-    return file_read(context->arena, path, &input.bytes, context->failure) && parse_policy(context, text_of(path), input, document);
-}
-
 static bool module_labels(struct judge_context *context, const struct json_value *document, struct text_set *listed)
 {
-    const struct json_value *tables = json_get_literal(document, "module");
-    bool tabular = tables == NULL || tables->kind == JSON_OBJECT;
-    for (size_t i = 0; tabular && tables != NULL && i < tables->count; i++) {
-        tabular = tables->members[i].value->kind == JSON_OBJECT;
+    struct policy_tables tables;
+    if (!policy_tables_read(context, document, &tables)) {
+        return false;
     }
-    if (!tabular) {
-        return judge_internal_error(context, text_of("policy: [module] must be a table of tables"));
+    struct text *labels = arena_allocate(context->arena, (tables.count + 1) * sizeof *labels);
+    for (size_t i = 0; i < tables.count; i++) {
+        labels[i] = tables.sorted[i].key;
     }
-    size_t count = tables == NULL ? 0 : tables->count;
-    struct text *labels = arena_allocate(context->arena, (count + 1) * sizeof *labels);
-    for (size_t i = 0; i < count; i++) {
-        labels[i] = tables->members[i].key;
-    }
-    text_set_build(context->arena, labels, count, listed);
-    return true;
+    return text_set_build(context->arena, labels, tables.count, listed);
 }
 
 static bool union_labels(struct judge_context *context, const struct json_value *document, struct text_set *allow)
@@ -82,9 +64,9 @@ static bool union_labels(struct judge_context *context, const struct json_value 
 
 bool structure_grade_policy(struct judge_context *context, struct text_set *listed, struct text_set *allow)
 {
-    const char *path = NULL;
+    struct policy_source source = {NULL, 1};
     struct json_value *document = NULL;
-    return judge_path(context, "policy", &path) && read_policy(context, path, &document) && module_labels(context, document, listed) &&
+    return judge_path(context, "policy", &source.path) && policy_document_read(context, source, &document) && module_labels(context, document, listed) &&
            union_labels(context, document, allow);
 }
 

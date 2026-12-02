@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: @CASE@/reports/000.json: a function entry must be {name, line} or {name, line, reason}",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"mutants\",\"metadata\":{\"error\":\"InternalError: @CASE@/reports/000.json: a function entry must be {name, line} or {name, line, reason}\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

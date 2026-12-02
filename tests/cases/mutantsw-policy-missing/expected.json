@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: missing @CASE@/nowhere",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"mutants-witness\",\"metadata\":{\"error\":\"InternalError: missing @CASE@/nowhere\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

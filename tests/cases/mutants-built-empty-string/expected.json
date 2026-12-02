@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"module\":\"//core:core\",\"rule\":\"mutants-build-failed\",\"severity\":\"error\"},{\"module\":\"//util:util\",\"rule\":\"mutants-build-failed\",\"severity\":\"error\"}],\"gate\":\"mutants\",\"metadata\":{\"approvals_used\":[],\"modules\":{},\"targets\":{\"//core:core\":\"//gate-mutants:m_core_core_e8c011ea\",\"//util:util\":\"//gate-mutants:m_util_util_9908b1a3\"},\"tier\":\"full\"},\"status\":\"FAIL\"}\n",
+ "stdout": "mutants FAIL (2 findings)\n"
+}

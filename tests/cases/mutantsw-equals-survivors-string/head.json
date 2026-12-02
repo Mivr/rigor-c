@@ -1,0 +1,1 @@
+{"gate": "mutants", "status": "PASS", "findings": [], "metadata": {"modules": {"//core:core": {"survivors": "a"}, "//util:util": {"total": 1, "verdicts": {"killed-assert": 1}, "survivors": [{"id": "x", "at": "a:1", "replacement": "secret", "operator": "o"}]}}, "approvals_used": []}}

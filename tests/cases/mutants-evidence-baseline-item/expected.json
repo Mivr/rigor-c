@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: @CASE@/perf/000.json: baseline must be a list of objects",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"mutants\",\"metadata\":{\"error\":\"InternalError: @CASE@/perf/000.json: baseline must be a list of objects\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

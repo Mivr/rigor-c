@@ -1,0 +1,6 @@
+{
+ "exit": 1,
+ "internal_error": null,
+ "result": "{\"findings\":[{\"id\":\"0000000000000001\",\"module\":\"//core:core\",\"rule\":\"missing-run\",\"severity\":\"error\",\"test\":\"core__more_test\"}],\"gate\":\"mutants\",\"metadata\":{\"approvals_used\":[],\"modules\":{\"//core:core\":{\"operators\":{\"arithmetic\":1},\"survivors\":[],\"tce\":{\"equivalent_o0\":0,\"equivalent_o2\":0},\"total\":1,\"verdicts\":{\"duplicate\":0,\"equivalent\":0,\"killed-assert\":0,\"killed-crash\":0,\"killed-perf\":0,\"survived\":0,\"unrun\":1,\"unviable\":0}}},\"targets\":{\"//core:core\":\"//gate-mutants:m_core_core_e8c011ea\"},\"tier\":\"full\"},\"status\":\"FAIL\"}\n",
+ "stdout": "mutants FAIL (1 findings)\n"
+}

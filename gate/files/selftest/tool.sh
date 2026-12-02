@@ -81,10 +81,10 @@ tests() {
   [ -s "${files[0]}" ] || die "${files[0]} is missing or empty"
   jq -c -a . "${files[0]}" | cmp - "${files[0]}" >&2 || die "${files[0]} is not what the runtime writes"
   said=$(jq -s -c "${options[@]}" "$defs"'.[:-1] as $rows | .[-1] as $last
-    | if ($rows | all(keys_unsorted == ["id", "status", "asserts", "reason"] and (.id | type) == "string" and (.asserts | number) >= 0
+    | if ($rows | all(keys_unsorted == ["id", "status", "asserts", "reason"] and (.id | type) == "string" and (.asserts | number | tostring | test("^[0-9]+$"))
             and (.reason | type) == "string" and (.status == "pass" or .status == "fail") and (.status == "pass") == (.reason == ""))) | not
       then error("a row has another form") else . end
-    | if $last != {summary: {total: ($rows | length), passed: ([$rows[] | select(.status == "pass")] | length)}}
+    | if $last != {summary: {total: ($rows | length), passed: ([$rows[] | select(.status == "pass")] | length)}} or ($last.summary | keys_unsorted) != ["total", "passed"]
       then error("the summary is another one: " + ($last | tojson)) else . end
     | ($rows | INDEX(.id)) as $tests | if ($tests | length) == ($rows | length) then $tests else error("an id comes twice") end
     | '"$filter" "${files[0]}")
@@ -126,9 +126,9 @@ take() {
 }
 pin() {
   local image
-  image=$(awk -F = '{ key = $1; gsub(/[ \t]/, "", key) } key ~ /^\[/ { section = key } section == "[rbe]" && key == "worker_image_digest" { gsub(/[ \t]/, "", $2); print $2 $3 }' "$1")
-  [[ "$image" =~ ^sha256:[0-9a-f]{64}$ ]] || die "$1 does not pin one image"
-  echo "$image"
+  image=$(awk '{ gsub(/^[ \t]+|[ \t]+$/, "") } /^\[/ { section = $0 } section == "[rbe]" && sub(/^worker_image_digest[ \t]*(=[ \t]*|$)/, "") { print "=" $0 }' "$1")
+  [[ "$image" =~ ^=(sha256:[0-9a-f]{64})$ ]] || die "$1 does not pin one image"
+  echo "${BASH_REMATCH[1]}"
 }
 ran() {
   local log logs
@@ -137,7 +137,7 @@ ran() {
   [ -n "$logs" ] || die "$1 has no log of a build"
   for log in $logs; do
     bash gate/tools/buck2 log what-ran --filter-category mutant_run --format json "$log"
-  done | jq -n 'reduce inputs as $action ({}; .[$action.identity] = [$action.reproducer.executor, $action.reproducer.details.digest])'
+  done | jq -n "$defs"'reduce inputs as $action ({}; .[$action.identity] = ($action.reproducer | [(.executor | text), (.details.digest | text)]))'
 }
 
 command=${1-}

@@ -109,6 +109,8 @@ results() { # results FILE TOTAL PASSED: the rows come from the input
 { row a skip 1 ''; } | results skipped 1 0
 row a pass 1 '' > no_summary
 { row a pass 1 '' | sed 's/:/: /'; } | results spaced 1 1
+{ row a pass 1.5 ''; } | results half 1 1
+{ row a pass 1 ''; echo '{"summary":{"passed":1,"total":1}}'; } > other_order
 cases tests <<'CASES'
 a filter over the tests|0||'.a.asserts == 2 and (keys | length) == 2' tests
 a failed test|0||'.b.status == "fail" and .b.reason == "broken"' one_failed
@@ -118,6 +120,8 @@ a summary that counts another number|1|the summary is another one|true short_cou
 a failure without a reason|1|a row has another form|true no_reason
 a status that does not exist|1|a row has another form|true skipped
 no summary|1|the summary is another one|true no_summary
+a number of checks that is no whole number|1|a row has another form|true half
+the summary in another order|1|the summary is another one|true other_order
 another spelling|1|is not what the runtime writes|true spaced
 an empty file|1|is missing or empty|true empty
 a missing file|1|is missing or empty|true absent
@@ -159,6 +163,8 @@ config '[a]' "  worker_image_digest = $image"
 check 'an image of another section' 1 'does not pin one image' pin buckconfig
 config '[rbe]' "  worker_image_digest = $image" "  worker_image_digest = $image"
 check 'two images' 1 'does not pin one image' pin buckconfig
+config '[rbe]' "  worker_image_digest = $image" '  worker_image_digest ='
+check 'an image that is then taken back' 1 'does not pin one image' pin buckconfig
 config '[rbe]' '  worker_image_digest ='
 check 'no image' 1 'does not pin one image' pin buckconfig
 config '[rbe]' "# worker_image_digest = $image"
@@ -171,6 +177,8 @@ touch graded/buck-out/v2/log/1_build_a_events.pb.zst graded/buck-out/v2/log/2_bx
 printf '%s\n' 'case $* in' '*/1_build_*) echo '\''{"identity":"x","reproducer":{"executor":"Re","details":{"digest":"d:1"}}}'\'' ;;' \
   '*/2_bxl_*) echo '\''{"identity":"y","reproducer":{"executor":"Cache","details":{"digest":"e:1"}}}'\'' ;;' '*) exit 1 ;; esac' > graded/gate/tools/buck2
 check 'what ran in a grading tree' 0 '' ran graded
+echo 'echo '\''{"identity":"x","reproducer":{"executor":"Re","details":{}}}'\' > graded/gate/tools/buck2
+check 'an action without a digest' 1 'not a string' ran graded
 echo 'exit 1' > graded/gate/tools/buck2
 check 'a log that Buck2 cannot read' 1 '' ran graded
 check 'a word that is no command' 1 'what is nonsense?' nonsense

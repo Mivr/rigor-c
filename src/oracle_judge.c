@@ -8,8 +8,7 @@
 
 #include <string.h>
 
-enum oracle_frames { TASK_FRAMES = 1, FILE_FRAMES = 2 };
-enum { SHOWN_NAMES = 3 };
+enum { FILE_FRAMES = 1, SHOWN_NAMES = 3 };
 
 static bool compile_patterns(struct arena *arena, struct oracle_patterns *patterns)
 {
@@ -203,7 +202,7 @@ bool oracle_judge(struct judge_context *context)
     struct oracle_run *run = arena_allocate(context->arena, sizeof *run);
     memset(run, 0, sizeof *run);
     run->context = context;
-    if (!role_judge_not_applicable(context, TASK_FRAMES, &not_applicable)) {
+    if (!role_judge_not_applicable(context, FILE_FRAMES, &not_applicable)) {
         return false;
     }
     if (not_applicable) {

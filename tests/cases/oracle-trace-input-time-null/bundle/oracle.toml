@@ -1,0 +1,6 @@
+product = "canary"
+origin = "T1"
+produced_from = "0123456789abcdef0123456789abcdef01234567"
+[trace."one"]
+sha256 = "2b8eb4e0c3e0b79429dbdf60b3800ee74f1b139ee57355e2744b72838ce2fa8d"
+steps = 3

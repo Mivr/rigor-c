@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: oracle: @CASE@/results/.trace: not the output of a replayed trace of the bundle",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: @CASE@/results/.trace: not the output of a replayed trace of the bundle\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

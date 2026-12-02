@@ -1,0 +1,9 @@
+{"k":"ÿ"}
+{"k":"in","t":0,"op":"digit","d":1}
+{"k":"vw","t":0,"s":{"screen":"pad","entered":1}}
+{"k":"in","t":5,"op":"submit"}
+{"k":"fx","t":5,"port":"opener.open","locker":3}
+{"k":"fx","t":5,"port":"audit.append","n":7}
+{"k":"vw","t":5,"s":{"screen":"menu","n":12}}
+{"k":"in","t":9,"op":"digit","d":1}
+{"k":"vw","t":9,"s":{"screen":"pad","entered":1}}

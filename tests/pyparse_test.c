@@ -18,6 +18,11 @@ static bool is_statement(enum py_kind kind)
     return kind >= PY_FUNCTION_DEF && kind <= PY_CONTINUE;
 }
 
+static bool is_expression(enum py_kind kind)
+{
+    return kind >= PY_BOOL_OP && kind <= PY_SLICE;
+}
+
 static bool has_name(const struct py_node *node)
 {
     return node->kind == PY_NAME || node->kind == PY_ATTRIBUTE || node->kind == PY_KEYWORD;
@@ -31,9 +36,9 @@ static void add_constant(struct arena *arena, struct json_value *out, const stru
     }
 }
 
-static void add_details(struct arena *arena, struct json_value *out, const struct py_node *node)
+static void add_details(struct arena *arena, struct json_value *out, const struct py_node *node, bool lines)
 {
-    if (is_statement(node->kind)) {
+    if (is_statement(node->kind) || (lines && is_expression(node->kind))) {
         json_append(arena, out, json_integer(arena, (long long)node->line));
     }
     if (has_name(node)) {
@@ -47,16 +52,16 @@ static void add_details(struct arena *arena, struct json_value *out, const struc
     }
 }
 
-static struct json_value *dump(struct arena *arena, const struct py_node *node)
+static struct json_value *dump(struct arena *arena, const struct py_node *node, bool lines)
 {
     struct json_value *out = json_new(arena, JSON_ARRAY);
     json_append(arena, out, json_string(arena, text_of(py_kind_name(node->kind))));
-    add_details(arena, out, node);
+    add_details(arena, out, node, lines);
     struct json_value *children = json_new(arena, JSON_ARRAY);
     for (size_t i = 0; i < node->count; i++) {
         const struct py_node *child = node->items[i];
         if (child != NULL && !(node->kind == PY_JOINED_STR && child->kind == PY_CONSTANT)) {
-            json_append(arena, children, dump(arena, child));
+            json_append(arena, children, dump(arena, child, lines && node->kind != PY_JOINED_STR));
         }
     }
     json_append(arena, out, children);
@@ -70,7 +75,7 @@ static bool parse_vector(struct arena *arena, struct text input, struct json_val
     if (parsed == PY_PARSE_UNDECIDED) {
         return failure_raise(failure, "NotImplementedError", text_of("a name rigor-c cannot decide"));
     }
-    *result = parsed == PY_PARSE_OK ? dump(arena, module) : json_string(arena, text_of("error"));
+    *result = parsed == PY_PARSE_OK ? dump(arena, module, true) : json_string(arena, text_of("error"));
     return true;
 }
 

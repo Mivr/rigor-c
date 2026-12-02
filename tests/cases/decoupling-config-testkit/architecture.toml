@@ -1,0 +1,8 @@
+[layers]
+order = ["low", "high"]
+[layer."low"]
+modules = ["//contracts/**", "//lib/base:*"]
+[layer."high"]
+modules = ["//parts/**"]
+[testkit]
+modules = ["//lib/kit:kit"]

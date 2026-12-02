@@ -28,14 +28,19 @@ static const struct macro_words known_words[] = {
     {"c_android_so", " name srcs headers deps visibility system_libs exports "},
 };
 
-static bool is_macro(struct text name)
+struct text buck_macro(struct text name)
 {
     for (size_t i = 0; i < sizeof macros / sizeof macros[0]; i++) {
         if (text_is(name, macros[i])) {
-            return true;
+            return text_of(macros[i]);
         }
     }
-    return false;
+    return text_of("");
+}
+
+static bool is_macro(struct text name)
+{
+    return buck_macro(name).length > 0;
 }
 
 static bool known_keyword(struct arena *arena, struct text macro, struct text argument)

@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: FileNotFoundError: [Errno 2] No such file or directory: '@CASE@/tree/parts/cart/src/ghost.c'",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"decoupling\",\"metadata\":{\"error\":\"FileNotFoundError: [Errno 2] No such file or directory: '@CASE@/tree/parts/cart/src/ghost.c'\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

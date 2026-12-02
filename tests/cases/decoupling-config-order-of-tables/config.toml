@@ -1,0 +1,6 @@
+[tests]
+unit = []
+[contract]
+use = []
+[modules]
+component = 5

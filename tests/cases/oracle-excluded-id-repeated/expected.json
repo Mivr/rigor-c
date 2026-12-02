@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: oracle: exclude entry 1: bad or repeated trace id 'one'",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: exclude entry 1: bad or repeated trace id 'one'\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

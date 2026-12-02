@@ -141,6 +141,31 @@ The comparison is `canary/twice` (#39): the pack with two gates. It lists these 
   of the Python: step `verify`, manifest, first path. But `gate/rigor --uncached` checks the toolchain before it compiles the programs, so there such a gate ends with exit 2
   and Buck2's text, without a verdict. The Python ended with exit 1 and a FAIL. The driver's own check is for the daemons of the grade.
 
+## What the later commands judge, and who proves it
+`first` judges the same gates in every grade. For `later` and `witness` the driver chooses. Each choice below is in the pack, where the result files are compared with the
+Python, or has a run of its own. `tests/grade_choices.py` has all of them in CI with a stand-in for Buck2 (21 cases). The numbers are of 224 grades on 2026-12-02.
+
+| Choice | Canaries (number, examples) |
+|---|---|
+| `later`: all seven gates, no module of the witness | 99: `control`, `alloc-deny` |
+| all seven, the witness is the head | 52: `decoupling-control` (2 modules), `third-party-link` (3), `catalog-ok` |
+| all seven, and no witness tree although a module is due, because `witness-tests` already failed | 4: `foreign-tests-only`, `system-lib-not-declared` |
+| the five gates of the head only, the witness has a tree of its own | 28: `witness-copy-weak-tests`, `external-dir-header` |
+| `perf` and the witness gates, the head did not build or a test failed | 13: `failing-test`, `heap-overflow`, `deleted-target` |
+| `perf` alone: no layout to trust | 20: `case-collision`, `bzl-load` |
+| `perf` alone: the head did not build, and the witness has a tree of its own | 6: `catalog-empty-bg`, `buckconfig-nested` |
+| nothing, no tree | 2: `symlink`, `bad-ref` |
+| `witness`: both gates; nothing of it is the head's | 27: `hollow-module`, `buckconfig-nested` (the head was not judged) |
+| both gates, some modules or all are the head's | 7: `witness-copy-skipped` (1 of 2), `catalog-empty-bg` |
+| only `mutants-witness`: the tests are the head's, its mutants cannot stand in | 2: `test-removal`, `stub-passes-test` |
+| a test author's head | 3: `stub-green`, `stub-passes-test`, `witness-copy-weak-tests` |
+| tests set apart by `decoupling.toml` | 2: `decoupling-control`, `decoupling-library-in-test-package` |
+| `sim` with facts, a salt, profiles | 6: `sim-green`, `ui-profile-dropped` |
+| a tier other than nightly | 1: `tier-forged` |
+| a soak that runs | none. `sim-green` with one day, `--uncached`: 76 files of 3 grades equal to the Python graph engine, together with the next row and `control` |
+| `perf` left out, because there is a cost to measure and a test failed | none. `perf-class-exceeded` with the change of `failing-test` |
+| no table of the pure modules although the product built | none, as `applicability` is judged whenever the build passed. CI only |
+
 ## Rules and the gate tree
 Nothing is pushed to c-rigor-gate before parity. `gate/` in this repository will hold patches against `64b6e93` and new files. `gate/make_tree.sh CHECKOUT OUT`
 will apply them, add the C sources, and fail when the checkout is another commit or a patch does not apply exactly. It needs the two repositories and the pinned

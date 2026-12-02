@@ -17,6 +17,7 @@ from grade_faults import PRODUCT, WITNESS, World   # noqa: E402
 CORE, LIB = "//core:core", "//lib:lib"
 MODULE = '\n[module."//%s:%s"]\nimpl = ["%s/*.c"]\nallow = []\nexports = []\n'
 SIM = '\n[sim]\nrequired = %s\ntarget = "//simw:sim"\nprofiles = %s\n[sim.soak_days]\nmerge = 0\nnightly = %d\n'
+COST = '\n[module."//core:core".perf.add]\nclass = "O(n)"\nsizes = [200, 800]\nseed = 1\n[module."//core:core".perf.add.srcs]\n"add.c" = "int x;"\n'
 FUZZ, SIMULATION, ORACLE, PERF, MUTANTS, TESTS, MUTANTS_AGAIN = GATES = ["fuzz", "sim", "oracle", "perf", "mutants", "witness-tests", "mutants-witness"]
 BUILT, WITNESSES = GATES[:5], GATES[5:]
 HEAD, OTHER_FILE, LIB_FILE = "int core = 1;\n", "int core = 2;\n", "int lib;\n"
@@ -37,6 +38,10 @@ CASES = {
     "no table of the pure modules": ({"twist": "not-judged:applicability"}, {"later": ([SIMULATION, ORACLE, PERF, MUTANTS] + WITNESSES, NOTHING)}),
     "no table, and the simulation needs it": ({"twist": "not-judged:applicability", "policy": SIM % ("true", '["x"]', 0)},
                                               {"later": ([ORACLE, PERF, MUTANTS] + WITNESSES, NOTHING)}),
+    "a soak of the simulation": ({"policy": SIM % ("true", "[]", 1)}, {"later": (GATES, {**NOTHING, "soak": "//simw:sim"})}),
+    "a soak that this tier does not want": ({"policy": SIM % ("true", "[]", 1), "words": ["--tier", "merge"]}, {"later": (GATES, NOTHING)}),
+    "a cost to measure": ({"policy": COST}, {"later": (GATES, NOTHING)}),
+    "a cost to measure, and a test fails": ({"policy": COST, "twist": "fails:tests-release"}, {"later": (WITNESSES, scope(head=False))}),
     "only one gate": ({"words": ["--only", "sim"]}, {"later": ([SIMULATION], NOTHING)}),
     "only the mutants of the witness": ({"words": ["--only", "mutants-witness"]}, {"later": ([MUTANTS], NOTHING)}),
     "the witness is the head": ({"twist": "mutants-summary", "witness": HEAD}, {"later": (GATES, EQUAL)}),
@@ -87,7 +92,8 @@ def plans(world):
         if os.path.exists(path):
             with open(path, encoding="utf-8") as file:
                 plan = json.load(file)
-            found[stage] = plan["gates"], {**plan["witness"], "layout": plan["witness"]["layout"] is not None}
+            soak = {} if plan["soak"] is None else {"soak": plan["soak"]}
+            found[stage] = plan["gates"], {**plan["witness"], "layout": plan["witness"]["layout"] is not None, **soak}
     return found
 
 

@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: decoupling: the manifest leaves 'facts' null",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"decoupling\",\"metadata\":{\"error\":\"InternalError: decoupling: the manifest leaves 'facts' null\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

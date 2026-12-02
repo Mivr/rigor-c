@@ -28,9 +28,11 @@ file (a stale one is removed): judge it with the Python gate.
   (`tests/differential_witness.py`), the plans, policies, applicability tables, results directories, crash frames and
   regressions of `fuzz` (`tests/differential_fuzz.py`), the layouts, build plans, reports, verdicts, perf evidence,
   approvals and reused head results of `mutants` and `mutants-witness` (`tests/differential_mutants.py`), the plans,
-  policies, specs, salts, stats, seed hashes and soaks of `sim` (`tests/differential_sim.py`), and internal errors from
-  the Python gate (`tests/cases/`), and replays them against rigor-c: exit code, stdout, the internal-error line and the
-  result file must match (`buck2 build //tests:differential`).
+  policies, specs, salts, stats, seed hashes and soaks of `sim` (`tests/differential_sim.py`), the policies, bundles,
+  `vm-trace/1` records, normalisation tables, exclusions and replays of `oracle` (`tests/differential_oracle.py`), the
+  configs, baselines, BUCK values, includes and frozen headers of `decoupling` (`tests/differential_decoupling.py`), and
+  internal errors from the Python gate (`tests/cases/`), and replays them against rigor-c: exit code, stdout, the
+  internal-error line and the result file must match (`buck2 build //tests:differential`).
 - Generators and mutation tools (`generate/`, `mutate/`): programs that the gate's Buck2 rules run as build actions, each
   with the arguments, output bytes, exit code and messages of its Python original. `bin2c`, `enum2c`, `sim_merge` and `po2c` are done.
   `tests/tool_cases/` holds cases recorded from the Python programs: every call the gate's own unit tests make
@@ -77,9 +79,9 @@ file (a stale one is removed): judge it with the Python gate.
 - Known divergences from the Python gate (3.12.14):
   - TOML dates and times, and hex, octal or binary integers beyond 64 bits, are refused with `NotImplementedError`.
   - TOML nesting: the reader counts tomllib's Python frames from the depth each file is parsed at (`TASK.toml` and the
-    policy at the `contract` judge's, `architecture.toml` one frame deeper, `ram-budget.toml` two). A syntax error
-    within a frame or two of that limit is reported as the `TOMLDecodeError`, where Python runs out of frames while
-    raising it and reports `RecursionError`.
+    policy at the `contract` judge's, `architecture.toml` one frame deeper, `ram-budget.toml` two, the files of
+    `oracle` one, ...). A syntax error within a frame or two of that limit is reported as the `TOMLDecodeError`, where
+    Python runs out of frames while raising it and reports `RecursionError`.
   - File names that are not UTF-8 (a facts or results directory entry, `--root`) and lone surrogates or NUL in manifest
     paths: Python's `surrogateescape` names, their sort order and the `backslashreplace` of stderr are not reproduced.
   - `approvals.resolved.json` whose used stems mix types (a string and a number, `null` and a number): Python sorts a
@@ -94,6 +96,9 @@ file (a stale one is removed): judge it with the Python gate.
     a dozen for a chain of one operator, but up to 5 frames per level differently for some brackets and clauses (a keyword
     argument, a comprehension's condition, a nested format specification), so a file with thousands of nested operators
     inside them may be a `parse-error` on one side only. Nothing such a file holds is allowed: it fails either way.
+  - `decoupling`: a `srcs` or `headers` value that joins more than 979 lists with `+`, a glob among the innermost, is a
+    `RecursionError`. In Python that limit is a few lists higher when the pattern was compiled for an earlier glob.
+    A file at the limit of 6000 rule frames above is an internal error on both sides, with another message.
   - `buckfiles`: a TOML date as the product name is refused.
   - `suppressions`: an added line whose number is a float, a boolean or an integer beyond 64 bits stops the judge with an
     internal error; Python judges it. The gate's own git facts hold only small integers.

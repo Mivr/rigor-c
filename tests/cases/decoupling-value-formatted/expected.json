@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: lib/extra/BUCK: line 2: not a string or a list of strings",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"decoupling\",\"metadata\":{\"error\":\"InternalError: lib/extra/BUCK: line 2: not a string or a list of strings\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

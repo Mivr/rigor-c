@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: the git facts hold no merge-base model",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"decoupling\",\"metadata\":{\"error\":\"InternalError: the git facts hold no merge-base model\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

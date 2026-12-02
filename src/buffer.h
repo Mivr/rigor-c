@@ -24,5 +24,6 @@ char *buffer_reserve(struct buffer *buffer, size_t extra);
 void buffer_commit(struct buffer *buffer, size_t count);
 void buffer_trim(struct buffer *buffer);
 struct text buffer_text(const struct buffer *buffer);
+struct text buffer_wrapped(struct arena *arena, const char *before, struct text middle, const char *after);
 
 #endif

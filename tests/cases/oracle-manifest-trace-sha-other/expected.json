@@ -1,0 +1,6 @@
+{
+ "exit": 2,
+ "internal_error": "rigor: internal error: InternalError: oracle: one: sha256 of the file is not the one oracle.toml lists",
+ "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: one: sha256 of the file is not the one oracle.toml lists\"},\"status\":\"FAIL\"}\n",
+ "stdout": ""
+}

@@ -79,14 +79,24 @@ static struct py_node *comprehension(struct py_parser *parser, enum py_kind kind
     return py_add_list(parser, py_add(parser, py_new(parser, kind, element->line), element), &clauses);
 }
 
+static struct py_node *placed(struct py_node *node, size_t line)
+{
+    if (node != NULL) {
+        node->line = line;
+        node->first_line = line;
+    }
+    return node;
+}
+
 struct py_node *py_genexp(struct py_parser *parser)
 {
     size_t mark = parser->position;
+    size_t line = py_line(parser);
     if (!py_take_op(parser, "(")) {
         return NULL;
     }
     struct py_node *node = comprehension(parser, PY_GENERATOR_EXP, py_unmemoized_named_expression(parser), ")");
-    return node == NULL ? py_fail(parser, mark) : node;
+    return node == NULL ? py_fail(parser, mark) : placed(node, line);
 }
 
 static struct py_node *sequence(struct py_parser *parser, enum py_kind kind, size_t line, const char *closing)
@@ -119,13 +129,17 @@ static struct py_node *tuple(struct py_parser *parser, size_t line)
     return py_add_list(parser, py_new(parser, PY_TUPLE, line), &items);
 }
 
-static struct py_node *group(struct py_parser *parser)
+static struct py_node *group(struct py_parser *parser, size_t line)
 {
     struct py_node *inner = py_yield_expression(parser);
     if (inner == NULL) {
         inner = py_named_expression(parser);
     }
-    return inner != NULL && py_take_op(parser, ")") ? inner : NULL;
+    if (inner == NULL || !py_take_op(parser, ")")) {
+        return NULL;
+    }
+    inner->first_line = line;
+    return inner;
 }
 
 static struct py_node *parenthesized(struct py_parser *parser, size_t line)
@@ -135,7 +149,7 @@ static struct py_node *parenthesized(struct py_parser *parser, size_t line)
     struct py_node *node = tuple(parser, line);
     if (node == NULL && !py_stopped(parser)) {
         parser->position = mark + 1;
-        node = group(parser);
+        node = group(parser, line);
     }
     if (node == NULL && !py_stopped(parser)) {
         parser->position = mark;
@@ -151,7 +165,7 @@ static struct py_node *bracketed(struct py_parser *parser, size_t line)
     struct py_node *node = sequence(parser, PY_LIST, line, "]");
     if (node == NULL && !py_stopped(parser)) {
         parser->position = mark + 1;
-        node = comprehension(parser, PY_LIST_COMP, py_named_expression(parser), "]");
+        node = placed(comprehension(parser, PY_LIST_COMP, py_named_expression(parser), "]"), line);
     }
     return node == NULL ? py_fail(parser, mark) : node;
 }
@@ -232,7 +246,7 @@ static struct py_node *braced(struct py_parser *parser, size_t line)
     }
     if (node == NULL && !py_stopped(parser)) {
         parser->position = mark + 1;
-        node = comprehension(parser, PY_SET_COMP, py_named_expression(parser), "}");
+        node = placed(comprehension(parser, PY_SET_COMP, py_named_expression(parser), "}"), line);
     }
     return node == NULL ? py_fail(parser, mark) : node;
 }

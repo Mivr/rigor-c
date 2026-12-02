@@ -70,7 +70,8 @@ file (a stale one is removed): judge it with the Python gate.
   - `sim_merge`: 64 or more failures whose `index` is a `NaN` or of mixed types may be ordered, or refused, by other
     comparisons than those of Python's merges.
   - `mutate_tool collect-perf` is the Python text `_PERF_COLLECT` of the gate's `rules/mutate.bzl`, with options. For a manifest without a
-    `label`, Python leaves an empty output behind before it fails, and the C writes none.
+    `label`, Python leaves an empty output behind before it fails, and the C writes none. It takes records nested 990 to
+    9,990 deep, where Python's writer gives up.
   - `po2c` and `mutate_gen`: `--cscan` is accepted and not read: the path helper it names is in C (`scan/product_root.c`).
   - `mutate_gen` refuses an AST that clang never prints before it looks at anything else (`TypeError: a value of the AST
     has the wrong type`): a member of another type, a child that is no object, a negative offset. Python may fail later

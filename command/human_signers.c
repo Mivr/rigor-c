@@ -56,14 +56,32 @@ static bool refuse_shared_key(struct signing signing, size_t number, struct text
 
 static bool check_line(struct signing signing, struct text line, size_t number, const struct text_set *agent_words)
 {
-    struct line_list fields = pylines_words(signing.arena, line);
-    if (fields.count == 0 || text_starts_with(fields.items[NAME_FIELD], text_of("#"))) {
+    struct text fields[FIELD_COUNT];
+    size_t count = 0;
+    while (count < FIELD_COUNT && pylines_next_word(&line, &fields[count])) {
+        count++;
+    }
+    if (count == 0 || text_starts_with(fields[NAME_FIELD], text_of("#"))) {
         return true;
     }
-    if (fields.count < FIELD_COUNT || !text_is(fields.items[OPTIONS_FIELD], human_options)) {
+    if (count < FIELD_COUNT || !text_is(fields[OPTIONS_FIELD], human_options)) {
         return refuse_form(signing, number);
     }
-    return !text_set_has(agent_words, fields.items[KEY_FIELD]) || refuse_shared_key(signing, number, fields.items[NAME_FIELD]);
+    return !text_set_has(agent_words, fields[KEY_FIELD]) || refuse_shared_key(signing, number, fields[NAME_FIELD]);
+}
+
+static void words_of(struct arena *arena, struct text contents, struct text_set *set)
+{
+    size_t count = 0;
+    struct text word;
+    for (struct text rest = contents; pylines_next_word(&rest, &word);) {
+        count++;
+    }
+    struct text *words = arena_allocate(arena, (count + 1) * sizeof *words);
+    for (size_t i = 0; i < count; i++) {
+        pylines_next_word(&contents, &words[i]);
+    }
+    text_set_build(arena, words, count, set);
 }
 
 bool human_signers_check(struct signing signing, const char *path, const char *allowed_signers)
@@ -76,12 +94,11 @@ bool human_signers_check(struct signing signing, const char *path, const char *a
     if (!read_text(reading, path, &humans) || !read_text(reading, allowed_signers, &agents)) {
         return cannot_read(signing, path, &problem);
     }
-    struct line_list words = pylines_words(signing.arena, agents);
     struct text_set agent_words;
-    text_set_build(signing.arena, words.items, words.count, &agent_words);
-    struct line_list lines = pylines_split(signing.arena, humans);
-    for (size_t i = 0; i < lines.count; i++) {
-        if (!check_line(signing, lines.items[i], i + 1, &agent_words)) {
+    words_of(signing.arena, agents, &agent_words);
+    struct text line;
+    for (size_t number = 1; pylines_next(&humans, &line); number++) {
+        if (!check_line(signing, line, number, &agent_words)) {
             return false;
         }
     }

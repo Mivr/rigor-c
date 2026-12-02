@@ -30,15 +30,14 @@ static bool call_ssh_keygen(struct signing signing, const struct ssh_words *word
     return child_run_or_refuse(signing.arena, &call, result, signing.failure);
 }
 
-static bool find_principals(struct signing signing, const struct signature_check *check, struct line_list *principals)
+static bool find_principals(struct signing signing, const struct signature_check *check, struct text *principals)
 {
     struct ssh_words words = {{"-Y", "find-principals", "-f", check->signers_path, "-s", check->signature_path}};
     struct child_result result;
     if (!call_ssh_keygen(signing, &words, text_of(""), &result)) {
         return false;
     }
-    struct text output = result.code == 0 ? layout_replaced(signing.arena, result.output) : text_of("");
-    *principals = pylines_split(signing.arena, output);
+    *principals = result.code == 0 ? layout_replaced(signing.arena, result.output) : text_of("");
     return true;
 }
 
@@ -60,13 +59,14 @@ static bool verify(struct signing signing, const struct signature_check *check, 
 
 bool signatures_have_signer(struct signing signing, const struct signature_check *check, bool *valid)
 {
-    struct line_list principals;
+    struct text principals;
     *valid = false;
     if (!find_principals(signing, check, &principals)) {
         return false;
     }
-    for (size_t i = 0; i < principals.count; i++) {
-        if (!pylines_is_blank(principals.items[i]) && !verify(signing, check, principals.items[i], valid)) {
+    struct text principal;
+    while (pylines_next(&principals, &principal)) {
+        if (!pylines_is_blank(principal) && !verify(signing, check, principal, valid)) {
             *valid = false;
             return false;
         }
@@ -74,24 +74,14 @@ bool signatures_have_signer(struct signing signing, const struct signature_check
     return true;
 }
 
-static bool has_text(const struct line_list *lines)
-{
-    for (size_t i = 0; i < lines->count; i++) {
-        if (!pylines_is_blank(lines->items[i])) {
-            return true;
-        }
-    }
-    return false;
-}
-
 bool signatures_made_by_listed_key(struct signing signing, const struct signature_check *check, bool *made)
 {
-    struct line_list principals;
+    struct text principals;
     *made = false;
     if (!find_principals(signing, check, &principals)) {
         return false;
     }
-    if (!has_text(&principals)) {
+    if (pylines_is_blank(principals)) {
         return true;
     }
     struct ssh_words words = {{"-Y", "check-novalidate", "-n", check->signature_namespace, "-s", check->signature_path}};

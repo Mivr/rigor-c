@@ -2,6 +2,7 @@
 command lines, as the written cases do."""
 
 import json
+import os
 
 import command_approvals as approvals
 
@@ -73,9 +74,9 @@ def some_approval(world, rng):
 
 def some_strays(world, rng):
     for name in ("notes.txt", "0" * 64 + ".json.sig", "1" * 64 + ".json.human.sig", "é", "A" * 64 + ".json", "2" * 64 + ".json"):
-        if rng.random() < 0.08:
+        if rng.random() < 0.08 and not os.path.exists(world.at("approvals/" + name)):
             (world.mkdir if rng.random() < 0.2 else world.write)("approvals/" + name)
-    if rng.random() < 0.05:
+    if rng.random() < 0.05 and not os.path.lexists(world.at("approvals/" + "3" * 64 + ".json")):
         world.link("approvals/" + "3" * 64 + ".json", "notes.txt")
 
 

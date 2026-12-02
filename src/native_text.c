@@ -4,8 +4,10 @@
 #include "utf8.h"
 
 #include <stdio.h>
+#include <string.h>
 
-enum { SURROGATE_ESCAPE_BASE = 0xDC00, FIRST_SURROGATE = 0xD800, LAST_SURROGATE = 0xDFFF, FIRST_ESCAPE = 0xDC80, LAST_ESCAPE = 0xDCFF, UTF8_CAPACITY = 4 };
+enum { SURROGATE_ESCAPE_BASE = 0xDC00, FIRST_SURROGATE = 0xD800, LAST_SURROGATE = 0xDFFF, FIRST_ESCAPE = 0xDC80, LAST_ESCAPE = 0xDCFF };
+enum { SURROGATE_LEAD = 0xED, UTF8_CAPACITY = 4 };
 
 struct text native_text_decode(struct arena *arena, const char *native)
 {
@@ -77,6 +79,10 @@ bool native_text_encode(struct arena *arena, struct text text, struct text *nati
 
 void native_text_print_error(struct arena *arena, struct text line)
 {
+    if (line.length == 0 || memchr(line.bytes, SURROGATE_LEAD, line.length) == NULL) {
+        fwrite(line.bytes, 1, line.length, stderr);
+        return;
+    }
     struct buffer out;
     buffer_start(&out, arena);
     for (size_t offset = 0; offset < line.length;) {

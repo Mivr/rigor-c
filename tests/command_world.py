@@ -12,7 +12,9 @@ import hashlib
 import json
 import os
 import re
+import resource
 import shutil
+import signal
 import stat
 import subprocess
 import sys
@@ -119,7 +121,7 @@ class World:
         self.hidden = ["bin", "keys", "calls.log", "gate/rigor", "gate/rigor_lib", "gate/programs"]
         self.path = SYSTEM_PATH
         self.environment = {}
-        self.input_path = None
+        self.file_limit = None
         os.makedirs(self.at("bin"))
         os.makedirs(self.at("keys"))
         if signer == "stand-in":
@@ -202,7 +204,7 @@ class World:
             text = handle.read()
         other = "another signature" if text.startswith((b"STAND-IN SIGNATURE", b"-----BEGIN SSH SIGNATURE")) else None
         data_path = re.sub(r"(\.human)?\.sig$", "", path)
-        data = open(data_path, "rb").read() if os.path.isfile(data_path) else b""
+        data = open(data_path, "rb").read() if os.path.isfile(data_path) and os.access(data_path, os.R_OK) else b""
         if self.signer == "stand-in":
             fields = text.decode("latin-1").split("\n")
             names = [name for name, public in self.keys.items() if len(fields) == 5 and fields[1] == public]
@@ -264,8 +266,17 @@ class World:
         path = self.at("bin") + ":" + self.path if self.path is not None else None
         environment = {"LC_ALL": "C", "COLUMNS": "80", **({"PATH": path} if path is not None else {}), **self.environment}
         done = subprocess.run(command + [os.fsencode(str(item)) for item in argv], cwd=cwd or self.root, env=environment,
-                              capture_output=True, stdin=subprocess.DEVNULL)
+                              capture_output=True, stdin=subprocess.DEVNULL, preexec_fn=lambda: self.prepare(program))
         return {"exit": done.returncode, "stdout": self.clean(done.stdout), "stderr": OWN_USAGE.sub("@USAGE@\n", self.clean(done.stderr))}
+
+    def prepare(self, program):
+        """What the started process does first. A caller may leave SIGCHLD ignored: then nobody learns the exit code of
+        `ssh-keygen`, and Python takes it for 0, so a signature over other bytes counts. rigor-c is always started like that,
+        and must answer as Python does without it."""
+        if len(program) == 1:
+            signal.signal(signal.SIGCHLD, signal.SIG_IGN)
+        if self.file_limit is not None:
+            resource.setrlimit(resource.RLIMIT_FSIZE, (self.file_limit, self.file_limit))
 
     def clean(self, raw):
         text = raw.decode("utf-8", "backslashreplace").replace(self.root, "@WORK@")
@@ -309,6 +320,8 @@ class World:
             signed = self.describe_signature(os.fsdecode(path))
             if signed is not None:
                 return mode + signed
+        if not os.access(path, os.R_OK):
+            return mode + "unreadable"
         with open(path, "rb") as handle:
             data = handle.read()
         shown = self.clean(data)

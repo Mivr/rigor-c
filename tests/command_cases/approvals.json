@@ -4089,6 +4089,27 @@
    }
   ]
  },
+ "resolve-file-limit": {
+  "calls": [],
+  "files": {
+   "allowed_signers": "644 orchestrator namespaces=\"c-rigor-gate\" ssh-ed25519 @KEY agent@\n",
+   "approvals/": "empty",
+   "human_signers": "644 owner namespaces=\"c-rigor-gate-human\" ssh-ed25519 @KEY human@\n",
+   "repo/a.txt": "644 2\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: OSError: [Errno 27] File too large\n",
+    "stdout": ""
+   },
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: OSError: [Errno 27] File too large\n",
+    "stdout": ""
+   }
+  ]
+ },
  "resolve-forged-beside-good": {
   "calls": [
    [
@@ -7531,6 +7552,39 @@
     "exit": 0,
     "stderr": "",
     "stdout": "approvals: 0 valid, 1 problems\n"
+   }
+  ]
+ },
+ "resolve-unreadable-approval": {
+  "calls": [],
+  "files": {
+   "allowed_signers": "644 orchestrator namespaces=\"c-rigor-gate\" ssh-ed25519 @KEY agent@\n",
+   "approvals/208248e43e62644806df3946391db4e111ba6037ffc8674e967818a6db1d0ffc.json": "0 unreadable",
+   "approvals/208248e43e62644806df3946391db4e111ba6037ffc8674e967818a6db1d0ffc.json.human.sig": "644 another signature",
+   "approvals/208248e43e62644806df3946391db4e111ba6037ffc8674e967818a6db1d0ffc.json.sig": "644 another signature",
+   "human_signers": "644 owner namespaces=\"c-rigor-gate-human\" ssh-ed25519 @KEY human@\n",
+   "repo/a.txt": "644 2\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: PermissionError: [Errno 13] Permission denied: b'@WORK@/approvals/208248e43e62644806df3946391db4e111ba6037ffc8674e967818a6db1d0ffc.json'\n",
+    "stdout": ""
+   }
+  ]
+ },
+ "resolve-unreadable-directory": {
+  "calls": [],
+  "files": {
+   "allowed_signers": "644 orchestrator namespaces=\"c-rigor-gate\" ssh-ed25519 @KEY agent@\n",
+   "human_signers": "644 owner namespaces=\"c-rigor-gate-human\" ssh-ed25519 @KEY human@\n",
+   "repo/a.txt": "644 2\n"
+  },
+  "runs": [
+   {
+    "exit": 2,
+    "stderr": "rigor: internal error: PermissionError: [Errno 13] Permission denied: b'@WORK@/approvals'\n",
+    "stdout": ""
    }
   ]
  },

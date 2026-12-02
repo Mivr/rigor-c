@@ -4,6 +4,7 @@
 #include "buffer.h"
 #include "directory.h"
 #include "file_io.h"
+#include "pyaccess.h"
 #include "pyvalue.h"
 #include "test_ids.h"
 #include "tests_gate.h"
@@ -139,21 +140,11 @@ static bool attribute(struct judge_context *context, const struct sanitizer_plan
            pyaccess_index(access, pair, plan->threads ? ATTRIBUTE_THREADS : ATTRIBUTE_MODULE, value);
 }
 
-static bool refuse_blockers(struct judge_context *context, const struct json_value *blockers)
-{
-    struct buffer message;
-    buffer_start(&message, context->arena);
-    buffer_add_byte(&message, '\'');
-    buffer_add_string(&message, json_type_name(blockers));
-    buffer_add_string(&message, "' object has no attribute 'get'");
-    return failure_raise(context->failure, "AttributeError", buffer_text(&message));
-}
-
 static bool msan_scope(struct judge_context *context, struct sanitizer_plan *plan, const struct json_value *blockers, size_t index)
 {
     struct json_value *module = NULL;
     if (blockers->kind != JSON_OBJECT) {
-        return refuse_blockers(context, blockers);
+        return pyaccess_no_attribute((struct pyaccess){context->arena, context->failure}, blockers, "get");
     }
     if (!attribute(context, plan, index, &module)) {
         return false;

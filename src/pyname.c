@@ -24,12 +24,6 @@ static char upper(char letter)
     return letter >= 'a' && letter <= 'z' ? (char)(letter - 'a' + 'A') : letter;
 }
 
-static bool starts_exactly(struct text name, const char *prefix)
-{
-    size_t length = strlen(prefix);
-    return name.length >= length && memcmp(name.bytes, prefix, length) == 0;
-}
-
 static bool starts_folded(struct text name, const char *prefix)
 {
     size_t length = strlen(prefix);
@@ -146,11 +140,11 @@ static enum py_name_lookup table_lookup(struct text name, unsigned long *code_po
 
 enum py_name_lookup py_name_lookup(struct text name, unsigned long *code_point)
 {
-    if (starts_exactly(name, "HANGUL SYLLABLE ")) {
+    if (text_starts_with(name, text_of("HANGUL SYLLABLE "))) {
         struct text rest = {name.bytes + 16, name.length - 16};
         return hangul(rest, code_point);
     }
-    if (starts_exactly(name, "CJK UNIFIED IDEOGRAPH-")) {
+    if (text_starts_with(name, text_of("CJK UNIFIED IDEOGRAPH-"))) {
         struct text rest = {name.bytes + 22, name.length - 22};
         return ideograph(rest, code_point);
     }

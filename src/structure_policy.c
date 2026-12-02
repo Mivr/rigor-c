@@ -3,6 +3,7 @@
 #include "buffer.h"
 #include "file_io.h"
 #include "json_write.h"
+#include "pyaccess.h"
 #include "pyrepr.h"
 #include "regex.h"
 #include "toml_read.h"
@@ -59,16 +60,6 @@ static bool module_labels(struct judge_context *context, const struct json_value
     return true;
 }
 
-static bool no_get(struct judge_context *context, const struct json_value *value)
-{
-    struct buffer message;
-    buffer_start(&message, context->arena);
-    buffer_add_byte(&message, '\'');
-    buffer_add_string(&message, json_type_name(value));
-    buffer_add_string(&message, "' object has no attribute 'get'");
-    return failure_raise(context->failure, "AttributeError", buffer_text(&message));
-}
-
 static bool all_strings(const struct json_value *listed)
 {
     bool strings = listed == NULL || listed->kind == JSON_ARRAY;
@@ -82,7 +73,7 @@ static bool union_labels(struct judge_context *context, const struct json_value 
 {
     const struct json_value *global = json_get_literal(document, "global");
     if (global != NULL && global->kind != JSON_OBJECT) {
-        return no_get(context, global);
+        return pyaccess_no_attribute((struct pyaccess){context->arena, context->failure}, global, "get");
     }
     const struct json_value *listed = global == NULL ? NULL : json_get_literal(global, "allow_unions");
     if (!all_strings(listed)) {

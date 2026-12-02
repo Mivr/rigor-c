@@ -1,4 +1,5 @@
 #include "structure_model.h"
+#include "json_write.h"
 #include "structure_types.h"
 
 #include "buffer.h"
@@ -9,22 +10,13 @@ int structure_line_compare(const struct json_value *left, const struct json_valu
     return json_integer_compare(left, right);
 }
 
-void structure_add_line(struct buffer *out, const struct json_value *line)
-{
-    if (line->digits.length > 0) {
-        buffer_add_text(out, line->digits);
-    } else {
-        buffer_add_signed(out, line->integer);
-    }
-}
-
 struct text structure_where(struct arena *arena, struct text file, const struct json_value *line)
 {
     struct buffer where;
     buffer_start(&where, arena);
     buffer_add_text(&where, file);
     buffer_add_byte(&where, ':');
-    structure_add_line(&where, line);
+    json_add_integer(&where, line);
     return buffer_text(&where);
 }
 

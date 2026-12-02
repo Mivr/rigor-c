@@ -5,10 +5,10 @@
 #include "file_io.h"
 #include "judge.h"
 #include "pyrepr.h"
+#include "text_set.h"
 #include "utf8.h"
 
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 
 struct run {
@@ -25,14 +25,9 @@ static bool raise_internal(struct run *run, struct text message)
     return failure_raise(run->failure, "InternalError", message);
 }
 
-static int compare_texts(const void *left, const void *right)
-{
-    return text_compare(*(const struct text *)left, *(const struct text *)right);
-}
-
 static void add_sorted_names(struct buffer *out, struct text *names, size_t count)
 {
-    qsort(names, count, sizeof *names, compare_texts);
+    text_sort(names, count);
     buffer_add_byte(out, '[');
     for (size_t i = 0; i < count; i++) {
         buffer_add_string(out, i > 0 ? ", " : "");
@@ -141,7 +136,7 @@ static bool check_roles(struct run *run)
     }
     size_t count = 0;
     struct text *names = role_names(run, &count);
-    qsort(names, count, sizeof *names, compare_texts);
+    text_sort(names, count);
     for (size_t i = 0; i < count; i++) {
         struct json_value *value = json_get(run->manifest.inputs, names[i]);
         bool required = gate_role_is_required(run->gate, names[i]);
@@ -166,7 +161,7 @@ static struct text *requested_names(struct run *run)
         names[i].bytes = item;
         names[i].length = (size_t)(strchr(item, '=') - item);
     }
-    qsort(names, run->request->output_count, sizeof *names, compare_texts);
+    text_sort(names, run->request->output_count);
     return names;
 }
 

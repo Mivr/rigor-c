@@ -141,7 +141,6 @@ struct json_value *structure_library_callbacks(struct structure_model *model);
 struct json_value *structure_site_texts(struct structure_model *model, size_t node);
 
 int structure_line_compare(const struct json_value *left, const struct json_value *right);
-void structure_add_line(struct buffer *out, const struct json_value *line);
 struct text structure_where(struct arena *arena, struct text file, const struct json_value *line);
 struct json_value *structure_finding(struct structure_model *model, const char *rule, enum severity severity);
 void structure_put(struct structure_model *model, struct json_value *finding, const char *key, struct text value);

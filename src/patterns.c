@@ -60,12 +60,6 @@ static const struct pattern_spec specs[] = {
 static const char *const binary_suffixes[] = {".o", ".a", ".so", ".profdata", ".profraw"};
 static const char marker[] = "THROWAWAY TEST KEY";
 
-static bool ends_with(struct text value, const char *suffix)
-{
-    size_t length = strlen(suffix);
-    return value.length >= length && memcmp(value.bytes + value.length - length, suffix, length) == 0;
-}
-
 static bool contains(struct text value, const char *needle)
 {
     size_t length = strlen(needle);
@@ -102,7 +96,7 @@ bool patterns_is_binary_name(struct text path)
 {
     struct text name = text_after_last(path, '/');
     for (size_t i = 0; i < sizeof binary_suffixes / sizeof binary_suffixes[0]; i++) {
-        if (ends_with(name, binary_suffixes[i])) {
+        if (text_ends_with(name, text_of(binary_suffixes[i]))) {
             return true;
         }
     }
@@ -213,7 +207,7 @@ void patterns_matching(struct arena *arena, const struct pattern_set *set, const
     struct text name = text_after_last(line->path, '/');
     bool marked = contains(line->line, marker) || contains(line->above, marker);
     for (size_t i = 0; i < set->count; i++) {
-        bool exempt = specs[i].exempt_suffix[0] != '\0' && ends_with(name, specs[i].exempt_suffix);
+        bool exempt = specs[i].exempt_suffix[0] != '\0' && text_ends_with(name, text_of(specs[i].exempt_suffix));
         hits[i] = !exempt && !(specs[i].secret && marked) && pattern_hits(arena, &set->regexes[i], &specs[i], line->line);
     }
 }

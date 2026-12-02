@@ -176,7 +176,10 @@ INDIRECT = {
                                                         conversions=[conv(["int (x)"])])]),
     "struct-indirect-bad-ref-type": case([module(functions=[
         fn("disp", type="void ( int )", indirect=[ptr(4, "void ( int )")], conversions=[]),
-        fn("cb", type="void ( int )", calls=[call("disp")], conversions=[])], refs=[ref("cb", "(y)")], conversions=[])]),
+        fn("cb", type="void ( char * )", calls=[call("disp")], conversions=[])], refs=[ref("cb", "(y)")], conversions=[])]),
+    "struct-indirect-bad-ref-type-unknown": case([module(functions=[
+        fn("disp", type="void ( int )", indirect=[ptr(4, "void ( int )")], conversions=[]),
+        fn("cb", calls=[call("disp")], conversions=[])], refs=[ref("cb", "(y)")], conversions=[])]),
     "struct-indirect-callbacks": case([module(functions=[
         fn("reg", calls=[call("qsort", True), call("bsearch", True, 6), call("helper", True), call("lvgl_on", True, 7, lib="gate//third_party/lvgl:lvgl",
                                                                                                           passes=["cb"], opaque=False),

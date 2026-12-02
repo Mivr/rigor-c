@@ -8,6 +8,7 @@ an unusual way. tests/scan/replay.py runs them like the others.
 """
 
 import argparse
+import json
 import os
 import sys
 
@@ -107,7 +108,28 @@ def facts_inert():
                        {"a.i": first.encode(), "sys/a.h": b"int sinf(int);\n"}, [answer])
 
 
-WRITTEN = {"cscan": cscan, "facts_inert": facts_inert, "facts_modes": facts_modes}
+def nested_tree(depth):
+    """The syntax tree of one function whose body is `depth` blocks inside each other."""
+    extent = {"begin": {"offset": 0, "line": 1, "col": 1, "tokLen": 1}, "end": {"offset": 28, "line": 4, "col": 1, "tokLen": 1}}
+    place = {"file": "p/a.c", "line": 1, "offset": 4, "col": 5, "tokLen": 1}
+    block = '{"kind":"CompoundStmt","range":%s,"inner":[' % json.dumps(extent)
+    return ('{"kind":"TranslationUnitDecl","inner":[{"id":"0x1","kind":"FunctionDecl","name":"f","loc":%s,"range":%s,'
+            '"type":{"qualType":"int (void)"},"inner":[%s]}]}' % (json.dumps(place), json.dumps(extent),
+                                                                 block * depth + "]}" * depth)).encode()
+
+
+def structure_scan():
+    """The word that names the mode, and trees as deep as the JSON reader of CPython takes them and one block deeper."""
+    cells = ["--product-cell", "root", "--product-root", ".", "--cscan", "{CSCAN}", "--label", "//p:p", "--out", OUT + "u.json"]
+    for name, words in {"none": [], "unknown": ["module"], "quoted": ["it's"], "number": ["-1"], "late": ["--x", "units"],
+                        "spaced": ["-a b"], "option-only": ["--x"]}.items():
+        yield case("structure_scan", "mode-" + name, words, {})
+    for depth in (3, 4996, 4997):
+        yield case("structure_scan", "blocks-%d" % depth, ["unit", "--src", "p/a.c", "--ast", "ast.json", "--include-list", "list"] + cells,
+                   {"p/a.c": b"int f(void)\n{\n    return 1;\n}\n", "ast.json": nested_tree(depth), "list": b""})
+
+
+WRITTEN = {"cscan": cscan, "facts_inert": facts_inert, "facts_modes": facts_modes, "structure_scan": structure_scan}
 
 
 def main(argv):

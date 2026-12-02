@@ -21,6 +21,7 @@ struct argument_parser {
 
 bool arguments_parse(struct work work, struct argument_parser *parser, int argument_count, char **arguments);
 const char *option_string(const struct option *option);
+int arguments_first_word(int argument_count, char **arguments);
 int find_separator(int argument_count, char **arguments);
 
 #endif

@@ -119,14 +119,14 @@ def _perf(grade):
         })
     return [(RELEASE, label, "") for label in labels], judge
 
-def _mutated(grade):
+def mutated(product):
     """[(module, its `c_mutants` target, whether it has perf targets)] of the package the driver wrote, by module."""
-    nodes = grade.product.generated.get("gate-mutants", {}).get("c_mutants_rule", {})
-    return sorted([(module_label(grade.product, str(node.get_attr("module"))), label, bool(node.get_attr("perf"))) for label, node in nodes.items()])
+    nodes = product.generated.get("gate-mutants", {}).get("c_mutants_rule", {})
+    return sorted([(module_label(product, str(node.get_attr("module"))), label, bool(node.get_attr("perf"))) for label, node in nodes.items()])
 
 def mutants_evidence(grade, name):
     """(what to build, a function from the evidence to the plan's part about the builds and the two result directories)."""
-    modules = _mutated(grade)
+    modules = mutated(grade.product)
     outputs = {label: [""] + (["perf"] if perf else []) for _, label, perf in modules}
     wanted = [(RELEASE, label, sub) for label, subs in outputs.items() for sub in subs]
 

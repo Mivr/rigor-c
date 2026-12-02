@@ -19,6 +19,7 @@ struct stage_answer {
 };
 
 bool stage_run(const struct grading *grading, const struct stage *stage, struct stage_answer *answer);
+const char *stage_output(const struct grading *grading, const struct stage_answer *answer, const struct json_value *where);
 const struct json_value *stage_answer_about(const struct stage_answer *answer, const char *what, const char *gate);
 
 #endif

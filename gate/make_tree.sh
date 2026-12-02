@@ -46,6 +46,6 @@ done
 while IFS= read -r -d '' file; do
   put "$file" "${file#gate/files/}"
 done < <(git -C "$source" ls-files -z gate/files)
-git -C "$out" add --force --all native rules gate
+git -C "$out" add --force --all native rules gate tools
 git -C "$out" commit --quiet --message "The gate with the C programs of rigor-c"
 git -C "$out" log -1 --format="%H"

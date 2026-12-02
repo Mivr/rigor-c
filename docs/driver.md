@@ -43,7 +43,7 @@ Generated packages remain where a package is the interface: `gate-perf`, `gate-m
 | Action counts, failure kinds | `graph_events` 67 | new C over the event log | `event_log` |
 | Baselines | `baselines` | C command | in #30 |
 | Verdict and its inputs | `verdict` 165, `verdict_inputs` | C command | in #33 |
-| `rigor lane-mutants` | `lane_mutants` 159 | new C over the same parts | to write, last |
+| `rigor lane-mutants` | `lane_mutants` 159 | new C over the same parts | `lane*`, `rules/grade_lane.bzl` |
 
 BXL replaces 3,985 lines. 2,271 lines remain to be ported: the rows "to write", `grade_witness` and `graph_events`. Part of `grade_mutants` and
 `grade_oracle` is counted as replaced although their package texts need C.
@@ -54,6 +54,11 @@ compare the two engines.
 
 **Resume and reuse.** A grade never resumes: the work directory is cleared first, as today. Reuse is Buck2's: the action cache for evidence and
 judgements, the daemon within one grade. `witness-tests` takes the head's results only when the witness tree equals the head, file by file.
+
+**`rigor lane-mutants`** has two commands of its own in `grade.bxl`, `lane_layout` and `lane_mutants`. They run no judge, and the driver judges the
+reports itself, so nothing in a grade's script can narrow the mutants to chosen modules. It prints what the Python printed, except: a lane whose modules all failed to build
+ends with exit 1 and the compiler's errors, where the Python ended with exit 2 and `no mutation reports`, a module that is asked for twice is refused, and
+one that did not build is followed by the reason.
 
 ## Between the driver and the script
 - **In:** files under `<tree>/grade/inputs`: the judge binary, the gate-owned product files, tars of the git facts and bundles, and `plan.bzl` with

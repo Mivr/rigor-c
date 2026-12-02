@@ -12,7 +12,7 @@
 
 static const char *const cleared[] = {"src",       "tree",       "tree-witness", "results",  "inputs",
                                       "gitfacts",  "judges",     "commands",     "home",     "tmp",
-                                      "witness",   "approvals.resolved.json"};
+                                      "witness",   "mutants-reports", "mutants-perf", "approvals.resolved.json"};
 static const char *const made[] = {"results", "commands", "judges", "home", "tmp"};
 
 enum { CLEARED_COUNT = sizeof cleared / sizeof cleared[0], MADE_COUNT = sizeof made / sizeof made[0] };

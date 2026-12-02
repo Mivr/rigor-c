@@ -18,7 +18,7 @@
 
 enum { NANOSECONDS = 1000000000, TENTH = 100000000, NAME_WIDTH = 14 };
 
-static bool set_apart(struct grade *grade)
+bool grade_run_set_apart(struct grade *grade)
 {
     const struct grading *grading = grade->grading;
     const struct decoupling_product product = {grading->sources.product, 0};
@@ -55,7 +55,7 @@ static bool run_first(struct grade *grade)
     }
     struct json_value *layout = json_get_literal(grade->answers[STAGE_FIRST].document, "layout");
     grade->layout = layout != NULL && layout->kind == JSON_OBJECT ? layout : NULL;
-    return grade->layout == NULL || set_apart(grade);
+    return grade->layout == NULL || grade_run_set_apart(grade);
 }
 
 static bool run_toolchain(struct grade *grade)
@@ -110,10 +110,7 @@ static bool print_turn(const struct grade *grade, struct text gate, const char *
 {
     struct buffer line;
     buffer_start(&line, grade->grading->arena);
-    buffer_add_text(&line, gate);
-    for (size_t i = gate.length; i < NAME_WIDTH; i++) {
-        buffer_add_byte(&line, ' ');
-    }
+    buffer_add_padded(&line, gate, NAME_WIDTH);
     buffer_add_byte(&line, ' ');
     buffer_add_string(&line, status);
     return command_print(grade->grading->command, &line);

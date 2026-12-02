@@ -41,7 +41,7 @@ close() { # ends the build: its daemon and its clone
 
 outside() { # the programs and their build are in no tree that a grade reads or clears: in no path that its command line names
   local place word tree
-  [ "${words[0]-}" = grade ] || return 0
+  [ "${words[0]-}" = grade ] || [ "${words[0]-}" = lane-mutants ] || return 0
   place=$(realpath -- "$1")/
   for word in "${words[@]:1}"; do
     for tree in "$word" "${word#*=}"; do

@@ -1,0 +1,144 @@
+"""Tests of `rigor lane-mutants` with the gate of grade_faults.py and its stand-in for Buck2: what the command prints, and that nothing that is missing or
+forged ends as PASS.
+
+  lane_faults.py run --rigor RIGOR"""
+import argparse
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from grade_faults import PRODUCT, World  # noqa: E402  (a sibling module: python3 -I leaves the script's directory off sys.path)
+
+POLICY = PRODUCT["policy.toml"] + '\n[module."//core:core"]\nimpl = ["core/core.c"]\nallow = []\nexports = []\n'
+
+
+class Lane(World):
+    def __init__(self, root, rigor, twist="", report="mutants-equivalent-o2-only"):
+        super().__init__(root, rigor, twist)
+        reports = os.path.join(HERE, "cases", report, "reports")
+        shutil.copy(os.path.join(reports, os.listdir(reports)[0]), self.at("gate/tools/REPORT-core"))
+        self.commit("gate")
+        self.write("given/policy.toml", POLICY)
+
+    def measure(self, *more, modules=("//core",), environment=None, work=True):
+        command = [self.at(self.program), "lane-mutants", *modules, "--product", self.at("given/product.toml"), "--repo", self.at("repo"), *more]
+        command += ["--work", self.at("work")] if work else []
+        done = subprocess.run(command, capture_output=True, text=True, stdin=subprocess.DEVNULL, env={**os.environ, **(environment or {})})
+        return done.returncode, done.stdout + done.stderr
+
+
+def expect(outcome, code, *texts):
+    assert outcome[0] == code, "want exit %d, got %d: %s" % (code, outcome[0], outcome[1][-900:])
+    for text in texts:
+        assert text in outcome[1], "%r is not in the output: %s" % (text, outcome[1][-900:])
+    assert code == 0 or ": PASS" not in outcome[1], outcome[1]
+
+
+def twisted(twist, code, *texts, uncached=False):
+    return lambda make: expect(make(twist).measure(*(["--uncached"] if uncached else [])), code, *texts)
+
+
+def survivor(make):
+    expect(make("", "mutants-run-survived").measure(), 1, "survived       //core:core  core/core.c:", "finding {", "'survived-mutant'", "verdict of //core:core: FAIL")
+
+
+def unknown_module(make):
+    world = make("")
+    expect(world.measure(modules=("//core:other",)), 2, "not a mutated module (a library with sources and tests) of the product: //core:other; known: //core:core")
+    expect(world.measure(modules=("//core", "//core:core")), 2, "asked for twice: //core:core")
+
+
+def uncommitted(make):
+    world = make("")
+    world.write("repo/core/core.c", "int changed;\n")
+    expect(world.measure(), 2, "has uncommitted changes to tracked files")
+    expect(world.measure("--head", "HEAD"), 0)
+    with open(world.at("work/tree/product/core/core.c"), encoding="utf-8") as file:
+        assert file.read() == "int core = 1;\n", "something else than the commit was measured"
+
+
+def default_work(make):
+    world = make("")
+    expect(world.measure(environment={"TMPDIR": world.at("scratch")}, work=False), 0)
+    assert os.path.isdir(world.at("scratch/lane-mutants/repo/tree")), "the work directory is elsewhere"
+    assert world.git("repo", "status", "--porcelain") == "", "something was written into the checkout"
+
+
+def earlier_reports(make):
+    world = make("")
+    expect(world.measure(), 0)
+    world.write("gate/tools/TWIST", "not-built")
+    world.commit("gate")
+    expect(world.measure(), 1, "modules built 0 of 1")
+
+
+def repeated_once(make):
+    world = make("exit-lane_mutants:2")
+    expect(world.measure(), 2, "`lane_mutants` ended with exit 2")
+    assert world.tries("lane_mutants") == 2, "the command is repeated once"
+
+
+def broken_approvals(make):
+    expect(make("").measure("--approvals", "/nonexistent"), 2, "approvals path is not a directory")
+
+
+def twisted_file(name, text, code, *texts):
+    def case(make):
+        world = make("")
+        world.write(name, text)
+        expect(world.measure(), code, *texts)
+    return case
+
+
+CASES = {
+    "nothing wrong": twisted("", 0, "killed-assert  //core:core  core/core.c:", " mutants, ",
+                             "mutant actions: 0 executed, 1 from the cache; modules built 1 of 1", "verdict of //core:core: PASS"),
+    "a module that does not build": twisted("not-built", 1, "not built: core.c:1: no", "'mutants-build-failed'", "modules built 0 of 1"),
+    "a module of which Buck2 says nothing": twisted("no-module", 2, "Buck2 says nothing of //core:core"),
+    "a report outside the outputs": twisted("elsewhere", 2, "not in an output of Buck2"),
+    "a product that does not load": twisted("broken", 2, "the product does not load: product//core: no rule"),
+    "no layout": twisted("no-layout", 2, "Buck2 answered without a layout"),
+    "an odd layout": twisted("odd-layout", 2, "Buck2 answered without a layout"),
+    "an answer to another plan": twisted("stale-plan-lane", 2, "read another plan"),
+    "a cut event log": twisted("cut-log", 2, "cut short"),
+    "the farm fails": twisted("farm-failed", 2, "lost the farm"),
+    "a toolchain tree that differs": twisted("differs:jdk_verified", 2, "re-check failed after the toolchain gate", uncached=True),
+    "a verified toolchain": twisted("", 0, "PASS", uncached=True),
+    "a module the policy does not list": twisted_file("given/policy.toml", PRODUCT["policy.toml"], 2, "known: none"),
+    "a survivor": survivor,
+    "an unknown module": unknown_module,
+    "uncommitted changes": uncommitted,
+    "the work directory when none is given": default_work,
+    "reports of an earlier run": earlier_reports,
+    "repeated once": repeated_once,
+    "approvals that cannot be read": broken_approvals,
+}
+
+
+def run_one(name, rigor):
+    with tempfile.TemporaryDirectory(prefix="lane-") as root:
+        try:
+            CASES[name](lambda *given: Lane(root, rigor, *given))
+            return None
+        except (AssertionError, OSError, subprocess.SubprocessError) as error:
+            return "%s: %s" % (type(error).__name__, error)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("action", choices=["run"])
+    parser.add_argument("--rigor", required=True)
+    args = parser.parse_args()
+    failed = {name: why for name in CASES if (why := run_one(name, os.path.abspath(args.rigor)))}
+    for name, why in failed.items():
+        print("%s: %s" % (name, why))
+    print("lane faults: %d cases, %d failed" % (len(CASES), len(failed)))
+    sys.exit(bool(failed))
+
+
+if __name__ == "__main__":
+    main()

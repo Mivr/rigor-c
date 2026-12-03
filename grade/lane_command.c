@@ -6,6 +6,7 @@
 #include "lane_places.h"
 #include "look.h"
 #include "native_text.h"
+#include "product_files.h"
 #include "pyrepr.h"
 #include "standard_files.h"
 #include "tree_daemon.h"
@@ -108,6 +109,7 @@ static bool read_options(struct command *command, struct lane *lane)
     const char *head = command_option(command, LANE_HEAD);
     grading->command = command;
     grading->statuses = json_new(grading->arena, JSON_OBJECT);
+    grading->left_to_judges = json_new(grading->arena, JSON_OBJECT);
     grading->options.tier = text_of("nightly");
     grading->options.cell = text_of("product");
     grading->options.allow_dirty = true;
@@ -122,14 +124,19 @@ static bool read_options(struct command *command, struct lane *lane)
     return lane_places_read(grading, &places);
 }
 
+static bool read_product(struct command *command, struct lane *lane)
+{
+    struct grading *grading = lane->grade.grading;
+    return product_load(&command->context, grading->sources.product, &grading->product) && product_files_list(grading) && read_modules(command, lane);
+}
+
 static bool start(struct command *command, struct lane *lane)
 {
     struct grading *grading = lane->grade.grading;
     interrupts_catch();
     return standard_files_open_missing(grading->arena, grading->failure) && read_options(command, lane) && work_directory_seal(grading) &&
            (command_option(command, LANE_HEAD) != NULL || lane_places_require_committed(grading)) &&
-           product_load(&command->context, grading->sources.product, &grading->product) && read_modules(command, lane) && gate_checkout_find(grading) &&
-           work_directory_open(grading) && work_directory_clear(grading);
+           read_product(command, lane) && gate_checkout_find(grading) && work_directory_open(grading) && work_directory_clear(grading);
 }
 
 static bool conclude(const struct lane *lane, size_t left, int *exit_code)

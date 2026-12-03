@@ -14,26 +14,13 @@ from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lane_faults import Lane  # noqa: E402
-from grade_faults import FAIL, PASS, World, expect   # noqa: E402
+from grade_faults import FAIL, PASS, World, add_signers, expect, sign   # noqa: E402
 
 ENTRY = '[function-length."util/util.c"]\n"%s" = 90\n'
-AGENT, HUMAN = "c-rigor-gate", "c-rigor-gate-human"
-
-
-def add_key(world, name, signers, options=""):
-    subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-C", "t", "-f", world.at(name)], check=True)
-    with open(world.at(name + ".pub"), encoding="utf-8") as file:
-        world.write("gate/gate/" + signers, "%s %s%s" % (name, options, file.read()))
 
 
 def approve(world, version):
-    scope = "fake:baselines/structure.toml:sha256:" + hashlib.sha256(version.encode()).hexdigest()
-    text = json.dumps({"kind": "ratchet", "reason": "t", "repo_sha": world.head, "scope": scope}, sort_keys=True, separators=(",", ":")) + "\n"
-    path = world.at("approvals/%s.json" % hashlib.sha256(text.encode()).hexdigest())
-    world.write(path, text)
-    for key, space, suffix in (("agent", AGENT, ".sig"), ("owner", HUMAN, ".human.sig")):
-        done = subprocess.run(["ssh-keygen", "-Y", "sign", "-f", world.at(key), "-n", space], input=text, text=True, check=True, capture_output=True)
-        world.write(path + suffix, done.stdout)
+    sign(world, "ratchet", "fake:baselines/structure.toml:sha256:" + hashlib.sha256(version.encode()).hexdigest())
 
 
 def one_version(world):
@@ -62,10 +49,7 @@ CASES = {
 
 def make(root, rigor, prepare):
     world = World(root, rigor)
-    add_key(world, "agent", "allowed_signers")
-    add_key(world, "owner", "human_signers", 'namespaces="%s" ' % HUMAN)
-    world.commit("gate")
-    os.mkdir(world.at("approvals"))
+    add_signers(world)
     prepare(world)
     return world
 

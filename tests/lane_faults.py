@@ -3,8 +3,11 @@ forged ends as PASS.
 
   lane_faults.py run --rigor RIGOR"""
 import argparse
+import glob
+import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -12,17 +15,19 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from grade_faults import PRODUCT, World  # noqa: E402  (a sibling module: python3 -I leaves the script's directory off sys.path)
+from grade_faults import PRODUCT, World, add_signers, sign  # noqa: E402  (a sibling module: python3 -I leaves the script's directory off sys.path)
 from grade_runs import SIGNALS, await_stage, end, left  # noqa: E402
 
 POLICY = PRODUCT["policy.toml"] + '\n[module."//core:core"]\nimpl = ["core/core.c"]\nallow = []\nexports = []\n'
+WALK = '\n[module."//core:core".perf.walk]\nclass = "O(n)"\nsizes = [200, 800]\nseed = 1\n[module."//core:core".perf.walk.srcs]\n"walk.c" = "int x;"\n'
 
 
 class Lane(World):
     def __init__(self, root, rigor, twist="", report="mutants-equivalent-o2-only"):
         super().__init__(root, rigor, twist)
-        reports = os.path.join(HERE, "cases", report, "reports")
-        shutil.copy(os.path.join(reports, os.listdir(reports)[0]), self.at("gate/tools/REPORT-core"))
+        for directory, name in (("reports", "REPORT-core"), ("perf", "PERF-core")):
+            for file in glob.glob(os.path.join(HERE, "cases", report, directory, "*")):
+                shutil.copy(file, self.at("gate/tools/" + name))
         self.commit("gate")
         self.write("given/policy.toml", POLICY)
 
@@ -54,6 +59,7 @@ def survivor(make):
 def unknown_module(make):
     world = make("")
     expect(world.measure(modules=("//core:other",)), 2, "not a mutated module (a library with sources and tests) of the product: //core:other; known: //core:core")
+    expect(world.measure(modules=("//core:cor",)), 2, "of the product: //core:cor; known: //core:core")
     expect(world.measure(modules=("//core", "//core:core")), 2, "asked for twice: //core:core")
 
 
@@ -111,6 +117,68 @@ def labels(make):
     expect(world.measure("//other"), 2, "unrecognized arguments: //other")
     expect(world.measure("--", "//other"), 2, "unrecognized arguments: -- //other")
     expect(world.measure(modules=()), 2, "the following arguments are required: MODULE")
+
+
+def apart(make):
+    """An integration test kills nothing in a grade, so it must kill nothing in a lane."""
+    world = make("")
+    world.write("given/decoupling.toml", '[tests]\nintegration = ["//core:core_test"]\n')
+    expect(world.measure(), 2, "not a mutated module (a library with sources and tests) of the product: //core:core; known: none")
+    world.write("given/decoupling.toml", '[tests]\nintegration = ["//util:core_test"]\n')
+    expect(world.measure(), 0, "verdict of //core:core: PASS")
+    world.write("given/decoupling.toml", "[tests\n")
+    expect(world.measure(), 2, "decoupling is not valid TOML")
+
+
+def perf(report, code, *texts):
+    """A survivor that makes a function slower is killed by the cost that the policy promises."""
+    def case(make):
+        world = make("", report)
+        expect(world.measure(), 1, "'survived-mutant'")
+        world.write("given/policy.toml", POLICY + WALK)
+        expect(world.measure(), code, *texts)
+        world.write("given/policy.toml", POLICY + WALK.replace("[200, 800]", '"many"'))
+        expect(world.measure(), 2, "sizes")
+    return case
+
+
+def two_modules(make):
+    """The table is in the order of the labels, and a report counts only for its own module."""
+    world = make("two-modules")
+    with open(world.at("gate/tools/REPORT-core"), encoding="utf-8") as file:
+        core = file.read()
+    ident = hashlib.sha256(b"//lib:lib").hexdigest()[:8]
+    lib = re.sub("m_core_core_[0-9a-f]{8}", "m_lib_lib_" + ident, core).replace("core/core.c", "lib/lib.c").replace("core__core", "lib__lib")
+    world.write("given/policy.toml", POLICY + POLICY[POLICY.index("[module"):].replace("core", "lib"))
+    for reports, code, texts in (((core, lib), 0, ["verdict of //lib:lib, //core:core: PASS"]), ((lib, core), 0, ["verdict of //lib:lib, //core:core: PASS"]), ((core, core), 2, []),
+                                 ((core, None), 1, ["modules built 1 of 2", "'mutants-build-failed', 'severity': 'error'"])):
+        for name, report in zip(("core", "lib"), reports):
+            if report is None:
+                os.unlink(world.at("gate/tools/REPORT-" + name))
+            else:
+                world.write("gate/tools/REPORT-" + name, report)
+        world.commit("gate")
+        outcome = world.measure(modules=("//lib", "//core"))
+        expect(outcome, code, *texts)
+        if code == 0:
+            assert outcome[1].index("//core:core: 1 mutants") < outcome[1].index("//lib:lib: 1 mutants"), outcome[1]
+
+
+def approved(make):
+    world = make("", "mutants-run-survived")
+    add_signers(world)
+    identity = re.search(r"'id': '([0-9a-f]{16})'", world.measure()[1]).group(1)
+    expect(world.measure("--approvals", world.at("approvals")), 1, "'survived-mutant'")
+    sign(world, "equivalent-mutant", identity)
+    expect(world.measure(), 1, "'survived-mutant'")
+    expect(world.measure("--approvals", world.at("approvals")), 0, "verdict of //core:core: PASS")
+
+
+def link_in_the_product(make):
+    world = make("")
+    os.symlink("/etc/passwd", world.at("repo/core/link"))
+    world.commit("repo")
+    expect(world.measure(), 2, "assembling the tree: [", "core/link")
 
 
 def dangerous_work(make):
@@ -204,6 +272,13 @@ CASES = {
     "repeated once": repeated_once,
     "approvals that cannot be read": broken_approvals,
     "the labels of the modules": labels,
+    "tests that are set apart": apart,
+    "a survivor that costs more": perf("mutants-perf-killed", 0, "verdict of //core:core: PASS"),
+    "a survivor that costs the same": perf("mutants-perf-alive", 1, "'survived-mutant'", ": FAIL"),
+    "a survivor without measured costs": perf("mutants-run-survived", 1, "'perf-build-failed'", ": FAIL"),
+    "two modules": two_modules,
+    "a mutant that the owner approved": approved,
+    "a link in the product": link_in_the_product,
     "a work directory that holds what is not the lane's": dangerous_work,
     "a git of the caller": lying_git,
     "a gate with another commit": moved_gate,

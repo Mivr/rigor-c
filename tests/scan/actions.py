@@ -114,6 +114,7 @@ class Action:
             if os.path.exists(path):
                 os.unlink(path)
         env = {"PATH": "/usr/bin:/bin", "TMPDIR": os.path.join(self.root, "tmp-work"), "ASAN_OPTIONS": "detect_leaks=1"}
+        env.update({"LD_LIBRARY_PATH": os.environ["LD_LIBRARY_PATH"]} if "LD_LIBRARY_PATH" in os.environ else {})   # the libxml2 of the captured lld
         os.makedirs(env["TMPDIR"], exist_ok=True)
         before = resource.getrusage(resource.RUSAGE_CHILDREN)
         start = time.perf_counter()

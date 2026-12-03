@@ -1,11 +1,14 @@
 """A stand-in for the pinned Buck2 in the tests of `rigor grade`: it answers the commands of grade.bxl without building. `TWIST`, beside it in the
 gate tree, names the fault to play."""
+import hashlib
+import io
 import json
 import os
 import shutil
 import signal
 import subprocess
 import sys
+import tarfile
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -140,6 +143,29 @@ def touch_product(stage):
         os.unlink(os.path.join(product, "core", "core.c"))
 
 
+def archives_of(inputs):
+    """The sha256 and the size of every archive among the inputs: the plan must hold them."""
+    found = {}
+    for name in [name for name in os.listdir(inputs) if name.endswith(".tar")]:
+        with open(os.path.join(inputs, name), "rb") as file:
+            data = file.read()
+        found[name] = {"sha256": hashlib.sha256(data).hexdigest(), "size": len(data)}
+    return found
+
+
+def change_archive(stage):
+    """The product's archive is written again without its last entry, after the driver wrote it, for the next command. It ends as an archive
+    should, so only the digest that the driver took of what it wrote tells the two apart."""
+    path = os.path.join(TREE, "grade", "inputs", "product.tar")
+    if "archive-changed" not in TWIST or stage != "first":
+        return
+    with tarfile.open(path) as archive:
+        kept = [(member, archive.extractfile(member).read() if member.isfile() else None) for member in archive.getmembers()[:-1]]
+    with tarfile.open(path, "w", format=tarfile.GNU_FORMAT) as archive:
+        for member, data in kept:
+            archive.addfile(member, None if data is None else io.BytesIO(data))
+
+
 def verification(name, status, hit, errors="", category="verify_tree"):
     command = {"details": {"command_kind": {"command": {"RemoteCommand": {"cache_hit": hit}}}, "signed_exit_code": 1 if errors else 0, "stderr": errors},
                "status": {status: {}}}
@@ -262,6 +288,9 @@ def main():
     if plan["inputs"] != sorted(os.listdir(os.path.join(TREE, "grade", "inputs"))):
         print("the plan names other inputs", file=sys.stderr)
         return 1
+    if plan["archives"] != archives_of(os.path.join(TREE, "grade", "inputs")):
+        print("the plan's archives are not the files", file=sys.stderr)
+        return 1
     with open(os.path.join(TREE, "plan-%s.json" % stage), "w") as kept:
         json.dump(plan, kept)
     counter = os.path.join(TREE, "tries-" + stage)
@@ -270,6 +299,7 @@ def main():
         file.write("x")
     write_log(sys.argv[sys.argv.index("--event-log") + 1], tries)
     touch_product("first" if stage == "lane_layout" else stage)
+    change_archive(stage)
     if "daemon-stays" in TWIST and stage in ("first", "lane_layout"):
         subprocess.Popen(["sleep", "90"], cwd=TREE, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     if "log-of-first-try" in TWIST and stage == "later" and tries == 1:

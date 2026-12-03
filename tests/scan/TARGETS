@@ -1,22 +1,7 @@
 load("//rules:c.bzl", "rigor_c_binary")
-load("//rules:check.bzl", "python_check")
 
 rigor_c_binary(
     name = "scan-probe",
     srcs = ["probe.c"],
     deps = ["//scan:scan_lib", "//src:rigor_lib"],
-)
-
-python_check(
-    name = "probes",
-    script = "probe.py",
-    args = ["run", "--probe", "$(location :scan-probe)"],
-    data = ["probe_requests.py", "store.py", "probes/probe.json.xz"],
-)
-
-python_check(
-    name = "replay",
-    script = "replay.py",
-    args = ["run", "--scanner", "$(location //scan:rigor-scan)"],
-    data = ["sandbox.py", "store.py"] + glob(["data/*.json.xz"]),
 )

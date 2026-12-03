@@ -5,6 +5,7 @@
 #include "file_io.h"
 #include "json_write.h"
 #include "product_files.h"
+#include "sha256.h"
 #include "tree_daemon.h"
 #include "tree_files.h"
 
@@ -23,6 +24,16 @@ static bool add_to(const struct tree_writer *writer, const char *name, struct te
 {
     const struct tree_file file = {text_of(name), data, false};
     return tree_write(writer, &file);
+}
+
+static bool add_archive(const struct tree_writer *writer, const char *name, struct text data)
+{
+    struct arena *arena = writer->grading->arena;
+    struct json_value *about = json_new(arena, JSON_OBJECT);
+    json_put_text(arena, about, "sha256", sha256_text(arena, data));
+    json_put_literal(arena, about, "size", json_integer(arena, (long long)data.length));
+    json_set(arena, writer->grading->archives, text_of(directory_join(arena, writer->root, text_of(name))), about);
+    return add_to(writer, name, data);
 }
 
 bool inputs_add(const struct grading *grading, const char *tree, const struct input_file *file)
@@ -63,7 +74,7 @@ static bool pack(const struct tree_writer *writer, const char *name, const char 
         return true;
     }
     archive_start(&archive, writer->grading->arena);
-    return archive_add_tree(&archive, directory, writer->grading->failure) && add_to(writer, name, archive_finish(&archive));
+    return archive_add_tree(&archive, directory, writer->grading->failure) && add_archive(writer, name, archive_finish(&archive));
 }
 
 static bool pack_directories(const struct tree_writer *writer)
@@ -138,7 +149,7 @@ bool inputs_write(const struct grading *grading, const struct assembled_tree *tr
 {
     const struct tree_writer writer = writer_of(grading, tree->name, "grade/inputs");
     return add_to(&writer, "BUCK", text_of("")) && copy_files(&writer) && pack_directories(&writer) &&
-           add_to(&writer, "product.tar", tree->archive) && add_paths(&writer, tree->product) && add_programs(&writer, tree->name);
+           add_archive(&writer, "product.tar", tree->archive) && add_paths(&writer, tree->product) && add_programs(&writer, tree->name);
 }
 
 bool inputs_write_programs(const struct grading *grading, const char *tree)

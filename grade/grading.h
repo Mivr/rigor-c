@@ -49,6 +49,7 @@ struct grading {
     struct text head;
     struct json_value *statuses;
     struct json_value *left_to_judges;
+    struct json_value *archives;
     struct text_set given;
     struct witness_bundle witness;
     bool is_test_author;

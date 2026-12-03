@@ -45,10 +45,10 @@ COMMANDS = {"command-probe": "//tests/command:command-probe", "rigor": "//src:ri
 
 script_check(
     name = "command_real_signer",
-    script = "command/real_signer",
+    script = "//tests/command:real_signer",
     programs = COMMANDS,
     args = glob(["cases/command/*.cases"]),
-    data = ["replay", "command/ssh-keygen"],
+    data = ["replay", "//tests/command:ssh-keygen"],
 )
 
 script_check(

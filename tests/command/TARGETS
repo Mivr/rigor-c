@@ -5,3 +5,5 @@ rigor_c_binary(
     srcs = ["probe.c"],
     deps = ["//command:command_lib", "//src:rigor_lib"],
 )
+
+[export_file(name = name, src = name, visibility = ["//tests/..."]) for name in ["real_signer", "ssh-keygen"]]

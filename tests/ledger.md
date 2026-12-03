@@ -22,7 +22,7 @@ Every program that ran in CI or by hand then is in one of the tables below, and 
 | | `grade_faults.py` 82 and `grade_runs.py` 30 grades with a stand-in for Buck2 | 38.5 s |
 | CI, both jobs | `tools/style` (was `tools/style_check.py`) | 16 s with 3 jobs (was 1 s) |
 | The farm, by hand | `//tests/...` and `//oracle:report`: the same programs as Buck2 actions | |
-| The farm, by hand | `driver/*.py` (`driver/README.md`) | |
+| The farm, by hand | `driver/faults` 70 cases, `driver/broken_tools` 9 grades and `driver/commands check` with 2,715 actions of 12 canaries (`driver/README.md`; were `driver/*.py`) | 151 s, 45 s and 34 s |
 | By hand, with the gate at `64b6e93` | the recorders and the random comparisons | |
 
 ## How the replays will work

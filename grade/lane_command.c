@@ -6,6 +6,7 @@
 #include "lane_places.h"
 #include "look.h"
 #include "native_text.h"
+#include "pyrepr.h"
 #include "standard_files.h"
 #include "tree_daemon.h"
 #include "untouched.h"
@@ -62,18 +63,26 @@ static struct text with_name(struct arena *arena, struct text package)
     return buffer_text(&full);
 }
 
+static bool refuse_label(const struct grading *grading, const char *why, struct text given)
+{
+    struct buffer label;
+    buffer_start(&label, grading->arena);
+    pyrepr_text(&label, given);
+    return grading_refuse(grading, why, buffer_text(&label));
+}
+
 static bool read_label(const struct grading *grading, struct text given, struct text *label)
 {
     struct text package = given;
     if (!text_starts_with(given, text_of("//")) || !is_root_label(given)) {
-        return grading_refuse(grading, "not a target label of the product: ", given);
+        return refuse_label(grading, "not a target label of the product: ", given);
     }
     while (package.length > 0 && package.bytes[package.length - 1] == '/') {
         package.length--;
     }
     bool is_named = memchr(given.bytes, ':', given.length) != NULL;
     *label = is_named || package.length == 0 ? given : with_name(grading->arena, package);
-    return is_named || package.length > 0 || grading_refuse(grading, "no package in ", given);
+    return is_named || package.length > 0 || refuse_label(grading, "no package in ", given);
 }
 
 static bool read_modules(const struct command *command, struct lane *lane)
@@ -110,8 +119,7 @@ static bool read_options(struct command *command, struct lane *lane)
                                        .approvals = command_option(command, LANE_APPROVALS),
                                        .allowed_signers = command_option(command, LANE_SIGNERS),
                                        .work = command_option(command, LANE_WORK)};
-    return read_modules(command, lane) && lane_places_read(grading, &places) &&
-           product_load(&command->context, grading->sources.product, &grading->product);
+    return lane_places_read(grading, &places);
 }
 
 static bool start(struct command *command, struct lane *lane)
@@ -119,7 +127,8 @@ static bool start(struct command *command, struct lane *lane)
     struct grading *grading = lane->grade.grading;
     interrupts_catch();
     return standard_files_open_missing(grading->arena, grading->failure) && read_options(command, lane) && work_directory_seal(grading) &&
-           (command_option(command, LANE_HEAD) != NULL || lane_places_require_committed(grading)) && gate_checkout_find(grading) &&
+           (command_option(command, LANE_HEAD) != NULL || lane_places_require_committed(grading)) &&
+           product_load(&command->context, grading->sources.product, &grading->product) && read_modules(command, lane) && gate_checkout_find(grading) &&
            work_directory_open(grading) && work_directory_clear(grading);
 }
 

@@ -27,8 +27,8 @@ class Lane(World):
         self.write("given/policy.toml", POLICY)
 
     def lane(self, *more, modules=("//core",), work=True):
-        command = [self.at(self.program), "lane-mutants", *modules, "--product", self.at("given/product.toml"), "--repo", self.at("repo"), *more]
-        return command + (["--work", self.at("work")] if work else [])
+        places = ["--product", self.at("given/product.toml"), "--repo", self.at("repo"), *(["--work", self.at("work")] if work else [])]
+        return [self.at(self.program), "lane-mutants", *modules, *places, *more]
 
     def measure(self, *more, modules=("//core",), environment=None, work=True):
         done = subprocess.run(self.lane(*more, modules=modules, work=work), capture_output=True, text=True, stdin=subprocess.DEVNULL,
@@ -96,6 +96,21 @@ def interrupted(stage, number):
         expect(end(process), 2, "Interrupted")
         assert not left(world), "a process is left: %s" % left(world)
     return case
+
+
+def labels(make):
+    world = make("")
+    for given in ("a", ":a", "//a:", "//:", "//a:b:c", "//a b", "//a:b/c", "product//a", "-5", ""):
+        expect(world.measure(modules=(given,)), 2, "not a target label of the product: %r\n" % given)
+    for given in ("//", "///"):
+        expect(world.measure(modules=(given,)), 2, "no package in %r\n" % given)
+    for given in ("//core/", "//core//", "//core:core"):
+        expect(world.measure(modules=(given,)), 0, "verdict of //core:core: PASS")
+    expect(world.measure("--", "//core", modules=()), 0, "verdict of //core:core: PASS")
+    expect(world.measure("--", "//core", "//util", modules=()), 2, "of the product: //util:util; known: //core:core")
+    expect(world.measure("//other"), 2, "unrecognized arguments: //other")
+    expect(world.measure("--", "//other"), 2, "unrecognized arguments: -- //other")
+    expect(world.measure(modules=()), 2, "the following arguments are required: MODULE")
 
 
 def dangerous_work(make):
@@ -188,6 +203,7 @@ CASES = {
     "reports of an earlier run": earlier_reports,
     "repeated once": repeated_once,
     "approvals that cannot be read": broken_approvals,
+    "the labels of the modules": labels,
     "a work directory that holds what is not the lane's": dangerous_work,
     "a git of the caller": lying_git,
     "a gate with another commit": moved_gate,

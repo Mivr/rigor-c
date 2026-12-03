@@ -26,8 +26,8 @@ A difference from Python that is accepted on purpose is written down in the READ
 1. The C sources move into c-rigor-gate, and its Buck2 rules call the C binaries, built from source by the pinned
    toolchain.
 2. One PR deletes every Python file of the gate, its unit tests included. The commit before it is tagged.
-3. The test harness here (`oracle/run.py`, `tests/*.py`, `tools/*.py`) is Python too. The recorders go with the gate they
-   record from. What replays the cases and checks style becomes C or shell.
+3. The test harness here (`oracle/run.py`, `tests/*.py`, `tools/*.py`, `driver/*.py`) is Python too. The recorders go with the
+   gate they record from. What replays the cases becomes C or shell (`tests/ledger.md`).
 4. Products pin a gate commit, so they keep working and move when they bump the pin.
 5. Only after the deletion do the behaviours copied from Python on purpose get fixed: c-rigor-gate #421, #422, #424 and #426.
 

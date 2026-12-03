@@ -26,7 +26,6 @@ trap 'rm -f "$tools"' EXIT
 } > "$tools" 2>&1 &
 beside=$!
 prove "$here/tests/grade_faults" "$here/tests/lane_faults" "$here/tests/grade_choices" "$here/tests/grade_runs" :: "$out"
-python3 -I "$here/tests/differences.py" run --rigor "$out/rigor"
 wait "$beside" || code=1
 cat "$tools"
 [ "$code" = 0 ]

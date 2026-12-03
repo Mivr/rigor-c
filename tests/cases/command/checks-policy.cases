@@ -184,11 +184,11 @@ r 3 "$CASE"/gate/programs/rigor guards --facts "$CASE"/facts --structure "$CASE"
 end
 
 M 100644 inline judged-appl-adapter-dep/steps
-data 4224
+data 4214
 #!/bin/bash
 # shellcheck shell=bash
 # The steps of the command cases (tests/cases/command), which the `run` of each case reads in its world `case`. They run a program as
-# tests/command_cases.py did: in an environment of its own, with SIGCHLD ignored and an empty standard input.
+# the recorder did: in an environment of its own, with SIGCHLD ignored and an empty standard input.
 #   fill FILE...           the full name of the case for each @CASE@ in these files
 #   r N [NAME=VALUE | -NAME | +LIMIT]... PROGRAM WORD...
 #                          run it with these settings, or without NAME, beside LC_ALL=C COLUMNS=80 and a PATH of the case's bin/, /usr/bin

@@ -1,4 +1,4 @@
-"""Edge cases of the gates that read the facts, the symbol policy and the third-party lists (tests/differential.py).
+"""Edge cases of the gates that read the facts, the symbol policy and the third-party lists, recorded in tests/cases/judge.
 
 `facts_case` builds a case of one of those gates: facts files (documents, or raw bytes), a policy (TOML text, with an
 optional ram-budget.toml next to it) and the third-party directory; the cases below vary one thing each.

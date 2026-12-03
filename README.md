@@ -8,58 +8,49 @@ file (a stale one is removed): judge it with the Python gate.
 - Build on the RE farm with the pinned LLVM 19 and sysroot: `buck2 build //src:rigor` (`--target-platforms
   toolchains//:linux_san` for ASan/UBSan). Without the farm: `buck2 build --config-file .buckconfig.local-exec ...`,
   or `tools/cc_build.sh [release|san] OUT_DIR` with any C17 compiler (what CI does).
-- Test: `tools/test.sh OUT_DIR`, or `buck2 build //tests:json_test_check //tests:toml_test_check //tests:regex_test_check`
-  on the farm. The JSON and TOML readers and the canonical JSON writer are checked against vectors recorded from the
-  Python gate's `jsonio` and `tomllib` (`tests/json_vectors.py`, `tests/toml_vectors.py`), error messages included. The
-  small regular-expression engine (`src/regex.c`: the subset of Python's `re` the judges' patterns use, no third-party
-  library) is checked against Python's `re` on generated inputs (`tests/regex_vectors.py`); it refuses to compile
-  anything outside that subset (`\A`, `\Z`, a repeated assertion, a repeated capturing group, lookarounds other than a
+- Test: `tools/test.sh OUT_DIR`, or `buck2 build //tests/...` on the farm. What is right comes from the Python gate at `64b6e93`, recorded once:
+  the programs that recorded it went with the Python (docs/parity.md, "Deleting it"), and the recordings stay.
+- The JSON and TOML readers and the canonical JSON writer are checked against vectors recorded from the Python gate's `jsonio` and `tomllib`
+  (`tests/json_vectors.txt`, `tests/toml_vectors.txt`), error messages included. The small regular-expression engine (`src/regex.c`: the subset of
+  Python's `re` the judges' patterns use, no third-party library) is checked against Python's `re` on generated inputs (`tests/regex_vectors.txt`); it
+  refuses to compile anything outside that subset (`\A`, `\Z`, a repeated assertion, a repeated capturing group, lookarounds other than a
   one-character `(?<!...)`, flags, ...).
-- The parser of BUCK files (`src/pytoken*.c`, `src/pyparse*.c`) is checked against CPython 3.12's `ast.parse`
-  (`tests/pyparse_vectors.py`), the Unicode tables against `unicodedata` and `str` for every code point
-  (`tests/unicode_vectors.py`, and `tests/unicode_check` holds the same answers against perl's Unicode 15.0.0),
-  the arithmetic on integers of any size (`src/pyint.c`) against Python's `int` (`tests/pyint_vectors.py`), the floors for the
-  entropy of random seeds against the gate's, with the values on both sides of each (`tests/entropy_vectors.py`).
-- `tests/changed OUT_DIR CASES...` changes the inputs of recorded cases at random, with no Python, and looks for crashes, reports of the sanitizers, hangs
-  and results of the wrong form.
+- The parser of BUCK files (`src/pytoken*.c`, `src/pyparse*.c`) is checked against CPython 3.12's `ast.parse` (`tests/pyparse_vectors.txt`), the
+  Unicode tables against `unicodedata` and `str` for every code point (`tests/unicode_vectors.txt`, and `tests/unicode_check` finds the same answers in
+  perl's Unicode 15.0.0), the arithmetic on integers of any size (`src/pyint.c`) against Python's `int` (`tests/pyint_vectors.txt`), the floors for the
+  entropy of random seeds against the gate's, with the values on both sides of each (`tests/entropy_vectors.txt`). `tests/vectors.sums` holds their sums.
+- `tests/changed OUT_DIR CASES...` changes the inputs of recorded cases at random and looks for crashes, reports of the sanitizers, hangs and results of
+  the wrong form.
 - Edge cases: 3,607 judgements in `tests/cases/judge/`, replayed by `tests/replay` (`buck2 build //tests:cases_judge_build`, and so on): exit code, stdout,
   stderr and every file must match, also those the program should leave alone. `tests/cases/README.md` says how to run one of them, and how to add one.
-  3,582 were recorded from the Python gate by `tests/differential.py`, and the others were added with `tests/replay` and the Python gate: malformed manifests, refused roles and outputs, odd statuses, contracts
-  and git facts, malformed facts, policies and third-party lists (`tests/differential_facts.py`), test results, id
-  lists, resolved approvals and sanitizer plans (`tests/differential_tests.py`), mode plans, facts and calls directories
-  (`tests/differential_modes.py`), structure facts, profiles and the applicability table
-  (`tests/differential_applicability.py`, `tests/differential_structure_data.py`), BUCK files, product views and layouts
-  (`tests/differential_buckfiles.py`), every rule of `structure`, its plans, policies and the lexed headers of
-  header-only modules (`tests/differential_structure.py`), perf records, plans, policies and bundles
-  (`tests/differential_perf.py`), the layouts, scopes, witness bundles and results of `witness-tests`
-  (`tests/differential_witness.py`), the plans, policies, applicability tables, results directories, crash frames and
-  regressions of `fuzz` (`tests/differential_fuzz.py`), the layouts, build plans, reports, verdicts, perf evidence,
-  approvals and reused head results of `mutants` and `mutants-witness` (`tests/differential_mutants.py`), the plans,
-  policies, specs, salts, stats, seed hashes and soaks of `sim` (`tests/differential_sim.py`), the policies, bundles,
-  `vm-trace/1` records, normalisation tables, exclusions and replays of `oracle` (`tests/differential_oracle.py`), the
-  configs, baselines, BUCK values, includes and frozen headers of `decoupling` (`tests/differential_decoupling.py`), and
+  They hold malformed manifests, refused roles and outputs, odd statuses, contracts and git facts, malformed facts, policies and third-party lists, test
+  results, id lists, resolved approvals and sanitizer plans, mode plans, facts and calls directories, structure facts, profiles and the applicability
+  table, BUCK files, product views and layouts, every rule of `structure`, its plans, policies and the lexed headers of header-only modules, perf records,
+  plans, policies and bundles, the layouts, scopes, witness bundles and results of `witness-tests`, the plans, policies, applicability tables, results
+  directories, crash frames and regressions of `fuzz`, the layouts, build plans, reports, verdicts, perf evidence, approvals and reused head results of
+  `mutants` and `mutants-witness`, the plans, policies, specs, salts, stats, seed hashes and soaks of `sim`, the policies, bundles, `vm-trace/1` records,
+  normalisation tables, exclusions and replays of `oracle`, the configs, baselines, BUCK values, includes and frozen headers of `decoupling`, and
   internal errors.
 - Generators and mutation tools (`generate/`, `mutate/`): programs that the gate's Buck2 rules run as build actions, each
   with the arguments, output bytes, exit code and messages of its Python original. `generate/` holds `bin2c`,
   `enum2c`, `sim_merge` and `po2c`; `mutate/` holds `mutate_gen` (the gate's `mutate/gen.py`) and `mutate_tool`
-  (`mutate/tool.py`).
-  `tests/cases/tool/` holds cases recorded from the Python programs, replayed by `tests/replay`: every call the gate's own unit tests make
-  (`tests/tool_harvest.py`), the odd command lines and inputs of `tests/tool_written.py`, the inputs of real build actions of the gate's canaries and
-  selftests (the cases named `real-...`, and `action.cases` with the environment and argument files of the farm), and random inputs that reach an edge
-  or a message no other case reaches (`random-*.cases`). `tests/tool_fuzz.py` compares the two programs on any number of fresh random inputs.
+  (`mutate/tool.py`). `tests/cases/tool/` holds their cases: every call the gate's own unit tests make, odd command lines and inputs, the inputs of real
+  build actions of the gate's canaries and selftests (the cases named `real-...`, and `action.cases` with the environment and argument files of the
+  farm), and random inputs that reached an edge or a message no other case reaches (`random-*.cases`). `tests/cases/stand_in` answers for the compiler,
+  the linker and the linked tests.
 - Commands (`command/`): the other commands of `rigor`, each with the output files, stdout, stderr and exit code of the
   Python one: `approve`, `countersign`, `approvals resolve`, `baseline seed`, `baseline digest`, `ratchet`, `verdict`,
   `verify`, `gitfacts`, and the checks that run alone: `facts`, `buckfiles`, `structure`, `suppressions`, `policy-check`,
   `guards`, `fuzz`, `mutants`, `sim`, `oracle`. They start `git` and `ssh-keygen` with the same arguments, environment and input,
   apart from the differences below; nothing here implements cryptography. `tests/cases/command/` holds cases recorded from the
-  Python gate in scratch worlds (throwaway keys, small git repositories, inputs: `tests/command_cases.py`), replayed by
+  Python gate in scratch worlds (throwaway keys, small git repositories, inputs), replayed by
   `tests/replay` (`buck2 build //tests:cases_command_approvals`, and so on). Each case runs the programs through
   `tests/command/steps`, with stand-ins in shell for `ssh-keygen` and `git` that write down their calls, and `tests/command/real_signer`
   replays those that sign once more with the real `ssh-keygen` where it can make a key. Functions for the grade driver that have no command line yet (the
   snapshots of the baselines, of the grade's inputs and of its witness, perf and oracle bundles, the baseline step over a gate
   result, the grade's verdict and its signature) are called by `tests/command/probe.c`. The commands that repeat a judge's check
-  replay some of the judge's own cases, enough to reach every branch, message and finding that all of them reach
-  (`tests/command_judged.py`). `tests/command_fuzz.py` compared the two programs in random worlds; the chosen ones are recorded.
+  replay some of the judge's own cases, enough to reach every branch, message and finding that all of them reach, and random worlds in which the two
+  programs were compared. `differences.cases` holds what only rigor-c refuses.
 - Grade driver (`grade/`, `driver/rules/`, `gate/`): `rigor grade` without Python. The C program runs git and at most three `buck2 bxl` commands and
   writes the verdict (docs/driver.md). `tests/grade_faults` grades a small product with a stand-in for Buck2 that plays one fault at a time
   (a judge that did not run, a cut event log, a lost farm): none may end as PASS. `tests/grade_runs` does the same for what is around a grade:
@@ -67,7 +58,7 @@ file (a stale one is removed): judge it with the Python gate.
   `tests/grade_looks` each look at an approval or a baseline fails once, and in `tests/judge_looks` each look of a judge.
   `rigor lane-mutants` measures chosen modules with the same actions (`tests/lane_faults`).
 - Style: `tools/style OUT_DIR` (no comments, no macros, functions of at most 20 lines, ...). Our own `rigor-scan` measures the functions.
-- `tests/ledger.md` says what each Python file here protects, and what becomes of it.
+- `tests/ledger.md` says what each Python file here protected, and what became of it. `tools/no_python` fails when Python comes back.
 - Oracle: `oracle/judges` are the golden judge cases of c-rigor-gate at `oracle/GATE_COMMIT` (refresh with
   `oracle/refresh.sh GATE_CHECKOUT [COMMIT]`). `oracle/run OUT_DIR` (or `buck2 build //oracle:report`) runs every case in a plain environment
   and in a hostile one: the result, the outputs and the exit code must match, and each gate must have as many judgements as `oracle/counts` says. `oracle/trace` runs them again and writes down every path a judge gives to the C library:

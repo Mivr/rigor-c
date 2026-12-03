@@ -7,13 +7,10 @@ Build it with `buck2 build //scan:rigor-scan` or `tools/cc_build.sh`.
 
 - `tests/cases/scan/*.cases`, replayed by `tests/replay` (`tests/cases/README.md`): whole runs with exit code, error line and every written file,
   and `probe*.cases` single functions (lexing, refusals, header names, macro shapes, labels, paths) through `tests/scan/probe.c`. The expected side was
-  recorded from the Python gate: `unit-*` are the runs and texts of the gate's own unit tests (`harvest.py`), `action-*` real build actions of its canaries
-  (`actions.py harvest`), with the environment and argument files of the farm, `written-*` cases written by hand (`written.py`), `random-*` random inputs
-  that reach an edge or a message no other case reaches (`tests/case_edges.py`, from the generators of `fuzz.py` and `probe_requests.py`). The answers of
-  clang and llvm-nm are recorded too, so nothing of the toolchain is needed.
-- `tests/scan/actions.py compare`: the captured actions themselves, with the real llvm-nm and clang, against the files the
-  farm wrote.
-- `tests/scan/fuzz.py` and `probe.py fuzz`: any number of fresh random inputs against Python in one process.
+  recorded from the Python gate: `unit-*` are the runs and texts of the gate's own unit tests, `action-*` real build actions of its canaries, with the
+  environment and argument files of the farm, `written-*` cases written by hand, `random-*` random inputs that reached an edge or a message no other
+  case reaches. The answers of clang and llvm-nm are recorded too (`tests/cases/stand_in`), so nothing of the toolchain is needed.
+- `tests/changed`: changed inputs of those cases, for what is wrong whatever the input.
 - Known differences from the Python scanners (3.12.14):
   - Of a traceback or of argparse's usage text only the last line is printed (`Kind: message`, `PROG: error: ...`), and there is
     no `-h`.

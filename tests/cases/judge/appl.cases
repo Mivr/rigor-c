@@ -631,6 +631,15 @@ data 128
 M 100644 inline appl-parser-not-exported/case/plan.json
 data 48
 {"sourced": ["//core:core", "//core:core_test"]}
+M 100644 inline appl-parser-second-function/case/facts/000.json
+data 320
+{"deps": [], "kind": "c_library", "label": "//core:core", "schema": 1, "system_libs": [], "units": [{"attributes": [], "data": [], "defined": ["parse", "scan"], "guards": [], "identifiers": [], "line_directives": [], "mutable": [], "name": "core.c.o", "pragmas": [], "system_includes": [], "undefined": [], "weak": []}]}
+M 100644 inline appl-parser-second-function/case/plan.json
+data 48
+{"sourced": ["//core:core", "//core:core_test"]}
+M 100644 inline appl-parser-second-function/case/structure/000.json
+data 1366
+{"schema": 1, "label": "//core:core", "kind": "c_library", "deps": [], "srcs": ["core/core.c", "core/b.c"], "units": [{"src": "core/core.c", "files": [{"path": "core/core.c", "lines": 10, "bytes": 100, "longest_line": 40}, {"path": "core/core.h", "lines": 10, "bytes": 100, "longest_line": 40}], "functions": [{"name": "scan", "key": "scan", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [], "indirect": [], "refs": [], "type": "int ( void )"}], "refs": []}, {"src": "core/b.c", "files": [{"path": "core/b.c", "lines": 10, "bytes": 100, "longest_line": 40}, {"path": "core/core.h", "lines": 10, "bytes": 100, "longest_line": 40}], "functions": [{"name": "scan", "key": "scan", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [], "indirect": [], "refs": [], "type": "int ( void )"}, {"name": "parse", "key": "parse", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [], "indirect": [], "refs": [], "type": "int ( char * , unsigned_long )"}], "refs": []}]}
 M 100644 inline appl-parser-structure-missing/case/facts/000.json
 data 312
 {"deps": [], "kind": "c_library", "label": "//core:core", "schema": 1, "system_libs": [], "units": [{"attributes": [], "data": [], "defined": ["parse"], "guards": [], "identifiers": [], "line_directives": [], "mutable": [], "name": "core.c.o", "pragmas": [], "system_includes": [], "undefined": [], "weak": []}]}
@@ -640,9 +649,6 @@ data 48
 M 100644 inline appl-parser-structure-missing/case/structure/000.json
 data 564
 {"schema": 1, "label": "//x:x", "kind": "c_library", "deps": [], "srcs": ["core/core.c"], "units": [{"src": "core/core.c", "files": [{"path": "core/core.c", "lines": 10, "bytes": 100, "longest_line": 40}, {"path": "core/core.h", "lines": 10, "bytes": 100, "longest_line": 40}], "functions": [{"name": "core_add", "key": "core_add", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [], "indirect": [], "refs": []}], "refs": []}]}
-M 100644 inline appl-parser-two-units/case/facts/000.json
-data 320
-{"deps": [], "kind": "c_library", "label": "//core:core", "schema": 1, "system_libs": [], "units": [{"attributes": [], "data": [], "defined": ["parse", "scan"], "guards": [], "identifiers": [], "line_directives": [], "mutable": [], "name": "core.c.o", "pragmas": [], "system_includes": [], "undefined": [], "weak": []}]}
 M 100644 inline appl-parser-two-units/case/plan.json
 data 48
 {"sourced": ["//core:core", "//core:core_test"]}
@@ -2115,6 +2121,13 @@ C "appl-many-floors/case/structure" appl-parser-not-exported/case/structure
 C "appl-adapter-dep/case/third_party" appl-parser-not-exported/case/third_party
 C "appl-adapter-dep/run" appl-parser-not-exported/run
 C "appl-adapter-dep/work" appl-parser-not-exported/work
+C "appl-adapter-dep/case/facts/001.json" appl-parser-second-function/case/facts/001.json
+C "appl-adapter-dep/case/facts/002.json" appl-parser-second-function/case/facts/002.json
+C "appl-adapter-dep/case/manifest.json" appl-parser-second-function/case/manifest.json
+C "appl-adapter-dep/case/policy" appl-parser-second-function/case/policy
+C "appl-adapter-dep/case/third_party" appl-parser-second-function/case/third_party
+C "appl-adapter-dep/run" appl-parser-second-function/run
+C "appl-adapter-dep/work" appl-parser-second-function/work
 C "appl-adapter-dep/case/facts/001.json" appl-parser-structure-missing/case/facts/001.json
 C "appl-adapter-dep/case/facts/002.json" appl-parser-structure-missing/case/facts/002.json
 C "appl-adapter-dep/case/manifest.json" appl-parser-structure-missing/case/manifest.json
@@ -2122,8 +2135,7 @@ C "appl-adapter-dep/case/policy" appl-parser-structure-missing/case/policy
 C "appl-adapter-dep/case/third_party" appl-parser-structure-missing/case/third_party
 C "appl-adapter-dep/run" appl-parser-structure-missing/run
 C "appl-adapter-dep/work" appl-parser-structure-missing/work
-C "appl-adapter-dep/case/facts/001.json" appl-parser-two-units/case/facts/001.json
-C "appl-adapter-dep/case/facts/002.json" appl-parser-two-units/case/facts/002.json
+C "appl-parser-second-function/case/facts" appl-parser-two-units/case/facts
 C "appl-adapter-dep/case/manifest.json" appl-parser-two-units/case/manifest.json
 C "appl-adapter-dep/case/policy" appl-parser-two-units/case/policy
 C "appl-adapter-dep/case/third_party" appl-parser-two-units/case/third_party
@@ -3835,6 +3847,22 @@ M 100644 inline appl-parser-not-exported/work/table.json
 data 260
 {"modules":{"//core:core":{"declared":[],"facts":[],"kind":"c_library","profiles":["pure"],"techniques":["model_or_property","msan","mutation_zero_survivors","perf_class","pseudo_tested_zero","structure_caps","tests_release_san"]}},"schema":"applicability/1"}
 
+M 100644 inline appl-parser-second-function/exit
+data 2
+0
+
+M 100644 inline appl-parser-second-function/stdout
+data 32
+applicability PASS (2 findings)
+
+M 100644 inline appl-parser-second-function/work/out.json
+data 532
+{"findings":[{"declared":[],"facts":[["parser","F-parser","parse"]],"kind":"c_library","module":"//core:core","profiles":["parser"],"rule":"applies","severity":"info","techniques":["cproof_no_ub","fuzz","model_or_property","msan","mutation_zero_survivors","perf_class","pseudo_tested_zero","structure_caps","tests_release_san"]},{"modules":1,"rule":"applicability-table","severity":"info","sha256":"61076a339d249fee44d63bc09e8c13bb81cf787dd0a85c5d33a09c559e7aad8e"}],"gate":"applicability","metadata":{"modules":1},"status":"PASS"}
+
+M 100644 inline appl-parser-second-function/work/table.json
+data 313
+{"modules":{"//core:core":{"declared":[],"facts":[["parser","F-parser","parse"]],"kind":"c_library","profiles":["parser"],"techniques":["cproof_no_ub","fuzz","model_or_property","msan","mutation_zero_survivors","perf_class","pseudo_tested_zero","structure_caps","tests_release_san"]}},"schema":"applicability/1"}
+
 M 100644 inline appl-parser-structure-missing/exit
 data 2
 1
@@ -4054,6 +4082,10 @@ data 2
 M 100644 inline appl-policy-directory/stderr
 data 60
 rigor: internal error: InternalError: missing @CASE@/policy
+
+M 100644 inline appl-policy-directory/unseen
+data 14
+d case/policy
 
 M 100644 inline appl-policy-directory/work/out.json
 data 159
@@ -4339,6 +4371,10 @@ M 100644 inline appl-sourced-missing-module/stdout
 data 32
 applicability FAIL (3 findings)
 
+M 100644 inline appl-sourced-missing-module/unseen
+data 17
+d case/structure
+
 M 100644 inline appl-sourced-missing-module/work/out.json
 data 550
 {"findings":[{"declared":[],"facts":[],"kind":"c_library","module":"//core:core","profiles":["pure"],"rule":"applies","severity":"info","techniques":["model_or_property","msan","mutation_zero_survivors","perf_class","pseudo_tested_zero","structure_caps","tests_release_san"]},{"module":"//core:core","rule":"structure-missing","severity":"error"},{"modules":1,"rule":"applicability-table","severity":"info","sha256":"8fb837c49d79ea8e4eab9ca9af1becc07a472f01ecadcabbc2ba7358228584fc"}],"gate":"applicability","metadata":{"modules":1},"status":"FAIL"}
@@ -4546,6 +4582,10 @@ data 2
 M 100644 inline appl-structure-empty-dir/stdout
 data 32
 applicability FAIL (3 findings)
+
+M 100644 inline appl-structure-empty-dir/unseen
+data 17
+d case/structure
 
 M 100644 inline appl-structure-empty-dir/work/out.json
 data 550

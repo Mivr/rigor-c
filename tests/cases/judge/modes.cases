@@ -1103,6 +1103,10 @@ M 100644 inline modes-dir-empty/stderr
 data 67
 rigor: internal error: InternalError: no facts in @CASE@/modes/san
 
+M 100644 inline modes-dir-empty/unseen
+data 17
+d case/modes/san
+
 M 100644 inline modes-dir-empty/work/out.json
 data 168
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"mode-divergence","metadata":{"error":"InternalError: no facts in @CASE@/modes/san"},"status":"FAIL"}

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """The recorder of tests/cases/judge: edge cases of the gates, and what the Python gate says to them. `tests/replay` runs them. Goes with the Python gate.
+The streams have 25 more cases, which were added with `tests/replay` (tests/cases/README.md): do not write them again with `convert`.
 
     python3 -I tests/differential.py record GATE_DIR CASES_DIR [PREFIX...]  # run the Python gate, write CASES_DIR
     python3 -I tests/differential.py convert GATE_DIR CASES_DIR OUT_DIR     # CASES_DIR as the streams of tests/replay
@@ -398,10 +399,24 @@ def shell_word(text):
     return '"%s"' % text.replace("@CASE@", "$CASE").replace("@WORK@", "$WORK")
 
 
+def empty_directories(directory, spec):
+    return [name for name in spec.get("dirs", []) if not any(files for _, _, files in os.walk(os.path.join(directory, name)))]
+
+
+def unseen_text(case, empty):
+    """The file `unseen`: the directories that are empty when `run` has made EMPTY."""
+    lines = []
+    for name in empty:
+        path = os.path.join(case, name)
+        if not (os.path.isdir(path) and os.listdir(path)) and not any(other.startswith(name + "/") for other in empty):
+            lines.append("d case/%s\n" % name)
+    return "".join(sorted(lines))
+
+
 def run_text(directory, spec):
     """The shell text that does what `command` does."""
     lines = []
-    empty = [name for name in spec.get("dirs", []) if not any(files for _, _, files in os.walk(os.path.join(directory, name)))]
+    empty = empty_directories(directory, spec)
     if empty:
         lines.append(shlex.join(["mkdir", "-p"] + empty))
     inputs = spec.get("inputs_path") or "manifest.json"
@@ -453,6 +468,9 @@ def open_form(directory, tree, name):
     for kind, text in (("stdout", expected["stdout"]), ("stderr", expected["internal_error"])):
         if text:
             put(os.path.join(after, kind), text + ("\n" if kind == "stderr" else ""))
+    unseen = unseen_text(before + "/case", empty_directories(directory, spec))
+    if unseen:
+        put(after + "/unseen", unseen)
     if "$WORK/manifest.json" in run_text(directory, spec):
         put(after + "/work/manifest.json", read(os.path.join(directory, "manifest.json")))
     if expected["result"] is None:

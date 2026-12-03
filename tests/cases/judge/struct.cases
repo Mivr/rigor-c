@@ -467,6 +467,13 @@ data 23
 M 100644 inline struct-indirect-converted/case/structure/000.json
 data 2162
 {"schema": 1, "label": "//core:core", "kind": "c_library", "deps": [], "srcs": ["core/core.c"], "units": [{"src": "core/core.c", "files": [{"path": "core/core.c", "lines": 10, "bytes": 100, "longest_line": 40}], "functions": [{"name": "disp", "key": "disp", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "cb_a", "fp_args": false, "line": 4}], "indirect": [{"file": "core/core.c", "line": 4, "type": "int ( char * , int )"}, {"file": "core/core.c", "line": 5, "type": "void ( int )"}], "refs": [], "type": "void ( int )", "conversions": []}, {"name": "cb_a", "key": "cb_a", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "disp", "fp_args": false, "line": 4}], "indirect": [], "refs": [], "type": "int ( char * , int )", "conversions": []}, {"name": "cb_b", "key": "cb_b", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "disp", "fp_args": false, "line": 4}], "indirect": [], "refs": [], "type": "void ( long )", "conversions": []}, {"name": "cb_c", "key": "cb_c", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "disp", "fp_args": false, "line": 4}], "indirect": [], "refs": [], "type": "void ( enum )", "conversions": []}], "refs": [{"to": "cb_a", "file": "core/core.c", "line": 5, "type": "int ( char * , int )"}, {"to": "cb_b", "file": "core/core.c", "line": 5, "type": "void ( long )"}], "conversions": [{"file": "core/core.c", "line": 12, "kind": "cast", "types": ["void ( long )", "int ( char * , enum )"]}, {"file": "core/core.c", "line": 13, "kind": "vararg", "types": ["int ( char * , int )"]}, {"file": "core/core.c", "line": 1, "kind": "copy", "types": ["int ( )"]}]}]}
+M 100644 inline struct-indirect-many/case/policy.toml
+data 23
+[module."//core:core"]
+
+M 100644 inline struct-indirect-many/case/structure/000.json
+data 23693
+{"schema": 1, "label": "//core:core", "kind": "c_library", "deps": [], "srcs": ["core/core.c"], "units": [{"src": "core/core.c", "files": [{"path": "core/core.c", "lines": 10, "bytes": 100, "longest_line": 40}], "functions": [{"name": "disp", "key": "disp", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "cb_a", "fp_args": false, "line": 4}], "indirect": [{"file": "core/core.c", "line": 4, "type": "int ( char * , int )"}, {"file": "core/core.c", "line": 5, "type": "void ( int )"}], "refs": [], "type": "void ( int )", "conversions": []}, {"name": "cb_a", "key": "cb_a", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "disp", "fp_args": false, "line": 4}], "indirect": [], "refs": [], "type": "int ( char * , int )", "conversions": []}, {"name": "cb_b", "key": "cb_b", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "disp", "fp_args": false, "line": 4}], "indirect": [], "refs": [], "type": "void ( long )", "conversions": []}, {"name": "cb_c", "key": "cb_c", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "disp", "fp_args": false, "line": 4}], "indirect": [], "refs": [], "type": "void ( enum )", "conversions": []}, {"name": "many_00", "key": "many_00", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "disp", "fp_args": false, "line": 4}], "indirect": [], "refs": [], "type": "int ( char * , int )", "conversions": []}, {"name": "many_01", "key": "many_01", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "disp", "fp_args": false, "line": 4}], "indirect": [], "refs": [], "type": "int ( char * , int )", "conversions": []}, {"name": "many_02", "key": "many_02", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "disp", "fp_args": false, "line": 4}], "indirect": [], "refs": [], "type": "int ( char * , int )", "conversions": []}, {"name": "many_03", "key": "many_03", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "disp", "fp_args": false, "line": 4}], "indirect": [], "refs": [], "type": "int ( char * , int )", "conversions": []}, {"name": "many_04", "key": "many_04", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "disp", "fp_args": false, "line": 4}], "indirect": [], "refs": [], "type": "int ( char * , int )", "conversions": []}, {"name": "many_05", "key": "many_05", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "disp", "fp_args": false, "line": 4}], "indirect": [], "refs": [], "type": "int ( char * , int )", "conversions": []}, {"name": "many_06", "key": "many_06", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "disp", "fp_args": false, "line": 4}], "indirect": [], "refs": [], "type": "int ( char * , int )", "conversions": []}, {"name": "many_07", "key": "many_07", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "disp", "fp_args": false, "line": 4}], "indirect": [], "refs": [], "type": "int ( char * , int )", "conversions": []}, {"name": "many_08", "key": "many_08", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "disp", "fp_args": false, "line": 4}], "indirect": [], "refs": [], "type": "int ( char * , int )", "conversions": []}, {"name": "many_09", "key": "many_09", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "disp", "fp_args": false, "line": 4}], "indirect": [], "refs": [], "type": "int ( char * , int )", "conversions": []}, {"name": "many_10", "key": "many_10", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "disp", "fp_args": false, "line": 4}], "indirect": [], "refs": [], "type": "int ( char * , int )", "conversions": []}, {"name": "many_11", "key": "many_11", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "disp", "fp_args": false, "line": 4}], "indirect": [], "refs": [], "type": "int ( char * , int )", "conversions": []}, {"name": "many_12", "key": "many_12", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "disp", "fp_args": false, "line": 4}], "indirect": [], "refs": [], "type": "int ( char * , int )", "conversions": []}, {"name": "many_13", "key": "many_13", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "disp", "fp_args": false, "line": 4}], "indirect": [], "refs": [], "type": "int ( char * , int )", "conversions": []}, {"name": "many_14", "key": "many_14", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "disp", "fp_args": false, "line": 4}], "indirect": [], "refs": [], "type": "int ( char * , int )", "conversions": []}, {"name": "many_15", "key": "many_15", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "disp", "fp_args": false, "line": 4}], "indirect": [], "refs": [], "type": "int ( char * , int )", "conversions": []}, {"name": "many_16", "key": "many_16", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "disp", "fp_args": false, "line": 4}], "indirect": [], "refs": [], "type": "int ( char * , int )", "conversions": []}, {"name": "many_17", "key": "many_17", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "disp", "fp_args": false, "line": 4}], "indirect": [], "refs": [], "type": "int ( char * , int )", "conversions": []}, {"name": "many_18", "key": "many_18", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "disp", "fp_args": false, "line": 4}], "indirect": [], "refs": [], "type": "int ( char * , int )", "conversions": []}, {"name": "many_19", "key": "many_19", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "disp", "fp_args": false, "line": 4}], "indirect": [], "refs": [], "type": "int ( char * , int )", "conversions": []}, {"name": "many_20", "key": "many_20", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "disp", "fp_args": false, "line": 4}], "indirect": [], "refs": [], "type": "int ( char * , int )", "conversions": []}, {"name": "many_21", "key": "many_21", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "disp", "fp_args": false, "line": 4}], "indirect": [], "refs": [], "type": "int ( char * , int )", "conversions": []}, {"name": "many_22", "key": "many_22", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "disp", "fp_args": false, "line": 4}], "indirect": [], "refs": [], "type": "int ( char * , int )", "conversions": []}, {"name": "many_23", "key": "many_23", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "disp", "fp_args": false, "line": 4}], "indirect": [], "refs": [], "type": "int ( char * , int )", "conversions": []}, {"name": "many_24", "key": "many_24", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "disp", "fp_args": false, "line": 4}], "indirect": [], "refs": [], "type": "int ( char * , int )", "conversions": []}, {"name": "many_25", "key": "many_25", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "disp", "fp_args": false, "line": 4}], "indirect": [], "refs": [], "type": "int ( char * , int )", "conversions": []}, {"name": "many_26", "key": "many_26", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "disp", "fp_args": false, "line": 4}], "indirect": [], "refs": [], "type": "int ( char * , int )", "conversions": []}, {"name": "many_27", "key": "many_27", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "disp", "fp_args": false, "line": 4}], "indirect": [], "refs": [], "type": "int ( char * , int )", "conversions": []}, {"name": "many_28", "key": "many_28", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "disp", "fp_args": false, "line": 4}], "indirect": [], "refs": [], "type": "int ( char * , int )", "conversions": []}, {"name": "many_29", "key": "many_29", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "disp", "fp_args": false, "line": 4}], "indirect": [], "refs": [], "type": "int ( char * , int )", "conversions": []}, {"name": "many_30", "key": "many_30", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "disp", "fp_args": false, "line": 4}], "indirect": [], "refs": [], "type": "int ( char * , int )", "conversions": []}, {"name": "many_31", "key": "many_31", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "disp", "fp_args": false, "line": 4}], "indirect": [], "refs": [], "type": "int ( char * , int )", "conversions": []}, {"name": "many_32", "key": "many_32", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "disp", "fp_args": false, "line": 4}], "indirect": [], "refs": [], "type": "int ( char * , int )", "conversions": []}, {"name": "many_33", "key": "many_33", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "disp", "fp_args": false, "line": 4}], "indirect": [], "refs": [], "type": "int ( char * , int )", "conversions": []}, {"name": "many_34", "key": "many_34", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "disp", "fp_args": false, "line": 4}], "indirect": [], "refs": [], "type": "int ( char * , int )", "conversions": []}, {"name": "many_35", "key": "many_35", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "disp", "fp_args": false, "line": 4}], "indirect": [], "refs": [], "type": "int ( char * , int )", "conversions": []}, {"name": "many_36", "key": "many_36", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "disp", "fp_args": false, "line": 4}], "indirect": [], "refs": [], "type": "int ( char * , int )", "conversions": []}, {"name": "many_37", "key": "many_37", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "disp", "fp_args": false, "line": 4}], "indirect": [], "refs": [], "type": "int ( char * , int )", "conversions": []}, {"name": "many_38", "key": "many_38", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "disp", "fp_args": false, "line": 4}], "indirect": [], "refs": [], "type": "int ( char * , int )", "conversions": []}, {"name": "many_39", "key": "many_39", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "disp", "fp_args": false, "line": 4}], "indirect": [], "refs": [], "type": "int ( char * , int )", "conversions": []}, {"name": "many_40", "key": "many_40", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "disp", "fp_args": false, "line": 4}], "indirect": [], "refs": [], "type": "int ( char * , int )", "conversions": []}, {"name": "many_41", "key": "many_41", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "disp", "fp_args": false, "line": 4}], "indirect": [], "refs": [], "type": "int ( char * , int )", "conversions": []}, {"name": "many_42", "key": "many_42", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "disp", "fp_args": false, "line": 4}], "indirect": [], "refs": [], "type": "int ( char * , int )", "conversions": []}, {"name": "many_43", "key": "many_43", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "disp", "fp_args": false, "line": 4}], "indirect": [], "refs": [], "type": "int ( char * , int )", "conversions": []}, {"name": "many_44", "key": "many_44", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "disp", "fp_args": false, "line": 4}], "indirect": [], "refs": [], "type": "int ( char * , int )", "conversions": []}, {"name": "many_45", "key": "many_45", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "disp", "fp_args": false, "line": 4}], "indirect": [], "refs": [], "type": "int ( char * , int )", "conversions": []}, {"name": "many_46", "key": "many_46", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "disp", "fp_args": false, "line": 4}], "indirect": [], "refs": [], "type": "int ( char * , int )", "conversions": []}, {"name": "many_47", "key": "many_47", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "disp", "fp_args": false, "line": 4}], "indirect": [], "refs": [], "type": "int ( char * , int )", "conversions": []}, {"name": "many_48", "key": "many_48", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "disp", "fp_args": false, "line": 4}], "indirect": [], "refs": [], "type": "int ( char * , int )", "conversions": []}, {"name": "many_49", "key": "many_49", "static": false, "file": "core/core.c", "line": 3, "end_line": 5, "body_lines": 3, "split": false, "macro": false, "params": 2, "nesting": 0, "cyclomatic": 1, "statements": 1, "calls": [{"to": "disp", "fp_args": false, "line": 4}], "indirect": [], "refs": [], "type": "int ( char * , int )", "conversions": []}], "refs": [{"to": "cb_a", "file": "core/core.c", "line": 5, "type": "int ( char * , int )"}, {"to": "cb_b", "file": "core/core.c", "line": 5}, {"to": "cb_c", "file": "core/core.c", "line": 5, "type": "void ( int )"}, {"to": "many_00", "file": "core/core.c", "line": 5, "type": "int ( char * , int )"}, {"to": "many_01", "file": "core/core.c", "line": 5, "type": "int ( char * , int )"}, {"to": "many_02", "file": "core/core.c", "line": 5, "type": "int ( char * , int )"}, {"to": "many_03", "file": "core/core.c", "line": 5, "type": "int ( char * , int )"}, {"to": "many_04", "file": "core/core.c", "line": 5, "type": "int ( char * , int )"}, {"to": "many_05", "file": "core/core.c", "line": 5, "type": "int ( char * , int )"}, {"to": "many_06", "file": "core/core.c", "line": 5, "type": "int ( char * , int )"}, {"to": "many_07", "file": "core/core.c", "line": 5, "type": "int ( char * , int )"}, {"to": "many_08", "file": "core/core.c", "line": 5, "type": "int ( char * , int )"}, {"to": "many_09", "file": "core/core.c", "line": 5, "type": "int ( char * , int )"}, {"to": "many_10", "file": "core/core.c", "line": 5, "type": "int ( char * , int )"}, {"to": "many_11", "file": "core/core.c", "line": 5, "type": "int ( char * , int )"}, {"to": "many_12", "file": "core/core.c", "line": 5, "type": "int ( char * , int )"}, {"to": "many_13", "file": "core/core.c", "line": 5, "type": "int ( char * , int )"}, {"to": "many_14", "file": "core/core.c", "line": 5, "type": "int ( char * , int )"}, {"to": "many_15", "file": "core/core.c", "line": 5, "type": "int ( char * , int )"}, {"to": "many_16", "file": "core/core.c", "line": 5, "type": "int ( char * , int )"}, {"to": "many_17", "file": "core/core.c", "line": 5, "type": "int ( char * , int )"}, {"to": "many_18", "file": "core/core.c", "line": 5, "type": "int ( char * , int )"}, {"to": "many_19", "file": "core/core.c", "line": 5, "type": "int ( char * , int )"}, {"to": "many_20", "file": "core/core.c", "line": 5, "type": "int ( char * , int )"}, {"to": "many_21", "file": "core/core.c", "line": 5, "type": "int ( char * , int )"}, {"to": "many_22", "file": "core/core.c", "line": 5, "type": "int ( char * , int )"}, {"to": "many_23", "file": "core/core.c", "line": 5, "type": "int ( char * , int )"}, {"to": "many_24", "file": "core/core.c", "line": 5, "type": "int ( char * , int )"}, {"to": "many_25", "file": "core/core.c", "line": 5, "type": "int ( char * , int )"}, {"to": "many_26", "file": "core/core.c", "line": 5, "type": "int ( char * , int )"}, {"to": "many_27", "file": "core/core.c", "line": 5, "type": "int ( char * , int )"}, {"to": "many_28", "file": "core/core.c", "line": 5, "type": "int ( char * , int )"}, {"to": "many_29", "file": "core/core.c", "line": 5, "type": "int ( char * , int )"}, {"to": "many_30", "file": "core/core.c", "line": 5, "type": "int ( char * , int )"}, {"to": "many_31", "file": "core/core.c", "line": 5, "type": "int ( char * , int )"}, {"to": "many_32", "file": "core/core.c", "line": 5, "type": "int ( char * , int )"}, {"to": "many_33", "file": "core/core.c", "line": 5, "type": "int ( char * , int )"}, {"to": "many_34", "file": "core/core.c", "line": 5, "type": "int ( char * , int )"}, {"to": "many_35", "file": "core/core.c", "line": 5, "type": "int ( char * , int )"}, {"to": "many_36", "file": "core/core.c", "line": 5, "type": "int ( char * , int )"}, {"to": "many_37", "file": "core/core.c", "line": 5, "type": "int ( char * , int )"}, {"to": "many_38", "file": "core/core.c", "line": 5, "type": "int ( char * , int )"}, {"to": "many_39", "file": "core/core.c", "line": 5, "type": "int ( char * , int )"}, {"to": "many_40", "file": "core/core.c", "line": 5, "type": "int ( char * , int )"}, {"to": "many_41", "file": "core/core.c", "line": 5, "type": "int ( char * , int )"}, {"to": "many_42", "file": "core/core.c", "line": 5, "type": "int ( char * , int )"}, {"to": "many_43", "file": "core/core.c", "line": 5, "type": "int ( char * , int )"}, {"to": "many_44", "file": "core/core.c", "line": 5, "type": "int ( char * , int )"}, {"to": "many_45", "file": "core/core.c", "line": 5, "type": "int ( char * , int )"}, {"to": "many_46", "file": "core/core.c", "line": 5, "type": "int ( char * , int )"}, {"to": "many_47", "file": "core/core.c", "line": 5, "type": "int ( char * , int )"}, {"to": "many_48", "file": "core/core.c", "line": 5, "type": "int ( char * , int )"}, {"to": "many_49", "file": "core/core.c", "line": 5, "type": "int ( char * , int )"}], "conversions": []}]}
 M 100644 inline struct-indirect-no-conversion-list/case/policy.toml
 data 23
 [module."//core:core"]
@@ -793,6 +800,21 @@ data 48
 M 100644 inline struct-no-modules-zero/case/policy.toml
 data 23
 [module."//core:core"]
+
+M 100644 inline struct-no-working-directory/case/manifest.json
+data 155
+{"gate": "structure", "inputs": {"plan": "@CASE@/plan.json", "policy": "@CASE@/policy.toml", "structure": "@CASE@/structure", "tree": "tree"}, "schema": 1}
+M 100644 inline struct-no-working-directory/case/policy.toml
+data 23
+[module."//core:core"]
+
+M 100644 inline struct-no-working-directory/run
+data 207
+sed "s|@CASE@|$CASE|g" manifest.json > "$WORK/manifest.json"
+mkdir "$WORK/gone"
+cd "$WORK/gone"
+rmdir "$WORK/gone"
+"$BIN/rigor" judge structure --inputs "$WORK/manifest.json" --out "$WORK/out.json" --root .
 
 M 100644 inline struct-plain-chars/case/policy.toml
 data 23
@@ -2035,6 +2057,10 @@ C "struct-binary-same-main/case/manifest.json" struct-indirect-converted/case/ma
 C "struct-consistency/case/plan.json" struct-indirect-converted/case/plan.json
 C "struct-binary-same-main/run" struct-indirect-converted/run
 C "struct-binary-same-main/work" struct-indirect-converted/work
+C "struct-binary-same-main/case/manifest.json" struct-indirect-many/case/manifest.json
+C "struct-consistency/case/plan.json" struct-indirect-many/case/plan.json
+C "struct-binary-same-main/run" struct-indirect-many/run
+C "struct-binary-same-main/work" struct-indirect-many/work
 C "struct-binary-same-main/case/manifest.json" struct-indirect-no-conversion-list/case/manifest.json
 C "struct-consistency/case/plan.json" struct-indirect-no-conversion-list/case/plan.json
 C "struct-binary-same-main/run" struct-indirect-no-conversion-list/run
@@ -2209,6 +2235,9 @@ C "struct-binary-same-main/work" struct-no-modules-string/work
 C "struct-binary-same-main/case/manifest.json" struct-no-modules-zero/case/manifest.json
 C "struct-binary-same-main/run" struct-no-modules-zero/run
 C "struct-binary-same-main/work" struct-no-modules-zero/work
+C "struct-consistency/case/plan.json" struct-no-working-directory/case/plan.json
+C "struct-indirect-typed/case/structure" struct-no-working-directory/case/structure
+C "struct-binary-same-main/work" struct-no-working-directory/work
 C "struct-binary-same-main/case/manifest.json" struct-plain-chars/case/manifest.json
 C "struct-duplicate-across-modules/case/plan.json" struct-plain-chars/case/plan.json
 C "struct-binary-same-main/run" struct-plain-chars/run
@@ -2550,6 +2579,10 @@ M 100644 inline struct-binary-same-main/stdout
 data 28
 structure FAIL (5 findings)
 
+M 100644 inline struct-binary-same-main/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-binary-same-main/work/out.json
 data 948
 {"findings":[{"file":"core/core.c","function":"main","limit":4,"line":3,"module":"//app:one","rule":"parameter-count","severity":"error","value":5},{"file":"core/core.c","function":"main","limit":4,"line":3,"module":"//app:two","rule":"parameter-count","severity":"error","value":6},{"header":"rt/platform.h","module":"//app:one","rule":"platform-asserts-missing","severity":"error"},{"header":"rt/platform.h","module":"//app:two","rule":"platform-asserts-missing","severity":"error"},{"module":"//core:core","rule":"policy-module-without-facts","severity":"error"}],"gate":"structure","metadata":{"address_taken":[],"calls":0,"functions":2,"indirect_sites":{},"library_callbacks":{},"limits":{"cyclomatic":10,"file_lines":500,"function_lines":20,"line_length":160,"nesting":3,"params":4,"statements":20},"modules":{"//app:one":{"functions":1},"//app:two":{"functions":1}},"typing":{"converted":[],"enabled":false,"untyped":null}},"status":"FAIL"}
@@ -2561,6 +2594,10 @@ data 2
 M 100644 inline struct-build-failed-all/stdout
 data 28
 structure FAIL (2 findings)
+
+M 100644 inline struct-build-failed-all/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-build-failed-all/work/out.json
 data 227
@@ -2574,6 +2611,10 @@ M 100644 inline struct-build-failed/stdout
 data 28
 structure FAIL (3 findings)
 
+M 100644 inline struct-build-failed/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-build-failed/work/out.json
 data 579
 {"findings":[{"module":"//a:a","rule":"structure-build-failed","severity":"error"},{"module":"//a:a","rule":"structure-build-failed","severity":"error"},{"module":"//b:b","rule":"structure-build-failed","severity":"error"}],"gate":"structure","metadata":{"address_taken":[],"calls":0,"functions":1,"indirect_sites":{},"library_callbacks":{},"limits":{"cyclomatic":10,"file_lines":500,"function_lines":20,"line_length":160,"nesting":3,"params":4,"statements":20},"modules":{"//core:core":{"functions":1}},"typing":{"converted":[],"enabled":false,"untyped":null}},"status":"FAIL"}
@@ -2585,6 +2626,10 @@ data 2
 M 100644 inline struct-built-missing/stderr
 data 41
 rigor: internal error: KeyError: 'built'
+
+M 100644 inline struct-built-missing/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-built-missing/work/out.json
 data 136
@@ -2598,6 +2643,10 @@ M 100644 inline struct-built-number/stderr
 data 63
 rigor: internal error: TypeError: 'int' object is not iterable
 
+M 100644 inline struct-built-number/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-built-number/work/out.json
 data 158
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"structure","metadata":{"error":"TypeError: 'int' object is not iterable"},"status":"FAIL"}
@@ -2609,6 +2658,10 @@ data 2
 M 100644 inline struct-built-string/stdout
 data 28
 structure FAIL (1 findings)
+
+M 100644 inline struct-built-string/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-built-string/work/out.json
 data 152
@@ -2622,6 +2675,10 @@ M 100644 inline struct-built-unhashable/stderr
 data 58
 rigor: internal error: TypeError: unhashable type: 'list'
 
+M 100644 inline struct-built-unhashable/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-built-unhashable/work/out.json
 data 153
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"structure","metadata":{"error":"TypeError: unhashable type: 'list'"},"status":"FAIL"}
@@ -2633,6 +2690,10 @@ data 2
 M 100644 inline struct-built-without-facts/stdout
 data 28
 structure FAIL (2 findings)
+
+M 100644 inline struct-built-without-facts/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-built-without-facts/work/out.json
 data 525
@@ -2646,6 +2707,10 @@ M 100644 inline struct-consistency/stdout
 data 28
 structure FAIL (6 findings)
 
+M 100644 inline struct-consistency/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-consistency/work/out.json
 data 892
 {"findings":[{"dep":"//x:missing","module":"//core:core","rule":"missing-dep-facts","severity":"error"},{"dep":"//y:gone","module":"//core:core_test","rule":"missing-dep-facts","severity":"error"},{"module":"//core:core_test","rule":"module-not-in-policy","severity":"error"},{"module":"//p:p","rule":"policy-module-without-facts","severity":"error"},{"module":"//util:util","rule":"module-not-in-policy","severity":"error"},{"module":"//util:util","rule":"policy-module-without-facts","severity":"error"}],"gate":"structure","metadata":{"address_taken":[],"calls":0,"functions":2,"indirect_sites":{},"library_callbacks":{},"limits":{"cyclomatic":10,"file_lines":500,"function_lines":20,"line_length":160,"nesting":3,"params":4,"statements":20},"modules":{"//core:core":{"functions":1},"//util:util":{"functions":1}},"typing":{"converted":[],"enabled":false,"untyped":null}},"status":"FAIL"}
@@ -2657,6 +2722,10 @@ data 2
 M 100644 inline struct-duplicate-across-modules/stdout
 data 28
 structure FAIL (1 findings)
+
+M 100644 inline struct-duplicate-across-modules/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-duplicate-across-modules/work/out.json
 data 534
@@ -2670,6 +2739,10 @@ M 100644 inline struct-duplicate-definition/stdout
 data 28
 structure FAIL (1 findings)
 
+M 100644 inline struct-duplicate-definition/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-duplicate-definition/work/out.json
 data 477
 {"findings":[{"function":"dup","locations":["core/b.c:3","core/x.h:3"],"rule":"duplicate-definition","severity":"error"}],"gate":"structure","metadata":{"address_taken":[],"calls":0,"functions":1,"indirect_sites":{},"library_callbacks":{},"limits":{"cyclomatic":10,"file_lines":500,"function_lines":20,"line_length":160,"nesting":3,"params":4,"statements":20},"modules":{"//core:core":{"functions":1}},"typing":{"converted":[],"enabled":false,"untyped":null}},"status":"FAIL"}
@@ -2681,6 +2754,10 @@ data 2
 M 100644 inline struct-every-dict/stdout
 data 28
 structure PASS (0 findings)
+
+M 100644 inline struct-every-dict/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-every-dict/work/out.json
 data 370
@@ -2694,6 +2771,10 @@ M 100644 inline struct-every-mixed/stdout
 data 28
 structure FAIL (2 findings)
 
+M 100644 inline struct-every-mixed/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-every-mixed/work/out.json
 data 525
 {"findings":[{"module":"//b:b","rule":"policy-module-without-facts","severity":"error"},{"module":"//core:core","rule":"policy-module-without-facts","severity":"error"}],"gate":"structure","metadata":{"address_taken":[],"calls":0,"functions":1,"indirect_sites":{},"library_callbacks":{},"limits":{"cyclomatic":10,"file_lines":500,"function_lines":20,"line_length":160,"nesting":3,"params":4,"statements":20},"modules":{"//core:core":{"functions":1}},"typing":{"converted":[],"enabled":false,"untyped":null}},"status":"FAIL"}
@@ -2705,6 +2786,10 @@ data 2
 M 100644 inline struct-every-number/stderr
 data 63
 rigor: internal error: TypeError: 'int' object is not iterable
+
+M 100644 inline struct-every-number/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-every-number/work/out.json
 data 158
@@ -2718,6 +2803,10 @@ M 100644 inline struct-every-string/stdout
 data 28
 structure FAIL (1 findings)
 
+M 100644 inline struct-every-string/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-every-string/work/out.json
 data 450
 {"findings":[{"module":"//core:core","rule":"policy-module-without-facts","severity":"error"}],"gate":"structure","metadata":{"address_taken":[],"calls":0,"functions":1,"indirect_sites":{},"library_callbacks":{},"limits":{"cyclomatic":10,"file_lines":500,"function_lines":20,"line_length":160,"nesting":3,"params":4,"statements":20},"modules":{"//core:core":{"functions":1}},"typing":{"converted":[],"enabled":false,"untyped":null}},"status":"FAIL"}
@@ -2730,6 +2819,10 @@ M 100644 inline struct-every-unhashable/stderr
 data 58
 rigor: internal error: TypeError: unhashable type: 'list'
 
+M 100644 inline struct-every-unhashable/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-every-unhashable/work/out.json
 data 153
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"structure","metadata":{"error":"TypeError: unhashable type: 'list'"},"status":"FAIL"}
@@ -2741,6 +2834,10 @@ data 2
 M 100644 inline struct-file-shared-header/stdout
 data 28
 structure FAIL (2 findings)
+
+M 100644 inline struct-file-shared-header/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-file-shared-header/work/out.json
 data 611
@@ -2778,6 +2875,10 @@ M 100644 inline struct-header-headers-number/stderr
 data 63
 rigor: internal error: TypeError: 'int' object is not iterable
 
+M 100644 inline struct-header-headers-number/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-header-headers-number/work/out.json
 data 158
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"structure","metadata":{"error":"TypeError: 'int' object is not iterable"},"status":"FAIL"}
@@ -2789,6 +2890,10 @@ data 2
 M 100644 inline struct-header-is-tree/stderr
 data 76
 rigor: internal error: InternalError: //k:k: a header outside the tree: 't'
+
+M 100644 inline struct-header-is-tree/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-header-is-tree/work/out.json
 data 171
@@ -2814,6 +2919,10 @@ M 100644 inline struct-header-missing/stderr
 data 101
 rigor: internal error: FileNotFoundError: [Errno 2] No such file or directory: '@CASE@/tree/kit/a.h'
 
+M 100644 inline struct-header-missing/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-header-missing/work/out.json
 data 196
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"structure","metadata":{"error":"FileNotFoundError: [Errno 2] No such file or directory: '@CASE@/tree/kit/a.h'"},"status":"FAIL"}
@@ -2825,6 +2934,10 @@ data 2
 M 100644 inline struct-header-module-list/stderr
 data 83
 rigor: internal error: TypeError: list indices must be integers or slices, not str
+
+M 100644 inline struct-header-module-list/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-header-module-list/work/out.json
 data 178
@@ -2838,6 +2951,10 @@ M 100644 inline struct-header-module-no-headers/stderr
 data 43
 rigor: internal error: KeyError: 'headers'
 
+M 100644 inline struct-header-module-no-headers/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-header-module-no-headers/work/out.json
 data 138
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"structure","metadata":{"error":"KeyError: 'headers'"},"status":"FAIL"}
@@ -2849,6 +2966,10 @@ data 2
 M 100644 inline struct-header-nul/stderr
 data 74
 rigor: internal error: ValueError: lstat: embedded null character in path
+
+M 100644 inline struct-header-nul/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-header-nul/work/out.json
 data 169
@@ -2862,6 +2983,10 @@ M 100644 inline struct-header-only-dict/stderr
 data 77
 rigor: internal error: TypeError: string indices must be integers, not 'str'
 
+M 100644 inline struct-header-only-dict/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-header-only-dict/work/out.json
 data 172
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"structure","metadata":{"error":"TypeError: string indices must be integers, not 'str'"},"status":"FAIL"}
@@ -2873,6 +2998,10 @@ data 2
 M 100644 inline struct-header-only-number/stderr
 data 63
 rigor: internal error: TypeError: 'int' object is not iterable
+
+M 100644 inline struct-header-only-number/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-header-only-number/work/out.json
 data 158
@@ -2886,6 +3015,10 @@ M 100644 inline struct-header-only-string/stderr
 data 77
 rigor: internal error: TypeError: string indices must be integers, not 'str'
 
+M 100644 inline struct-header-only-string/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-header-only-string/work/out.json
 data 172
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"structure","metadata":{"error":"TypeError: string indices must be integers, not 'str'"},"status":"FAIL"}
@@ -2897,6 +3030,10 @@ data 2
 M 100644 inline struct-header-outside-label-number/stderr
 data 87
 rigor: internal error: InternalError: [1, 'a']: a header outside the tree: {'n': None}
+
+M 100644 inline struct-header-outside-label-number/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-header-outside-label-number/work/out.json
 data 182
@@ -2910,6 +3047,10 @@ M 100644 inline struct-header-outside-no-label/stderr
 data 41
 rigor: internal error: KeyError: 'label'
 
+M 100644 inline struct-header-outside-no-label/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-header-outside-no-label/work/out.json
 data 136
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"structure","metadata":{"error":"KeyError: 'label'"},"status":"FAIL"}
@@ -2921,6 +3062,10 @@ data 2
 M 100644 inline struct-header-outside/stderr
 data 81
 rigor: internal error: InternalError: //k:k: a header outside the tree: '../x.h'
+
+M 100644 inline struct-header-outside/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-header-outside/work/out.json
 data 176
@@ -2934,6 +3079,10 @@ M 100644 inline struct-header-pair-long/stderr
 data 74
 rigor: internal error: ValueError: too many values to unpack (expected 2)
 
+M 100644 inline struct-header-pair-long/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-header-pair-long/work/out.json
 data 169
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"structure","metadata":{"error":"ValueError: too many values to unpack (expected 2)"},"status":"FAIL"}
@@ -2946,6 +3095,10 @@ M 100644 inline struct-header-pair-number/stderr
 data 72
 rigor: internal error: TypeError: cannot unpack non-iterable int object
 
+M 100644 inline struct-header-pair-number/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-header-pair-number/work/out.json
 data 167
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"structure","metadata":{"error":"TypeError: cannot unpack non-iterable int object"},"status":"FAIL"}
@@ -2957,6 +3110,10 @@ data 2
 M 100644 inline struct-header-pair-short/stderr
 data 83
 rigor: internal error: ValueError: not enough values to unpack (expected 2, got 1)
+
+M 100644 inline struct-header-pair-short/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-header-pair-short/work/out.json
 data 178
@@ -2982,6 +3139,10 @@ M 100644 inline struct-header-relative-list/stderr
 data 104
 rigor: internal error: TypeError: join() argument must be str, bytes, or os.PathLike object, not 'list'
 
+M 100644 inline struct-header-relative-list/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-header-relative-list/work/out.json
 data 199
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"structure","metadata":{"error":"TypeError: join() argument must be str, bytes, or os.PathLike object, not 'list'"},"status":"FAIL"}
@@ -2994,6 +3155,10 @@ M 100644 inline struct-header-relative-null/stderr
 data 108
 rigor: internal error: TypeError: join() argument must be str, bytes, or os.PathLike object, not 'NoneType'
 
+M 100644 inline struct-header-relative-null/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-header-relative-null/work/out.json
 data 203
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"structure","metadata":{"error":"TypeError: join() argument must be str, bytes, or os.PathLike object, not 'NoneType'"},"status":"FAIL"}
@@ -3005,6 +3170,10 @@ data 2
 M 100644 inline struct-header-relative-number/stderr
 data 103
 rigor: internal error: TypeError: join() argument must be str, bytes, or os.PathLike object, not 'int'
+
+M 100644 inline struct-header-relative-number/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-header-relative-number/work/out.json
 data 198
@@ -3054,6 +3223,10 @@ M 100644 inline struct-identifier-collisions/stdout
 data 29
 structure FAIL (16 findings)
 
+M 100644 inline struct-identifier-collisions/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-identifier-collisions/work/out.json
 data 2799
 {"findings":[{"clashes":"A\u03a3\u0301b","file":"core/core.c","line":3,"module":"//core:core","name":"a\u03c3\u0301b","rule":"identifier-collision","severity":"error"},{"clashes":"FOO","file":"core/core.c","line":3,"module":"//core:core","name":"Foo","rule":"identifier-collision","severity":"error"},{"clashes":"FOO","file":"core/core.c","line":9,"module":"//core:core","name":"foo","rule":"identifier-collision","severity":"error"},{"clashes":"Foo","file":"core/core.c","line":2,"module":"//core:core","name":"FOO","rule":"identifier-collision","severity":"error"},{"clashes":"Foo","file":"util/util.c","line":3,"module":"//util:util","name":"FOO","rule":"identifier-collision","severity":"error"},{"clashes":"\u0130x","file":"core/core.c","line":6,"module":"//core:core","name":"i\u0307x","rule":"identifier-collision","severity":"error"},{"clashes":"\u03a3a\u03a3","file":"core/core.c","line":7,"module":"//core:core","name":"\u03c3a\u03c2","rule":"identifier-collision","severity":"error"},{"clashes":"\u03c3a\u03c2","file":"core/core.c","line":3,"module":"//core:core","name":"\u03a3a\u03a3","rule":"identifier-collision","severity":"error"},{"clashes":"\u0410\u03a3","file":"core/core.c","line":12,"module":"//core:core","name":"\u0430\u03c2","rule":"identifier-collision","severity":"error"},{"clashes":"\u0430\u03c2","file":"core/core.c","line":3,"module":"//core:core","name":"\u0410\u03a3","rule":"identifier-collision","severity":"error"},{"clashes":"a\u03a3","file":"core/core.c","line":8,"module":"//core:core","name":"a\u03c2","rule":"identifier-collision","severity":"error"},{"clashes":"a\u03c2","file":"core/core.c","line":3,"module":"//core:core","name":"a\u03a3","rule":"identifier-collision","severity":"error"},{"clashes":"a\u03c3\u0301b","file":"core/core.c","line":11,"module":"//core:core","name":"A\u03a3\u0301b","rule":"identifier-collision","severity":"error"},{"clashes":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaax","file":"core/core.c","line":4,"module":"//core:core","name":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaay","rule":"identifier-collision","severity":"error"},{"clashes":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaay","file":"core/core.c","line":3,"module":"//core:core","name":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaax","rule":"identifier-collision","severity":"error"},{"clashes":"i\u0307x","file":"core/core.c","line":3,"module":"//core:core","name":"\u0130x","rule":"identifier-collision","severity":"error"}],"gate":"structure","metadata":{"address_taken":[],"calls":0,"functions":2,"indirect_sites":{},"library_callbacks":{},"limits":{"cyclomatic":10,"file_lines":500,"function_lines":20,"line_length":160,"nesting":3,"params":4,"statements":20},"modules":{"//core:core":{"functions":1},"//util:util":{"functions":1}},"typing":{"converted":[],"enabled":false,"untyped":null}},"status":"FAIL"}
@@ -3065,6 +3238,10 @@ data 2
 M 100644 inline struct-included-non-header/stdout
 data 28
 structure FAIL (3 findings)
+
+M 100644 inline struct-included-non-header/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-included-non-header/work/out.json
 data 715
@@ -3078,6 +3255,10 @@ M 100644 inline struct-included-twice/stdout
 data 28
 structure FAIL (2 findings)
 
+M 100644 inline struct-included-twice/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-included-twice/work/out.json
 data 595
 {"findings":[{"file":"core/t.def","module":"//core:core","rule":"included-non-header","severity":"error","source":"core/a.c"},{"file":"core/t.def","module":"//core:core","rule":"included-non-header","severity":"error","source":"core/b.c"}],"gate":"structure","metadata":{"address_taken":[],"calls":0,"functions":1,"indirect_sites":{},"library_callbacks":{},"limits":{"cyclomatic":10,"file_lines":500,"function_lines":20,"line_length":160,"nesting":3,"params":4,"statements":20},"modules":{"//core:core":{"functions":1}},"typing":{"converted":[],"enabled":false,"untyped":null}},"status":"FAIL"}
@@ -3089,6 +3270,10 @@ data 2
 M 100644 inline struct-indirect-across-modules/stdout
 data 28
 structure FAIL (2 findings)
+
+M 100644 inline struct-indirect-across-modules/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-indirect-across-modules/work/out.json
 data 1007
@@ -3102,6 +3287,10 @@ M 100644 inline struct-indirect-bad-conversion-type/stderr
 data 54
 rigor: internal error: ValueError: '(' is not in list
 
+M 100644 inline struct-indirect-bad-conversion-type/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-indirect-bad-conversion-type/work/out.json
 data 149
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"structure","metadata":{"error":"ValueError: '(' is not in list"},"status":"FAIL"}
@@ -3113,6 +3302,10 @@ data 2
 M 100644 inline struct-indirect-bad-ref-type-unknown/stdout
 data 28
 structure FAIL (1 findings)
+
+M 100644 inline struct-indirect-bad-ref-type-unknown/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-indirect-bad-ref-type-unknown/work/out.json
 data 638
@@ -3126,6 +3319,10 @@ M 100644 inline struct-indirect-bad-ref-type/stderr
 data 54
 rigor: internal error: ValueError: '(' is not in list
 
+M 100644 inline struct-indirect-bad-ref-type/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-indirect-bad-ref-type/work/out.json
 data 149
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"structure","metadata":{"error":"ValueError: '(' is not in list"},"status":"FAIL"}
@@ -3137,6 +3334,10 @@ data 2
 M 100644 inline struct-indirect-bad-site-type-untyped/stdout
 data 28
 structure PASS (0 findings)
+
+M 100644 inline struct-indirect-bad-site-type-untyped/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-indirect-bad-site-type-untyped/work/out.json
 data 402
@@ -3150,6 +3351,10 @@ M 100644 inline struct-indirect-bad-site-type/stderr
 data 54
 rigor: internal error: ValueError: '(' is not in list
 
+M 100644 inline struct-indirect-bad-site-type/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-indirect-bad-site-type/work/out.json
 data 149
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"structure","metadata":{"error":"ValueError: '(' is not in list"},"status":"FAIL"}
@@ -3161,6 +3366,10 @@ data 2
 M 100644 inline struct-indirect-callbacks-untyped/stdout
 data 28
 structure FAIL (1 findings)
+
+M 100644 inline struct-indirect-callbacks-untyped/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-indirect-callbacks-untyped/work/out.json
 data 650
@@ -3174,6 +3383,10 @@ M 100644 inline struct-indirect-callbacks/stdout
 data 28
 structure FAIL (3 findings)
 
+M 100644 inline struct-indirect-callbacks/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-indirect-callbacks/work/out.json
 data 1464
 {"findings":[{"caller":"reg","caller_file":"core/core.c","file":"core/core.c","function":"cb","line":3,"module":"//core:core","path":["cb","reg"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:3 callback:bsearch","core/core.c:3 callback:opaque_on","core/core.c:3 callback:qsort"]},{"caller":"reg","caller_file":"core/core.c","file":"core/core.c","function":"cb","line":3,"module":"//core:core","path":["cb","reg"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:7 callback:lvgl_on (library gate//third_party/lvgl:lvgl)","core/core.c:8 callback:opaque_on (library gate//third_party/lvgl:lvgl)"]},{"file":"core/core.c","function":"reg","line":8,"reason":"a function-pointer argument of a call into a vendored library that the scanner cannot name (library gate//third_party/lvgl:lvgl)","rule":"indirect-untyped-fallback","severity":"info","site":"callback:opaque_on"}],"gate":"structure","metadata":{"address_taken":["//core:core cb"],"calls":2,"functions":3,"indirect_sites":{"reg":["core/core.c:3 callback:bsearch","core/core.c:3 callback:opaque_on","core/core.c:3 callback:qsort"]},"library_callbacks":{"gate//third_party/lvgl:lvgl":["cb"]},"limits":{"cyclomatic":10,"file_lines":500,"function_lines":20,"line_length":160,"nesting":3,"params":4,"statements":20},"modules":{"//core:core":{"functions":3}},"typing":{"converted":[],"enabled":true,"untyped":"some facts carry no conversion list"}},"status":"FAIL"}
@@ -3186,9 +3399,29 @@ M 100644 inline struct-indirect-converted/stdout
 data 28
 structure FAIL (5 findings)
 
+M 100644 inline struct-indirect-converted/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-indirect-converted/work/out.json
 data 1677
 {"findings":[{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"cb_a","line":3,"module":"//core:core","path":["cb_a","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer","core/core.c:5 pointer"]},{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"cb_b","line":3,"module":"//core:core","path":["cb_b","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer","core/core.c:5 pointer"]},{"cycle":["cb_a (core/core.c:3)","disp (core/core.c:3)","cb_a (core/core.c:3)"],"file":"core/core.c","function":"cb_a","line":3,"module":"//core:core","rule":"recursion","severity":"error"},{"file":"core/core.c","function":"disp","line":4,"reason":"a function pointer of this type is converted at core/core.c:12","rule":"indirect-untyped-fallback","severity":"info","site":"pointer"},{"file":"core/core.c","function":"disp","line":5,"reason":"a function pointer of this type is converted at core/core.c:1","rule":"indirect-untyped-fallback","severity":"info","site":"pointer"}],"gate":"structure","metadata":{"address_taken":["//core:core cb_a","//core:core cb_b"],"calls":4,"functions":4,"indirect_sites":{"disp":["core/core.c:4 pointer","core/core.c:5 pointer"]},"library_callbacks":{},"limits":{"cyclomatic":10,"file_lines":500,"function_lines":20,"line_length":160,"nesting":3,"params":4,"statements":20},"modules":{"//core:core":{"functions":4}},"typing":{"converted":["int ( ) (core/core.c:1)","int ( char * , enum ) (core/core.c:12)","int ( char * , int ) (core/core.c:13)","void ( long ) (core/core.c:12)"],"enabled":true,"untyped":null}},"status":"FAIL"}
+
+M 100644 inline struct-indirect-many/exit
+data 2
+1
+
+M 100644 inline struct-indirect-many/stdout
+data 29
+structure FAIL (54 findings)
+
+M 100644 inline struct-indirect-many/unseen
+data 12
+d case/tree
+
+M 100644 inline struct-indirect-many/work/out.json
+data 14075
+{"findings":[{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"cb_a","line":3,"module":"//core:core","path":["cb_a","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer"]},{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"cb_b","line":3,"module":"//core:core","path":["cb_b","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer","core/core.c:5 pointer"]},{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"cb_c","line":3,"module":"//core:core","path":["cb_c","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:5 pointer"]},{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"many_00","line":3,"module":"//core:core","path":["many_00","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer"]},{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"many_01","line":3,"module":"//core:core","path":["many_01","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer"]},{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"many_02","line":3,"module":"//core:core","path":["many_02","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer"]},{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"many_03","line":3,"module":"//core:core","path":["many_03","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer"]},{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"many_04","line":3,"module":"//core:core","path":["many_04","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer"]},{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"many_05","line":3,"module":"//core:core","path":["many_05","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer"]},{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"many_06","line":3,"module":"//core:core","path":["many_06","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer"]},{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"many_07","line":3,"module":"//core:core","path":["many_07","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer"]},{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"many_08","line":3,"module":"//core:core","path":["many_08","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer"]},{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"many_09","line":3,"module":"//core:core","path":["many_09","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer"]},{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"many_10","line":3,"module":"//core:core","path":["many_10","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer"]},{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"many_11","line":3,"module":"//core:core","path":["many_11","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer"]},{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"many_12","line":3,"module":"//core:core","path":["many_12","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer"]},{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"many_13","line":3,"module":"//core:core","path":["many_13","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer"]},{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"many_14","line":3,"module":"//core:core","path":["many_14","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer"]},{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"many_15","line":3,"module":"//core:core","path":["many_15","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer"]},{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"many_16","line":3,"module":"//core:core","path":["many_16","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer"]},{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"many_17","line":3,"module":"//core:core","path":["many_17","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer"]},{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"many_18","line":3,"module":"//core:core","path":["many_18","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer"]},{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"many_19","line":3,"module":"//core:core","path":["many_19","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer"]},{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"many_20","line":3,"module":"//core:core","path":["many_20","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer"]},{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"many_21","line":3,"module":"//core:core","path":["many_21","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer"]},{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"many_22","line":3,"module":"//core:core","path":["many_22","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer"]},{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"many_23","line":3,"module":"//core:core","path":["many_23","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer"]},{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"many_24","line":3,"module":"//core:core","path":["many_24","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer"]},{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"many_25","line":3,"module":"//core:core","path":["many_25","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer"]},{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"many_26","line":3,"module":"//core:core","path":["many_26","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer"]},{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"many_27","line":3,"module":"//core:core","path":["many_27","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer"]},{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"many_28","line":3,"module":"//core:core","path":["many_28","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer"]},{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"many_29","line":3,"module":"//core:core","path":["many_29","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer"]},{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"many_30","line":3,"module":"//core:core","path":["many_30","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer"]},{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"many_31","line":3,"module":"//core:core","path":["many_31","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer"]},{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"many_32","line":3,"module":"//core:core","path":["many_32","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer"]},{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"many_33","line":3,"module":"//core:core","path":["many_33","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer"]},{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"many_34","line":3,"module":"//core:core","path":["many_34","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer"]},{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"many_35","line":3,"module":"//core:core","path":["many_35","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer"]},{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"many_36","line":3,"module":"//core:core","path":["many_36","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer"]},{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"many_37","line":3,"module":"//core:core","path":["many_37","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer"]},{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"many_38","line":3,"module":"//core:core","path":["many_38","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer"]},{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"many_39","line":3,"module":"//core:core","path":["many_39","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer"]},{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"many_40","line":3,"module":"//core:core","path":["many_40","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer"]},{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"many_41","line":3,"module":"//core:core","path":["many_41","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer"]},{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"many_42","line":3,"module":"//core:core","path":["many_42","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer"]},{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"many_43","line":3,"module":"//core:core","path":["many_43","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer"]},{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"many_44","line":3,"module":"//core:core","path":["many_44","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer"]},{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"many_45","line":3,"module":"//core:core","path":["many_45","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer"]},{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"many_46","line":3,"module":"//core:core","path":["many_46","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer"]},{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"many_47","line":3,"module":"//core:core","path":["many_47","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer"]},{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"many_48","line":3,"module":"//core:core","path":["many_48","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer"]},{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"many_49","line":3,"module":"//core:core","path":["many_49","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer"]},{"cycle":["cb_a (core/core.c:3)","disp (core/core.c:3)","cb_a (core/core.c:3)"],"file":"core/core.c","function":"cb_a","line":3,"module":"//core:core","rule":"recursion","severity":"error"}],"gate":"structure","metadata":{"address_taken":["//core:core cb_a","//core:core cb_b","//core:core cb_c","//core:core many_00","//core:core many_01","//core:core many_02","//core:core many_03","//core:core many_04","//core:core many_05","//core:core many_06","//core:core many_07","//core:core many_08","//core:core many_09","//core:core many_10","//core:core many_11","//core:core many_12","//core:core many_13","//core:core many_14","//core:core many_15","//core:core many_16","//core:core many_17","//core:core many_18","//core:core many_19","//core:core many_20","//core:core many_21","//core:core many_22","//core:core many_23","//core:core many_24","//core:core many_25","//core:core many_26","//core:core many_27","//core:core many_28","//core:core many_29","//core:core many_30","//core:core many_31","//core:core many_32","//core:core many_33","//core:core many_34","//core:core many_35","//core:core many_36","//core:core many_37","//core:core many_38","//core:core many_39","//core:core many_40","//core:core many_41","//core:core many_42","//core:core many_43","//core:core many_44","//core:core many_45","//core:core many_46","//core:core many_47","//core:core many_48","//core:core many_49"],"calls":54,"functions":54,"indirect_sites":{"disp":["core/core.c:4 pointer","core/core.c:5 pointer"]},"library_callbacks":{},"limits":{"cyclomatic":10,"file_lines":500,"function_lines":20,"line_length":160,"nesting":3,"params":4,"statements":20},"modules":{"//core:core":{"functions":54}},"typing":{"converted":[],"enabled":true,"untyped":null}},"status":"FAIL"}
 
 M 100644 inline struct-indirect-no-conversion-list/exit
 data 2
@@ -3197,6 +3430,10 @@ data 2
 M 100644 inline struct-indirect-no-conversion-list/stdout
 data 28
 structure FAIL (4 findings)
+
+M 100644 inline struct-indirect-no-conversion-list/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-indirect-no-conversion-list/work/out.json
 data 1249
@@ -3210,6 +3447,10 @@ M 100644 inline struct-indirect-typed-function-refs/stdout
 data 28
 structure FAIL (2 findings)
 
+M 100644 inline struct-indirect-typed-function-refs/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-indirect-typed-function-refs/work/out.json
 data 886
 {"findings":[{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"cb","line":3,"module":"//core:core","path":["cb","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer"]},{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"other","line":3,"module":"//core:core","path":["other","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer"]}],"gate":"structure","metadata":{"address_taken":["//core:core cb","//core:core other"],"calls":2,"functions":3,"indirect_sites":{"disp":["core/core.c:4 pointer"]},"library_callbacks":{},"limits":{"cyclomatic":10,"file_lines":500,"function_lines":20,"line_length":160,"nesting":3,"params":4,"statements":20},"modules":{"//core:core":{"functions":3}},"typing":{"converted":[],"enabled":true,"untyped":null}},"status":"FAIL"}
@@ -3221,6 +3462,10 @@ data 2
 M 100644 inline struct-indirect-typed/stdout
 data 28
 structure FAIL (4 findings)
+
+M 100644 inline struct-indirect-typed/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-indirect-typed/work/out.json
 data 1372
@@ -3234,6 +3479,10 @@ M 100644 inline struct-indirect-untypable-conversion/stdout
 data 28
 structure FAIL (4 findings)
 
+M 100644 inline struct-indirect-untypable-conversion/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-indirect-untypable-conversion/work/out.json
 data 1322
 {"findings":[{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"cb_a","line":3,"module":"//core:core","path":["cb_a","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer","core/core.c:5 pointer"]},{"cycle":["cb_a (core/core.c:3)","disp (core/core.c:3)","cb_a (core/core.c:3)"],"file":"core/core.c","function":"cb_a","line":3,"module":"//core:core","rule":"recursion","severity":"error"},{"file":"core/core.c","function":"disp","line":4,"reason":"core/core.c:7: a union the scanner could not type","rule":"indirect-untyped-fallback","severity":"info","site":"pointer"},{"file":"core/core.c","function":"disp","line":5,"reason":"core/core.c:7: a union the scanner could not type","rule":"indirect-untyped-fallback","severity":"info","site":"pointer"}],"gate":"structure","metadata":{"address_taken":["//core:core cb_a"],"calls":4,"functions":4,"indirect_sites":{"disp":["core/core.c:4 pointer","core/core.c:5 pointer"]},"library_callbacks":{},"limits":{"cyclomatic":10,"file_lines":500,"function_lines":20,"line_length":160,"nesting":3,"params":4,"statements":20},"modules":{"//core:core":{"functions":4}},"typing":{"converted":["void ( char ) (core/core.c:2)"],"enabled":true,"untyped":"core/core.c:7: a union the scanner could not type"}},"status":"FAIL"}
@@ -3245,6 +3494,10 @@ data 2
 M 100644 inline struct-indirect-untyped/stdout
 data 28
 structure FAIL (1 findings)
+
+M 100644 inline struct-indirect-untyped/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-indirect-untyped/work/out.json
 data 687
@@ -3258,6 +3511,10 @@ M 100644 inline struct-indirect-wild-and-unknown/stdout
 data 28
 structure FAIL (4 findings)
 
+M 100644 inline struct-indirect-wild-and-unknown/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-indirect-wild-and-unknown/work/out.json
 data 1310
 {"findings":[{"caller":"disp","caller_file":"core/core.c","file":"core/core.c","function":"cb","line":3,"module":"//core:core","path":["cb","disp"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:4 pointer","core/core.c:5 pointer","core/core.c:6 pointer","core/core.c:7 pointer"]},{"file":"core/core.c","function":"disp","line":4,"reason":"an unprototyped or variadic function pointer type","rule":"indirect-untyped-fallback","severity":"info","site":"pointer"},{"file":"core/core.c","function":"disp","line":5,"reason":"an unprototyped or variadic function pointer type","rule":"indirect-untyped-fallback","severity":"info","site":"pointer"},{"file":"core/core.c","function":"disp","line":6,"reason":"the type of the pointer is unknown","rule":"indirect-untyped-fallback","severity":"info","site":"pointer"}],"gate":"structure","metadata":{"address_taken":["//core:core cb"],"calls":1,"functions":2,"indirect_sites":{"disp":["core/core.c:4 pointer","core/core.c:5 pointer","core/core.c:6 pointer","core/core.c:7 pointer"]},"library_callbacks":{},"limits":{"cyclomatic":10,"file_lines":500,"function_lines":20,"line_length":160,"nesting":3,"params":4,"statements":20},"modules":{"//core:core":{"functions":2}},"typing":{"converted":[],"enabled":true,"untyped":null}},"status":"FAIL"}
@@ -3269,6 +3526,10 @@ data 2
 M 100644 inline struct-int-casts/stdout
 data 28
 structure FAIL (4 findings)
+
+M 100644 inline struct-int-casts/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-int-casts/work/out.json
 data 1031
@@ -3282,6 +3543,10 @@ M 100644 inline struct-key-collides-with-binary-node/stdout
 data 28
 structure FAIL (1 findings)
 
+M 100644 inline struct-key-collides-with-binary-node/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-key-collides-with-binary-node/work/out.json
 data 553
 {"findings":[{"cycle":["f (core/core.c:3)","f (core/core.c:3)"],"file":"core/core.c","function":"f","line":3,"module":"//app:one","rule":"recursion","severity":"error"}],"gate":"structure","metadata":{"address_taken":[],"calls":1,"functions":1,"indirect_sites":{},"library_callbacks":{},"limits":{"cyclomatic":10,"file_lines":500,"function_lines":20,"line_length":160,"nesting":3,"params":4,"statements":20},"modules":{"//app:one":{"functions":1},"//core:core":{"functions":1}},"typing":{"converted":[],"enabled":false,"untyped":null}},"status":"FAIL"}
@@ -3293,6 +3558,10 @@ data 2
 M 100644 inline struct-label-astral/stderr
 data 147
 rigor: internal error: InternalError: <structure policy> is not valid TOML: Escaped character is not a Unicode scalar value (at line 1, column 20)
+
+M 100644 inline struct-label-astral/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-label-astral/work/out.json
 data 242
@@ -3306,6 +3575,10 @@ M 100644 inline struct-label-bad/stderr
 data 64
 rigor: internal error: InternalError: policy: bad module 'core'
 
+M 100644 inline struct-label-bad/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-label-bad/work/out.json
 data 159
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"structure","metadata":{"error":"InternalError: policy: bad module 'core'"},"status":"FAIL"}
@@ -3317,6 +3590,10 @@ data 2
 M 100644 inline struct-label-big-exponent/stderr
 data 146
 rigor: internal error: InternalError: <structure policy> is not valid TOML: Expected ']' at the end of a table declaration (at line 1, column 11)
+
+M 100644 inline struct-label-big-exponent/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-label-big-exponent/work/out.json
 data 241
@@ -3330,6 +3607,10 @@ M 100644 inline struct-label-big-int/stderr
 data 91
 rigor: internal error: InternalError: policy: bad module '1000000000000000000000000000000'
 
+M 100644 inline struct-label-big-int/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-label-big-int/work/out.json
 data 186
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"structure","metadata":{"error":"InternalError: policy: bad module '1000000000000000000000000000000'"},"status":"FAIL"}
@@ -3341,6 +3622,10 @@ data 2
 M 100644 inline struct-label-bool/stderr
 data 65
 rigor: internal error: InternalError: policy: bad module 'false'
+
+M 100644 inline struct-label-bool/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-label-bool/work/out.json
 data 160
@@ -3354,6 +3639,10 @@ M 100644 inline struct-label-control/stderr
 data 68
 rigor: internal error: InternalError: policy: bad module '//a:\x01'
 
+M 100644 inline struct-label-control/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-label-control/work/out.json
 data 164
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"structure","metadata":{"error":"InternalError: policy: bad module '//a:\\x01'"},"status":"FAIL"}
@@ -3365,6 +3654,10 @@ data 2
 M 100644 inline struct-label-delete/stderr
 data 68
 rigor: internal error: InternalError: policy: bad module '//a:\x7f'
+
+M 100644 inline struct-label-delete/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-label-delete/work/out.json
 data 164
@@ -3378,6 +3671,10 @@ M 100644 inline struct-label-exponent/stderr
 data 65
 rigor: internal error: InternalError: policy: bad module '1e-05'
 
+M 100644 inline struct-label-exponent/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-label-exponent/work/out.json
 data 160
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"structure","metadata":{"error":"InternalError: policy: bad module '1e-05'"},"status":"FAIL"}
@@ -3389,6 +3686,10 @@ data 2
 M 100644 inline struct-label-float/stderr
 data 61
 rigor: internal error: InternalError: policy: bad module '1'
+
+M 100644 inline struct-label-float/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-label-float/work/out.json
 data 156
@@ -3402,6 +3703,10 @@ M 100644 inline struct-label-infinite/stderr
 data 89
 rigor: internal error: ValueError: Out of range float values are not JSON compliant: inf
 
+M 100644 inline struct-label-infinite/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-label-infinite/work/out.json
 data 184
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"structure","metadata":{"error":"ValueError: Out of range float values are not JSON compliant: inf"},"status":"FAIL"}
@@ -3413,6 +3718,10 @@ data 2
 M 100644 inline struct-label-negative/stderr
 data 62
 rigor: internal error: InternalError: policy: bad module '-5'
+
+M 100644 inline struct-label-negative/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-label-negative/work/out.json
 data 157
@@ -3426,6 +3735,10 @@ M 100644 inline struct-label-null/stderr
 data 64
 rigor: internal error: InternalError: policy: bad module 'null'
 
+M 100644 inline struct-label-null/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-label-null/work/out.json
 data 159
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"structure","metadata":{"error":"InternalError: policy: bad module 'null'"},"status":"FAIL"}
@@ -3437,6 +3750,10 @@ data 2
 M 100644 inline struct-label-number/stderr
 data 61
 rigor: internal error: InternalError: policy: bad module '1'
+
+M 100644 inline struct-label-number/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-label-number/work/out.json
 data 156
@@ -3450,6 +3767,10 @@ M 100644 inline struct-label-ok-and-bad/stderr
 data 61
 rigor: internal error: InternalError: policy: bad module 'x'
 
+M 100644 inline struct-label-ok-and-bad/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-label-ok-and-bad/work/out.json
 data 156
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"structure","metadata":{"error":"InternalError: policy: bad module 'x'"},"status":"FAIL"}
@@ -3461,6 +3782,10 @@ data 2
 M 100644 inline struct-label-quotes/stderr
 data 70
 rigor: internal error: InternalError: policy: bad module '//a:"b\\\n'
+
+M 100644 inline struct-label-quotes/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-label-quotes/work/out.json
 data 169
@@ -3474,6 +3799,10 @@ M 100644 inline struct-label-surrogate/stderr
 data 147
 rigor: internal error: InternalError: <structure policy> is not valid TOML: Escaped character is not a Unicode scalar value (at line 1, column 20)
 
+M 100644 inline struct-label-surrogate/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-label-surrogate/work/out.json
 data 242
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"structure","metadata":{"error":"InternalError: <structure policy> is not valid TOML: Escaped character is not a Unicode scalar value (at line 1, column 20)"},"status":"FAIL"}
@@ -3485,6 +3814,10 @@ data 2
 M 100644 inline struct-label-twice/stderr
 data 146
 rigor: internal error: InternalError: <structure policy> is not valid TOML: Cannot declare ('module', '//core:core') twice (at line 3, column 22)
+
+M 100644 inline struct-label-twice/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-label-twice/work/out.json
 data 241
@@ -3498,6 +3831,10 @@ M 100644 inline struct-label-unicode/stderr
 data 66
 rigor: internal error: InternalError: policy: bad module '//é:x'
 
+M 100644 inline struct-label-unicode/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-label-unicode/work/out.json
 data 165
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"structure","metadata":{"error":"InternalError: policy: bad module '//\u00e9:x'"},"status":"FAIL"}
@@ -3509,6 +3846,10 @@ data 2
 M 100644 inline struct-library-binary-hook/stdout
 data 28
 structure FAIL (1 findings)
+
+M 100644 inline struct-library-binary-hook/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-library-binary-hook/work/out.json
 data 708
@@ -3522,6 +3863,10 @@ M 100644 inline struct-library-callbacks/stdout
 data 28
 structure FAIL (2 findings)
 
+M 100644 inline struct-library-callbacks/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-library-callbacks/work/out.json
 data 1108
 {"findings":[{"caller":"redraw","caller_file":"core/core.c","file":"core/core.c","function":"tick","line":3,"module":"//core:core","path":["tick","redraw"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:10 callback:lv_obj_invalidate (library gate//third_party/lvgl:lvgl)","core/core.c:11 callback:lv_obj_invalidate (library gate//third_party/lvgl:lvgl)"]},{"caller":"redraw","caller_file":"core/core.c","file":"core/core.c","function":"tick","line":3,"module":"//core:core","path":["tick","redraw"],"rule":"indirect-cycle-possible","severity":"error","sites":["core/core.c:12 callback:mbedtls_x (library gate//third_party/mbedtls:mbedtls)"]}],"gate":"structure","metadata":{"address_taken":[],"calls":1,"functions":3,"indirect_sites":{},"library_callbacks":{"gate//third_party/lvgl:lvgl":["tick"],"gate//third_party/mbedtls:mbedtls":["tick"]},"limits":{"cyclomatic":10,"file_lines":500,"function_lines":20,"line_length":160,"nesting":3,"params":4,"statements":20},"modules":{"//core:core":{"functions":3}},"typing":{"converted":[],"enabled":false,"untyped":null}},"status":"FAIL"}
@@ -3533,6 +3878,10 @@ data 2
 M 100644 inline struct-limits-at/stdout
 data 28
 structure PASS (0 findings)
+
+M 100644 inline struct-limits-at/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-limits-at/work/out.json
 data 370
@@ -3546,6 +3895,10 @@ M 100644 inline struct-limits-huge/stdout
 data 28
 structure FAIL (7 findings)
 
+M 100644 inline struct-limits-huge/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-limits-huge/work/out.json
 data 1613
 {"findings":[{"file":"core/core.c","function":"f","limit":10,"line":10000000000000000000000000000000000000000,"module":"//core:core","rule":"cyclomatic-complexity","severity":"error","value":9223372036854775808},{"file":"core/core.c","function":"f","limit":20,"line":10000000000000000000000000000000000000000,"module":"//core:core","rule":"function-length","severity":"error","value":1000000000000000000000000000000},{"file":"core/core.c","function":"f","limit":20,"line":10000000000000000000000000000000000000000,"module":"//core:core","rule":"statement-count","severity":"error","value":9223372036854775807},{"file":"core/core.c","function":"f","limit":3,"line":10000000000000000000000000000000000000000,"module":"//core:core","rule":"nesting-depth","severity":"error","value":18446744073709551616},{"file":"core/core.c","function":"f","limit":4,"line":10000000000000000000000000000000000000000,"module":"//core:core","rule":"parameter-count","severity":"error","value":100000000000000000000},{"file":"core/core.c","limit":160,"module":"//core:core","rule":"line-length","severity":"error","value":1180591620717411303424},{"file":"core/core.c","limit":500,"module":"//core:core","rule":"file-length","severity":"error","value":10000000000000000000000000}],"gate":"structure","metadata":{"address_taken":[],"calls":0,"functions":1,"indirect_sites":{},"library_callbacks":{},"limits":{"cyclomatic":10,"file_lines":500,"function_lines":20,"line_length":160,"nesting":3,"params":4,"statements":20},"modules":{"//core:core":{"functions":1}},"typing":{"converted":[],"enabled":false,"untyped":null}},"status":"FAIL"}
@@ -3557,6 +3910,10 @@ data 2
 M 100644 inline struct-limits-over/stdout
 data 28
 structure FAIL (7 findings)
+
+M 100644 inline struct-limits-over/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-limits-over/work/out.json
 data 1269
@@ -3570,6 +3927,10 @@ M 100644 inline struct-modules-dict-item/stderr
 data 58
 rigor: internal error: TypeError: unhashable type: 'dict'
 
+M 100644 inline struct-modules-dict-item/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-modules-dict-item/work/out.json
 data 153
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"structure","metadata":{"error":"TypeError: unhashable type: 'dict'"},"status":"FAIL"}
@@ -3581,6 +3942,10 @@ data 2
 M 100644 inline struct-modules-dict/stdout
 data 28
 structure FAIL (1 findings)
+
+M 100644 inline struct-modules-dict/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-modules-dict/work/out.json
 data 439
@@ -3594,6 +3959,10 @@ M 100644 inline struct-modules-missing/stderr
 data 43
 rigor: internal error: KeyError: 'modules'
 
+M 100644 inline struct-modules-missing/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-modules-missing/work/out.json
 data 138
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"structure","metadata":{"error":"KeyError: 'modules'"},"status":"FAIL"}
@@ -3605,6 +3974,10 @@ data 2
 M 100644 inline struct-modules-number/stderr
 data 63
 rigor: internal error: TypeError: 'int' object is not iterable
+
+M 100644 inline struct-modules-number/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-modules-number/work/out.json
 data 158
@@ -3618,6 +3991,10 @@ M 100644 inline struct-modules-string/stderr
 data 61
 rigor: internal error: InternalError: policy: bad module 'a'
 
+M 100644 inline struct-modules-string/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-modules-string/work/out.json
 data 156
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"structure","metadata":{"error":"InternalError: policy: bad module 'a'"},"status":"FAIL"}
@@ -3629,6 +4006,10 @@ data 2
 M 100644 inline struct-modules-true/stderr
 data 64
 rigor: internal error: TypeError: 'bool' object is not iterable
+
+M 100644 inline struct-modules-true/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-modules-true/work/out.json
 data 159
@@ -3642,6 +4023,10 @@ M 100644 inline struct-modules-unhashable/stderr
 data 58
 rigor: internal error: TypeError: unhashable type: 'list'
 
+M 100644 inline struct-modules-unhashable/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-modules-unhashable/work/out.json
 data 153
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"structure","metadata":{"error":"TypeError: unhashable type: 'list'"},"status":"FAIL"}
@@ -3653,6 +4038,10 @@ data 2
 M 100644 inline struct-mutual-recursion/stdout
 data 28
 structure FAIL (1 findings)
+
+M 100644 inline struct-mutual-recursion/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-mutual-recursion/work/out.json
 data 547
@@ -3666,6 +4055,10 @@ M 100644 inline struct-no-header-only/stderr
 data 47
 rigor: internal error: KeyError: 'header_only'
 
+M 100644 inline struct-no-header-only/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-no-header-only/work/out.json
 data 142
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"structure","metadata":{"error":"KeyError: 'header_only'"},"status":"FAIL"}
@@ -3677,6 +4070,10 @@ data 2
 M 100644 inline struct-no-modules-dict/stdout
 data 28
 structure FAIL (2 findings)
+
+M 100644 inline struct-no-modules-dict/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-no-modules-dict/work/out.json
 data 208
@@ -3690,6 +4087,10 @@ M 100644 inline struct-no-modules-list/stdout
 data 28
 structure FAIL (2 findings)
 
+M 100644 inline struct-no-modules-list/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-no-modules-list/work/out.json
 data 208
 {"findings":[{"module":"//core:core","rule":"policy-module-without-facts","severity":"error"},{"rule":"no-structure-modules","severity":"error"}],"gate":"structure","metadata":{"modules":{}},"status":"FAIL"}
@@ -3701,6 +4102,10 @@ data 2
 M 100644 inline struct-no-modules-null/stdout
 data 28
 structure FAIL (2 findings)
+
+M 100644 inline struct-no-modules-null/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-no-modules-null/work/out.json
 data 208
@@ -3714,6 +4119,10 @@ M 100644 inline struct-no-modules-string/stdout
 data 28
 structure FAIL (2 findings)
 
+M 100644 inline struct-no-modules-string/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-no-modules-string/work/out.json
 data 208
 {"findings":[{"module":"//core:core","rule":"policy-module-without-facts","severity":"error"},{"rule":"no-structure-modules","severity":"error"}],"gate":"structure","metadata":{"modules":{}},"status":"FAIL"}
@@ -3726,9 +4135,28 @@ M 100644 inline struct-no-modules-zero/stdout
 data 28
 structure FAIL (2 findings)
 
+M 100644 inline struct-no-modules-zero/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-no-modules-zero/work/out.json
 data 208
 {"findings":[{"module":"//core:core","rule":"policy-module-without-facts","severity":"error"},{"rule":"no-structure-modules","severity":"error"}],"gate":"structure","metadata":{"modules":{}},"status":"FAIL"}
+
+M 100644 inline struct-no-working-directory/exit
+data 2
+2
+
+M 100644 inline struct-no-working-directory/stderr
+data 78
+rigor: internal error: FileNotFoundError: [Errno 2] No such file or directory
+
+M 100644 inline struct-no-working-directory/work/manifest.json
+data 155
+{"gate": "structure", "inputs": {"plan": "@CASE@/plan.json", "policy": "@CASE@/policy.toml", "structure": "@CASE@/structure", "tree": "tree"}, "schema": 1}
+M 100644 inline struct-no-working-directory/work/out.json
+data 173
+{"findings":[{"rule":"internal-error","severity":"error"}],"gate":"structure","metadata":{"error":"FileNotFoundError: [Errno 2] No such file or directory"},"status":"FAIL"}
 
 M 100644 inline struct-plain-chars/exit
 data 2
@@ -3737,6 +4165,10 @@ data 2
 M 100644 inline struct-plain-chars/stdout
 data 28
 structure FAIL (3 findings)
+
+M 100644 inline struct-plain-chars/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-plain-chars/work/out.json
 data 714
@@ -3750,6 +4182,10 @@ M 100644 inline struct-plain-integer-atomics/stdout
 data 28
 structure FAIL (7 findings)
 
+M 100644 inline struct-plain-integer-atomics/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-plain-integer-atomics/work/out.json
 data 1516
 {"findings":[{"file":"core/core.c","line":1,"module":"//core:core","name":"a0","rule":"plain-integer-type","severity":"error","type":"_Atomic(_Atomic(int))","where":"member"},{"file":"core/core.c","line":12,"module":"//core:core","name":"a11","rule":"plain-integer-type","severity":"error","type":"_Atomic(int))","where":"member"},{"file":"core/core.c","line":2,"module":"//core:core","name":"a1","rule":"plain-integer-type","severity":"error","type":"_Atomic _Atomic((int))","where":"member"},{"file":"core/core.c","line":3,"module":"//core:core","name":"a2","rule":"plain-integer-type","severity":"error","type":"_Atomic _Atomic _Atomic(((int)))","where":"member"},{"file":"core/core.c","line":4,"module":"//core:core","name":"a3","rule":"plain-integer-type","severity":"error","type":"_Atomic(int) _Atomic(int)","where":"member"},{"file":"core/core.c","line":6,"module":"//core:core","name":"a5","rule":"plain-integer-type","severity":"error","type":"_Atomic(int)_Atomic(int)","where":"member"},{"file":"core/core.c","line":9,"module":"//core:core","name":"a8","rule":"plain-integer-type","severity":"error","type":"_Atomic(_Atomic)(int)","where":"member"}],"gate":"structure","metadata":{"address_taken":[],"calls":0,"functions":1,"indirect_sites":{},"library_callbacks":{},"limits":{"cyclomatic":10,"file_lines":500,"function_lines":20,"line_length":160,"nesting":3,"params":4,"statements":20},"modules":{"//core:core":{"functions":1}},"typing":{"converted":[],"enabled":false,"untyped":null}},"status":"FAIL"}
@@ -3761,6 +4197,10 @@ data 2
 M 100644 inline struct-plain-integer-typedef-chain/stdout
 data 28
 structure FAIL (3 findings)
+
+M 100644 inline struct-plain-integer-typedef-chain/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-plain-integer-typedef-chain/work/out.json
 data 805
@@ -3774,6 +4214,10 @@ M 100644 inline struct-plain-integer-types/stdout
 data 29
 structure FAIL (16 findings)
 
+M 100644 inline struct-plain-integer-types/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-plain-integer-types/work/out.json
 data 2760
 {"findings":[{"file":"core/core.c","line":3,"module":"//core:core","name":"","rule":"plain-integer-type","severity":"error","type":"long long","where":"object"},{"file":"core/core.c","line":3,"module":"//core:core","name":"a","rule":"plain-integer-type","severity":"error","type":"int","where":"member"},{"file":"core/core.c","line":3,"module":"//core:core","name":"atom","rule":"plain-integer-type","severity":"error","type":"_Atomic\u3000(unsigned)","where":"member"},{"file":"core/core.c","line":3,"module":"//core:core","name":"b","rule":"plain-integer-type","severity":"error","type":"unsigned long","where":"object"},{"file":"core/core.c","line":3,"module":"//core:core","name":"c","rule":"plain-integer-type","severity":"error","type":"const short","where":"param"},{"file":"core/core.c","line":3,"module":"//core:core","name":"g","rule":"plain-integer-type","severity":"error","type":"_Atomic(int)","where":"member"},{"file":"core/core.c","line":3,"module":"//core:core","name":"j","rule":"plain-integer-type","severity":"error","type":"int [4]","where":"member"},{"file":"core/core.c","line":3,"module":"//core:core","name":"k","rule":"plain-integer-type","severity":"error","type":"int [x] [y]","where":"member"},{"file":"core/core.c","line":3,"module":"//core:core","name":"m","rule":"plain-integer-type","severity":"error","type":"count_t","where":"member"},{"file":"core/core.c","line":3,"module":"//core:core","name":"main","rule":"plain-integer-type","severity":"error","type":"int","where":"member"},{"file":"core/core.c","line":3,"module":"//core:core","name":"n","rule":"plain-integer-type","severity":"error","type":"const count_t","where":"member"},{"file":"core/core.c","line":3,"module":"//core:core","name":"o","rule":"plain-integer-type","severity":"error","type":"count_t [2]","where":"member"},{"file":"core/core.c","line":3,"module":"//core:core","name":"p","rule":"plain-integer-type","severity":"error","type":"getter_t","where":"return"},{"file":"core/core.c","line":3,"module":"//core:core","name":"r","rule":"plain-integer-type","severity":"error","type":"count_t","where":"return"},{"file":"core/core.c","line":3,"module":"//core:core","name":"v","rule":"plain-integer-type","severity":"error","type":"1int","where":"member"},{"file":"core/core.c","line":3,"module":"//core:core","name":"y","rule":"plain-integer-type","severity":"error","type":"multi","where":"object"}],"gate":"structure","metadata":{"address_taken":[],"calls":0,"functions":1,"indirect_sites":{},"library_callbacks":{},"limits":{"cyclomatic":10,"file_lines":500,"function_lines":20,"line_length":160,"nesting":3,"params":4,"statements":20},"modules":{"//core:core":{"functions":1}},"typing":{"converted":[],"enabled":false,"untyped":null}},"status":"FAIL"}
@@ -3785,6 +4229,10 @@ data 2
 M 100644 inline struct-plan-invalid/stderr
 data 116
 rigor: internal error: JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+
+M 100644 inline struct-plan-invalid/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-plan-invalid/work/out.json
 data 211
@@ -3798,6 +4246,10 @@ M 100644 inline struct-plan-list/stderr
 data 83
 rigor: internal error: TypeError: list indices must be integers or slices, not str
 
+M 100644 inline struct-plan-list/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-plan-list/work/out.json
 data 178
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"structure","metadata":{"error":"TypeError: list indices must be integers or slices, not str"},"status":"FAIL"}
@@ -3809,6 +4261,10 @@ data 2
 M 100644 inline struct-plan-missing/stderr
 data 101
 rigor: internal error: FileNotFoundError: [Errno 2] No such file or directory: '@CASE@/nowhere.json'
+
+M 100644 inline struct-plan-missing/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-plan-missing/work/out.json
 data 196
@@ -3822,6 +4278,10 @@ M 100644 inline struct-plan-no-every/stderr
 data 41
 rigor: internal error: KeyError: 'every'
 
+M 100644 inline struct-plan-no-every/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-plan-no-every/work/out.json
 data 136
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"structure","metadata":{"error":"KeyError: 'every'"},"status":"FAIL"}
@@ -3833,6 +4293,10 @@ data 2
 M 100644 inline struct-plan-null-role/stderr
 data 73
 rigor: internal error: InternalError: structure: role 'plan' is required
+
+M 100644 inline struct-plan-null-role/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-plan-null-role/work/out.json
 data 168
@@ -3846,6 +4310,10 @@ M 100644 inline struct-plan-string/stderr
 data 77
 rigor: internal error: TypeError: string indices must be integers, not 'str'
 
+M 100644 inline struct-plan-string/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-plan-string/work/out.json
 data 172
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"structure","metadata":{"error":"TypeError: string indices must be integers, not 'str'"},"status":"FAIL"}
@@ -3857,6 +4325,10 @@ data 2
 M 100644 inline struct-platform/stdout
 data 28
 structure PASS (0 findings)
+
+M 100644 inline struct-platform/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-platform/work/out.json
 data 533
@@ -3870,6 +4342,10 @@ M 100644 inline struct-pointer-cast-module-ignored/stdout
 data 28
 structure FAIL (1 findings)
 
+M 100644 inline struct-pointer-cast-module-ignored/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-pointer-cast-module-ignored/work/out.json
 data 524
 {"findings":[{"cast":"byte-to-object","file":"core/core.c","line":4,"module":"//core:core","rule":"pointer-cast","severity":"error","source":"char *","target":"int *"}],"gate":"structure","metadata":{"address_taken":[],"calls":0,"functions":1,"indirect_sites":{},"library_callbacks":{},"limits":{"cyclomatic":10,"file_lines":500,"function_lines":20,"line_length":160,"nesting":3,"params":4,"statements":20},"modules":{"//core:core":{"functions":1}},"typing":{"converted":[],"enabled":false,"untyped":null}},"status":"FAIL"}
@@ -3881,6 +4357,10 @@ data 2
 M 100644 inline struct-pointer-casts/stdout
 data 28
 structure FAIL (3 findings)
+
+M 100644 inline struct-pointer-casts/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-pointer-casts/work/out.json
 data 836
@@ -3894,6 +4374,10 @@ M 100644 inline struct-policy-arrays-494/stderr
 data 72
 rigor: internal error: RecursionError: maximum recursion depth exceeded
 
+M 100644 inline struct-policy-arrays-494/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-policy-arrays-494/work/out.json
 data 167
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"structure","metadata":{"error":"RecursionError: maximum recursion depth exceeded"},"status":"FAIL"}
@@ -3905,6 +4389,10 @@ data 2
 M 100644 inline struct-policy-arrays-495/stderr
 data 72
 rigor: internal error: RecursionError: maximum recursion depth exceeded
+
+M 100644 inline struct-policy-arrays-495/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-policy-arrays-495/work/out.json
 data 167
@@ -3918,6 +4406,10 @@ M 100644 inline struct-policy-before-plan/stderr
 data 81
 rigor: internal error: InternalError: policy: [module] must be a table of tables
 
+M 100644 inline struct-policy-before-plan/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-policy-before-plan/work/out.json
 data 176
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"structure","metadata":{"error":"InternalError: policy: [module] must be a table of tables"},"status":"FAIL"}
@@ -3929,6 +4421,10 @@ data 2
 M 100644 inline struct-policy-directory/stderr
 data 58
 rigor: internal error: InternalError: missing @CASE@/tree
+
+M 100644 inline struct-policy-directory/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-policy-directory/work/out.json
 data 153
@@ -3942,6 +4438,10 @@ M 100644 inline struct-policy-empty/stdout
 data 28
 structure PASS (0 findings)
 
+M 100644 inline struct-policy-empty/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-policy-empty/work/out.json
 data 370
 {"findings":[],"gate":"structure","metadata":{"address_taken":[],"calls":0,"functions":1,"indirect_sites":{},"library_callbacks":{},"limits":{"cyclomatic":10,"file_lines":500,"function_lines":20,"line_length":160,"nesting":3,"params":4,"statements":20},"modules":{"//core:core":{"functions":1}},"typing":{"converted":[],"enabled":false,"untyped":null}},"status":"PASS"}
@@ -3953,6 +4453,10 @@ data 2
 M 100644 inline struct-policy-global-bool/stderr
 data 76
 rigor: internal error: AttributeError: 'bool' object has no attribute 'get'
+
+M 100644 inline struct-policy-global-bool/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-policy-global-bool/work/out.json
 data 171
@@ -3966,6 +4470,10 @@ M 100644 inline struct-policy-global-float/stderr
 data 77
 rigor: internal error: AttributeError: 'float' object has no attribute 'get'
 
+M 100644 inline struct-policy-global-float/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-policy-global-float/work/out.json
 data 172
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"structure","metadata":{"error":"AttributeError: 'float' object has no attribute 'get'"},"status":"FAIL"}
@@ -3977,6 +4485,10 @@ data 2
 M 100644 inline struct-policy-global-list/stderr
 data 76
 rigor: internal error: AttributeError: 'list' object has no attribute 'get'
+
+M 100644 inline struct-policy-global-list/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-policy-global-list/work/out.json
 data 171
@@ -3990,6 +4502,10 @@ M 100644 inline struct-policy-global-number/stderr
 data 75
 rigor: internal error: AttributeError: 'int' object has no attribute 'get'
 
+M 100644 inline struct-policy-global-number/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-policy-global-number/work/out.json
 data 170
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"structure","metadata":{"error":"AttributeError: 'int' object has no attribute 'get'"},"status":"FAIL"}
@@ -4001,6 +4517,10 @@ data 2
 M 100644 inline struct-policy-global-string/stderr
 data 75
 rigor: internal error: AttributeError: 'str' object has no attribute 'get'
+
+M 100644 inline struct-policy-global-string/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-policy-global-string/work/out.json
 data 170
@@ -4014,6 +4534,10 @@ M 100644 inline struct-policy-invalid/stderr
 data 145
 rigor: internal error: InternalError: @CASE@/policy.toml is not valid TOML: Expected ']' at the end of a table declaration (at line 1, column 8)
 
+M 100644 inline struct-policy-invalid/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-policy-invalid/work/out.json
 data 240
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"structure","metadata":{"error":"InternalError: @CASE@/policy.toml is not valid TOML: Expected ']' at the end of a table declaration (at line 1, column 8)"},"status":"FAIL"}
@@ -4025,6 +4549,10 @@ data 2
 M 100644 inline struct-policy-missing/stderr
 data 65
 rigor: internal error: InternalError: missing @CASE@/policy.toml
+
+M 100644 inline struct-policy-missing/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-policy-missing/work/out.json
 data 160
@@ -4038,6 +4566,10 @@ M 100644 inline struct-policy-module-array/stderr
 data 81
 rigor: internal error: InternalError: policy: [module] must be a table of tables
 
+M 100644 inline struct-policy-module-array/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-policy-module-array/work/out.json
 data 176
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"structure","metadata":{"error":"InternalError: policy: [module] must be a table of tables"},"status":"FAIL"}
@@ -4049,6 +4581,10 @@ data 2
 M 100644 inline struct-policy-module-number/stderr
 data 81
 rigor: internal error: InternalError: policy: [module] must be a table of tables
+
+M 100644 inline struct-policy-module-number/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-policy-module-number/work/out.json
 data 176
@@ -4062,6 +4598,10 @@ M 100644 inline struct-policy-module-value/stderr
 data 81
 rigor: internal error: InternalError: policy: [module] must be a table of tables
 
+M 100644 inline struct-policy-module-value/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-policy-module-value/work/out.json
 data 176
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"structure","metadata":{"error":"InternalError: policy: [module] must be a table of tables"},"status":"FAIL"}
@@ -4073,6 +4613,10 @@ data 2
 M 100644 inline struct-policy-not-utf8/stderr
 data 147
 rigor: internal error: InternalError: @CASE@/policy.toml is not valid TOML: 'utf-8' codec can't decode byte 0xff in position 5: invalid start byte
+
+M 100644 inline struct-policy-not-utf8/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-policy-not-utf8/work/out.json
 data 242
@@ -4086,6 +4630,10 @@ M 100644 inline struct-policy-other-modules/stdout
 data 28
 structure FAIL (3 findings)
 
+M 100644 inline struct-policy-other-modules/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-policy-other-modules/work/out.json
 data 594
 {"findings":[{"module":"//a:a","rule":"policy-module-without-facts","severity":"error"},{"module":"//z:z","rule":"policy-module-without-facts","severity":"error"},{"module":"weird","rule":"policy-module-without-facts","severity":"error"}],"gate":"structure","metadata":{"address_taken":[],"calls":0,"functions":1,"indirect_sites":{},"library_callbacks":{},"limits":{"cyclomatic":10,"file_lines":500,"function_lines":20,"line_length":160,"nesting":3,"params":4,"statements":20},"modules":{"//core:core":{"functions":1}},"typing":{"converted":[],"enabled":false,"untyped":null}},"status":"FAIL"}
@@ -4097,6 +4645,10 @@ data 2
 M 100644 inline struct-policy-tables-329/stderr
 data 72
 rigor: internal error: RecursionError: maximum recursion depth exceeded
+
+M 100644 inline struct-policy-tables-329/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-policy-tables-329/work/out.json
 data 167
@@ -4110,6 +4662,10 @@ M 100644 inline struct-policy-tables-330/stderr
 data 72
 rigor: internal error: RecursionError: maximum recursion depth exceeded
 
+M 100644 inline struct-policy-tables-330/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-policy-tables-330/work/out.json
 data 167
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"structure","metadata":{"error":"RecursionError: maximum recursion depth exceeded"},"status":"FAIL"}
@@ -4121,6 +4677,10 @@ data 2
 M 100644 inline struct-policy-unions-before-every/stderr
 data 100
 rigor: internal error: InternalError: policy: [global] allow_unions must be a list of module labels
+
+M 100644 inline struct-policy-unions-before-every/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-policy-unions-before-every/work/out.json
 data 195
@@ -4134,6 +4694,10 @@ M 100644 inline struct-policy-unions-number/stderr
 data 100
 rigor: internal error: InternalError: policy: [global] allow_unions must be a list of module labels
 
+M 100644 inline struct-policy-unions-number/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-policy-unions-number/work/out.json
 data 195
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"structure","metadata":{"error":"InternalError: policy: [global] allow_unions must be a list of module labels"},"status":"FAIL"}
@@ -4145,6 +4709,10 @@ data 2
 M 100644 inline struct-policy-unions-string/stderr
 data 100
 rigor: internal error: InternalError: policy: [global] allow_unions must be a list of module labels
+
+M 100644 inline struct-policy-unions-string/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-policy-unions-string/work/out.json
 data 195
@@ -4158,6 +4726,10 @@ M 100644 inline struct-policy-unions-table/stderr
 data 100
 rigor: internal error: InternalError: policy: [global] allow_unions must be a list of module labels
 
+M 100644 inline struct-policy-unions-table/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-policy-unions-table/work/out.json
 data 195
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"structure","metadata":{"error":"InternalError: policy: [global] allow_unions must be a list of module labels"},"status":"FAIL"}
@@ -4169,6 +4741,10 @@ data 2
 M 100644 inline struct-recursion-binaries/stdout
 data 28
 structure FAIL (2 findings)
+
+M 100644 inline struct-recursion-binaries/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-recursion-binaries/work/out.json
 data 807
@@ -4182,6 +4758,10 @@ M 100644 inline struct-recursion-branches/stdout
 data 28
 structure FAIL (2 findings)
 
+M 100644 inline struct-recursion-branches/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-recursion-branches/work/out.json
 data 725
 {"findings":[{"cycle":["a (core/core.c:3)","b (core/core.c:3)","d (core/core.c:3)","a (core/core.c:3)"],"file":"core/core.c","function":"a","line":3,"module":"//core:core","rule":"recursion","severity":"error"},{"cycle":["e (core/core.c:3)","e (core/core.c:3)"],"file":"core/core.c","function":"e","line":3,"module":"//core:core","rule":"recursion","severity":"error"}],"gate":"structure","metadata":{"address_taken":[],"calls":7,"functions":5,"indirect_sites":{},"library_callbacks":{},"limits":{"cyclomatic":10,"file_lines":500,"function_lines":20,"line_length":160,"nesting":3,"params":4,"statements":20},"modules":{"//core:core":{"functions":5}},"typing":{"converted":[],"enabled":false,"untyped":null}},"status":"FAIL"}
@@ -4193,6 +4773,10 @@ data 2
 M 100644 inline struct-recursion-sim-hook/stdout
 data 28
 structure FAIL (1 findings)
+
+M 100644 inline struct-recursion-sim-hook/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-recursion-sim-hook/work/out.json
 data 587
@@ -4206,6 +4790,10 @@ M 100644 inline struct-recursion-test-exempt/stdout
 data 28
 structure PASS (0 findings)
 
+M 100644 inline struct-recursion-test-exempt/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-recursion-test-exempt/work/out.json
 data 370
 {"findings":[],"gate":"structure","metadata":{"address_taken":[],"calls":0,"functions":1,"indirect_sites":{},"library_callbacks":{},"limits":{"cyclomatic":10,"file_lines":500,"function_lines":20,"line_length":160,"nesting":3,"params":4,"statements":20},"modules":{"//core:core":{"functions":1}},"typing":{"converted":[],"enabled":false,"untyped":null}},"status":"PASS"}
@@ -4217,6 +4805,10 @@ data 2
 M 100644 inline struct-recursion-two-cycles/stdout
 data 28
 structure FAIL (2 findings)
+
+M 100644 inline struct-recursion-two-cycles/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-recursion-two-cycles/work/out.json
 data 705
@@ -4422,6 +5014,10 @@ M 100644 inline struct-reserved-identifiers/stdout
 data 29
 structure FAIL (13 findings)
 
+M 100644 inline struct-reserved-identifiers/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-reserved-identifiers/work/out.json
 data 1920
 {"findings":[{"clashes":"EX","file":"core/core.c","line":3,"module":"//core:core","name":"Ex","rule":"identifier-collision","severity":"error"},{"clashes":"Ex","file":"core/core.c","line":3,"module":"//core:core","name":"EX","rule":"identifier-collision","severity":"error"},{"file":"core/core.c","line":1,"module":"//core:core","name":"__x","rule":"reserved-identifier","severity":"error"},{"file":"core/core.c","line":3,"module":"//core:core","name":"E1","rule":"reserved-identifier","severity":"error"},{"file":"core/core.c","line":3,"module":"//core:core","name":"EX","rule":"reserved-identifier","severity":"error"},{"file":"core/core.c","line":3,"module":"//core:core","name":"_Big","rule":"reserved-identifier","severity":"error"},{"file":"core/core.c","line":3,"module":"//core:core","name":"_\u00c4x","rule":"reserved-identifier","severity":"error"},{"file":"core/core.c","line":3,"module":"//core:core","name":"_ext","rule":"reserved-identifier","severity":"error"},{"file":"core/core.c","line":3,"module":"//core:core","name":"_small","rule":"reserved-identifier","severity":"error"},{"file":"core/core.c","line":3,"module":"//core:core","name":"isx","rule":"reserved-identifier","severity":"error"},{"file":"core/core.c","line":3,"module":"//core:core","name":"tox","rule":"reserved-identifier","severity":"error"},{"file":"core/core.c","line":7,"module":"//core:core","name":"strdup2","rule":"reserved-identifier","severity":"error"},{"file":"core/core.c","line":8,"module":"//core:core","name":"memo","rule":"reserved-identifier","severity":"error"}],"gate":"structure","metadata":{"address_taken":[],"calls":0,"functions":1,"indirect_sites":{},"library_callbacks":{},"limits":{"cyclomatic":10,"file_lines":500,"function_lines":20,"line_length":160,"nesting":3,"params":4,"statements":20},"modules":{"//core:core":{"functions":1}},"typing":{"converted":[],"enabled":false,"untyped":null}},"status":"FAIL"}
@@ -4433,6 +5029,10 @@ data 2
 M 100644 inline struct-self-recursion/stdout
 data 28
 structure FAIL (1 findings)
+
+M 100644 inline struct-self-recursion/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-self-recursion/work/out.json
 data 527
@@ -4446,6 +5046,10 @@ M 100644 inline struct-side-effects/stdout
 data 28
 structure FAIL (3 findings)
 
+M 100644 inline struct-side-effects/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-side-effects/work/out.json
 data 690
 {"findings":[{"file":"core/core.c","line":4,"module":"//core:core","rule":"multiple-side-effects","severity":"error"},{"file":"core/core.c","line":4,"module":"//core:core","rule":"side-effect-in-condition","severity":"error"},{"file":"core/core.h","line":1,"module":"//core:core","rule":"side-effect-in-condition","severity":"error"}],"gate":"structure","metadata":{"address_taken":[],"calls":0,"functions":2,"indirect_sites":{},"library_callbacks":{},"limits":{"cyclomatic":10,"file_lines":500,"function_lines":20,"line_length":160,"nesting":3,"params":4,"statements":20},"modules":{"//core:core":{"functions":2}},"typing":{"converted":[],"enabled":false,"untyped":null}},"status":"FAIL"}
@@ -4457,6 +5061,10 @@ data 2
 M 100644 inline struct-split-and-macro/stdout
 data 28
 structure FAIL (4 findings)
+
+M 100644 inline struct-split-and-macro/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-split-and-macro/work/out.json
 data 863
@@ -4470,6 +5078,10 @@ M 100644 inline struct-structure-defect/stderr
 data 173
 rigor: internal error: InternalError: @CASE@/structure/000.json: structure file must be an object with exactly the keys ['deps', 'kind', 'label', 'schema', 'srcs', 'units']
 
+M 100644 inline struct-structure-defect/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-structure-defect/work/out.json
 data 268
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"structure","metadata":{"error":"InternalError: @CASE@/structure/000.json: structure file must be an object with exactly the keys ['deps', 'kind', 'label', 'schema', 'srcs', 'units']"},"status":"FAIL"}
@@ -4481,6 +5093,11 @@ data 2
 M 100644 inline struct-structure-empty-dir/stdout
 data 28
 structure FAIL (2 findings)
+
+M 100644 inline struct-structure-empty-dir/unseen
+data 29
+d case/structure
+d case/tree
 
 M 100644 inline struct-structure-empty-dir/work/out.json
 data 208
@@ -4494,6 +5111,10 @@ M 100644 inline struct-structure-invalid/stdout
 data 28
 structure FAIL (2 findings)
 
+M 100644 inline struct-structure-invalid/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-structure-invalid/work/out.json
 data 208
 {"findings":[{"module":"//core:core","rule":"policy-module-without-facts","severity":"error"},{"rule":"no-structure-modules","severity":"error"}],"gate":"structure","metadata":{"modules":{}},"status":"FAIL"}
@@ -4505,6 +5126,10 @@ data 2
 M 100644 inline struct-structure-missing-dir/stderr
 data 94
 rigor: internal error: InternalError: structure facts path is not a directory: @CASE@/nowhere
+
+M 100644 inline struct-structure-missing-dir/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-structure-missing-dir/work/out.json
 data 189
@@ -4518,6 +5143,10 @@ M 100644 inline struct-structure-null-role-none-built/stdout
 data 28
 structure FAIL (1 findings)
 
+M 100644 inline struct-structure-null-role-none-built/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-structure-null-role-none-built/work/out.json
 data 152
 {"findings":[{"module":"//core:core","rule":"structure-build-failed","severity":"error"}],"gate":"structure","metadata":{"modules":{}},"status":"FAIL"}
@@ -4529,6 +5158,10 @@ data 2
 M 100644 inline struct-structure-null-role/stderr
 data 86
 rigor: internal error: InternalError: structure: the manifest leaves 'structure' null
+
+M 100644 inline struct-structure-null-role/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-structure-null-role/work/out.json
 data 181
@@ -4542,6 +5175,10 @@ M 100644 inline struct-structure-twice/stderr
 data 146
 rigor: internal error: InternalError: <structure policy> is not valid TOML: Cannot declare ('module', '//core:core') twice (at line 3, column 22)
 
+M 100644 inline struct-structure-twice/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-structure-twice/work/out.json
 data 241
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"structure","metadata":{"error":"InternalError: <structure policy> is not valid TOML: Cannot declare ('module', '//core:core') twice (at line 3, column 22)"},"status":"FAIL"}
@@ -4553,6 +5190,10 @@ data 2
 M 100644 inline struct-tree-missing/stdout
 data 28
 structure PASS (0 findings)
+
+M 100644 inline struct-tree-missing/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-tree-missing/work/out.json
 data 370
@@ -4566,6 +5207,10 @@ M 100644 inline struct-tree-null-role/stderr
 data 73
 rigor: internal error: InternalError: structure: role 'tree' is required
 
+M 100644 inline struct-tree-null-role/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-tree-null-role/work/out.json
 data 168
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"structure","metadata":{"error":"InternalError: structure: role 'tree' is required"},"status":"FAIL"}
@@ -4577,6 +5222,10 @@ data 2
 M 100644 inline struct-type-unicode-space/stdout
 data 28
 structure FAIL (2 findings)
+
+M 100644 inline struct-type-unicode-space/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-type-unicode-space/work/out.json
 data 694
@@ -4590,6 +5239,10 @@ M 100644 inline struct-type-without-paren-token/stderr
 data 54
 rigor: internal error: ValueError: '(' is not in list
 
+M 100644 inline struct-type-without-paren-token/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-type-without-paren-token/work/out.json
 data 149
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"structure","metadata":{"error":"ValueError: '(' is not in list"},"status":"FAIL"}
@@ -4601,6 +5254,10 @@ data 2
 M 100644 inline struct-unions-allowed-not-built/stdout
 data 28
 structure FAIL (4 findings)
+
+M 100644 inline struct-unions-allowed-not-built/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-unions-allowed-not-built/work/out.json
 data 687
@@ -4614,6 +5271,10 @@ M 100644 inline struct-unions-allowed/stdout
 data 28
 structure FAIL (3 findings)
 
+M 100644 inline struct-unions-allowed/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-unions-allowed/work/out.json
 data 696
 {"findings":[{"file":"core/core.c","line":5,"module":"//core:core","rule":"untagged-union","severity":"error"},{"file":"core/core.h","line":2,"module":"//core:core","rule":"untagged-union","severity":"error"},{"file":"core/core.h","line":2,"module":"//util:util","rule":"union-not-allowed","severity":"error"}],"gate":"structure","metadata":{"address_taken":[],"calls":0,"functions":2,"indirect_sites":{},"library_callbacks":{},"limits":{"cyclomatic":10,"file_lines":500,"function_lines":20,"line_length":160,"nesting":3,"params":4,"statements":20},"modules":{"//core:core":{"functions":1},"//util:util":{"functions":1}},"typing":{"converted":[],"enabled":false,"untyped":null}},"status":"FAIL"}
@@ -4625,6 +5286,10 @@ data 2
 M 100644 inline struct-unions-not-allowed/stdout
 data 28
 structure FAIL (2 findings)
+
+M 100644 inline struct-unions-not-allowed/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-unions-not-allowed/work/out.json
 data 571
@@ -4638,6 +5303,10 @@ M 100644 inline struct-variadic-nested/stderr
 data 138
 rigor: internal error: InternalError: @CASE@/structure/000.json: function type must be a canonical function type `RET ( PARAMS )` or null
 
+M 100644 inline struct-variadic-nested/unseen
+data 12
+d case/tree
+
 M 100644 inline struct-variadic-nested/work/out.json
 data 233
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"structure","metadata":{"error":"InternalError: @CASE@/structure/000.json: function type must be a canonical function type `RET ( PARAMS )` or null"},"status":"FAIL"}
@@ -4649,6 +5318,10 @@ data 2
 M 100644 inline struct-variadic/stdout
 data 28
 structure FAIL (2 findings)
+
+M 100644 inline struct-variadic/unseen
+data 12
+d case/tree
 
 M 100644 inline struct-variadic/work/out.json
 data 662

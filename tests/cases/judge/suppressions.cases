@@ -249,6 +249,12 @@ data 44
 M 100644 inline suppressions-numbers-null/case/gitfacts/gitfacts.json
 data 460
 {"base": "1111111111111111111111111111111111111111", "changed": [{"added": [[null, "NOLINT"]], "new_blob": "cccccccccccccccccccccccccccccccccccccccc", "new_mode": "100644", "old_blob": "dddddddddddddddddddddddddddddddddddddddd", "old_mode": "100644", "patch_error": null, "path": "core/a.c", "status": "M"}], "frozen": null, "head": "2222222222222222222222222222222222222222", "merge_base": "3333333333333333333333333333333333333333", "tree": [], "version": 1}
+M 100644 inline suppressions-numbers-order/case/approvals.resolved.json
+data 44
+{"error": null, "problems": [], "valid": []}
+M 100644 inline suppressions-numbers-order/case/gitfacts/gitfacts.json
+data 509
+{"base": "1111111111111111111111111111111111111111", "changed": [{"added": [[null, "password = \"hunter2\""], ["s", "password = \"hunter2\""]], "new_blob": "cccccccccccccccccccccccccccccccccccccccc", "new_mode": "100644", "old_blob": "dddddddddddddddddddddddddddddddddddddddd", "old_mode": "100644", "patch_error": null, "path": "core/a.c", "status": "M"}], "frozen": null, "head": "2222222222222222222222222222222222222222", "merge_base": "3333333333333333333333333333333333333333", "tree": [], "version": 1}
 M 100644 inline suppressions-numbers-smallest/case/approvals.resolved.json
 data 44
 {"error": null, "problems": [], "valid": []}
@@ -1605,6 +1611,10 @@ C "suppressions-added-not-latin1/case/manifest.json" suppressions-numbers-null/c
 C "suppressions-added-not-latin1/case/product.toml" suppressions-numbers-null/case/product.toml
 C "suppressions-added-not-latin1/run" suppressions-numbers-null/run
 C "suppressions-added-not-latin1/work" suppressions-numbers-null/work
+C "suppressions-added-not-latin1/case/manifest.json" suppressions-numbers-order/case/manifest.json
+C "suppressions-added-not-latin1/case/product.toml" suppressions-numbers-order/case/product.toml
+C "suppressions-added-not-latin1/run" suppressions-numbers-order/run
+C "suppressions-added-not-latin1/work" suppressions-numbers-order/work
 C "suppressions-added-not-latin1/case/manifest.json" suppressions-numbers-smallest/case/manifest.json
 C "suppressions-added-not-latin1/case/product.toml" suppressions-numbers-smallest/case/product.toml
 C "suppressions-approved-tree/run" suppressions-numbers-smallest/run
@@ -1694,6 +1704,10 @@ M 100644 inline suppressions-added-not-latin1/stderr
 data 159
 rigor: internal error: InternalError: gitfacts.json: malformed entry: 'latin-1' codec can't encode character '\u0100' in position 0: ordinal not in range(256)
 
+M 100644 inline suppressions-added-not-latin1/unseen
+data 22
+d case/gitfacts/blobs
+
 M 100644 inline suppressions-added-not-latin1/work/out.json
 data 258
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"suppressions","metadata":{"error":"InternalError: gitfacts.json: malformed entry: 'latin-1' codec can't encode character '\\u0100' in position 0: ordinal not in range(256)"},"status":"FAIL"}
@@ -1705,6 +1719,10 @@ data 2
 M 100644 inline suppressions-added-not-pair/stderr
 data 109
 rigor: internal error: InternalError: gitfacts.json: malformed entry: too many values to unpack (expected 2)
+
+M 100644 inline suppressions-added-not-pair/unseen
+data 22
+d case/gitfacts/blobs
 
 M 100644 inline suppressions-added-not-pair/work/out.json
 data 207
@@ -1718,6 +1736,10 @@ M 100644 inline suppressions-approval-problems/stderr
 data 58
 rigor: internal error: TypeError: unhashable type: 'list'
 
+M 100644 inline suppressions-approval-problems/unseen
+data 22
+d case/gitfacts/blobs
+
 M 100644 inline suppressions-approval-problems/work/out.json
 data 156
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"suppressions","metadata":{"error":"TypeError: unhashable type: 'list'"},"status":"FAIL"}
@@ -1730,6 +1752,10 @@ M 100644 inline suppressions-approvals-error/stderr
 data 40
 rigor: internal error: InternalError: x
 
+M 100644 inline suppressions-approvals-error/unseen
+data 22
+d case/gitfacts/blobs
+
 M 100644 inline suppressions-approvals-error/work/out.json
 data 138
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"suppressions","metadata":{"error":"InternalError: x"},"status":"FAIL"}
@@ -1741,6 +1767,10 @@ data 2
 M 100644 inline suppressions-approvals-missing/stderr
 data 112
 rigor: internal error: FileNotFoundError: [Errno 2] No such file or directory: '@CASE@/approvals.resolved.json'
+
+M 100644 inline suppressions-approvals-missing/unseen
+data 22
+d case/gitfacts/blobs
 
 M 100644 inline suppressions-approvals-missing/work/out.json
 data 210
@@ -1766,6 +1796,10 @@ M 100644 inline suppressions-approved/stdout
 data 31
 suppressions PASS (0 findings)
 
+M 100644 inline suppressions-approved/unseen
+data 22
+d case/gitfacts/blobs
+
 M 100644 inline suppressions-approved/work/out.json
 data 326
 {"findings":[],"gate":"suppressions","metadata":{"approvals_used":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"],"head":"2222222222222222222222222222222222222222","merge_base":"3333333333333333333333333333333333333333"},"status":"PASS"}
@@ -1777,6 +1811,10 @@ data 2
 M 100644 inline suppressions-binary/stdout
 data 31
 suppressions FAIL (6 findings)
+
+M 100644 inline suppressions-binary/unseen
+data 22
+d case/gitfacts/blobs
 
 M 100644 inline suppressions-binary/work/out.json
 data 642
@@ -1790,6 +1828,10 @@ M 100644 inline suppressions-deleted/stdout
 data 31
 suppressions PASS (0 findings)
 
+M 100644 inline suppressions-deleted/unseen
+data 22
+d case/gitfacts/blobs
+
 M 100644 inline suppressions-deleted/work/out.json
 data 193
 {"findings":[],"gate":"suppressions","metadata":{"approvals_used":[],"head":"2222222222222222222222222222222222222222","merge_base":"3333333333333333333333333333333333333333"},"status":"PASS"}
@@ -1801,6 +1843,10 @@ data 2
 M 100644 inline suppressions-fuzz-exempt/stdout
 data 31
 suppressions FAIL (3 findings)
+
+M 100644 inline suppressions-fuzz-exempt/unseen
+data 22
+d case/gitfacts/blobs
 
 M 100644 inline suppressions-fuzz-exempt/work/out.json
 data 499
@@ -1814,6 +1860,10 @@ M 100644 inline suppressions-gitfacts-bad/stderr
 data 78
 rigor: internal error: InternalError: gitfacts.json: not a version 1 document
 
+M 100644 inline suppressions-gitfacts-bad/unseen
+data 22
+d case/gitfacts/blobs
+
 M 100644 inline suppressions-gitfacts-bad/work/out.json
 data 176
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"suppressions","metadata":{"error":"InternalError: gitfacts.json: not a version 1 document"},"status":"FAIL"}
@@ -1825,6 +1875,10 @@ data 2
 M 100644 inline suppressions-gitfacts-missing/stderr
 data 111
 rigor: internal error: FileNotFoundError: [Errno 2] No such file or directory: '@CASE@/gitfacts/gitfacts.json'
+
+M 100644 inline suppressions-gitfacts-missing/unseen
+data 22
+d case/gitfacts/blobs
 
 M 100644 inline suppressions-gitfacts-missing/work/out.json
 data 209
@@ -1862,6 +1916,10 @@ M 100644 inline suppressions-lookalike/stdout
 data 31
 suppressions FAIL (2 findings)
 
+M 100644 inline suppressions-lookalike/unseen
+data 22
+d case/gitfacts/blobs
+
 M 100644 inline suppressions-lookalike/work/out.json
 data 460
 {"findings":[{"path":"approvals/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.json","rule":"approval-in-repo","severity":"error"},{"path":"x/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.json.sig","rule":"approval-in-repo","severity":"error"}],"gate":"suppressions","metadata":{"approvals_used":[],"head":"2222222222222222222222222222222222222222","merge_base":"3333333333333333333333333333333333333333"},"status":"FAIL"}
@@ -1886,6 +1944,10 @@ M 100644 inline suppressions-marker-gitlink/stdout
 data 31
 suppressions FAIL (1 findings)
 
+M 100644 inline suppressions-marker-gitlink/unseen
+data 22
+d case/gitfacts/blobs
+
 M 100644 inline suppressions-marker-gitlink/work/out.json
 data 293
 {"findings":[{"line":2,"path":"core/sub","pattern":"cloud-api-key","rule":"forbidden-pattern","severity":"error"}],"gate":"suppressions","metadata":{"approvals_used":[],"head":"2222222222222222222222222222222222222222","merge_base":"3333333333333333333333333333333333333333"},"status":"FAIL"}
@@ -1897,6 +1959,10 @@ data 2
 M 100644 inline suppressions-marker-head-bad-id/stderr
 data 65
 rigor: internal error: InternalError: gitfacts holds no blob XYZ
+
+M 100644 inline suppressions-marker-head-bad-id/unseen
+data 22
+d case/gitfacts/blobs
 
 M 100644 inline suppressions-marker-head-bad-id/work/out.json
 data 163
@@ -1910,6 +1976,10 @@ M 100644 inline suppressions-marker-head-int-id/stderr
 data 82
 rigor: internal error: TypeError: expected string or bytes-like object, got 'int'
 
+M 100644 inline suppressions-marker-head-int-id/unseen
+data 22
+d case/gitfacts/blobs
+
 M 100644 inline suppressions-marker-head-int-id/work/out.json
 data 180
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"suppressions","metadata":{"error":"TypeError: expected string or bytes-like object, got 'int'"},"status":"FAIL"}
@@ -1922,6 +1992,10 @@ M 100644 inline suppressions-marker-head-missing/stderr
 data 102
 rigor: internal error: InternalError: gitfacts holds no blob cccccccccccccccccccccccccccccccccccccccc
 
+M 100644 inline suppressions-marker-head-missing/unseen
+data 22
+d case/gitfacts/blobs
+
 M 100644 inline suppressions-marker-head-missing/work/out.json
 data 200
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"suppressions","metadata":{"error":"InternalError: gitfacts holds no blob cccccccccccccccccccccccccccccccccccccccc"},"status":"FAIL"}
@@ -1933,6 +2007,10 @@ data 2
 M 100644 inline suppressions-marker-head-not-needed/stdout
 data 31
 suppressions FAIL (1 findings)
+
+M 100644 inline suppressions-marker-head-not-needed/unseen
+data 22
+d case/gitfacts/blobs
 
 M 100644 inline suppressions-marker-head-not-needed/work/out.json
 data 286
@@ -1970,6 +2048,10 @@ M 100644 inline suppressions-numbers-big-line/stdout
 data 31
 suppressions FAIL (1 findings)
 
+M 100644 inline suppressions-numbers-big-line/unseen
+data 22
+d case/gitfacts/blobs
+
 M 100644 inline suppressions-numbers-big-line/work/out.json
 data 297
 {"findings":[{"line":123456789012,"path":"core/a.c","pattern":"nolint","rule":"forbidden-pattern","severity":"error"}],"gate":"suppressions","metadata":{"approvals_used":[],"head":"2222222222222222222222222222222222222222","merge_base":"3333333333333333333333333333333333333333"},"status":"FAIL"}
@@ -1981,6 +2063,10 @@ data 2
 M 100644 inline suppressions-numbers-dict/stderr
 data 58
 rigor: internal error: TypeError: unhashable type: 'dict'
+
+M 100644 inline suppressions-numbers-dict/unseen
+data 22
+d case/gitfacts/blobs
 
 M 100644 inline suppressions-numbers-dict/work/out.json
 data 156
@@ -1994,6 +2080,10 @@ M 100644 inline suppressions-numbers-duplicate/stdout
 data 31
 suppressions FAIL (1 findings)
 
+M 100644 inline suppressions-numbers-duplicate/unseen
+data 22
+d case/gitfacts/blobs
+
 M 100644 inline suppressions-numbers-duplicate/work/out.json
 data 288
 {"findings":[{"line":2,"path":"core/a.c","pattern":"wno-flag","rule":"forbidden-pattern","severity":"error"}],"gate":"suppressions","metadata":{"approvals_used":[],"head":"2222222222222222222222222222222222222222","merge_base":"3333333333333333333333333333333333333333"},"status":"FAIL"}
@@ -2005,6 +2095,10 @@ data 2
 M 100644 inline suppressions-numbers-list/stderr
 data 58
 rigor: internal error: TypeError: unhashable type: 'list'
+
+M 100644 inline suppressions-numbers-list/unseen
+data 22
+d case/gitfacts/blobs
 
 M 100644 inline suppressions-numbers-list/work/out.json
 data 156
@@ -2018,7 +2112,27 @@ M 100644 inline suppressions-numbers-null/stderr
 data 90
 rigor: internal error: TypeError: unsupported operand type(s) for -: 'NoneType' and 'int'
 
+M 100644 inline suppressions-numbers-null/unseen
+data 22
+d case/gitfacts/blobs
+
 M 100644 inline suppressions-numbers-null/work/out.json
+data 188
+{"findings":[{"rule":"internal-error","severity":"error"}],"gate":"suppressions","metadata":{"error":"TypeError: unsupported operand type(s) for -: 'NoneType' and 'int'"},"status":"FAIL"}
+
+M 100644 inline suppressions-numbers-order/exit
+data 2
+2
+
+M 100644 inline suppressions-numbers-order/stderr
+data 90
+rigor: internal error: TypeError: unsupported operand type(s) for -: 'NoneType' and 'int'
+
+M 100644 inline suppressions-numbers-order/unseen
+data 22
+d case/gitfacts/blobs
+
+M 100644 inline suppressions-numbers-order/work/out.json
 data 188
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"suppressions","metadata":{"error":"TypeError: unsupported operand type(s) for -: 'NoneType' and 'int'"},"status":"FAIL"}
 
@@ -2042,6 +2156,10 @@ M 100644 inline suppressions-numbers-string/stderr
 data 85
 rigor: internal error: TypeError: unsupported operand type(s) for -: 'str' and 'int'
 
+M 100644 inline suppressions-numbers-string/unseen
+data 22
+d case/gitfacts/blobs
+
 M 100644 inline suppressions-numbers-string/work/out.json
 data 183
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"suppressions","metadata":{"error":"TypeError: unsupported operand type(s) for -: 'str' and 'int'"},"status":"FAIL"}
@@ -2053,6 +2171,10 @@ data 2
 M 100644 inline suppressions-odd-paths/stdout
 data 31
 suppressions FAIL (3 findings)
+
+M 100644 inline suppressions-odd-paths/unseen
+data 22
+d case/gitfacts/blobs
 
 M 100644 inline suppressions-odd-paths/work/out.json
 data 489
@@ -2066,6 +2188,10 @@ M 100644 inline suppressions-ok/stdout
 data 31
 suppressions PASS (0 findings)
 
+M 100644 inline suppressions-ok/unseen
+data 22
+d case/gitfacts/blobs
+
 M 100644 inline suppressions-ok/work/out.json
 data 193
 {"findings":[],"gate":"suppressions","metadata":{"approvals_used":[],"head":"2222222222222222222222222222222222222222","merge_base":"3333333333333333333333333333333333333333"},"status":"PASS"}
@@ -2077,6 +2203,10 @@ data 2
 M 100644 inline suppressions-patch-error-dict/stderr
 data 54
 rigor: internal error: InternalError: {'a': [1, 'b']}
+
+M 100644 inline suppressions-patch-error-dict/unseen
+data 22
+d case/gitfacts/blobs
 
 M 100644 inline suppressions-patch-error-dict/work/out.json
 data 152
@@ -2090,6 +2220,10 @@ M 100644 inline suppressions-patch-error-false/stderr
 data 44
 rigor: internal error: InternalError: False
 
+M 100644 inline suppressions-patch-error-false/unseen
+data 22
+d case/gitfacts/blobs
+
 M 100644 inline suppressions-patch-error-false/work/out.json
 data 142
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"suppressions","metadata":{"error":"InternalError: False"},"status":"FAIL"}
@@ -2101,6 +2235,10 @@ data 2
 M 100644 inline suppressions-patch-error/stderr
 data 52
 rigor: internal error: InternalError: patch too big
+
+M 100644 inline suppressions-patch-error/unseen
+data 22
+d case/gitfacts/blobs
 
 M 100644 inline suppressions-patch-error/work/out.json
 data 150
@@ -2114,6 +2252,10 @@ M 100644 inline suppressions-product-bad/stderr
 data 76
 rigor: internal error: InternalError: product.toml: layout.include is empty
 
+M 100644 inline suppressions-product-bad/unseen
+data 22
+d case/gitfacts/blobs
+
 M 100644 inline suppressions-product-bad/work/out.json
 data 174
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"suppressions","metadata":{"error":"InternalError: product.toml: layout.include is empty"},"status":"FAIL"}
@@ -2125,6 +2267,10 @@ data 2
 M 100644 inline suppressions-product-missing/stderr
 data 101
 rigor: internal error: FileNotFoundError: [Errno 2] No such file or directory: '@CASE@/product.toml'
+
+M 100644 inline suppressions-product-missing/unseen
+data 22
+d case/gitfacts/blobs
 
 M 100644 inline suppressions-product-missing/work/out.json
 data 199
@@ -2149,6 +2295,10 @@ data 2
 M 100644 inline suppressions-role-null/stderr
 data 81
 rigor: internal error: InternalError: suppressions: role 'approvals' is required
+
+M 100644 inline suppressions-role-null/unseen
+data 22
+d case/gitfacts/blobs
 
 M 100644 inline suppressions-role-null/work/out.json
 data 179
@@ -2186,6 +2336,10 @@ M 100644 inline suppressions-tree-blob-bad/stderr
 data 102
 rigor: internal error: InternalError: gitfacts holds no blob EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
 
+M 100644 inline suppressions-tree-blob-bad/unseen
+data 22
+d case/gitfacts/blobs
+
 M 100644 inline suppressions-tree-blob-bad/work/out.json
 data 200
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"suppressions","metadata":{"error":"InternalError: gitfacts holds no blob EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE"},"status":"FAIL"}
@@ -2198,6 +2352,10 @@ M 100644 inline suppressions-tree-blob-int/stderr
 data 82
 rigor: internal error: TypeError: expected string or bytes-like object, got 'int'
 
+M 100644 inline suppressions-tree-blob-int/unseen
+data 22
+d case/gitfacts/blobs
+
 M 100644 inline suppressions-tree-blob-int/work/out.json
 data 180
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"suppressions","metadata":{"error":"TypeError: expected string or bytes-like object, got 'int'"},"status":"FAIL"}
@@ -2209,6 +2367,10 @@ data 2
 M 100644 inline suppressions-tree-blob-missing/stderr
 data 102
 rigor: internal error: InternalError: gitfacts holds no blob eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+
+M 100644 inline suppressions-tree-blob-missing/unseen
+data 22
+d case/gitfacts/blobs
 
 M 100644 inline suppressions-tree-blob-missing/work/out.json
 data 200
@@ -2233,6 +2395,10 @@ data 2
 M 100644 inline suppressions-tree-mode-int/stdout
 data 31
 suppressions PASS (0 findings)
+
+M 100644 inline suppressions-tree-mode-int/unseen
+data 22
+d case/gitfacts/blobs
 
 M 100644 inline suppressions-tree-mode-int/work/out.json
 data 114

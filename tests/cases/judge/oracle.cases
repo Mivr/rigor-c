@@ -7362,6 +7362,41 @@ required = true
 replayer = "//p:replay"
 traces = ["one"]
 
+M 100644 inline oracle-trace-view-tail/case/TASK.toml
+data 26
+id = "t"
+allowed = ["**"]
+
+M 100644 inline oracle-trace-view-tail/case/bundle/files/one.trace
+data 514
+{"k":"cfg","v":"vm-trace/1","id":"one","src":"s","seed":1,"start_ms":0,"lang":"bg","inventory":{},"codes":[],"pulse_units":5,"min_free_mb":10,"offline_age_ms":null}
+{"k":"in","t":0,"op":"digit","d":1}
+{"k":"vw","t":0,"s":{"screen":"pad","entered":1},"x":2}
+{"k":"in","t":5,"op":"submit"}
+{"k":"fx","t":5,"port":"opener.open","locker":3}
+{"k":"fx","t":5,"port":"audit.append","n":7}
+{"k":"vw","t":5,"s":{"screen":"menu","n":12}}
+{"k":"in","t":9,"op":"digit","d":1}
+{"k":"vw","t":9,"s":{"screen":"pad","entered":1}}
+
+M 100644 inline oracle-trace-view-tail/case/bundle/oracle.toml
+data 192
+product = "canary"
+origin = "T1"
+produced_from = "0123456789abcdef0123456789abcdef01234567"
+[trace."one"]
+sha256 = "3d9157abb3abdc1c65ee6ef3c8b55efab90c054c5ecd1eb810d561bf900b1c6e"
+steps = 3
+
+M 100644 inline oracle-trace-view-tail/case/plan.json
+data 16
+{"replay": "ok"}
+M 100644 inline oracle-trace-view-tail/case/policy.toml
+data 57
+required = true
+replayer = "//p:replay"
+traces = ["one"]
+
 M 100644 inline oracle-trace-view-time-empty/case/TASK.toml
 data 26
 id = "t"
@@ -9187,6 +9222,10 @@ C "oracle-bundle-extra-entry/case/manifest.json" oracle-trace-view-objects-9995/
 C "oracle-trace-view-objects-9995/case/bundle/files" oracle-trace-view-objects-9995/case/results
 C "oracle-bundle-extra-entry/run" oracle-trace-view-objects-9995/run
 C "oracle-bundle-empty/work" oracle-trace-view-objects-9995/work
+C "oracle-bundle-extra-entry/case/manifest.json" oracle-trace-view-tail/case/manifest.json
+C "oracle-trace-view-tail/case/bundle/files" oracle-trace-view-tail/case/results
+C "oracle-bundle-extra-entry/run" oracle-trace-view-tail/run
+C "oracle-bundle-empty/work" oracle-trace-view-tail/work
 C "oracle-bundle-extra-entry/case/manifest.json" oracle-trace-view-time-empty/case/manifest.json
 C "oracle-trace-view-time-empty/case/bundle/files" oracle-trace-view-time-empty/case/results
 C "oracle-bundle-extra-entry/run" oracle-trace-view-time-empty/run
@@ -9262,6 +9301,10 @@ M 100644 inline oracle-bundle-empty/stderr
 data 103
 rigor: internal error: InternalError: oracle bundle must hold exactly oracle.toml and files/, found []
 
+M 100644 inline oracle-bundle-empty/unseen
+data 13
+d case/empty
+
 M 100644 inline oracle-bundle-empty/work/out.json
 data 195
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"oracle","metadata":{"error":"InternalError: oracle bundle must hold exactly oracle.toml and files/, found []"},"status":"FAIL"}
@@ -9298,6 +9341,10 @@ M 100644 inline oracle-bundle-files-is-file/stderr
 data 78
 rigor: internal error: InternalError: oracle bundle: files is not a directory
 
+M 100644 inline oracle-bundle-files-is-file/unseen
+data 15
+d case/results
+
 M 100644 inline oracle-bundle-files-is-file/work/out.json
 data 170
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"oracle","metadata":{"error":"InternalError: oracle bundle: files is not a directory"},"status":"FAIL"}
@@ -9309,6 +9356,10 @@ data 2
 M 100644 inline oracle-bundle-files-is-link/stderr
 data 78
 rigor: internal error: InternalError: oracle bundle: files is not a directory
+
+M 100644 inline oracle-bundle-files-is-link/unseen
+data 15
+d case/results
 
 M 100644 inline oracle-bundle-files-is-link/work/out.json
 data 170
@@ -9358,6 +9409,10 @@ M 100644 inline oracle-bundle-many-differ/stderr
 data 168
 rigor: internal error: InternalError: oracle: files: files and [trace] differ (unlisted: ['a.trace', 'b.trace', 'd.trace']; missing: ['v.trace', 'w.trace', 'x.trace'])
 
+M 100644 inline oracle-bundle-many-differ/unseen
+data 15
+d case/results
+
 M 100644 inline oracle-bundle-many-differ/work/out.json
 data 260
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"oracle","metadata":{"error":"InternalError: oracle: files: files and [trace] differ (unlisted: ['a.trace', 'b.trace', 'd.trace']; missing: ['v.trace', 'w.trace', 'x.trace'])"},"status":"FAIL"}
@@ -9381,6 +9436,10 @@ data 2
 M 100644 inline oracle-bundle-no-files/stderr
 data 116
 rigor: internal error: InternalError: oracle bundle must hold exactly oracle.toml and files/, found ['oracle.toml']
+
+M 100644 inline oracle-bundle-no-files/unseen
+data 15
+d case/results
 
 M 100644 inline oracle-bundle-no-files/work/out.json
 data 208
@@ -9418,6 +9477,10 @@ M 100644 inline oracle-bundle-trace-directory/stderr
 data 103
 rigor: internal error: InternalError: oracle bundle: not a regular file: @CASE@/bundle/files/one.trace
 
+M 100644 inline oracle-bundle-trace-directory/unseen
+data 15
+d case/results
+
 M 100644 inline oracle-bundle-trace-directory/work/out.json
 data 195
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"oracle","metadata":{"error":"InternalError: oracle bundle: not a regular file: @CASE@/bundle/files/one.trace"},"status":"FAIL"}
@@ -9429,6 +9492,10 @@ data 2
 M 100644 inline oracle-bundle-trace-link/stderr
 data 174
 rigor: internal error: InternalError: oracle bundle: cannot open @CASE@/bundle/files/one.trace: [Errno 40] Too many levels of symbolic links: '@CASE@/bundle/files/one.trace'
+
+M 100644 inline oracle-bundle-trace-link/unseen
+data 15
+d case/results
 
 M 100644 inline oracle-bundle-trace-link/work/out.json
 data 266
@@ -9754,6 +9821,10 @@ M 100644 inline oracle-excluded-grew/stdout
 data 25
 oracle FAIL (1 findings)
 
+M 100644 inline oracle-excluded-grew/unseen
+data 15
+d case/results
+
 M 100644 inline oracle-excluded-grew/work/out.json
 data 391
 {"findings":[{"excluded":2,"max":0,"rule":"oracle-excluded-grew","severity":"error"}],"gate":"oracle","metadata":{"excluded":2,"excluded_sha256":"7650c857a6fd47fc9e78b619246e1da650dce26877f861f421b0725f9f048b56","normalise_rows":[],"normalise_sha256":null,"oracle_sha256":"2a68c1c391f0f2db9d3c18f4128892f79e8a21e5e0ae7a282091193f37560fa4","replayed":0,"steps":5,"traces":2},"status":"FAIL"}
@@ -9873,6 +9944,10 @@ data 2
 M 100644 inline oracle-excluded-unknown/stderr
 data 117
 rigor: internal error: InternalError: oracle: excluded: entries for traces the bundle does not hold: ['w', 'x', 'y']
+
+M 100644 inline oracle-excluded-unknown/unseen
+data 15
+d case/results
 
 M 100644 inline oracle-excluded-unknown/work/out.json
 data 209
@@ -10149,6 +10224,11 @@ data 2
 M 100644 inline oracle-manifest-trace-empty/stderr
 data 96
 rigor: internal error: InternalError: oracle: oracle.toml: [trace] must list at least one trace
+
+M 100644 inline oracle-manifest-trace-empty/unseen
+data 35
+d case/bundle/files
+d case/results
 
 M 100644 inline oracle-manifest-trace-empty/work/out.json
 data 188
@@ -11097,6 +11177,10 @@ data 2
 M 100644 inline oracle-results-empty/stdout
 data 25
 oracle FAIL (1 findings)
+
+M 100644 inline oracle-results-empty/unseen
+data 15
+d case/results
 
 M 100644 inline oracle-results-empty/work/out.json
 data 332
@@ -12913,6 +12997,18 @@ rigor: internal error: InternalError: oracle: trace one line 3 s: not valid JSON
 M 100644 inline oracle-trace-view-objects-9995/work/out.json
 data 207
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"oracle","metadata":{"error":"InternalError: oracle: trace one line 3 s: not valid JSON: maximum recursion depth exceeded"},"status":"FAIL"}
+
+M 100644 inline oracle-trace-view-tail/exit
+data 2
+2
+
+M 100644 inline oracle-trace-view-tail/stderr
+data 105
+rigor: internal error: InternalError: oracle: trace one line 3: not a vw record at the time of its input
+
+M 100644 inline oracle-trace-view-tail/work/out.json
+data 197
+{"findings":[{"rule":"internal-error","severity":"error"}],"gate":"oracle","metadata":{"error":"InternalError: oracle: trace one line 3: not a vw record at the time of its input"},"status":"FAIL"}
 
 M 100644 inline oracle-trace-view-time-empty/exit
 data 2

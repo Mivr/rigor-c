@@ -11,11 +11,11 @@ Every program that ran in CI or by hand then is in one of the tables below, and 
 
 | Where | What | Time, with other work on the machine |
 |---|---|---|
-| CI, both jobs | `tools/test.sh`: 8 test programs in C, the three shell programs below, 10 Python programs, and `oracle/trace_test` in a release build | 102 s of `test.sh`, measured before #48 and #50 |
+| CI, both jobs | `tools/test.sh`: 9 test programs in C, the three shell programs below, 10 Python programs, and `oracle/trace_test` in a release build | 102 s of `test.sh`, measured before #48 and #50 |
 | | the test programs in C | 1.7 s |
-| | `tests/replay` 3,582 judge cases (was `differential.py run`) | 5 s with 3 jobs (was 7.5 s with one) |
-| | `oracle/run` 65 golden cases, twice, beside the 51 red tests of the replay (was `oracle/run.py`) | beside the replay (was 0.4 s, without red tests) |
-| | `tests/judge_looks` 18,277 failed looks (was `judge_looks.py`) | 8 s with 6 jobs, 10 s with 4 (was 10 s with 4) |
+| | `tests/replay` 3,607 judge cases (was `differential.py run`) | 5 s with 3 jobs (was 7.5 s with one) |
+| | `oracle/run` 65 golden cases, twice, beside the 67 tests of the replay (was `oracle/run.py`) | beside the replay (was 0.4 s, without red tests) |
+| | `tests/judge_looks` 17,526 failed looks (was `judge_looks.py`) | 8 s with 6 jobs, 10 s with 4 (was 10 s with 4) |
 | | `tool_cases.py` 1,959 runs of the generators and the mutation tool | 11.8 s |
 | | `command_cases.py` 2,468 runs of the commands; `differences.py` 10 cases | 22 s |
 | | `grade_faults.py` 82 and `grade_runs.py` 30 grades with a stand-in for Buck2 | 38.5 s |
@@ -63,6 +63,7 @@ The tests that read these files are C already (`tests/*_test.c`). `json_vectors.
 `pyint_vectors.py` and `unicode_vectors.py` (1,480 lines) wrote them from CPython: **R**. `entropy_vectors.py` took its from the gate.
 The files take 15.7 MB, 6 of them for `regex`, and 1 MB in git. A quarter of the 28,889 `regex` vectors misses 3 of the 161 weakenings of `src/regex*.c` that all of them
 notice (of 200 that were tried), and would save 0.2 MB in git. So all of them stay.
+`tests/vectors.sums` has the sha256 of each file, so one that was cut is red. After a change: `cd tests && sha256sum *_vectors.txt > vectors.sums`.
 
 ## Generators and the mutation tool (`tests/tool_cases`)
 

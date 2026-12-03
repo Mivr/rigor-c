@@ -37,11 +37,13 @@ while (<>) {
       if (!$in && defined $start) { push @found, "[$start," . ($point - 1) . "]"; undef $start }
     }
   }
-  $seen{$mode}++;
+  $seen{$mode} += hex($last // "FF") - hex($first // 0) + 1;
   next if $said eq "[" . join(",", @found) . "]\n";
   say "$mode ", $first // "", " differs";
   $wrong++;
 }
 say join " ", map { "$_:$seen{$_}" } sort keys %seen;
-exit($wrong || keys %seen != 1 + keys(%map) + keys(%class) ? 1 : 0);
+my @short = grep { $seen{$_} != ($_ eq "names" ? 0x100 : 0x110000) } keys %seen;
+say "not every code point: @short" if @short;
+exit($wrong || @short || keys %seen != 1 + keys(%map) + keys(%class) ? 1 : 0);
 ' -- "${1:-$(dirname "$(realpath "$0")")/unicode_vectors.txt}"

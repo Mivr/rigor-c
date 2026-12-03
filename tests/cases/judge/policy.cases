@@ -346,6 +346,32 @@ sizes = [1, 99999999999999999999, 999999999999999999999]
 seed = 18446744073709551615
 srcs = {"a.c" = "x"}
 
+M 100644 inline policy-perf-sizes-eight/case/policy/policy.toml
+data 222
+[global]
+deny = ["kill", "setjmp"]
+trusted = ["gate//ctest:ctest"]
+[module."//core:core"]
+allow = ["memcpy"]
+[module."//core:core".perf.lookup]
+class = "O(1)"
+sizes = [1, 2, 3, 4, 5, 6, 7, 8]
+seed = 1
+srcs = {"a.c" = "x"}
+
+M 100644 inline policy-perf-sizes-nine/case/policy/policy.toml
+data 225
+[global]
+deny = ["kill", "setjmp"]
+trusted = ["gate//ctest:ctest"]
+[module."//core:core"]
+allow = ["memcpy"]
+[module."//core:core".perf.lookup]
+class = "O(1)"
+sizes = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+seed = 1
+srcs = {"a.c" = "x"}
+
 M 100644 inline policy-perf-sizes-zero/case/policy/policy.toml
 data 204
 [global]
@@ -781,6 +807,16 @@ C "policy-allow-duplicate/case/manifest.json" policy-perf-sizes-big/case/manifes
 C "policy-allow-duplicate/case/third_party" policy-perf-sizes-big/case/third_party
 C "policy-allow-duplicate/run" policy-perf-sizes-big/run
 C "policy-allow-duplicate/work" policy-perf-sizes-big/work
+C "policy-allow-duplicate/case/facts" policy-perf-sizes-eight/case/facts
+C "policy-allow-duplicate/case/manifest.json" policy-perf-sizes-eight/case/manifest.json
+C "policy-allow-duplicate/case/third_party" policy-perf-sizes-eight/case/third_party
+C "policy-allow-duplicate/run" policy-perf-sizes-eight/run
+C "policy-allow-duplicate/work" policy-perf-sizes-eight/work
+C "policy-allow-duplicate/case/facts" policy-perf-sizes-nine/case/facts
+C "policy-allow-duplicate/case/manifest.json" policy-perf-sizes-nine/case/manifest.json
+C "policy-allow-duplicate/case/third_party" policy-perf-sizes-nine/case/third_party
+C "policy-allow-duplicate/run" policy-perf-sizes-nine/run
+C "policy-allow-duplicate/work" policy-perf-sizes-nine/work
 C "policy-allow-duplicate/case/facts" policy-perf-sizes-zero/case/facts
 C "policy-allow-duplicate/case/manifest.json" policy-perf-sizes-zero/case/manifest.json
 C "policy-allow-duplicate/case/third_party" policy-perf-sizes-zero/case/third_party
@@ -1423,6 +1459,30 @@ semantic-suppressions PASS (0 findings)
 M 100644 inline policy-perf-sizes-big/work/out.json
 data 98
 {"findings":[],"gate":"semantic-suppressions","metadata":{"targets":3,"units":3},"status":"PASS"}
+
+M 100644 inline policy-perf-sizes-eight/exit
+data 2
+0
+
+M 100644 inline policy-perf-sizes-eight/stdout
+data 40
+semantic-suppressions PASS (0 findings)
+
+M 100644 inline policy-perf-sizes-eight/work/out.json
+data 98
+{"findings":[],"gate":"semantic-suppressions","metadata":{"targets":3,"units":3},"status":"PASS"}
+
+M 100644 inline policy-perf-sizes-nine/exit
+data 2
+2
+
+M 100644 inline policy-perf-sizes-nine/stderr
+data 128
+rigor: internal error: InternalError: policy: module //core:core perf lookup: sizes must be 2 to 8 increasing positive integers
+
+M 100644 inline policy-perf-sizes-nine/work/out.json
+data 235
+{"findings":[{"rule":"internal-error","severity":"error"}],"gate":"semantic-suppressions","metadata":{"error":"InternalError: policy: module //core:core perf lookup: sizes must be 2 to 8 increasing positive integers"},"status":"FAIL"}
 
 M 100644 inline policy-perf-sizes-zero/exit
 data 2

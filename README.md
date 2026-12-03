@@ -20,9 +20,9 @@ file (a stale one is removed): judge it with the Python gate.
   (`tests/unicode_vectors.py`, and `tests/unicode_check` holds the same answers against perl's Unicode 15.0.0),
   the arithmetic on integers of any size (`src/pyint.c`) against Python's `int` (`tests/pyint_vectors.py`), the floors for the
   entropy of random seeds against the gate's, with the values on both sides of each (`tests/entropy_vectors.py`).
-- Edge cases: 3,582 judgements in `tests/cases/judge/`, replayed by `tests/replay` (`buck2 build //tests:cases_judge_build`, and so on): exit code, stdout,
+- Edge cases: 3,607 judgements in `tests/cases/judge/`, replayed by `tests/replay` (`buck2 build //tests:cases_judge_build`, and so on): exit code, stdout,
   stderr and every file must match, also those the program should leave alone. `tests/cases/README.md` says how to run one of them, and how to add one.
-  They were recorded from the Python gate by `tests/differential.py`: malformed manifests, refused roles and outputs, odd statuses, contracts
+  3,582 were recorded from the Python gate by `tests/differential.py`, and the others were added with `tests/replay` and the Python gate: malformed manifests, refused roles and outputs, odd statuses, contracts
   and git facts, malformed facts, policies and third-party lists (`tests/differential_facts.py`), test results, id
   lists, resolved approvals and sanitizer plans (`tests/differential_tests.py`), mode plans, facts and calls directories
   (`tests/differential_modes.py`), structure facts, profiles and the applicability table
@@ -121,6 +121,7 @@ file (a stale one is removed): judge it with the Python gate.
   - `gitfacts` takes a line number of more than 18 digits in a hunk header, which git cannot print, as an unparseable header.
   - stdout that cannot be written is exit 120, as in Python, without Python's `Exception ignored in` on stderr.
 - Known divergences from the Python gate (3.12.14):
+  - `rigor judge` with a wrong command line ends with exit 2 and writes nothing, as in Python. The text on stderr is our own and shorter, and `--` is refused.
   - TOML dates and times, and hex, octal or binary integers beyond 64 bits, are refused with `NotImplementedError`.
   - TOML nesting: the reader counts tomllib's Python frames from the depth each file is parsed at (`TASK.toml` and the
     policy at the `contract` judge's, `architecture.toml` one frame deeper, `ram-budget.toml` two, the files of

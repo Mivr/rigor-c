@@ -572,6 +572,11 @@ written_against = "0000000000000000000000000000000000000000"
 origin = "o"
 written_against = "1111111111111111111111111111111111111111"
 
+M 100644 inline witness-bundle-fifo/run
+data 133
+mkfifo witness/files/core/pipe
+"$BIN/rigor" judge witness-tests --inputs "$CASE/manifest.json" --out "$WORK/out.json" --root "$CASE"
+
 M 100644 inline witness-bundle-file/case/TASK.toml
 data 26
 id = "t"
@@ -3908,6 +3913,8 @@ C "witness-apart-dict/case/status.json" witness-bundle-extra-key/case/status.jso
 C "witness-apart-dict/case/witness/files" witness-bundle-extra-key/case/witness/files
 C "witness-apart-dict/run" witness-bundle-extra-key/run
 C "witness-apart-dict/work" witness-bundle-extra-key/work
+C "witness-bundle-empty-subdir/case" witness-bundle-fifo/case
+C "witness-apart-dict/work" witness-bundle-fifo/work
 C "witness-apart-dict/case/gitfacts" witness-bundle-file/case/gitfacts
 C "witness-approvals-null/case/plan.json" witness-bundle-file/case/plan.json
 C "witness-apart-dict/case/policy.toml" witness-bundle-file/case/policy.toml
@@ -5931,6 +5938,10 @@ M 100644 inline witness-bundle-empty-files/stderr
 data 77
 rigor: internal error: InternalError: witness bundle: empty directory files/
 
+M 100644 inline witness-bundle-empty-files/unseen
+data 21
+d case/witness/files
+
 M 100644 inline witness-bundle-empty-files/work/out.json
 data 176
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"witness-tests","metadata":{"error":"InternalError: witness bundle: empty directory files/"},"status":"FAIL"}
@@ -5942,6 +5953,10 @@ data 2
 M 100644 inline witness-bundle-empty-subdir/stderr
 data 87
 rigor: internal error: InternalError: witness bundle: empty directory files/core/empty
+
+M 100644 inline witness-bundle-empty-subdir/unseen
+data 32
+d case/witness/files/core/empty
 
 M 100644 inline witness-bundle-empty-subdir/work/out.json
 data 186
@@ -5994,6 +6009,22 @@ rigor: internal error: InternalError: witness.toml must have exactly the keys pr
 M 100644 inline witness-bundle-extra-key/work/out.json
 data 198
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"witness-tests","metadata":{"error":"InternalError: witness.toml must have exactly the keys product and [module]"},"status":"FAIL"}
+
+M 100644 inline witness-bundle-fifo/exit
+data 2
+2
+
+M 100644 inline witness-bundle-fifo/stderr
+data 83
+rigor: internal error: InternalError: witness bundle: special file files/core/pipe
+
+M 100644 inline witness-bundle-fifo/unseen
+data 31
+p case/witness/files/core/pipe
+
+M 100644 inline witness-bundle-fifo/work/out.json
+data 182
+{"findings":[{"rule":"internal-error","severity":"error"}],"gate":"witness-tests","metadata":{"error":"InternalError: witness bundle: special file files/core/pipe"},"status":"FAIL"}
 
 M 100644 inline witness-bundle-file/exit
 data 2

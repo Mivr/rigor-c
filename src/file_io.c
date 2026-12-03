@@ -276,7 +276,7 @@ bool file_current_directory(struct arena *arena, struct text *directory, struct 
     enum { PATH_CAPACITY = 4096 };
     char *bytes = arena_allocate(arena, PATH_CAPACITY);
     if (getcwd(bytes, PATH_CAPACITY) == NULL) {
-        return file_os_error(arena, errno, ".", failure);
+        return file_os_error(arena, errno, NULL, failure);
     }
     *directory = text_of(bytes);
     return true;

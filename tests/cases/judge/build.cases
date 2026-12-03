@@ -63,15 +63,22 @@ data 33
 M 100644 inline build-no-san/case/status.json
 data 107
 {"query": "ok", "targets": ["x"], "modes": {"release": {"exit_code": 0, "outcomes": [["//a:t", "built"]]}}}
+M 100644 inline build-no-working-directory/case/status.json
+data 170
+{"query": "ok", "targets": ["//a:t"], "modes": {"release": {"exit_code": 0, "outcomes": [["//a:t", "built"]]}, "san": {"exit_code": 0, "outcomes": [["//a:t", "built"]]}}}
+M 100644 inline build-no-working-directory/run
+data 133
+mkdir "$WORK/gone"
+cd "$WORK/gone"
+rmdir "$WORK/gone"
+"$BIN/rigor" judge build --inputs "$CASE/manifest.json" --out "$WORK/out.json"
+
 M 100644 inline build-odd-outcome-types/case/status.json
 data 175
 {"query": "ok", "targets": ["//a:t"], "modes": {"release": {"exit_code": 0, "outcomes": [[["l", 1], {"o": null}]]}, "san": {"exit_code": 0, "outcomes": [["//a:t", "built"]]}}}
 M 100644 inline build-odd-outcome/case/status.json
 data 170
 {"query": "ok", "targets": ["//a:t"], "modes": {"release": {"exit_code": 0, "outcomes": [["//a:t", "weird"]]}, "san": {"exit_code": 0, "outcomes": [["//a:t", "built"]]}}}
-M 100644 inline build-ok/case/status.json
-data 170
-{"query": "ok", "targets": ["//a:t"], "modes": {"release": {"exit_code": 0, "outcomes": [["//a:t", "built"]]}, "san": {"exit_code": 0, "outcomes": [["//a:t", "built"]]}}}
 M 100644 inline build-outcome-int/case/status.json
 data 153
 {"query": "ok", "targets": ["//a:t"], "modes": {"release": {"exit_code": 0, "outcomes": [5]}, "san": {"exit_code": 0, "outcomes": [["//a:t", "built"]]}}}
@@ -183,13 +190,15 @@ C "build-bad-utf8/work" build-no-modes/work
 C "build-bad-utf8/case/manifest.json" build-no-san/case/manifest.json
 C "build-bad-utf8/run" build-no-san/run
 C "build-bad-utf8/work" build-no-san/work
+C "build-bad-utf8/case/manifest.json" build-no-working-directory/case/manifest.json
+C "build-bad-utf8/work" build-no-working-directory/work
 C "build-bad-utf8/case/manifest.json" build-odd-outcome-types/case/manifest.json
 C "build-bad-utf8/run" build-odd-outcome-types/run
 C "build-bad-utf8/work" build-odd-outcome-types/work
 C "build-bad-utf8/case/manifest.json" build-odd-outcome/case/manifest.json
 C "build-bad-utf8/run" build-odd-outcome/run
 C "build-bad-utf8/work" build-odd-outcome/work
-C "build-bad-utf8/case/manifest.json" build-ok/case/manifest.json
+C "build-no-working-directory/case" build-ok/case
 C "build-bad-utf8/run" build-ok/run
 C "build-bad-utf8/work" build-ok/work
 C "build-bad-utf8/case/manifest.json" build-outcome-int/case/manifest.json
@@ -457,6 +466,18 @@ rigor: internal error: KeyError: 'san'
 M 100644 inline build-no-san/work/out.json
 data 130
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"build","metadata":{"error":"KeyError: 'san'"},"status":"FAIL"}
+
+M 100644 inline build-no-working-directory/exit
+data 2
+2
+
+M 100644 inline build-no-working-directory/stderr
+data 78
+rigor: internal error: FileNotFoundError: [Errno 2] No such file or directory
+
+M 100644 inline build-no-working-directory/work/out.json
+data 169
+{"findings":[{"rule":"internal-error","severity":"error"}],"gate":"build","metadata":{"error":"FileNotFoundError: [Errno 2] No such file or directory"},"status":"FAIL"}
 
 M 100644 inline build-odd-outcome-types/exit
 data 2

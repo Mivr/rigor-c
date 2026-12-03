@@ -174,6 +174,17 @@ data 44
 M 100644 inline mutants-approvals-missing/case/manifest.json
 data 214
 {"gate": "mutants", "inputs": {"approvals": "nowhere.json", "head": null, "perf": null, "perf_results": "perf", "plan": "plan.json", "policy": "policy.toml", "reports": "reports", "task": "TASK.toml"}, "schema": 1}
+M 100644 inline mutants-approvals-module-list/case/TASK.toml
+data 26
+id = "c"
+allowed = ["**"]
+
+M 100644 inline mutants-approvals-module-list/case/approvals.resolved.json
+data 315
+{"error": null, "problems": [{"rule": "approval-invalid", "severity": "error", "module": ["x"]}], "valid": [{"kind": "equivalent-mutant", "scope": "0000000000000003", "reason": "r", "repo_sha": "0000000000000000000000000000000000000000", "stem": "5555555555555555555555555555555555555555555555555555555555555555"}]}
+M 100644 inline mutants-approvals-module-list/case/reports/000.json
+data 2102
+{"schema": 1, "label": "//gate-mutants:m_core_core_e8c011ea", "tests": ["core__core_test"], "sources": [{"file": "core/core.c", "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "definitions": 1, "functions": [{"name": "add", "line": 1}], "skipped": [], "hidden": [], "baseline": {"status": "ok", "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}, "baseline_o0": {"status": "ok", "hash": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"}, "original": {"status": "ok", "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}}], "baseline_runs": {"core__core_test": {"rc": 0, "timed_out": false, "results": "{\"id\": \"core/add\", \"status\": \"pass\", \"asserts\": 2, \"reason\": \"\"}\n{\"id\": \"core/sign\", \"status\": \"pass\", \"asserts\": 2, \"reason\": \"\"}\n{\"summary\": {\"total\": 2, \"passed\": 2}}\n"}}, "mutants": [{"id": "0000000000000001", "file": "core/core.c", "begin_offset": 1, "end_offset": 2, "original": "a + b", "replacement": "a - b", "operator": "arithmetic", "function": "add", "line": 1, "compile": {"status": "ok", "hash": "0000000000000000000000000000000000000000000000000000000000000001"}, "runs": {"core__core_test": {"rc": 1, "timed_out": false, "results": "{\"id\": \"core/add\", \"status\": \"fail\", \"asserts\": 2, \"reason\": \"1 of 2 checks failed; first: x\"}\n{\"id\": \"core/sign\", \"status\": \"pass\", \"asserts\": 2, \"reason\": \"\"}\n{\"summary\": {\"total\": 2, \"passed\": 1}}\n"}}}, {"id": "0000000000000003", "file": "core/core.c", "begin_offset": 1, "end_offset": 2, "original": "a + b", "replacement": "a - b", "operator": "arithmetic", "function": "add", "line": 3, "compile": {"status": "ok", "hash": "0000000000000000000000000000000000000000000000000000000000000003"}, "runs": {"core__core_test": {"rc": 0, "timed_out": false, "results": "{\"id\": \"core/add\", \"status\": \"pass\", \"asserts\": 2, \"reason\": \"\"}\n{\"id\": \"core/sign\", \"status\": \"pass\", \"asserts\": 2, \"reason\": \"\"}\n{\"summary\": {\"total\": 2, \"passed\": 2}}\n"}}}]}
 M 100644 inline mutants-approvals-null/case/TASK.toml
 data 26
 id = "c"
@@ -204,9 +215,6 @@ allowed = ["**"]
 M 100644 inline mutants-approved-kind-list-unused/case/approvals.resolved.json
 data 301
 {"error": null, "problems": [], "valid": [{"kind": "equivalent-mutant", "scope": "0000000000000003", "reason": "r", "repo_sha": "0000000000000000000000000000000000000000", "stem": "a"}, {"kind": ["k"], "scope": "x", "reason": "r", "repo_sha": "0000000000000000000000000000000000000000", "stem": "b"}]}
-M 100644 inline mutants-approved-kind-list-unused/case/reports/000.json
-data 2102
-{"schema": 1, "label": "//gate-mutants:m_core_core_e8c011ea", "tests": ["core__core_test"], "sources": [{"file": "core/core.c", "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "definitions": 1, "functions": [{"name": "add", "line": 1}], "skipped": [], "hidden": [], "baseline": {"status": "ok", "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}, "baseline_o0": {"status": "ok", "hash": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"}, "original": {"status": "ok", "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}}], "baseline_runs": {"core__core_test": {"rc": 0, "timed_out": false, "results": "{\"id\": \"core/add\", \"status\": \"pass\", \"asserts\": 2, \"reason\": \"\"}\n{\"id\": \"core/sign\", \"status\": \"pass\", \"asserts\": 2, \"reason\": \"\"}\n{\"summary\": {\"total\": 2, \"passed\": 2}}\n"}}, "mutants": [{"id": "0000000000000001", "file": "core/core.c", "begin_offset": 1, "end_offset": 2, "original": "a + b", "replacement": "a - b", "operator": "arithmetic", "function": "add", "line": 1, "compile": {"status": "ok", "hash": "0000000000000000000000000000000000000000000000000000000000000001"}, "runs": {"core__core_test": {"rc": 1, "timed_out": false, "results": "{\"id\": \"core/add\", \"status\": \"fail\", \"asserts\": 2, \"reason\": \"1 of 2 checks failed; first: x\"}\n{\"id\": \"core/sign\", \"status\": \"pass\", \"asserts\": 2, \"reason\": \"\"}\n{\"summary\": {\"total\": 2, \"passed\": 1}}\n"}}}, {"id": "0000000000000003", "file": "core/core.c", "begin_offset": 1, "end_offset": 2, "original": "a + b", "replacement": "a - b", "operator": "arithmetic", "function": "add", "line": 3, "compile": {"status": "ok", "hash": "0000000000000000000000000000000000000000000000000000000000000003"}, "runs": {"core__core_test": {"rc": 0, "timed_out": false, "results": "{\"id\": \"core/add\", \"status\": \"pass\", \"asserts\": 2, \"reason\": \"\"}\n{\"id\": \"core/sign\", \"status\": \"pass\", \"asserts\": 2, \"reason\": \"\"}\n{\"summary\": {\"total\": 2, \"passed\": 2}}\n"}}}]}
 M 100644 inline mutants-approved-kind-list/case/TASK.toml
 data 26
 id = "c"
@@ -6128,6 +6136,12 @@ C "mutants-apart/case/policy.toml" mutants-approvals-missing/case/policy.toml
 C "mutants-apart/case/reports" mutants-approvals-missing/case/reports
 C "mutants-account-all/run" mutants-approvals-missing/run
 C "mutants-account-all/work" mutants-approvals-missing/work
+C "mutants-account-all/case/manifest.json" mutants-approvals-module-list/case/manifest.json
+C "mutants-approvals-error/case/plan.json" mutants-approvals-module-list/case/plan.json
+C "mutants-apart/case/policy.toml" mutants-approvals-module-list/case/policy.toml
+C "mutants-apart/case/reports/001.json" mutants-approvals-module-list/case/reports/001.json
+C "mutants-account-all/run" mutants-approvals-module-list/run
+C "mutants-account-all/work" mutants-approvals-module-list/work
 C "mutants-approvals-error/case/plan.json" mutants-approvals-null/case/plan.json
 C "mutants-apart/case/policy.toml" mutants-approvals-null/case/policy.toml
 C "mutants-apart/case/reports" mutants-approvals-null/case/reports
@@ -6141,37 +6155,37 @@ C "mutants-account-all/work" mutants-approvals-order/work
 C "mutants-account-all/case/manifest.json" mutants-approved-kind-list-unused/case/manifest.json
 C "mutants-approvals-error/case/plan.json" mutants-approved-kind-list-unused/case/plan.json
 C "mutants-apart/case/policy.toml" mutants-approved-kind-list-unused/case/policy.toml
-C "mutants-apart/case/reports/001.json" mutants-approved-kind-list-unused/case/reports/001.json
+C "mutants-approvals-module-list/case/reports" mutants-approved-kind-list-unused/case/reports
 C "mutants-account-all/run" mutants-approved-kind-list-unused/run
 C "mutants-account-all/work" mutants-approved-kind-list-unused/work
 C "mutants-account-all/case/manifest.json" mutants-approved-kind-list/case/manifest.json
 C "mutants-approvals-error/case/plan.json" mutants-approved-kind-list/case/plan.json
 C "mutants-apart/case/policy.toml" mutants-approved-kind-list/case/policy.toml
-C "mutants-approved-kind-list-unused/case/reports" mutants-approved-kind-list/case/reports
+C "mutants-approvals-module-list/case/reports" mutants-approved-kind-list/case/reports
 C "mutants-account-all/run" mutants-approved-kind-list/run
 C "mutants-account-all/work" mutants-approved-kind-list/work
 C "mutants-account-all/case/manifest.json" mutants-approved-kind-number-first/case/manifest.json
 C "mutants-approvals-error/case/plan.json" mutants-approved-kind-number-first/case/plan.json
 C "mutants-apart/case/policy.toml" mutants-approved-kind-number-first/case/policy.toml
-C "mutants-approved-kind-list-unused/case/reports" mutants-approved-kind-number-first/case/reports
+C "mutants-approvals-module-list/case/reports" mutants-approved-kind-number-first/case/reports
 C "mutants-account-all/run" mutants-approved-kind-number-first/run
 C "mutants-account-all/work" mutants-approved-kind-number-first/work
 C "mutants-account-all/case/manifest.json" mutants-approved-kind-number/case/manifest.json
 C "mutants-approvals-error/case/plan.json" mutants-approved-kind-number/case/plan.json
 C "mutants-apart/case/policy.toml" mutants-approved-kind-number/case/policy.toml
-C "mutants-approved-kind-list-unused/case/reports" mutants-approved-kind-number/case/reports
+C "mutants-approvals-module-list/case/reports" mutants-approved-kind-number/case/reports
 C "mutants-account-all/run" mutants-approved-kind-number/run
 C "mutants-account-all/work" mutants-approved-kind-number/work
 C "mutants-account-all/case/manifest.json" mutants-approved-other-kind/case/manifest.json
 C "mutants-approvals-error/case/plan.json" mutants-approved-other-kind/case/plan.json
 C "mutants-apart/case/policy.toml" mutants-approved-other-kind/case/policy.toml
-C "mutants-approved-kind-list-unused/case/reports" mutants-approved-other-kind/case/reports
+C "mutants-approvals-module-list/case/reports" mutants-approved-other-kind/case/reports
 C "mutants-account-all/run" mutants-approved-other-kind/run
 C "mutants-account-all/work" mutants-approved-other-kind/work
 C "mutants-account-all/case/manifest.json" mutants-approved-other-of-stem/case/manifest.json
 C "mutants-approvals-error/case/plan.json" mutants-approved-other-of-stem/case/plan.json
 C "mutants-apart/case/policy.toml" mutants-approved-other-of-stem/case/policy.toml
-C "mutants-approved-kind-list-unused/case/reports" mutants-approved-other-of-stem/case/reports
+C "mutants-approvals-module-list/case/reports" mutants-approved-other-of-stem/case/reports
 C "mutants-account-all/run" mutants-approved-other-of-stem/run
 C "mutants-account-all/work" mutants-approved-other-of-stem/work
 C "mutants-account-all/case/manifest.json" mutants-approved-stem-list-unused/case/manifest.json
@@ -6183,31 +6197,31 @@ C "mutants-account-all/work" mutants-approved-stem-list-unused/work
 C "mutants-account-all/case/manifest.json" mutants-approved-stem-list/case/manifest.json
 C "mutants-approvals-error/case/plan.json" mutants-approved-stem-list/case/plan.json
 C "mutants-apart/case/policy.toml" mutants-approved-stem-list/case/policy.toml
-C "mutants-approved-kind-list-unused/case/reports" mutants-approved-stem-list/case/reports
+C "mutants-approvals-module-list/case/reports" mutants-approved-stem-list/case/reports
 C "mutants-account-all/run" mutants-approved-stem-list/run
 C "mutants-account-all/work" mutants-approved-stem-list/work
 C "mutants-account-all/case/manifest.json" mutants-approved-stem-nulls/case/manifest.json
 C "mutants-approvals-error/case/plan.json" mutants-approved-stem-nulls/case/plan.json
 C "mutants-apart/case/policy.toml" mutants-approved-stem-nulls/case/policy.toml
-C "mutants-approved-kind-list-unused/case/reports" mutants-approved-stem-nulls/case/reports
+C "mutants-approvals-module-list/case/reports" mutants-approved-stem-nulls/case/reports
 C "mutants-account-all/run" mutants-approved-stem-nulls/run
 C "mutants-account-all/work" mutants-approved-stem-nulls/work
 C "mutants-account-all/case/manifest.json" mutants-approved-stem-number/case/manifest.json
 C "mutants-approvals-error/case/plan.json" mutants-approved-stem-number/case/plan.json
 C "mutants-apart/case/policy.toml" mutants-approved-stem-number/case/policy.toml
-C "mutants-approved-kind-list-unused/case/reports" mutants-approved-stem-number/case/reports
+C "mutants-approvals-module-list/case/reports" mutants-approved-stem-number/case/reports
 C "mutants-account-all/run" mutants-approved-stem-number/run
 C "mutants-account-all/work" mutants-approved-stem-number/work
 C "mutants-account-all/case/manifest.json" mutants-approved-twice/case/manifest.json
 C "mutants-approvals-error/case/plan.json" mutants-approved-twice/case/plan.json
 C "mutants-apart/case/policy.toml" mutants-approved-twice/case/policy.toml
-C "mutants-approved-kind-list-unused/case/reports" mutants-approved-twice/case/reports
+C "mutants-approvals-module-list/case/reports" mutants-approved-twice/case/reports
 C "mutants-account-all/run" mutants-approved-twice/run
 C "mutants-account-all/work" mutants-approved-twice/work
 C "mutants-account-all/case/manifest.json" mutants-approved/case/manifest.json
 C "mutants-approvals-error/case/plan.json" mutants-approved/case/plan.json
 C "mutants-apart/case/policy.toml" mutants-approved/case/policy.toml
-C "mutants-approved-kind-list-unused/case/reports" mutants-approved/case/reports
+C "mutants-approvals-module-list/case/reports" mutants-approved/case/reports
 C "mutants-account-all/run" mutants-approved/run
 C "mutants-account-all/work" mutants-approved/work
 C "mutants-account-all/case/manifest.json" mutants-audit/case/manifest.json
@@ -6561,7 +6575,7 @@ C "mutants-apart/case/reports" mutants-evidence-after-approvals/case/reports
 C "mutants-account-all/run" mutants-evidence-after-approvals/run
 C "mutants-account-all/work" mutants-evidence-after-approvals/work
 C "mutants-account-all/case/manifest.json" mutants-evidence-bad-utf8/case/manifest.json
-C "mutants-approved-kind-list-unused/case/reports/000.json" mutants-evidence-bad-utf8/case/reports/000.json
+C "mutants-approvals-module-list/case/reports/000.json" mutants-evidence-bad-utf8/case/reports/000.json
 C "mutants-account-all/run" mutants-evidence-bad-utf8/run
 C "mutants-account-all/work" mutants-evidence-bad-utf8/work
 C "mutants-account-all/case/manifest.json" mutants-evidence-baseline-item/case/manifest.json
@@ -8096,7 +8110,7 @@ C "mutants-account-all/work" mutants-survivor-texts/work
 C "mutants-account-all/case/manifest.json" mutants-survivor/case/manifest.json
 C "mutants-approvals-error/case/plan.json" mutants-survivor/case/plan.json
 C "mutants-apart/case/policy.toml" mutants-survivor/case/policy.toml
-C "mutants-approved-kind-list-unused/case/reports" mutants-survivor/case/reports
+C "mutants-approvals-module-list/case/reports" mutants-survivor/case/reports
 C "mutants-account-all/run" mutants-survivor/run
 C "mutants-account-all/work" mutants-survivor/work
 C "mutants-account-all/case/manifest.json" mutants-task-arrays-493/case/manifest.json
@@ -8417,6 +8431,18 @@ rigor: internal error: FileNotFoundError: [Errno 2] No such file or directory: '
 M 100644 inline mutants-approvals-missing/work/out.json
 data 194
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"mutants","metadata":{"error":"FileNotFoundError: [Errno 2] No such file or directory: '@CASE@/nowhere.json'"},"status":"FAIL"}
+
+M 100644 inline mutants-approvals-module-list/exit
+data 2
+2
+
+M 100644 inline mutants-approvals-module-list/stderr
+data 58
+rigor: internal error: TypeError: unhashable type: 'list'
+
+M 100644 inline mutants-approvals-module-list/work/out.json
+data 151
+{"findings":[{"rule":"internal-error","severity":"error"}],"gate":"mutants","metadata":{"error":"TypeError: unhashable type: 'list'"},"status":"FAIL"}
 
 M 100644 inline mutants-approvals-null/exit
 data 2
@@ -11977,6 +12003,10 @@ data 2
 M 100644 inline mutants-reports-empty/stderr
 data 76
 rigor: internal error: InternalError: no mutation reports in @CASE@/reports
+
+M 100644 inline mutants-reports-empty/unseen
+data 15
+d case/reports
 
 M 100644 inline mutants-reports-empty/work/out.json
 data 169

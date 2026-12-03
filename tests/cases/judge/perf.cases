@@ -2535,6 +2535,19 @@ data 944
 {"name": "walk", "seed": 1, "n": 1, "status": "ok", "counter": "perf_event_open", "errno": 0, "input_len": 1, "instructions": 0, "libc_bytes": 0, "cpu": "Model X"}
 {"name": "walk", "seed": 1, "n": 170000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000, "status": "ok", "counter": "perf_event_open", "errno": 0, "input_len": 170000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000, "instructions": 0, "libc_bytes": 0, "cpu": "Model X"}
 
+M 100644 inline perf-ratio-overflow/case/TASK.toml
+data 26
+id = "c"
+allowed = ["**"]
+
+M 100644 inline perf-ratio-overflow/case/plan.json
+data 51
+{"outputs": {"//gate-perf:walk_perf": "000.jsonl"}}
+M 100644 inline perf-ratio-overflow/case/results/000.jsonl
+data 736
+{"name": "walk", "seed": 1, "n": 200, "status": "ok", "counter": "perf_event_open", "errno": 0, "input_len": 200, "instructions": 3, "libc_bytes": 0, "cpu": "Model X"}
+{"name": "walk", "seed": 1, "n": 800, "status": "ok", "counter": "perf_event_open", "errno": 0, "input_len": 800, "instructions": 10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000, "libc_bytes": 0, "cpu": "Model X"}
+
 M 100644 inline perf-ratio-rounding/case/TASK.toml
 data 26
 id = "c"
@@ -3803,6 +3816,10 @@ C "perf-at-limit/case/manifest.json" perf-ratio-nan/case/manifest.json
 C "perf-at-limit/case/policy.toml" perf-ratio-nan/case/policy.toml
 C "perf-at-limit/run" perf-ratio-nan/run
 C "perf-at-limit/work" perf-ratio-nan/work
+C "perf-at-limit/case/manifest.json" perf-ratio-overflow/case/manifest.json
+C "perf-constant-ok/case/policy.toml" perf-ratio-overflow/case/policy.toml
+C "perf-at-limit/run" perf-ratio-overflow/run
+C "perf-at-limit/work" perf-ratio-overflow/work
 C "perf-at-limit/case/manifest.json" perf-ratio-rounding/case/manifest.json
 C "perf-constant-ok/case/policy.toml" perf-ratio-rounding/case/policy.toml
 C "perf-at-limit/run" perf-ratio-rounding/run
@@ -4144,6 +4161,10 @@ M 100644 inline perf-bundle-empty-root/stderr
 data 69
 rigor: internal error: InternalError: perf bundle: missing perf.toml
 
+M 100644 inline perf-bundle-empty-root/unseen
+data 13
+d case/empty
+
 M 100644 inline perf-bundle-empty-root/work/out.json
 data 159
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"perf","metadata":{"error":"InternalError: perf bundle: missing perf.toml"},"status":"FAIL"}
@@ -4155,6 +4176,10 @@ data 2
 M 100644 inline perf-bundle-empty-sub/stderr
 data 77
 rigor: internal error: InternalError: perf bundle: empty directory gen/empty
+
+M 100644 inline perf-bundle-empty-sub/unseen
+data 24
+d case/bundle/gen/empty
 
 M 100644 inline perf-bundle-empty-sub/work/out.json
 data 167
@@ -5971,6 +5996,18 @@ rigor: internal error: ValueError: cannot convert float NaN to integer
 M 100644 inline perf-ratio-nan/work/out.json
 data 161
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"perf","metadata":{"error":"ValueError: cannot convert float NaN to integer"},"status":"FAIL"}
+
+M 100644 inline perf-ratio-overflow/exit
+data 2
+2
+
+M 100644 inline perf-ratio-overflow/stderr
+data 84
+rigor: internal error: OverflowError: integer division result too large for a float
+
+M 100644 inline perf-ratio-overflow/work/out.json
+data 174
+{"findings":[{"rule":"internal-error","severity":"error"}],"gate":"perf","metadata":{"error":"OverflowError: integer division result too large for a float"},"status":"FAIL"}
 
 M 100644 inline perf-ratio-rounding/exit
 data 2

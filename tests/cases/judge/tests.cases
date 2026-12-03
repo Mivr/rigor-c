@@ -3002,6 +3002,10 @@ M 100644 inline tests-msan-blockers-list-no-labels/stdout
 data 29
 tests-msan PASS (1 findings)
 
+M 100644 inline tests-msan-blockers-list-no-labels/unseen
+data 15
+d case/release
+
 M 100644 inline tests-msan-blockers-list-no-labels/work/out.json
 data 136
 {"findings":[{"rule":"no-msan-targets","severity":"info"}],"gate":"tests-msan","metadata":{"mode":"msan","targets":[]},"status":"PASS"}
@@ -3194,6 +3198,10 @@ M 100644 inline tests-msan-no-targets/stdout
 data 29
 tests-msan PASS (1 findings)
 
+M 100644 inline tests-msan-no-targets/unseen
+data 15
+d case/release
+
 M 100644 inline tests-msan-no-targets/work/out.json
 data 136
 {"findings":[{"rule":"no-msan-targets","severity":"info"}],"gate":"tests-msan","metadata":{"mode":"msan","targets":[]},"status":"PASS"}
@@ -3302,6 +3310,10 @@ M 100644 inline tests-msan-results-empty/stdout
 data 29
 tests-msan FAIL (3 findings)
 
+M 100644 inline tests-msan-results-empty/unseen
+data 15
+d case/results
+
 M 100644 inline tests-msan-results-empty/work/out.json
 data 350
 {"findings":[{"id":"a/x","rule":"missing-test","severity":"error"},{"id":"b/y","rule":"missing-test","severity":"error"},{"rule":"no-results","severity":"error"}],"gate":"tests-msan","metadata":{"approvals_used":[],"exit_code":0,"expected_count":2,"mode":"msan","result_files":[],"targets":["root//a:a_results","root//b:b_results"]},"status":"FAIL"}
@@ -3385,6 +3397,10 @@ data 2
 M 100644 inline tests-no-results/stdout
 data 32
 tests-release FAIL (3 findings)
+
+M 100644 inline tests-no-results/unseen
+data 15
+d case/results
 
 M 100644 inline tests-no-results/work/out.json
 data 273
@@ -3829,6 +3845,10 @@ data 2
 M 100644 inline tests-tsan-build-null-no-threads/stdout
 data 29
 tests-tsan PASS (1 findings)
+
+M 100644 inline tests-tsan-build-null-no-threads/unseen
+data 15
+d case/release
 
 M 100644 inline tests-tsan-build-null-no-threads/work/out.json
 data 138

@@ -6,13 +6,13 @@
 #   tests/replay names CASES                         the names of its cases
 #   tests/replay open CASES DIR [CASE...]            write the two commits to DIR/before and DIR/after, or only these cases
 #   tests/replay accept OUT_DIR DIR CASE...          what these cases leave now becomes their DIR/after
-#   tests/replay close DIR CASES                     write DIR as CASES, and the number of its cases to `counts`
+#   tests/replay close DIR CASES                     write DIR as CASES, and its line in `counts`
 # A run takes such a DIR for CASES too.
-# shellcheck disable=SC2034 # the `run` of a case uses BIN, CASE and WORK
+# shellcheck disable=SC2016,SC2034 # the `run` of a case has its own $, and uses BIN, CASE and WORK
 set -euo pipefail
 shopt -s inherit_errexit
-[ -n "${REPLAY-}" ] || exec env -i REPLAY=1 PATH="$PATH" TMPDIR="${TMPDIR-/tmp}" TERM="${TERM-dumb}" LC_ALL=C "$BASH" "$0" "$@"
-export -n REPLAY TMPDIR TERM PWD OLDPWD SHLVL
+[ "${REPLAY-}" = "$$" ] || exec env -i REPLAY="$$" PATH="$PATH" TMPDIR="${TMPDIR-/tmp}" TERM="${TERM-dumb}" LC_ALL=C "$BASH" "$0" "$@"
+export -n REPLAY TERM PWD OLDPWD SHLVL
 umask 022
 stop() { echo "Bail out! tests/replay: $1"; exit 2; }
 usage() { sed -n '4,10s/^#//p' "$0" >&2; exit 2; }
@@ -45,13 +45,17 @@ load() { # load CASES: its commits, and the names of its cases in the file `name
     store ls-tree -r --name-only "${side%:*}" | sed -n "s|^\([^/]*\)/${side#*:}\$|\1|p" | cmp -s - names || stop "a case of $1 has no ${side#*:} in ${side%:*}"
   done
   store ls-tree -r --name-only before > files
-  ! grep -E '^[^/]*/(exit|stdout|stderr)$' files >&2 || stop "a case of $1 has its answer before it runs"
+  ! grep -E '^[^/]*/(exit|stdout|stderr|unseen)$' files >&2 || stop "a case of $1 has its answer before it runs"
 }
+chosen_of() { store ls-tree "$1" | awk -F '\t' 'NR == FNR { chosen[$1]; next } $2 in chosen' chosen - | store mktree; } # chosen_of COMMIT: a tree
 check_out() { # check_out COMMIT DIRECTORY: the chosen cases
   mkdir -p "$2"
   rm -f index
-  store ls-tree "$1" | awk -F '\t' 'NR == FNR { chosen[$1]; next } $2 in chosen' chosen - | store mktree > root
+  chosen_of "$1" > root
   store --work-tree="$2" read-tree --reset -u "$(< root)"
+}
+line_in_counts() { # line_in_counts CASES: the name of the file, the number of its cases, and its id as `git ls-files -s` has it
+  echo "$(basename "$(dirname "$1")")/$(basename "$1") $(wc -l < names) $(store hash-object --stdin < "$1")"
 }
 
 blobs() { store cat-file --batch='M %(rest)'$'\n''data %(objectsize)'; } # for lines of OBJECT MODE `inline` NAME
@@ -77,26 +81,34 @@ written() { # the stream: new content below its name, and a copy of what is ther
   echo 'done'
 }
 
-play() ( # play CASE
+play() ( # play CASE [SECONDS]: with at most so much time of the processor
   cd "$box/tree/$1/case"
   CASE=$PWD WORK=${PWD%/case}/work
   set +eu
+  ulimit -t "${2-unlimited}"
   # shellcheck disable=SC1091
   . ../run
 )
 place() { # what the cases find. Each has the directories `case` and `work`, which git does not keep when they are empty.
   check_out before tree
   sed 's|.*|tree/&/case\ntree/&/work|' chosen | xargs -d '\n' mkdir -p
+  [ "$(sed 's|.*|tree/&/run|' chosen | xargs -d '\n' grep -lF '"$BIN/' | wc -l)" = "$(wc -l < chosen)" ] || stop 'the run of a case has no "$BIN/..."'
+}
+unseen() { # the file `unseen` of a case: what git does not keep. Empty directories, what is no directory, file or link, `.git`, and modes but 644 and 755
+  find tree -mindepth 3 \( -name .git -o -type d -empty -o ! -type d ! -type f ! -type l \) -printf '%y %P\n' -o -type f ! -perm 644 ! -perm 755 -printf '%m %P\n' | sort |
+    awk '{ path = $0; sub(/^[^ ]* /, "", path); file = "tree/" substr(path, 1, index(path, "/")) "unseen"
+           print $1, substr(path, index(path, "/") + 1) >> file; close(file) }'
 }
 run() { # the chosen cases. The names of this run are taken out of what they write.
   local name code file
   place
   while IFS= read -r name; do
     code=0
-    play "$name" > "tree/$name/stdout" 2> "tree/$name/stderr" < /dev/null || code=$?
+    play "$name" 5 > "tree/$name/stdout" 2> "tree/$name/stderr" < /dev/null || code=$?
     echo "$code" > "tree/$name/exit"
   done < chosen
   find tree -mindepth 2 -maxdepth 2 \( -name stdout -o -name stderr \) -empty -delete
+  unseen
   store ls-files -z -o -m > changed
   while IFS= read -r -d '' file; do
     if [ -f "tree/$file" ] && [ ! -L "tree/$file" ]; then printf 'tree/%s\0' "$file"; fi
@@ -122,24 +134,25 @@ compare() { # TAP for the chosen cases, with the command and the difference of a
     } | sed 's/^/# /' >&2
   done < chosen
   echo "1..$number"
-  [ "$failed" = 0 ]
+  [ "$failed" = 0 ] || return 1
+  [ "$(store write-tree)" = "$(chosen_of after)" ] || stop "something is as recorded in no case: $(store ls-files | sed 's|^"||; s|/.*||' | sort -u | grep -vxFf chosen)"
 }
 
 choose_from() { # choose_from CASE...
-  printf '%s\n' "$@" > chosen
+  printf '%s\n' "$@" | sort -u > chosen
   ! grep -vxFf names chosen || stop "there is no such case"
 }
 choose() { # choose CASES [CASE...]: load them, and write the names of the cases to run to `chosen`
-  local cases=$1 name want
+  local cases=$1 line name
   load "$cases"
   shift
   if [ "$#" -gt 0 ]; then choose_from "$@"; return; fi
   cp names chosen
   [ ! -d "$cases" ] || return 0
-  name=$(basename "$(dirname "$cases")")/$(basename "$cases")
-  want=$(awk -v name="$name" '$1 == name { print $2 }' "$(dirname "$cases")/../counts")
-  [ "$(wc -l < names)" = "$want" ] || stop "$name has $(wc -l < names) cases, and ${want:-no} number in counts"
-  while read -r name want; do [ -s "$(dirname "$cases")/../$name" ] || stop "$name is in counts and not there"; done < "$(dirname "$cases")/../counts"
+  line=$(line_in_counts "$cases")
+  cp "$(dirname "$cases")/../counts" counts
+  grep -qxF -- "$line" counts || stop "counts does not say: $line"
+  while read -r name _ || [ -n "$name" ]; do [ -s "$(dirname "$cases")/../$name" ] || stop "$name is in counts and not there"; done < counts
 }
 
 action=run
@@ -150,6 +163,7 @@ first=$(realpath -m -- "$1") second=$(realpath -m -- "${2-.}")
 box=$(realpath "$(mktemp -d)")
 trap 'rm -rf -- "${box:?}"' EXIT
 [[ "$box" =~ ^[A-Za-z0-9/._-]+$ ]] || stop "the scratch directory has an odd name: $box"
+export -n TMPDIR
 cd "$box"
 case $action in
   run)
@@ -199,8 +213,8 @@ case $action in
     name=$(basename "$(dirname "$second")")/$(basename "$second")
     counts=$(dirname "$second")/../counts
     touch "$counts"
-    awk -v name="$name" -v number="$(wc -l < names)" '$1 != name { print } END { print name, number }' "$counts" | sort > new_counts
-    cat new_counts > "$counts"
     cat stream > "$second"
+    { awk -v name="$name" '$1 != name' "$counts"; line_in_counts "$second"; } | sort > new_counts
+    cat new_counts > "$counts"
     ;;
 esac

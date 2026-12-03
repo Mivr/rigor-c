@@ -1207,6 +1207,10 @@ M 100644 inline facts-empty-dir/stderr
 data 63
 rigor: internal error: InternalError: no facts in @CASE@/facts
 
+M 100644 inline facts-empty-dir/unseen
+data 13
+d case/facts
+
 M 100644 inline facts-empty-dir/work/out.json
 data 170
 {"findings":[{"rule":"internal-error","severity":"error"}],"gate":"semantic-suppressions","metadata":{"error":"InternalError: no facts in @CASE@/facts"},"status":"FAIL"}

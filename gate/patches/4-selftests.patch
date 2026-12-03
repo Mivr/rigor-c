@@ -1,3 +1,84 @@
+diff --git a/docs/agents.md b/docs/agents.md
+index fddf54d..533effe 100644
+--- a/docs/agents.md
++++ b/docs/agents.md
+@@ -67,7 +67,7 @@ A pull request head commit needs, for the exact commit that will be merged:
+ | Result | What it is | Where it comes from |
+ |---|---|---|
+ | `unit` | `selftest/gate.sh` and `tools/affected.py --check` | check run of `.github/workflows/unit.yml`, GitHub-hosted |
+-| `farm` | every selftest that `tools/affected.py` selects for the change except the unit tests, run by `tools/validate.sh` on the head merged with `main` | commit status `farm`, posted by the farm validator |
++| `farm` | every selftest except the unit tests, run by `tools/validate.sh` on the head merged with `main` | commit status `farm`, posted by the farm validator |
+ 
+ Read them for a commit with
+ `gh api repos/Mivr/c-rigor-gate/commits/<sha>/check-runs --jq '.check_runs[]|"\(.name) \(.status) \(.conclusion)"'`
+diff --git a/docs/canaries.md b/docs/canaries.md
+index 7352449..9e0697f 100644
+--- a/docs/canaries.md
++++ b/docs/canaries.md
+@@ -19,12 +19,7 @@ its `grade.log` (at most 14 lines and 1,500 characters in all), read before the
+ printed just before the pending list and `SUMMARY:`, inside the tail of `canaries.log` that a `farm:` comment quotes.
+ 
+ ## Which canaries a farm run grades (#351)
+-A pull request's farm run grades only the canaries its change can affect, plus every `control` and the smoke set of
+-`tools/affected_canaries.toml`; the whole pack runs nightly on `main` (`tools/validate.sh --full`). A canary is
+-selected by the gates its `expect.json` names (`fail`, `not_run`, `contains`), by a change to its own directory, or by
+-any change the map cannot narrow (fail closed). The maps and the selection tool are the merge base's, and a change
+-to the selection itself (`tools/affected*`, `tools/validate.sh`, this runner, `selftest/canaries.sh`) grades the whole
+-pack. docs/validation.md has the rules.
++Every farm run grades the whole pack (`tools/validate.sh`, docs/validation.md).
+ 
+ `--select FILE` changes only which canaries run: each is graded and judged as in a full run, the coverage check still
+ covers the whole pack, a file that leaves out a control or names an unknown id is exit 2, and the uncached canary is
+diff --git a/docs/validation.md b/docs/validation.md
+index 6479c17..e316d33 100644
+--- a/docs/validation.md
++++ b/docs/validation.md
+@@ -1,6 +1,6 @@
+ # Validating a branch: the affected-selftest map (T044)
+ 
+-The orchestrator used to pick selftests by hand. `tools/affected.py` and `tools/validate.sh` do it from a checked-in map.
++`tools/validate.sh` runs every selftest. `tools/affected.py` says from a checked-in map which ones a change could break.
+ 
+ ## The map: `tools/affected.toml`
+ 
+@@ -113,33 +113,11 @@ What a selected run gives up, until the nightly run:
+ 
+ ## `tools/validate.sh [--dry-run] [--full] BRANCH`
+ 
+-Run it in the val worktree (already merged with main). It takes the merge base of `main` and BRANCH, selects the
+-selftests, runs them, and prints one table: selftest, exit, seconds, last line.
+-
+-The selftests are chosen by the **merge base's** `tools/affected.py` and `tools/affected.toml` (extracted with
+-`git show` into `$TMPDIR/validate/base-tools/`, run with `GIT_DIR` set to the worktree's repository), never the head's,
+-so a change cannot drop a selftest from its own run by editing the map. A change to any `tools/affected*` file,
+-`tools/validate.sh`, `canaries/runner.py` or `selftest/canaries.sh` adds `canaries` and `tripwires` whatever that map
+-says. If the base has no usable `tools/affected.py`, every selftest runs (fail closed; `--full` does this on purpose).
+-The table is followed by `selftests chosen by: ...`, which says which of these applied. What the merge base cannot
+-guard is `tools/validate.sh` itself: the farm runs the head's copy. Logs are
++Run it in the val worktree (already merged with main). It runs every selftest and the whole canary pack, whatever BRANCH
++changes, and prints one table: selftest, exit, seconds, last line. It does not read the maps above. Their tools are still
++here, with their unit tests, until the rest of the Python goes. `--full` is accepted and changes nothing. Logs are
+ `$TMPDIR/validate/<selftest>.log`. `--dry-run` prints the plan and runs nothing. It never merges, pushes, fetches or
+-reads agent output. Exit 0 only if every selected selftest exited 0.
+-
+-With `canaries` selected it writes `$TMPDIR/validate/canaries.plan` (every canary, `run` or `skip`, and why) and
+-`canaries.select` (the ids), passes `--select canaries.select` to `selftest/canaries.sh`, and prints after the table
+-(and in `--dry-run`) how many canaries it grades and skips, with a count per reason, for example:
+-
+-```
+-canaries: grading 80 of 203, skipping 123; every canary and its reason: /var/tmp/validate/canaries.plan
+-     38 gate/rigor_lib/baselines.py: gates structure
+-     36 control
+-      6 smoke
+-```
+-The runner's log has the same count in its `SELECTION:` line.
+-
+-`--full` validates as if every file changed (the base is the empty tree): every selftest and the whole canary pack.
+-It is the nightly run on `main`.
++reads agent output. Exit 0 only if every selftest exited 0.
+ 
+ Parallelism: `gate`, `grade`, `canaries` (with `--jobs 32`; `tripwires` with `--jobs 12`, #350) and `trajectory_real` each get a lane of their own, because
+ they do not build in this project root. `grade` runs its steps `selftest/mutants_cache.sh` and `selftest/mutants_lane.sh`
 diff --git a/selftest/android.sh b/selftest/android.sh
 index 8363c50..ccafe0b 100755
 --- a/selftest/android.sh
@@ -2172,7 +2253,7 @@ index 80eafbd..dbde0a4 100755
  
  echo "elapsed ${SECONDS}s"
 diff --git a/selftest/perf.sh b/selftest/perf.sh
-index fe5bf49..5a95b68 100755
+index fe5bf49..ef7a0bb 100755
 --- a/selftest/perf.sh
 +++ b/selftest/perf.sh
 @@ -2,7 +2,7 @@
@@ -2341,7 +2422,7 @@ index fe5bf49..5a95b68 100755
  # exact. `flat` is a hash set whose lookups are O(1); its `c_mutants` must turn the mutants that make the
  # lookup O(n) (the hash replaced by `return 0`) into killed-perf, while the same mutants survive when the report is judged
  # without the perf evidence.
-@@ -536,54 +514,40 @@ p="$(awk 'index($1, "flat_mutants[perf]") && /buck-out/ {print $2}' "$jlog" | ta
+@@ -536,54 +514,43 @@ p="$(awk 'index($1, "flat_mutants[perf]") && /buck-out/ {print $2}' "$jlog" | ta
  cp "$p" "$out/mut/p/flat.json"
  
  # -- 1. the class matrix --------------------------------------------------------------------------------
@@ -2394,43 +2475,46 @@ index fe5bf49..5a95b68 100755
 -print("perf judge: ok (5 fixtures x 4 classes: each is inside exactly the classes at or above its own)")
 -PY
 +# One policy with each fixture against each class. A target leaves exactly the classes below its own.
++matrix() {
++  mkdir "$out/matrix" "$out/matrix/records"
++  printf 'id = "selftest"\nallowed = ["**"]\n' > "$out/matrix/task.toml"
++  echo '[module."//selftest:matrix"]' > "$out/matrix/policy.toml"
++  classes=("O(1)" "O(log n)" "O(n)" "O(n log n)")
++  expected=() plan='{}'
++  for entry in flat:0 bsearch:1 lin:2 nlogn:3 quad:4; do
++    n="${entry%:*}"
++    cp "$out/judge/$n.jsonl" "$out/matrix/records/$n.jsonl"
++    jq -s -c . "$out/judge/$n.jsonl" > "$out/matrix/$n.json" && tool holds 'length == 2 and all(.status == "ok" and (.n | number) >= 1)' "$out/matrix/$n.json" ||
++      fail "judge fixtures: records of $n" "$out/judge/$n.jsonl"
++    for i in 0 1 2 3; do
++      printf '[module."//selftest:matrix".perf.%s_%s]\nclass = "%s"\nsizes = [%s]\nseed = 1\nsrcs = { "x.c" = "int x;" }\n' "$n" "$i" "${classes[$i]}" \
++        "$(jq -s -r 'map(.n) | join(", ")' "$out/judge/$n.jsonl")" >> "$out/matrix/policy.toml"
++      plan="$(jq -c --arg label "//gate-perf:${n}_${i}_perf" --arg file "$n.jsonl" '.[$label] = $file' <<< "$plan")"
++      [ "$i" -ge "${entry#*:}" ] || expected+=("perf-class-exceeded //gate-perf:${n}_${i}_perf ${classes[$i]}")
++    done
++  done
++  jq -c '{outputs: .}' <<< "$plan" > "$out/matrix/plan.json"
++  echo '{"gate": "perf", "inputs": {"perf": null, "plan": "plan.json", "policy": "policy.toml", "results": "records", "task": "task.toml"}, "schema": 1}' > "$out/matrix/manifest.json"
++  gate/rigor judge perf --inputs "$out/matrix/manifest.json" --root "$out/matrix" --out "$out/matrix/result.json" > "$out/matrix/log" 2>&1
++  code=$?
++  [ "$code" = 1 ] || fail "judge perf exited $code, not 1" "$out/matrix/log"
++  # a target may leave a class with both of its counters
++  jq -c '.findings |= unique_by([.rule, .severity, .target, .class])' "$out/matrix/result.json" > "$out/matrix/once.json"
++  tool errors '.rule + " " + .target + " " + .class' "$out/matrix/once.json" "${expected[@]}" || fail "the matrix of classes" "$out/matrix/log"
++  tool holds '.metadata.targets | length == 20 and all(.[]; (.records | length) == 2)' "$out/matrix/result.json" || fail "the judge did not read 20 targets"
++  echo "perf judge: counts of the two sizes"
++  jq -s -r '.[] | [.[0].name, (.[].instructions), "libc", (.[].libc_bytes)] | "  " + (map(tostring) | join(" "))' "$out"/matrix/{flat,bsearch,lin,nlogn,quad}.json
++  echo "perf judge: ok (5 fixtures x 4 classes: each is inside exactly the classes at or above its own)"
++}
 +if jq -e -s 'any(.counter == "unavailable")' "$out"/judge/*.jsonl > /dev/null; then
 +  echo "perf judge: counter unavailable here (the matrix is not checked)"
-+  exit 0
++else
++  matrix
 +fi
-+mkdir "$out/matrix" "$out/matrix/records"
-+printf 'id = "selftest"\nallowed = ["**"]\n' > "$out/matrix/task.toml"
-+echo '[module."//selftest:matrix"]' > "$out/matrix/policy.toml"
-+classes=("O(1)" "O(log n)" "O(n)" "O(n log n)")
-+expected=() plan='{}'
-+for entry in flat:0 bsearch:1 lin:2 nlogn:3 quad:4; do
-+  n="${entry%:*}"
-+  cp "$out/judge/$n.jsonl" "$out/matrix/records/$n.jsonl"
-+  jq -s -c . "$out/judge/$n.jsonl" > "$out/matrix/$n.json" && tool holds 'length == 2 and all(.status == "ok" and (.n | number) >= 1)' "$out/matrix/$n.json" ||
-+    fail "judge fixtures: records of $n" "$out/judge/$n.jsonl"
-+  for i in 0 1 2 3; do
-+    printf '[module."//selftest:matrix".perf.%s_%s]\nclass = "%s"\nsizes = [%s]\nseed = 1\nsrcs = { "x.c" = "int x;" }\n' "$n" "$i" "${classes[$i]}" \
-+      "$(jq -s -r 'map(.n) | join(", ")' "$out/judge/$n.jsonl")" >> "$out/matrix/policy.toml"
-+    plan="$(jq -c --arg label "//gate-perf:${n}_${i}_perf" --arg file "$n.jsonl" '.[$label] = $file' <<< "$plan")"
-+    [ "$i" -ge "${entry#*:}" ] || expected+=("perf-class-exceeded //gate-perf:${n}_${i}_perf ${classes[$i]}")
-+  done
-+done
-+jq -c '{outputs: .}' <<< "$plan" > "$out/matrix/plan.json"
-+echo '{"gate": "perf", "inputs": {"perf": null, "plan": "plan.json", "policy": "policy.toml", "results": "records", "task": "task.toml"}, "schema": 1}' > "$out/matrix/manifest.json"
-+gate/rigor judge perf --inputs "$out/matrix/manifest.json" --root "$out/matrix" --out "$out/matrix/result.json" > "$out/matrix/log" 2>&1
-+code=$?
-+[ "$code" = 1 ] || fail "judge perf exited $code, not 1" "$out/matrix/log"
-+# a target may leave a class with both of its counters
-+jq -c '.findings |= unique_by([.rule, .severity, .target, .class])' "$out/matrix/result.json" > "$out/matrix/once.json"
-+tool errors '.rule + " " + .target + " " + .class' "$out/matrix/once.json" "${expected[@]}" || fail "the matrix of classes" "$out/matrix/log"
-+tool holds '.metadata.targets | length == 20 and all(.[]; (.records | length) == 2)' "$out/matrix/result.json" || fail "the judge did not read 20 targets"
-+echo "perf judge: counts of the two sizes"
-+jq -s -r '.[] | [.[0].name, (.[].instructions), "libc", (.[].libc_bytes)] | "  " + (map(tostring) | join(" "))' "$out"/matrix/{flat,bsearch,lin,nlogn,quad}.json
-+echo "perf judge: ok (5 fixtures x 4 classes: each is inside exactly the classes at or above its own)"
  
  # -- 2. perf kills ----------------------------------------------------------------------------------------
  M="//selftest/scratch_perf_judge:flat_mutants"
-@@ -592,44 +556,19 @@ printf '[module."%s"]\n' "$M" > "$out/mut/policy-noperf.toml"
+@@ -592,44 +559,19 @@ printf '[module."%s"]\n' "$M" > "$out/mut/policy-noperf.toml"
  mkdir -p "$out/mut/nop"
  gate/rigor mutants --results "$out/mut/r" --policy "$out/mut/policy.toml" --perf-results "$out/mut/p" --out "$out/mut/with.json" > "$out/mut/with.log" 2>&1
  gate/rigor mutants --results "$out/mut/r" --policy "$out/mut/policy-noperf.toml" --out "$out/mut/without.json" > "$out/mut/without.log" 2>&1
@@ -5120,7 +5204,7 @@ index 2a5968d..98aa881 100755
  # Actions executed (not cached) by this run. A warm second run executes 0 in every build that succeeds; the
  # builds that must fail (wrong sha256, manifest mismatch, a header that is not visible) are never cached.
 diff --git a/selftest/toolchain.sh b/selftest/toolchain.sh
-index 666a0ca..48ca542 100755
+index 666a0ca..9880292 100755
 --- a/selftest/toolchain.sh
 +++ b/selftest/toolchain.sh
 @@ -1,6 +1,6 @@
@@ -5279,7 +5363,7 @@ index 666a0ca..48ca542 100755
 +  query="deps(//examples/hello:hello_test)"
 +  [ "$plat" != fuzz ] || query="deps(//examples/bad/fuzzme:fuzzme)"
 +  "${B[@]}" aquery --target-platforms "${PLAT}$plat" "$query" --output-attribute=cmd > "$out/aquery.json" 2> "$out/aquery.log" || fail "$CUR: aquery failed" "$out/aquery.log"
-+  bash selftest/tool.sh holds '[to_entries[] | select(.value.cmd | . != null and . != "") | .key as $action | .value.cmd | text
++  bash selftest/tool.sh holds '[to_entries[] | select(.value | objects // error("not an action") | .cmd | . != null and . != "") | .key as $action | .value.cmd | text
 +      | {action: $action, token: (splits("[\\s,\\[\\]]+") | select((startswith("/") and . != "/bin/sh")
 +          or (test("(^|/)(gcc|cc|c\\+\\+|ld|clang|clang\\+\\+|clang-\\d+)$") and (startswith("buck-out/") | not))))},
 +        (select(test("(^|[\\s=:\\x27\"])/(usr/include|usr/lib|usr/local|usr/bin|lib|lib64|opt)(/|\\b)")) | {action: $action, path: .[:400]}),
@@ -5318,7 +5402,7 @@ index 666a0ca..48ca542 100755
 +compile="--target=wasm32-unknown-unknown -nostdinc -ffreestanding -nostdlib -std=c17 -O2 -Werror -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion
 +  -Wshadow -Wcast-qual -Wcast-align -Wcast-function-type -Wvla -Wexpansion-to-defined -Wframe-larger-than=512 -Wformat=2 -Wnull-dereference -Wimplicit-fallthrough"
 +link="--no-entry --export=tally_char -z stack-size=65536 --initial-memory=2097152 --max-memory=2097152 --strip-debug"
-+bash selftest/tool.sh holds --arg compile "$compile" --arg link "$link" '[.[] | [.cmd // "" | splits("[\\s,\\[\\]\"\\x27]+")]] as $commands
++bash selftest/tool.sh holds --arg compile "$compile" --arg link "$link" '[.[] | objects // error("not an action") | [.cmd // "" | splits("[\\s,\\[\\]\"\\x27]+")]] as $commands
 +  | [$commands[] | select(any(endswith("fsl.c")) and index("-c"))] as $compiles | [$commands[] | select(index("-flavor") and index("wasm"))] as $links
 +  | ($compiles | length) == 1 and ($links | length) == 1
 +    and ([$compile | splits("\\s+")] - $compiles[0]) == [] and ([$link | splits("\\s+")] - $links[0]) == []
@@ -5342,7 +5426,7 @@ index c4659c3..57e8d7c 100755
  echo "selftest/tripwires.sh: exit $code after $(( $(date +%s) - started ))s"
  exit "$code"
 diff --git a/selftest/worker_image.sh b/selftest/worker_image.sh
-index f5c4135..050da13 100755
+index f5c4135..4155d4c 100755
 --- a/selftest/worker_image.sh
 +++ b/selftest/worker_image.sh
 @@ -1,13 +1,14 @@
@@ -5477,7 +5561,7 @@ index f5c4135..050da13 100755
 -[ -z "$(pin_of "$proj/.buckconfig")" ] || fail "$CUR: the copy still pins an image"
 +in_proj build "${targets[@]}" 2>&1 | strip_ansi > "$out/pinned.log"
 +[ "${PIPESTATUS[0]}" = 0 ] || fail "$CUR: build" "$out/pinned.log"
-+(cd "$proj" && ran "$out/pinned.json")
++(cd "$proj" && ran "$out/pinned.json") || exit 1
 +in_proj kill > /dev/null 2>&1
 +# what-ran shows no properties for a cache hit; step 2 compares its digest.
 +tool holds --arg pin "$pin" '(map(select(.executor | startswith("cache") | not)) | all((.executor | startswith("re")) and .image == $pin))
@@ -5490,7 +5574,7 @@ index f5c4135..050da13 100755
 +! grep -q '^[^#]*worker_image_digest' "$proj/.buckconfig" || fail "$CUR: the copy still pins an image"
  in_proj build "${targets[@]}" 2>&1 | strip_ansi > "$out/unpinned.log"
  [ "${PIPESTATUS[0]}" = 0 ] || fail "$CUR: build" "$out/unpinned.log"
- (cd "$proj" && ran "$out/unpinned.json")
+-(cd "$proj" && ran "$out/unpinned.json")
 -python3 -I - "$out/pinned.json" "$out/unpinned.json" "$pin" <<'PY' || fail "$CUR"
 -import json, re, sys
 -local = []
@@ -5519,6 +5603,7 @@ index f5c4135..050da13 100755
 -key = next(key for key in sorted(pinned) if "judge_layering" in key)
 -print("  all %d actions have another digest without the pin; e.g. %s: %s -> %s" % (len(pinned), key, pinned[key], unpinned[key]))
 -PY
++(cd "$proj" && ran "$out/unpinned.json") || exit 1
 +# The `#hash` in an identity names the configuration, and the platform is part of it.
 +tool holds 'def names: map(.identity | gsub("#[0-9a-f]+\\)"; ")")); def digests: map(.digest | text);
 +  . as [$pinned, $unpinned] | $pinned != [] and all($pinned[], $unpinned[]; .executor | startswith("re") or startswith("cache"))

@@ -77,6 +77,11 @@ none "a text names a directory that went"
 sed -nE 's#^gate/rigor_lib/([a-z0-9]+_[a-z0-9_]+)\.py$#\1#p' "$making/gone" | while IFS= read -r module; do
   [ -n "$(files "*/$module.*" "$module.*")" ] || echo "(^|[^A-Za-z0-9_/.-])$module\\.[a-zA-Z_]|\`$module\`"
 done > "$making/names"
-found -nEf "$making/names" -- '*.md' rules selftest toolchains tools "${records[@]}" > "$making/found"
+found -nEf "$making/names" -- . "${records[@]}" ':!native' > "$making/found"
 none "a text names a module that went"
+run_git -C "$tree" grep -E '^(def|class) [A-Za-z_]|^[A-Za-z_][A-Za-z_0-9]*(: [^=]+)? = ' HEAD -- '*.py' \
+  | sed -nE 's#^HEAD:([^:]*/)?([^/:]+)\.py:((def|class) )?([A-Za-z_0-9]+).*#\2.\5#p' | sort -u > "$making/names"
+[ -s "$making/names" ] || refuse "no module of $1 has a function"
+found -nwFf "$making/names" -- . "${records[@]}" > "$making/found"
+none "a text names a function or a constant that went"
 finish "The gate without Python"

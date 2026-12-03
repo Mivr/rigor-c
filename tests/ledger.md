@@ -11,7 +11,7 @@ the check itself, its exceptions and its test, and the script that deletes Pytho
 
 | Where | What | Time, with other work on the machine |
 |---|---|---|
-| CI, both jobs | `tools/test.sh`: 9 test programs in C, the shell and perl programs of `tests/`, no Python, and `oracle/trace_test` in a release build | 169 and 190 s with 3 jobs (#64) |
+| CI, both jobs | `tools/test.sh`: 10 test programs in C, the shell and perl programs of `tests/`, no Python, and `oracle/trace_test` in a release build | 169 and 190 s with 3 jobs (#64) |
 | | `tests/grade_faults` 118, `tests/grade_runs` 34, `tests/grade_choices` 26, `tests/lane_faults` 45 and `tests/grade_looks` 6 cases with the stand-in `tests/grade/buck2` (were the same `.py`, 205 cases), `grade_looks` in a release build | 82 s with 3 jobs, 31 s of it the two cases that wait for a process that stays (was 100 s with 4 threads) |
 | CI, `scripts` | `tools/no_python` and its red tests | 1 s |
 | The farm, by hand | `driver/*.py` (`driver/README.md`) | |

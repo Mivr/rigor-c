@@ -59,7 +59,8 @@ file (a stale one is removed): judge it with the Python gate.
   writes the verdict (docs/driver.md). `tests/grade_faults.py` grades a small product with a stand-in for Buck2 that plays one fault at a time
   (a judge that did not run, a cut event log, a lost farm): none may end as PASS. `tests/grade_runs.py` does the same for what is around a grade:
   signals, a grade that was killed, two in one work directory, files that cannot be read, few descriptors.
-- Style: `python3 -I tools/style_check.py` (no comments, no macros, functions of at most 20 lines, ...).
+- Style: `tools/style OUT_DIR` (no comments, no macros, functions of at most 20 lines, ...). Our own `rigor-scan` measures the functions.
+- `tests/ledger.md` says what each Python file here protects, and what becomes of it.
 - Oracle: `oracle/judges` are the golden judge cases of c-rigor-gate at `oracle/GATE_COMMIT` (refresh with
   `oracle/refresh.sh GATE_CHECKOUT [COMMIT]`). `python3 -I oracle/run.py --rigor BIN --report FILE` (or `buck2 build
   //oracle:report`) runs every case: implemented gates must match byte for byte and by exit code, the rest must

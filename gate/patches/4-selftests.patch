@@ -5204,7 +5204,7 @@ index 2a5968d..98aa881 100755
  # Actions executed (not cached) by this run. A warm second run executes 0 in every build that succeeds; the
  # builds that must fail (wrong sha256, manifest mismatch, a header that is not visible) are never cached.
 diff --git a/selftest/toolchain.sh b/selftest/toolchain.sh
-index 666a0ca..48ca542 100755
+index 666a0ca..9880292 100755
 --- a/selftest/toolchain.sh
 +++ b/selftest/toolchain.sh
 @@ -1,6 +1,6 @@
@@ -5363,7 +5363,7 @@ index 666a0ca..48ca542 100755
 +  query="deps(//examples/hello:hello_test)"
 +  [ "$plat" != fuzz ] || query="deps(//examples/bad/fuzzme:fuzzme)"
 +  "${B[@]}" aquery --target-platforms "${PLAT}$plat" "$query" --output-attribute=cmd > "$out/aquery.json" 2> "$out/aquery.log" || fail "$CUR: aquery failed" "$out/aquery.log"
-+  bash selftest/tool.sh holds '[to_entries[] | select(.value.cmd | . != null and . != "") | .key as $action | .value.cmd | text
++  bash selftest/tool.sh holds '[to_entries[] | select(.value | objects // error("not an action") | .cmd | . != null and . != "") | .key as $action | .value.cmd | text
 +      | {action: $action, token: (splits("[\\s,\\[\\]]+") | select((startswith("/") and . != "/bin/sh")
 +          or (test("(^|/)(gcc|cc|c\\+\\+|ld|clang|clang\\+\\+|clang-\\d+)$") and (startswith("buck-out/") | not))))},
 +        (select(test("(^|[\\s=:\\x27\"])/(usr/include|usr/lib|usr/local|usr/bin|lib|lib64|opt)(/|\\b)")) | {action: $action, path: .[:400]}),
@@ -5402,7 +5402,7 @@ index 666a0ca..48ca542 100755
 +compile="--target=wasm32-unknown-unknown -nostdinc -ffreestanding -nostdlib -std=c17 -O2 -Werror -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion
 +  -Wshadow -Wcast-qual -Wcast-align -Wcast-function-type -Wvla -Wexpansion-to-defined -Wframe-larger-than=512 -Wformat=2 -Wnull-dereference -Wimplicit-fallthrough"
 +link="--no-entry --export=tally_char -z stack-size=65536 --initial-memory=2097152 --max-memory=2097152 --strip-debug"
-+bash selftest/tool.sh holds --arg compile "$compile" --arg link "$link" '[.[] | [.cmd // "" | splits("[\\s,\\[\\]\"\\x27]+")]] as $commands
++bash selftest/tool.sh holds --arg compile "$compile" --arg link "$link" '[.[] | objects // error("not an action") | [.cmd // "" | splits("[\\s,\\[\\]\"\\x27]+")]] as $commands
 +  | [$commands[] | select(any(endswith("fsl.c")) and index("-c"))] as $compiles | [$commands[] | select(index("-flavor") and index("wasm"))] as $links
 +  | ($compiles | length) == 1 and ($links | length) == 1
 +    and ([$compile | splits("\\s+")] - $compiles[0]) == [] and ([$link | splits("\\s+")] - $links[0]) == []

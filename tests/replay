@@ -139,7 +139,8 @@ while (my $name = <STDIN>) {
   my $status = $?;
   alarm 0;
   my $wait = 0;
-  $wait++ while $wait < 250 && kill(0, -$pid) && defined select undef, undef, undef, 0.001; # what is still on its way out
+  $wait++ while $wait < 250 && (reap() || 1) && kill(0, -$pid) && defined select undef, undef, undef, 0.001; # what is still on its way out
+  reap(); # what ended in the group since is a child of this process now, and it counts until it is reaped
   my @said = kill("KILL", -$pid) ? ("a process was left behind") : ();
   reap();
   $wait = 0;

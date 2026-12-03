@@ -195,6 +195,7 @@ check 'a file cpu without a reason' 2 'has no number of seconds and a reason' wi
 check 'a hang that takes no processor' 1 '+tests/replay: killed after 15 s on the clock' with_seconds '1 a test of the clock' 'sleep 100'
 check 'a process left behind away from the cases' 1 '+tests/replay: a process was left behind' with_tool "(cd / && exec sleep 100 < /dev/null > /dev/null 2>&1) & $normal; exit 3"
 check 'and in a session of its own' 1 '+tests/replay: a process was left behind' with_tool "(cd / && exec setsid sleep 100 < /dev/null > /dev/null 2>&1) & $normal; exit 3"
+check 'a process that ends soon after the program' 0 '1..3' with_tool "(sleep 0.05 < /dev/null > /dev/null 2>&1 &); $normal; exit 3"
 changed_while_it_runs() { # the program adds a command that empties the stream to the end of a copy of the replay that runs it
   local code=0
   cp "$here/replay" "$box/replay"

@@ -160,8 +160,9 @@ class World:
                    "--task", self.at("given/TASK.toml"), "--product", self.at("given/product.toml"), "--work", self.at("work"),
                    "--out", self.at("verdict.json"), *more]
 
-    def grade(self, *more, head=None):
-        done = subprocess.run(self.command(*more, head=head), capture_output=True, text=True, errors="replace", stdin=subprocess.DEVNULL)
+    def grade(self, *more, head=None, **environment):
+        done = subprocess.run(self.command(*more, head=head), capture_output=True, text=True, errors="replace", stdin=subprocess.DEVNULL,
+                              env={**os.environ, **environment})
         return done.returncode, done.stdout + done.stderr
 
     def overall(self):
@@ -239,6 +240,58 @@ def dirty_gate(make):
     expect(world, world.grade("--sign-key", world.key()), 2, None, "uncommitted changes")
     expect(world, world.grade("--sign-key", world.at("key"), "--allow-dirty-gate"), *PASS, "left unsigned")
     assert not os.path.exists(world.at("verdict.json.sig")), "a dirty gate signed"
+
+
+def filtered(world):
+    """Git compares what a filter makes of a file, and here it makes the committed text of each."""
+    world.git("gate", "config", "filter.same.clean", "git cat-file blob HEAD:%f")
+    world.write("gate/.git/info/attributes", "gate/* filter=same\n")
+    os.utime(world.at("gate/gate/order.txt"), (1, 1))
+
+
+def elsewhere(world):
+    shutil.copytree(world.at("gate"), world.at("clean"), ignore=shutil.ignore_patterns(".git"))
+    world.git("clean", "--git-dir", world.at("gate/.git"), "checkout", "-q", "--", "gate")
+    world.git("gate", "config", "core.worktree", world.at("clean"))
+
+
+def index_flag(flag):
+    return lambda world: world.git("gate", "update-index", flag, "gate/order.txt", "gate/allowed_signers", "gate/human_signers")
+
+
+def own_git(world):
+    world.write("path/git", "#!/bin/sh\ncase \"$*\" in *status*) ;; *) exec /usr/bin/git \"$@\" ;; esac\n")
+    os.chmod(world.at("path/git"), 0o755)
+
+
+HIDING = {"assume unchanged": index_flag("--assume-unchanged"), "skip worktree": index_flag("--skip-worktree"), "a filter": filtered,
+          "another worktree": elsewhere, "a git of the caller": own_git}
+
+
+def hidden_changes(make):
+    """The driver reads the order of the gates and the signers from files of the gate, so these must be those of the commit, whatever git says."""
+    for way, hide in HIDING.items():
+        for name, text in (("order.txt", GATE["gate/order.txt"].replace("symbols\n", "", 1)), ("allowed_signers", "b\n"), ("human_signers", "b\n")):
+            if way == "a filter" and name == "order.txt":
+                continue   # git compares the sizes first
+            world = make("fails:symbols")
+            world.write_tree("gate/gate", {"allowed_signers": "a\n", "human_signers": "a\n"})
+            world.commit("gate")
+            world.write("gate/gate/" + name, text)
+            hide(world)
+            path = {"PATH": "%s:%s" % (world.at("path"), os.environ["PATH"])}
+            assert way == "a git of the caller" or not world.git("gate", "status", "--porcelain", "--untracked-files=no"), "git shows %s, so this tests nothing" % way
+            code, said = world.grade("--sign-key", world.key(), **path)
+            assert (code, world.overall()) == (2, None) and re.search("uncommitted changes|a change that git does not show: gate/" + name, said), (way, said)
+            world.grade("--sign-key", world.at("key"), "--allow-dirty-gate", **path)
+            assert not os.path.exists(world.at("verdict.json.sig")), "a dirty gate signed"
+
+
+def moved_gate(make):
+    """gate/rigor says from which commit it built the program. A gate that has another one by now would get a verdict it did not give."""
+    world = make("")
+    expect(world, world.grade(RIGOR_GATE_COMMIT=world.git("gate", "rev-parse", "HEAD")), *PASS)
+    expect(world, world.grade(RIGOR_GATE_COMMIT="0" * 40), 2, None, "this program is built from " + "0" * 40)
 
 
 def signed(make):
@@ -467,7 +520,7 @@ def odd_witness(make):
 
 
 OTHERS = [cell_names, worker_images, retried_once, later_is_repeated, product_failures_are_not_repeated, earlier_verdict, earlier_verdict_without_a_grade,
-          earlier_work, dirty_gate, signed, not_signed, no_key, only_some, unknown_gate, tools_of_the_gate, other_programs, stops_there, own_rules, verified_toolchain,
+          earlier_work, dirty_gate, hidden_changes, moved_gate, signed, not_signed, no_key, only_some, unknown_gate, tools_of_the_gate, other_programs, stops_there, own_rules, verified_toolchain,
           odd_witness, bad_path, odd_directories, odd_file, forged_objects, borrowed_objects]
 
 

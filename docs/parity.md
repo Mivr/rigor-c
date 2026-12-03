@@ -14,7 +14,7 @@ All of these hold, on one commit, with the output of each run kept:
 2. **Same bytes.** Every judge, fact scanner, generator and command gives the same output and exit code as Python on the
    golden cases and the recorded edge cases.
 3. **Same verdicts.** The whole canary pack, the tripwires and every selftest that `tools/validate.sh` runs pass with the
-   C gate. `pack_compare` finds the pack's results equal to the Python gate's.
+   C gate. `canary/compare` finds the pack's results equal to the Python gate's.
 4. **No Python needed.** Point 3 is run with no `python3` on the farm workers or the host. A missed call then fails
    loudly. The farm runs each action in a pinned worker image, so this needs a worker image without Python.
 5. **At least as fast.** No grade is slower than under the Python graph engine: 4.5 to 4.9 s for a warm grade, 405 s for
@@ -26,7 +26,7 @@ A difference from Python that is accepted on purpose is written down in the READ
 1. The C sources move into c-rigor-gate, and its Buck2 rules call the C binaries, built from source by the pinned
    toolchain.
 2. One PR deletes every Python file of the gate, its unit tests included. The commit before it is tagged.
-3. The test harness here (`oracle/run.py`, `tests/*.py`, `tools/*.py`, `driver/*.py`) is Python too. The recorders go with the
+3. The test harness here (`tests/*.py`, `tools/*.py`, `driver/*.py`) is Python too. The recorders go with the
    gate they record from. What replays the cases becomes C or shell (`tests/ledger.md`).
 4. Products pin a gate commit, so they keep working and move when they bump the pin.
 5. Only after the deletion do the behaviours copied from Python on purpose get fixed: c-rigor-gate #421, #422, #424 and #426.

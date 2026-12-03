@@ -1,8 +1,0 @@
-[global]
-deny = []
-trusted = ["gate//ctest:ctest", "gate//x:y"]
-[module."//core:core"]
-allow = ["memcpy"]
-exports = ["core_add"]
-[module."//gone:gone"]
-allow = []

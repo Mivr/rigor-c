@@ -1,1 +1,0 @@
-{"deps": [], "kind": "c_fuzz", "label": "//core:fuzz", "schema": 1, "system_libs": [], "units": [{"attributes": [], "data": [], "defined": ["LLVMFuzzerTestOneInput"], "guards": [], "identifiers": [], "line_directives": [], "mutable": [], "name": "f.o", "pragmas": [], "system_includes": [], "undefined": [], "weak": []}]}

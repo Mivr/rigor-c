@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: TypeError: list indices must be integers or slices, not str",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"perf\",\"metadata\":{\"error\":\"TypeError: list indices must be integers or slices, not str\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

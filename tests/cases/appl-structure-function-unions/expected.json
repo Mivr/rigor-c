@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: @CASE@/structure/000.json: union must be an object with exactly the keys ['file', 'line', 'tagged']",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"applicability\",\"metadata\":{\"error\":\"InternalError: @CASE@/structure/000.json: union must be an object with exactly the keys ['file', 'line', 'tagged']\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

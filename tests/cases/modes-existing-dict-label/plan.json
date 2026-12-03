@@ -1,1 +1,0 @@
-{"release": ["root//core:core_facts", "root//app:app_facts"], "existing": {"san": [{}], "msan": [], "tsan": []}, "msan_blocked": [], "built": {"release": ["root//core:core_facts", "root//app:app_facts"], "san": [{}], "msan": [], "tsan": []}}

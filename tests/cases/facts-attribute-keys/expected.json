@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: @CASE@/facts/000.json: attribute must be an object with exactly the keys ['file', 'line', 'name']",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"semantic-suppressions\",\"metadata\":{\"error\":\"InternalError: @CASE@/facts/000.json: attribute must be an object with exactly the keys ['file', 'line', 'name']\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

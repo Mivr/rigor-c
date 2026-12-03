@@ -1,8 +1,0 @@
-[sim]
-target = ""
-[sim.seeds]
-merge = 12
-nightly = 12
-[sim.soak_days]
-merge = 0
-nightly = 0

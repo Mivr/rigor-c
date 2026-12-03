@@ -1,7 +1,7 @@
 # The Python of rigor-c, and what becomes of it
 
-Point 3 of "Deleting it" in `docs/parity.md`. `main` at 24dd6c20 has 82 Python files with 19,586 lines. Every program that runs in CI or
-by hand today is in one of the tables below.
+Point 3 of "Deleting it" in `docs/parity.md`. `main` at 24dd6c20 had 82 Python files with 19,586 lines. After #57 and the judges' replay it has 74 with 18,595.
+Every program that ran in CI or by hand then is in one of the tables below, and `done` says that its new form is here.
 
 - **R, a recorder.** It makes cases and has the Python gate say what is right. It stays while that gate exists and is deleted with it. Its recorded cases stay.
 - **N, has a new form.** The old program is deleted in the PR that brings the new one.
@@ -11,9 +11,11 @@ by hand today is in one of the tables below.
 
 | Where | What | Time, with other work on the machine |
 |---|---|---|
-| CI, both jobs | `tools/test.sh`: 7 test programs in C, 13 Python programs, and `oracle/trace_test` in a release build | 102 s of `test.sh`, measured before #48 and #50 |
+| CI, both jobs | `tools/test.sh`: 8 test programs in C, the three shell programs below, 10 Python programs, and `oracle/trace_test` in a release build | 102 s of `test.sh`, measured before #48 and #50 |
 | | the test programs in C | 1.7 s |
-| | `differential.py` 3,582 judge cases; `oracle/run.py` 65 golden cases, twice | 7.5 s; 0.4 s |
+| | `tests/replay` 3,582 judge cases (was `differential.py run`) | 5 s with 3 jobs (was 7.5 s with one) |
+| | `oracle/run` 65 golden cases, twice, beside the 51 red tests of the replay (was `oracle/run.py`) | beside the replay (was 0.4 s, without red tests) |
+| | `tests/judge_looks` 18,277 failed looks (was `judge_looks.py`) | 8 s with 6 jobs, 10 s with 4 (was 10 s with 4) |
 | | `tool_cases.py` 1,959 runs of the generators and the mutation tool | 11.8 s |
 | | `command_cases.py` 2,468 runs of the commands; `differences.py` 10 cases | 22 s |
 | | `grade_faults.py` 82 and `grade_runs.py` 30 grades with a stand-in for Buck2 | 38.5 s |
@@ -27,14 +29,14 @@ by hand today is in one of the tables below.
 
 One shell script runs the recorded cases of every group, and git stores and compares them:
 
-- The cases of a group are one `git fast-export` stream with two commits: what is there before, and what is there afterwards (exit code, stdout, stderr, every file).
+- The cases of a group are streams for `git fast-import`, one for each group, with two commits: what is there before, and what is there afterwards (exit code, stdout, stderr, every file).
 - The script imports the stream into a scratch repository, checks out the first commit, runs each case's `run` (a line of shell) in its directory, replaces the names
   that differ from run to run, and is green when `git diff` finds nothing against the second commit.
 - A new expectation is accepted by writing the stream again. It is text, so a review sees the changed lines.
 - The recorders use the same script with the Python gate in place of the C program. So there is one replay, and it is the one that was used to record.
 
-Tried on the judges' cases: 50,273 files (14.6 MB, 204 MB on the disk) are one file of 8.3 MB. Writing them out takes 1.5 s, running all 3,582 takes 1.4 s with 3 jobs,
-comparing takes 0.7 s. Whether fewer cases reach the same edges and messages is measured in the PR of each group.
+The judges' cases are done (`tests/cases/README.md`). 50,273 files (14.6 MB, 204 MB on the disk) are 26 of 9.1 MB, and 0.3 MB in git. Fewer cases would save little of that
+and lose checks, so all of them stay.
 
 Random comparisons have no recordings. Each group's PR runs them once more and records the inputs that reach an edge or a message which the recorded cases do not.
 
@@ -42,24 +44,25 @@ Random comparisons have no recordings. Each group's PR runs them once more and r
 
 | File | Lines | What it protects | | What becomes of it |
 |---|---|---|---|---|
-| `style_check.py` | 149 | the style bar of our C | N | `tools/style`, `tools/style.awk`, this PR. See below |
-| `unicode_tables.py`, `unicode_classes.py`, `unicode_printable.py`, `py_names.py` | 408 | write the tables of Unicode 15.0.0 in `src/` and `scan/` from CPython | D | With the judges. The tables are data that stays. `tests/unicode_vectors.txt` holds the answer for every code point for most of them, and gets the rest. How to check them against perl's Unicode 15.0.0 goes here |
-| `entropy_floors.py` | 43 | writes `src/entropy_floors.c` from the gate | D | With the judges, after the values near each floor are among the recorded cases |
+| `style_check.py` | 149 | the style bar of our C | N | `tools/style`, `tools/style.awk`, done (#57). See below |
+| `unicode_tables.py`, `unicode_classes.py`, `unicode_printable.py`, `py_names.py` | 408 | write the tables of Unicode 15.0.0 in `src/` and `scan/` from CPython | D | done. The tables are data that stays. `tests/unicode_vectors.txt` holds the answer for every code point for all of them, and `tests/unicode_check` finds the same in perl's Unicode 15.0.0 |
+| `entropy_floors.py` | 43 | writes `src/entropy_floors.c` from the gate | D | done. `tests/entropy_vectors.txt` has the values on both sides of each floor. The judge cases alone missed a change of 0.1 in about half of the 36 floors |
 
 ## Judges (`tests/cases`, `oracle/judges`)
 
 | File | Lines | What it protects | | What becomes of it |
 |---|---|---|---|---|
-| `oracle/run.py` | 200 | the golden cases of the gate, also in a hostile environment, and that no gate of `IMPLEMENTED` refuses | N | shell. `oracle/trace_test` runs the same cases and stays |
-| `oracle/pack_compare.py` | 212 | a copy of the gate's comparison of two packs | D | With the judges: `canary/compare` does it since #39. `oracle/refresh.sh` no longer copies it |
-| `differential.py` | 427 | exit code, stdout, internal error and result of every case | N, R | `run` becomes the replay. The cases and `record` stay until the deletion |
+| `oracle/run.py` | 200 | the golden cases of the gate, also in a hostile environment, and that no gate of `IMPLEMENTED` refuses | N | done: `oracle/run`, with the number of judgements of each gate in `oracle/counts`. `oracle/trace_test` runs the same cases and stays |
+| `oracle/pack_compare.py` | 212 | a copy of the gate's comparison of two packs | D | done: `canary/compare` does it since #39 |
+| `differential.py` | 427 | exit code, stdout, internal error and result of every case | N, R | done: `run` is `tests/replay`. `record` and `convert`, which writes the recordings as streams, stay until the deletion |
 | `differential_*.py` (15 files) | 5,837 | the inputs of those cases | R | |
 
 ## The readers (`tests/*_vectors.txt`)
 
 The tests that read these files are C already (`tests/*_test.c`). `json_vectors.py`, `toml_vectors.py`, `regex_vectors.py`, `pyparse_vectors.py`, `pyparse_dump.py`,
-`pyint_vectors.py` and `unicode_vectors.py` (1,448 lines) wrote them from CPython: **R**. The files take 15 MB, 6 of them for `regex`.
-With the judges it is measured how much of that is needed.
+`pyint_vectors.py` and `unicode_vectors.py` (1,480 lines) wrote them from CPython: **R**. `entropy_vectors.py` took its from the gate.
+The files take 15.7 MB, 6 of them for `regex`, and 1 MB in git. A quarter of the 28,889 `regex` vectors misses 3 of the 161 weakenings of `src/regex*.c` that all of them
+notice (of 200 that were tried), and would save 0.2 MB in git. So all of them stay.
 
 ## Generators and the mutation tool (`tests/tool_cases`)
 
@@ -97,7 +100,8 @@ These have no recordings: their world is made up, and what they expect is writte
 |---|---|---|---|---|
 | `tests/grade/fake_buck2.py` | 312 | the stand-in for Buck2, with its faults | N | shell and `jq`, like `canary/test_rigor` |
 | `tests/grade_faults.py`, `tests/grade_runs.py` | 908 | no fault between the driver and Buck2, and nothing around a grade, ends as a wrong PASS | N | shell and TAP. C only for what shell cannot do (limits, signals at a time, a descriptor that is closed) |
-| `grade_choices.py`, `grade_looks.py`, `judge_looks.py`, `lane_faults.py` | 687 | what the caller may choose, failed looks at files, the lane | N | the same |
+| `judge_looks.py` | 119 | a look of a judge that fails does not count as "nothing there" | N | done: `tests/judge_looks`, with `tests/trace/sweep.c` for the 18,277 runs. Shell alone took twice as long |
+| `grade_choices.py`, `grade_looks.py`, `lane_faults.py` | 568 | what the caller may choose, failed looks at files, the lane | N | the same |
 | `driver/faults.py`, `driver/broken_tools.py` | 372 | faults on the real farm, by hand | N | shell. `faults.py` loses its part that needs a grade of the Python gate |
 | `driver/stand_in.py`, `driver/commands.py` | 484 | the BXL script alone, and the words of the actions, against the Python gate | R | |
 

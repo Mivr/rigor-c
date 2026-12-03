@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: parts/cart/BUCK: line 2: a macro call takes keyword arguments and a name",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"decoupling\",\"metadata\":{\"error\":\"InternalError: parts/cart/BUCK: line 2: a macro call takes keyword arguments and a name\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

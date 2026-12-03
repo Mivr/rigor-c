@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: @CASE@/reports/000.json: bad label 3",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"mutants\",\"metadata\":{\"error\":\"InternalError: @CASE@/reports/000.json: bad label 3\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

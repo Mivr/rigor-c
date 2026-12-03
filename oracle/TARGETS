@@ -1,10 +1,8 @@
-load("//rules:oracle.bzl", "oracle_report")
+load("//rules:check.bzl", "script_check")
 
-oracle_report(
+script_check(
     name = "report",
-    cases = "judges",
-    commit = "GATE_COMMIT",
-    implemented = "IMPLEMENTED",
-    rigor = "//src:rigor",
-    runner = "run.py",
+    script = "run",
+    programs = {"rigor": "//src:rigor"},
+    data = ["counts", "judges"],
 )

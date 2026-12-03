@@ -1,1 +1,0 @@
-{"error": null, "problems": [], "valid": [{"kind": "suppression", "scope": "core/a.c:2-nolint", "reason": "r", "repo_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "stem": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"}]}

@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: ValueError: not enough values to unpack (expected 2, got 1)",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"structure\",\"metadata\":{\"error\":\"ValueError: not enough values to unpack (expected 2, got 1)\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

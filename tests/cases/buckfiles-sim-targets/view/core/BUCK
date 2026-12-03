@@ -1,3 +1,0 @@
-load("@gate//rules:c.bzl", "c_library", "c_binary", "c_test", "c_sim", "c_apk", "c_android_so", "c_catalog")
-c_sim(name = "world")
-c_library(name = "a", deps = [":world", ":world__bin", ":world__shard12", ":world__shard", ":world__soak", ":world__facts_unit", ":world_facts_tsan", ":world_x", ":worldx"])

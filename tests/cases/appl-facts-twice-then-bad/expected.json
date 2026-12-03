@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: @CASE@/facts/001.json: second facts file for //core:core",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"applicability\",\"metadata\":{\"error\":\"InternalError: @CASE@/facts/001.json: second facts file for //core:core\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

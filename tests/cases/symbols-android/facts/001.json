@@ -1,1 +1,0 @@
-{"deps": [], "kind": "c_library", "label": "//core:lib", "schema": 1, "system_libs": [], "units": [{"attributes": [], "data": [], "defined": ["memcpy", "ANativeActivity_onCreate"], "guards": [], "identifiers": [], "line_directives": [], "mutable": [], "name": "l.o", "pragmas": [], "system_includes": [], "undefined": [], "weak": []}]}

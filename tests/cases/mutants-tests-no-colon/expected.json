@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: ValueError: substring not found",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"mutants\",\"metadata\":{\"error\":\"ValueError: substring not found\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

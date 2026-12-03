@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: fuzz: policy: odd module label 'p:parse'",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"fuzz\",\"metadata\":{\"error\":\"InternalError: fuzz: policy: odd module label 'p:parse'\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

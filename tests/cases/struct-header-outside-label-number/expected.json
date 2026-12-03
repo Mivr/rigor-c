@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: [1, 'a']: a header outside the tree: {'n': None}",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"structure\",\"metadata\":{\"error\":\"InternalError: [1, 'a']: a header outside the tree: {'n': None}\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"baseline_sha256\":null,\"config_sha256\":\"65a515dd1747439b60972dba1b49f0998715ee4a9a3532694eb6d64e3b33f850\",\"rule\":\"decoupling-inputs\",\"severity\":\"info\"},{\"entry\":\"//itest:all\",\"rule\":\"unleveled-test\",\"severity\":\"error\",\"target\":\"//itest:all\"}],\"gate\":\"decoupling\",\"metadata\":{\"fan_out\":{\"modules\":5,\"per_module\":{\"//contracts/clock:clock\":[3,2],\"//contracts/clock:fake\":[0,1],\"//lib/base:base\":[2,2],\"//lib/base:color\":[1,0],\"//parts/cart:cart\":[1,2]},\"tests_relinked_max\":2,\"tests_relinked_sum\":7},\"frozen\":[],\"rules\":{\"contract-has-behaviour\":{\"new\":0,\"stale\":0,\"violations\":0},\"library-in-test-package\":{\"new\":0,\"stale\":0,\"violations\":0},\"missing-export\":{\"new\":0,\"stale\":0,\"violations\":0},\"needless-export\":{\"new\":0,\"stale\":0,\"violations\":0},\"unit-test-links-component\":{\"new\":0,\"stale\":0,\"violations\":0},\"unleveled-test\":{\"new\":1,\"stale\":0,\"violations\":1},\"unused-dep\":{\"new\":0,\"stale\":0,\"violations\":0}},\"targets\":8,\"tests\":{\"integration\":0,\"simulation\":0,\"unit\":1,\"unleveled\":1}},\"status\":\"FAIL\"}\n",
- "stdout": "decoupling FAIL (2 findings)\n"
-}

@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"id\":\"a/x\",\"rule\":\"missing-test\",\"severity\":\"error\"},{\"id\":\"b/y\",\"rule\":\"missing-test\",\"severity\":\"error\"},{\"rule\":\"no-results\",\"severity\":\"error\"}],\"gate\":\"tests-msan\",\"metadata\":{\"approvals_used\":[],\"exit_code\":0,\"expected_count\":2,\"mode\":\"msan\",\"result_files\":[],\"targets\":[\"root//a:a_results\",\"root//b:b_results\"]},\"status\":\"FAIL\"}\n",
- "stdout": "tests-msan FAIL (3 findings)\n"
-}

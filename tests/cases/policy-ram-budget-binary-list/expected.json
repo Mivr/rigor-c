@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: @CASE@/policy/ram-budget.toml: `binary` must be a table of tables",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"semantic-suppressions\",\"metadata\":{\"error\":\"InternalError: @CASE@/policy/ram-budget.toml: `binary` must be a table of tables\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

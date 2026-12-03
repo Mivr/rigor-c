@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: architecture: top level may only contain ['composition', 'edge', 'layer', 'layers', 'testkit']",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"decoupling\",\"metadata\":{\"error\":\"InternalError: architecture: top level may only contain ['composition', 'edge', 'layer', 'layers', 'testkit']\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

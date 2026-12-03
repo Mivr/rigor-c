@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: @CASE@/structure/000.json: file must be an object with exactly the keys ['bytes', 'lines', 'longest_line', 'path']",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"applicability\",\"metadata\":{\"error\":\"InternalError: @CASE@/structure/000.json: file must be an object with exactly the keys ['bytes', 'lines', 'longest_line', 'path']\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

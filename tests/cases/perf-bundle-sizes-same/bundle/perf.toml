@@ -1,9 +1,0 @@
-version = 1
-product = "p"
-[[target]]
-id = "many-keys"
-module = "//core:core"
-srcs = ["gen/keys.c"]
-sizes = [3, 3]
-seed = 1
-class = "linear"

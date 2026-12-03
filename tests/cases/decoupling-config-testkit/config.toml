@@ -1,4 +1,0 @@
-[modules]
-component = ["//lib/**"]
-[tests]
-integration = ["//lib/kit:*"]

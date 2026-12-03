@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"rule\":\"query-failed\",\"severity\":\"error\"}],\"gate\":\"sim\",\"metadata\":{},\"status\":\"FAIL\"}\n",
- "stdout": "sim FAIL (1 findings)\n"
-}

@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: layout has no deps for //a:t",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"witness-tests\",\"metadata\":{\"error\":\"InternalError: layout has no deps for //a:t\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

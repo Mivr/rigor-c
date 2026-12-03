@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: IsADirectoryError: [Errno 21] Is a directory: '@CASE@/.rigor-XXXXXX' -> '@CASE@/dir'",
- "result": "stale",
- "stdout": ""
-}

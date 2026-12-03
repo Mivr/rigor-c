@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: parts/cart/BUCK: second target //parts/cart:cart",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"decoupling\",\"metadata\":{\"error\":\"InternalError: parts/cart/BUCK: second target //parts/cart:cart\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"path\":\"approvals/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.json\",\"rule\":\"approval-in-repo\",\"severity\":\"error\"},{\"path\":\"x/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.json.sig\",\"rule\":\"approval-in-repo\",\"severity\":\"error\"}],\"gate\":\"suppressions\",\"metadata\":{\"approvals_used\":[],\"head\":\"2222222222222222222222222222222222222222\",\"merge_base\":\"3333333333333333333333333333333333333333\"},\"status\":\"FAIL\"}\n",
- "stdout": "suppressions FAIL (2 findings)\n"
-}

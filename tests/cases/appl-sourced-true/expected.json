@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: TypeError: 'bool' object is not iterable",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"applicability\",\"metadata\":{\"error\":\"TypeError: 'bool' object is not iterable\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

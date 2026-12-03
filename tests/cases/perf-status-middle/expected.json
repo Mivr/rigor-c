@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"class\":\"O(n)\",\"module\":\"//core:core\",\"records\":3,\"rule\":\"perf-record-bad\",\"severity\":\"error\",\"status\":\"timeout\",\"target\":\"//gate-perf:walk_perf\"}],\"gate\":\"perf\",\"metadata\":{\"targets\":{\"//gate-perf:walk_perf\":{\"class\":\"O(n)\",\"cpu\":\"Model X\",\"exceeded\":[],\"records\":[{\"instructions\":1000,\"libc_bytes\":0,\"n\":200,\"status\":\"ok\"},{\"instructions\":1,\"libc_bytes\":0,\"n\":400,\"status\":\"timeout\"},{\"instructions\":4000,\"libc_bytes\":0,\"n\":null,\"status\":\"ok\"}]}}},\"status\":\"FAIL\"}\n",
- "stdout": "perf FAIL (1 findings)\n"
-}

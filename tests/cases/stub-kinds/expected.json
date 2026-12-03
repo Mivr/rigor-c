@@ -1,6 +1,0 @@
-{
- "exit": 0,
- "internal_error": null,
- "result": "{\"findings\":[{\"id\":\"a/b\",\"mode\":\"release\",\"rule\":\"stub-timeout\",\"severity\":\"info\"}],\"gate\":\"tests-stub\",\"metadata\":{\"fail_kinds\":{\"release\":{\"check\":1,\"crash\":2,\"no-checks\":1,\"other\":3,\"timeout\":2},\"san\":{\"check\":1,\"crash\":4,\"no-checks\":0,\"other\":3,\"timeout\":0}},\"new_count\":8,\"new_ids\":[\"a/a\",\"a/b\",\"a/c\",\"a/d\",\"a/e\",\"a/f\",\"a/g\",\"a/h\"],\"role\":\"test-author\"},\"status\":\"PASS\"}\n",
- "stdout": "tests-stub PASS (1 findings)\n"
-}

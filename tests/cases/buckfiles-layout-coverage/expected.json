@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"kind\":\"Expr\",\"line\":4,\"path\":\"core/BUCK\",\"rule\":\"bad-statement\",\"severity\":\"error\"},{\"path\":\"Tools/up.c\",\"reason\":\"code inside a path the gate always excludes\",\"rule\":\"ignored-code\",\"severity\":\"error\"},{\"path\":\"buck-out/v2/a.c\",\"reason\":\"code inside a path the gate always excludes\",\"rule\":\"ignored-code\",\"severity\":\"error\"},{\"path\":\"core/.git/x.c\",\"reason\":\"code inside a path the gate always excludes\",\"rule\":\"ignored-code\",\"severity\":\"error\"},{\"path\":\"core/Buck-Out/a.h\",\"reason\":\"code inside a path the gate always excludes\",\"rule\":\"ignored-code\",\"severity\":\"error\"},{\"path\":\"lib/BUCK\",\"reason\":\"code outside layout.include\",\"rule\":\"ungraded-path\",\"severity\":\"error\"},{\"path\":\"lib/z.c\",\"reason\":\"code outside layout.include\",\"rule\":\"ungraded-path\",\"severity\":\"error\"},{\"path\":\"third_party/zlib/z.c\",\"reason\":\"code inside a path the gate always excludes\",\"rule\":\"ignored-code\",\"severity\":\"error\"},{\"path\":\"tools/gen.c\",\"reason\":\"code inside a path the gate always excludes\",\"rule\":\"ignored-code\",\"severity\":\"error\"}],\"gate\":\"buckfiles\",\"metadata\":{\"files\":3},\"status\":\"FAIL\"}\n",
- "stdout": "buckfiles FAIL (9 findings)\n"
-}

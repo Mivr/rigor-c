@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: x",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"suppressions\",\"metadata\":{\"error\":\"InternalError: x\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

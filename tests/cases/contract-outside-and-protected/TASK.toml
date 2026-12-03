@@ -1,3 +1,0 @@
-id = "c"
-allowed = ["core/**"]
-protected = ["core/*.h", "**/BUCK", "core/**"]

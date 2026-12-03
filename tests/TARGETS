@@ -1,5 +1,5 @@
 load("//rules:c.bzl", "rigor_c_binary", "rigor_c_library")
-load("//rules:check.bzl", "check", "python_check")
+load("//rules:check.bzl", "check", "python_check", "script_check")
 
 rigor_c_library(
     name = "vectors",
@@ -13,7 +13,7 @@ rigor_c_library(
         rigor_c_binary(
             name = name,
             srcs = [name + ".c"],
-            deps = [":vectors", "//src:rigor_lib"],
+            deps = [":vectors", "//scan:scan_lib", "//src:rigor_lib"] if kind == "unicode" else [":vectors", "//src:rigor_lib"],
         ),
         check(
             name = name + "_check",
@@ -22,15 +22,19 @@ rigor_c_library(
             data = [kind + "_vectors.txt"] if kind else [],
         ),
     )
-    for kind, name in [("json", "json_test"), ("toml", "toml_test"), ("regex", "regex_test"), ("pyparse", "pyparse_test"), ("unicode", "unicode_test"), ("pyint", "pyint_test"), ("", "look_test")]
+    for kind, name in [("json", "json_test"), ("toml", "toml_test"), ("regex", "regex_test"), ("pyparse", "pyparse_test"), ("unicode", "unicode_test"), ("pyint", "pyint_test"), ("entropy", "entropy_test"), ("", "look_test")]
 ]
 
-python_check(
-    name = "differential",
-    script = "differential.py",
-    args = ["run", "--rigor", "$(location //src:rigor)", "tests/cases"],
-    data = ["cases"] + glob(["differential_*.py"]),
-)
+[
+    script_check(
+        name = "cases_" + cases.removeprefix("cases/").removesuffix(".cases").replace("/", "_"),
+        script = "replay",
+        programs = {"rigor": "//src:rigor"},
+        args = [cases],
+        data = ["cases/counts"] + glob(["cases/*/*.cases"]),
+    )
+    for cases in glob(["cases/judge/*.cases"])
+]
 
 [
     python_check(

@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"module\":\"//x:x\",\"rule\":\"module-not-in-policy\",\"severity\":\"error\"},{\"modules\":[\"//x:x\"],\"rule\":\"witness-scope\",\"severity\":\"info\"}],\"gate\":\"mutants-witness\",\"metadata\":{\"approvals_used\":[],\"modules\":{},\"scope\":[\"//x:x\"],\"tier\":\"full\"},\"status\":\"FAIL\"}\n",
- "stdout": "mutants-witness FAIL (2 findings)\n"
-}

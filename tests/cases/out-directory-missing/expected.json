@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: FileNotFoundError: [Errno 2] No such file or directory: '@WORK@/no/such/dir/.rigor-XXXXXX'",
- "result": "stale",
- "stdout": ""
-}

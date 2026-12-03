@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: RecursionError: maximum recursion depth exceeded while decoding a JSON array from a unicode string",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"mode-divergence\",\"metadata\":{\"error\":\"RecursionError: maximum recursion depth exceeded while decoding a JSON array from a unicode string\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: policy: module //core:core: impl must hold only strings",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"witness-tests\",\"metadata\":{\"error\":\"InternalError: policy: module //core:core: impl must hold only strings\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

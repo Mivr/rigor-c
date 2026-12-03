@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: @CASE@/reports/001.json: second report for //gate-mutants:m_core_core_e8c011ea",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"mutants\",\"metadata\":{\"error\":\"InternalError: @CASE@/reports/001.json: second report for //gate-mutants:m_core_core_e8c011ea\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

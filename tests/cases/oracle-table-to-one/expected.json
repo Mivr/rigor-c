@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: oracle: normalise row 0: to must be an integer of at least 2",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: normalise row 0: to must be an integer of at least 2\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

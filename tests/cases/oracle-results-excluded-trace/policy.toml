@@ -1,4 +1,0 @@
-required = true
-replayer = "//p:replay"
-traces = ["one"]
-excluded_max = 1

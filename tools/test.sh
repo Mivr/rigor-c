@@ -3,12 +3,14 @@
 set -eu
 out="$1"
 here="$(cd "$(dirname "$0")/.." && pwd)"
-for test_binary in "$out"/*_test; do
-  [ -e "$test_binary" ] || continue
-  echo "== $(basename "$test_binary")"
-  "$test_binary" "$here/tests"
-done
-python3 -I "$here/tests/differential.py" run --rigor "$out/rigor"
+# shellcheck disable=SC2016 # the script of sh has its own variables
+printf '%s\n' "$out"/*_test | xargs -P "${JOBS:-6}" -I '{}' sh -c 'code=0; said="$("$1" "$2" 2>&1)" || code=$?; echo "== $(basename "$1")
+$said"; exit "$code"' sh '{}' "$here/tests"
+prove -j 2 "$here/tests/replay_test" "$here/oracle/run" :: "$out" &
+beside=$! code=0
+prove -j "${JOBS:-6}" -e "$here/tests/replay $out" "$here"/tests/cases/*/*.cases || code=1
+wait "$beside" || code=1
+[ "$code" = 0 ]
 python3 -I "$here/tests/tool_cases.py" run --bin "$out"
 python3 -I "$here/tests/command_cases.py" run --rigor "$out/rigor"
 python3 -I "$here/tests/grade_faults.py" run --rigor "$out/rigor"
@@ -21,8 +23,5 @@ python3 -I "$here/tests/scan/replay.py" run --scanner "$out/rigor-scan"
 if [ -e "$out/opens.so" ]; then # a release build: the sanitizers do not go with it
   "$here/oracle/trace_test" "$out"
   python3 -I "$here/tests/grade_looks.py" run --rigor "$out/rigor" --failing "$out/failing.so"
-  python3 -I "$here/tests/judge_looks.py" run --rigor "$out/rigor" --failing "$out/failing.so"
-fi
-if [ -e "$here/oracle/run.py" ]; then
-  python3 -I "$here/oracle/run.py" --rigor "$out/rigor" --report "$out/oracle-report.txt"
+  prove "$here/tests/judge_looks" :: "$out"
 fi

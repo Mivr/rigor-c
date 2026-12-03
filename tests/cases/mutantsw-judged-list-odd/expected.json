@@ -1,6 +1,0 @@
-{
- "exit": 0,
- "internal_error": null,
- "result": "{\"findings\":[{\"modules\":[[\"//core:core\"],{},1],\"rule\":\"witness-scope\",\"severity\":\"info\"}],\"gate\":\"mutants-witness\",\"metadata\":{\"approvals_used\":[],\"modules\":{},\"scope\":[[\"//core:core\"],{},1],\"tier\":\"full\"},\"status\":\"PASS\"}\n",
- "stdout": "mutants-witness PASS (1 findings)\n"
-}

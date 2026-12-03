@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"file\":\"a.jsonl\",\"rule\":\"missing-summary\",\"severity\":\"error\"}],\"gate\":\"tests-release\",\"metadata\":{\"approvals_used\":[],\"expected_count\":2,\"result_files\":[\".jsonl\",\"a.jsonl\",\"b.jsonl\"]},\"status\":\"FAIL\"}\n",
- "stdout": "tests-release FAIL (1 findings)\n"
-}

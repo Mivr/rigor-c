@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"file\":\"t.jsonl\",\"line\":1,\"reason\":\"not-json\",\"rule\":\"malformed-line\",\"severity\":\"error\"}],\"gate\":\"tests-release\",\"metadata\":{\"approvals_used\":[],\"expected_count\":2,\"result_files\":[\"t.jsonl\"]},\"status\":\"FAIL\"}\n",
- "stdout": "tests-release FAIL (1 findings)\n"
-}

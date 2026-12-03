@@ -1,3 +1,0 @@
-{"k":"cfg","v":"vm-trace/1","id":"one","src":"s","seed":1,"start_ms":0,"lang":"bg","inventory":[1.5,-0.0,1e+16,1e+22,1e-05,0.30000000000000004,5e-324,1.7976931348623157e+308,123456789012345.6],"codes":[],"pulse_units":5,"min_free_mb":10,"offline_age_ms":null}
-{"k":"in","t":0,"op":"digit","d":1}
-{"k":"vw","t":0,"s":{"screen":"pad","entered":1}}

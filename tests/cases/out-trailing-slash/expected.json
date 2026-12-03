@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: NotADirectoryError: [Errno 20] Not a directory: '@WORK@/.rigor-XXXXXX' -> '@WORK@/sub/'",
- "result": "stale",
- "stdout": ""
-}

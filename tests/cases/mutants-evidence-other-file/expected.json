@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: @CASE@/perf/x.txt: not a perf evidence file (only regular *.json files belong here)",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"mutants\",\"metadata\":{\"error\":\"InternalError: @CASE@/perf/x.txt: not a perf evidence file (only regular *.json files belong here)\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

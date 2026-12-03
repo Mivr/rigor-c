@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: perf bundle: not a directory (or is a symlink): @CASE@/link",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"perf\",\"metadata\":{\"error\":\"InternalError: perf bundle: not a directory (or is a symlink): @CASE@/link\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

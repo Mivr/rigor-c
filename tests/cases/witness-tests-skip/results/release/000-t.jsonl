@@ -1,3 +1,0 @@
-{"id": "core/add", "status": "skip", "asserts": 2, "reason": "r"}
-{"id": "util/sum", "status": "pass", "asserts": 2}
-{"summary": {"total": 2, "passed": 1}}

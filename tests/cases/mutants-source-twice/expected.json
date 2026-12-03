@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"definitions\":1,\"file\":\"core/core.c\",\"listed\":1,\"module\":\"//core:core\",\"problems\":{\"mutants of unlisted functions\":[\"add\"],\"no mutant and no reason\":[\"sub\"]},\"rule\":\"unaccounted-function\",\"severity\":\"error\"},{\"id\":\"0000000000000002\",\"module\":\"//core:core\",\"reason\":\"no -O0 compile\",\"rule\":\"missing-o0\",\"severity\":\"error\"}],\"gate\":\"mutants\",\"metadata\":{\"approvals_used\":[],\"modules\":{\"//core:core\":{\"operators\":{\"arithmetic\":2},\"survivors\":[],\"tce\":{\"equivalent_o0\":0,\"equivalent_o2\":1},\"total\":2,\"verdicts\":{\"duplicate\":0,\"equivalent\":0,\"killed-assert\":1,\"killed-crash\":0,\"killed-perf\":0,\"survived\":0,\"unrun\":1,\"unviable\":0}}},\"targets\":{\"//core:core\":\"//gate-mutants:m_core_core_e8c011ea\"},\"tier\":\"full\"},\"status\":\"FAIL\"}\n",
- "stdout": "mutants FAIL (2 findings)\n"
-}

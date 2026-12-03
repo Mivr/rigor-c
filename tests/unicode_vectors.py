@@ -13,6 +13,7 @@ list are separated by `;`, and the result is one item per string: the code point
 [code point, result] (normalize, casefold, lower, and decimal, which makes a decimal digit of any script its value) or
 the ranges [first, last] where the answer is true (the others). The blocks cover every code point; the strings put starters,
 combining marks in odd orders, composition pairs, Hangul jamo, lone surrogates and edge code points together.
+The classes of CLASSES, `combining` (the combining classes that are not 0) and `names` (the names of U+0000 to U+00FF), are there to check the tables of src/ and scan/ from end to end.
 """
 
 import json
@@ -46,6 +47,37 @@ def apply(mode, text):
     if mode == "xid_start":
         return [character.isidentifier() for character in text]
     return [("a" + character).isidentifier() for character in text]
+
+
+def final_sigma(before, code_point):
+    return (before + chr(code_point) + "\u03a3").lower()[-1] == "\u03c2"
+
+
+# The classes that only whole blocks are asked for. `printable` is not asked about ASCII by any caller. `uppercase` is what the fact scanners take for a capital.
+CLASSES = {"alnum": lambda code_point: chr(code_point).isalnum(), "space": lambda code_point: chr(code_point).isspace(),
+           "printable": lambda code_point: code_point < 0x80 or chr(code_point).isprintable(), "alphabetic": lambda code_point: chr(code_point).isalpha(),
+           "lowercase": lambda code_point: chr(code_point).islower(),
+           "uppercase": lambda code_point: chr(code_point).isupper() or chr(code_point).istitle(),
+           "sigma_after_letter": lambda code_point: final_sigma("A", code_point), "sigma_itself": lambda code_point: final_sigma("!", code_point)}
+
+
+def class_lines():
+    lines = []
+    for mode, holds in CLASSES.items():
+        for first in range(0, LAST + 1, 0x10000):
+            ranges = []
+            for code_point in filter(holds, range(first, first + 0x10000)):
+                if ranges and ranges[-1][1] == code_point - 1:
+                    ranges[-1][1] = code_point
+                else:
+                    ranges.append([code_point, code_point])
+            lines.append(line(mode + "_block", "%X %X" % (first, first + 0xFFFF), ranges))
+    for first in range(0, LAST + 1, 0x10000):
+        classes = [[code_point, [unicodedata.combining(chr(code_point))]] for code_point in range(first, first + 0x10000)]
+        lines.append(line("combining_block", "%X %X" % (first, first + 0xFFFF), [entry for entry in classes if entry[1] != [0]]))
+    names = sorted((unicodedata.name(chr(code_point)), code_point) for code_point in range(256) if unicodedata.name(chr(code_point), None))
+    lines.append("%s OK %s" % (b"names".hex(), (json.dumps(names, separators=(",", ":")) + "\n").encode().hex()))
+    return lines
 
 
 def line(mode, argument, result):
@@ -182,7 +214,7 @@ def main():
     if sys.version_info[:2] != (3, 12) or unicodedata.unidata_version != "15.0.0":
         sys.exit("unicode_vectors.py: run it with CPython 3.12 (Unicode 15.0.0), the gate's Python")
     generator = random.Random(20261201)
-    sys.stdout.write("\n".join(block_lines() + string_lines(generator)) + "\n")
+    sys.stdout.write("\n".join(block_lines() + string_lines(generator) + class_lines()) + "\n")
     return 0
 
 

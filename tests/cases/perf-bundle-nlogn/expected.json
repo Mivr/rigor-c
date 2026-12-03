@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"class\":\"O(n log n)\",\"counter\":\"instructions\",\"module\":\"//core:core\",\"n1\":1000,\"n2\":4000,\"rule\":\"perf-class-exceeded\",\"severity\":\"error\",\"target\":\"//gate-perf:bundle_many_keys_perf\"},{\"class\":\"O(n)\",\"module\":\"//core:core\",\"rule\":\"perf-build-failed\",\"severity\":\"error\",\"target\":\"//gate-perf:bundle_a_perf\"}],\"gate\":\"perf\",\"metadata\":{\"targets\":{\"//gate-perf:bundle_many_keys_perf\":{\"class\":\"O(n log n)\",\"cpu\":\"Model X\",\"exceeded\":[{\"count1\":5000,\"count2\":30000,\"counter\":\"instructions\",\"limit\":26431,\"n1\":1000,\"n2\":4000,\"ratio\":\"6.000\"}],\"records\":[{\"instructions\":5000,\"libc_bytes\":0,\"n\":1000,\"status\":\"ok\"},{\"instructions\":30000,\"libc_bytes\":0,\"n\":4000,\"status\":\"ok\"}]},\"//gate-perf:walk_perf\":{\"class\":\"O(n)\",\"cpu\":\"Model X\",\"exceeded\":[],\"records\":[{\"instructions\":1000,\"libc_bytes\":64,\"n\":200,\"status\":\"ok\"},{\"instructions\":4000,\"libc_bytes\":256,\"n\":800,\"status\":\"ok\"}]}}},\"status\":\"FAIL\"}\n",
- "stdout": "perf FAIL (2 findings)\n"
-}

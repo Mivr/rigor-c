@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: applicability table @CASE@/applicability.json: must be {\"schema\": \"applicability/1\", \"modules\": {...}}",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"sim\",\"metadata\":{\"error\":\"InternalError: applicability table @CASE@/applicability.json: must be {\\\"schema\\\": \\\"applicability/1\\\", \\\"modules\\\": {...}}\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

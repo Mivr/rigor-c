@@ -1,8 +1,0 @@
-[modules]
-contract = ["//contracts/**"]
-component = ["//parts/**"]
-composition = ["//main:*"]
-fake = ["//contracts/clock:fake"]
-[tests]
-integration = ["//itest/**", "//sim:*"]
-simulation = ["//sim:*"]

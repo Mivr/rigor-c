@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"line\":1,\"path\":\"\\\\xffbad.o\",\"pattern\":\"nolint\",\"rule\":\"forbidden-pattern\",\"severity\":\"error\"},{\"line\":1,\"path\":\"lib/b.so\",\"pattern\":\"nolint\",\"rule\":\"forbidden-pattern\",\"severity\":\"error\"},{\"path\":\"\\\\xffbad.o\",\"rule\":\"binary-artifact\",\"severity\":\"error\"},{\"path\":\"core/a.o\",\"rule\":\"binary-artifact\",\"severity\":\"error\"},{\"path\":\"lib/b.so\",\"rule\":\"binary-artifact\",\"severity\":\"error\"},{\"path\":\"x.profdata\",\"rule\":\"binary-artifact\",\"severity\":\"error\"}],\"gate\":\"suppressions\",\"metadata\":{\"approvals_used\":[],\"head\":\"2222222222222222222222222222222222222222\",\"merge_base\":\"3333333333333333333333333333333333333333\"},\"status\":\"FAIL\"}\n",
- "stdout": "suppressions FAIL (6 findings)\n"
-}

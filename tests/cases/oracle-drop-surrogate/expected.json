@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: UnicodeEncodeError: 'utf-8' codec can't encode character '\\udfff' in position 7: surrogates not allowed",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"UnicodeEncodeError: 'utf-8' codec can't encode character '\\\\udfff' in position 7: surrogates not allowed\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

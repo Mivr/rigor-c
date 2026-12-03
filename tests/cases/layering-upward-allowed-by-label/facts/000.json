@@ -1,1 +1,0 @@
-{"deps": ["//app:lib"], "kind": "c_library", "label": "//core:core", "schema": 1, "system_libs": [], "units": []}

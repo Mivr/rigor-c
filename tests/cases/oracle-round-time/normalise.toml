@@ -1,7 +1,0 @@
-[[row]]
-id = "r1"
-kind = "round-field"
-decision = "D1"
-reason = "why"
-field = "t"
-to = 10

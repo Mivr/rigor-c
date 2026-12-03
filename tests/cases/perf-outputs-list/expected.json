@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: AttributeError: 'list' object has no attribute 'get'",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"perf\",\"metadata\":{\"error\":\"AttributeError: 'list' object has no attribute 'get'\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

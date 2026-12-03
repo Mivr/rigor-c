@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: decoupling baseline: unknown rule , alpha, zeta",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"decoupling\",\"metadata\":{\"error\":\"InternalError: decoupling baseline: unknown rule , alpha, zeta\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

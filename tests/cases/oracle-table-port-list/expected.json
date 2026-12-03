@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: oracle: normalise row 0: port must be one of ['opener.open', 'store.save', 'store.load', 'audit.append', 'codes.role_of', 'coils.read', 'volume.free_mb', 'sync.note']",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: normalise row 0: port must be one of ['opener.open', 'store.save', 'store.load', 'audit.append', 'codes.role_of', 'coils.read', 'volume.free_mb', 'sync.note']\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

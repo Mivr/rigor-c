@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: a judge manifest is an object with exactly schema, gate and inputs",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"build\",\"metadata\":{\"error\":\"InternalError: a judge manifest is an object with exactly schema, gate and inputs\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

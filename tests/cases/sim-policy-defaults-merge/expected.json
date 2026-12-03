@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"count\":12,\"required\":200,\"rule\":\"sim-seeds-short\",\"seeds_run\":12,\"severity\":\"error\",\"target\":\"//p:sim\"}],\"gate\":\"sim\",\"metadata\":{\"required_seeds\":200,\"salt_id\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"seed_digest\":\"061276f438023f51534909f8b52e386a2b7fdc182581f8ba9b58d7e59ac2294c\",\"spec_sha256\":null,\"targets\":{\"//p:sim\":{\"count\":12,\"distinct_hashes\":12,\"failures\":0,\"seeds_run\":12}},\"tier\":\"merge\"},\"status\":\"FAIL\"}\n",
- "stdout": "sim FAIL (1 findings)\n"
-}

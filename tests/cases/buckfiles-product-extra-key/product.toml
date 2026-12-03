@@ -1,4 +1,0 @@
-name = "demo"
-[layout]
-include = ["core/**", "app/**"]
-[other]

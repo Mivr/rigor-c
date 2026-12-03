@@ -260,7 +260,8 @@ def index_flag(flag):
 
 
 def own_git(world):
-    world.write("path/git", "#!/bin/sh\ncase \"$*\" in *status*) ;; *) exec /usr/bin/git \"$@\" ;; esac\n")
+    """It says that nothing changed, and shows the changed file for the one of the commit."""
+    world.write("path/git", "#!/bin/sh\ncase \"$*\" in *status*) ;; *cat-file*) exec cat \"%s/${*##*:}\" ;; *) exec /usr/bin/git \"$@\" ;; esac\n" % world.at("gate"))
     os.chmod(world.at("path/git"), 0o755)
 
 
@@ -437,6 +438,9 @@ TOOLCHAIN = {
     "a toolchain that cannot be fetched": toolchain("fetch-fails", FAIL, "toolchain      FAIL", step="fetch", exit_code=3, manifest=None),
     "a verification that did not run": toolchain("unverified:sysroot_verified", STOP, "did not say that it verified the toolchain tree sysroot"),
     "a verification that is there twice": toolchain("twice:sysroot_verified", STOP, "did not say that it verified the toolchain tree sysroot"),
+    "a tree that differs although Buck2 ends well": toolchain("differs-and-says-nothing:ndk_verified", STOP, "did not say that it verified the toolchain tree ndk"),
+    "a verification without its messages": toolchain("odd-verification:ndk_verified", STOP, "an odd verification of a tree"),
+    "a verification that is there too often": toolchain("often:ndk_verified", STOP, "an odd verification of a tree"),
     "the farm fails while the toolchain is verified": toolchain("lost-farm:llvm_verified", STOP, "the farm failed while the toolchain was verified"),
     "actions from the cache": toolchain("cached-anyway", STOP, "`first` of an uncached grade took actions from the cache"),
     "a cut log of the fetch": toolchain("cut-fetch-log", STOP, "cannot trust the Buck2 event log"),

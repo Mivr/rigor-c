@@ -91,7 +91,7 @@ def run_one(name, rigor, failing):
                     look, _, path = file.read().partition(" ")
                 os.unlink(world.at("failed"))
                 count += 1
-                if done.returncode != 2 and core(world) != wanted_core:
+                if world.overall() == "PASS" if done.returncode == 2 else core(world) != wanted_core:
                     wrong.append("look %d, %s of %s: exit %d, %s" % (count, look, os.path.relpath(path, root), done.returncode, world.overall()))
             assert count > 5, "only %d looks, so this tests nothing" % count
         except (AssertionError, OSError, subprocess.SubprocessError) as error:

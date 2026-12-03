@@ -19,10 +19,10 @@ rigor_c_library(
             name = name + "_check",
             binary = ":" + name,
             args = ["tests"],
-            data = [kind + "_vectors.txt"],
+            data = [kind + "_vectors.txt"] if kind else [],
         ),
     )
-    for kind, name in [("json", "json_test"), ("toml", "toml_test"), ("regex", "regex_test"), ("pyparse", "pyparse_test"), ("unicode", "unicode_test"), ("pyint", "pyint_test")]
+    for kind, name in [("json", "json_test"), ("toml", "toml_test"), ("regex", "regex_test"), ("pyparse", "pyparse_test"), ("unicode", "unicode_test"), ("pyint", "pyint_test"), ("", "look_test")]
 ]
 
 python_check(

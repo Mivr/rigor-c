@@ -536,6 +536,10 @@ check 'a file of accepted fields that is not there' 1 'No such file' "$compare" 
 accept_all
 check 'accepted fields of two engines' 2 '--accepted is for two gates' "$here/twice" --accepted "$accepted" inprocess graph
 check 'accepted fields that no verdict has' 5 'no results/assemble.json, and assemble is not NOT_RUN' "$here/twice" --accepted "$accepted" "$python_gate" "$c_gate"
+of_commit=$("$here/gate_hashes" "$c_gate")
+sed -i s/old/new/ "$c_gate/toolchains/llvm.manifest"
+echo more >> "$c_gate/toolchains/BUCK"
+check 'a change that is not committed is not of the gate' 0 "$of_commit" "$here/gate_hashes" "$c_gate"
 sed -i /worker_image/d "$c_gate/.buckconfig"
 commit_gate "$c_gate" 'no image'
 check 'a gate without a worker image' 2 'no worker image' "$here/gate_hashes" "$c_gate"

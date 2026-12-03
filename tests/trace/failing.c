@@ -38,7 +38,7 @@ __attribute__((constructor)) static void read_request(void)
     part = getenv("FAIL_PART");
     report = getenv("FAIL_REPORT");
     wanted = number == NULL ? 0 : strtol(number, NULL, 10);
-    if (wanted <= 0 || part == NULL || report == NULL) {
+    if (wanted == 0 || part == NULL || report == NULL) {
         abort();
     }
     part = strdup(part);
@@ -68,7 +68,7 @@ static void tell(const char *name, const char *path)
 
 static bool fails(const char *name, const char *path)
 {
-    if (strstr(path, part) == NULL || ++count != wanted) {
+    if (strstr(path, part) == NULL || (++count != wanted && wanted > 0)) {
         return false;
     }
     tell(name, path);

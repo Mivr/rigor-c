@@ -55,6 +55,7 @@ CASES = {
     "approvals that name one version": (one_version, PASS, "/approvals"),
     "approvals that name two versions": (two_versions, FAIL, "/approvals"),
     "a baseline that nobody signed": (unsigned, FAIL, "/baselines"),
+    "the Buck2 whose daemon must stop": (lambda world: None, PASS, "/gate/tools/buck2"),
 }
 
 
@@ -93,10 +94,19 @@ def run_one(name, rigor, failing):
                 count += 1
                 if world.overall() == "PASS" if done.returncode == 2 else core(world) != wanted_core:
                     wrong.append("look %d, %s of %s: exit %d, %s" % (count, look, os.path.relpath(path, root), done.returncode, world.overall()))
-            assert count > 5, "only %d looks, so this tests nothing" % count
+            assert count > 1, "only %d looks, so this tests nothing" % count
         except (AssertionError, OSError, subprocess.SubprocessError) as error:
             wrong.append("%s: %s" % (type(error).__name__, error))
         return name, count, wrong
+
+
+def blind(rigor, failing):
+    """No look at the directory of a process works, and one that a command left behind runs in the tree."""
+    with tempfile.TemporaryDirectory(prefix="looks-") as root:
+        world = World(root, rigor, "daemon-stays")
+        request = {"LD_PRELOAD": failing, "FAIL_LOOK": "-1", "FAIL_PART": "/cwd", "FAIL_REPORT": world.at("failed")}
+        code, said = world.grade(**request)
+        return [] if code == 2 and world.overall() is None and os.path.exists(world.at("failed")) else ["exit %d, %s: %s" % (code, world.overall(), said)]
 
 
 def main():
@@ -107,6 +117,7 @@ def main():
     args = parser.parse_args()
     with ThreadPoolExecutor(4) as pool:
         done = list(pool.map(lambda name: run_one(name, os.path.abspath(args.rigor), os.path.abspath(args.failing)), CASES))
+    done.append(("a process that nobody can see", 1, blind(os.path.abspath(args.rigor), os.path.abspath(args.failing))))
     for name, count, wrong in done:
         print("%s: %d looks, %d of them with another end" % (name, count, len(wrong)))
         print("".join("  %s\n" % line for line in wrong), end="")

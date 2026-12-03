@@ -1,5 +1,5 @@
 """Judgements of which one look at a file (tests/trace/failing.c: stat, open, readdir, read, ...) fails, in turn. What is there must not count as absent.
-Each ends with exit 2, or with the result of the judgement without a fault. The judgements are the golden cases, every tenth of tests/cases, and the
+Each ends with exit 2, or with the result of the judgement without a fault. The judgements are the golden cases, every tenth of tests/cases and those with links, and the
 command `buckfiles` on the products of the golden cases.
 
   judge_looks.py run --rigor RIGOR --failing FAILING_SO [--every N]"""
@@ -41,11 +41,13 @@ def golden(manifest, work):
 
 def alone(view, work):
     """The check of the BUCK files as a command of its own."""
-    words = ["buckfiles", "--root", view, "--out", os.path.join(work, "out.json")]
+    link = os.path.join(work, "view")
+    os.symlink(view, link)
+    words = ["buckfiles", "--root", link, "--out", os.path.join(work, "out.json")]
     for option in ("--allowed-labels", "--allowed-test-labels"):
         words += [option, os.path.join(work, option)]
         open(words[-1], "w", encoding="utf-8").close()
-    return words, view
+    return words, ""
 
 
 def mutant(_, work):
@@ -99,7 +101,8 @@ def main():
     parser.add_argument("--failing", required=True)
     parser.add_argument("--every", type=int, default=10)
     args = parser.parse_args()
-    cases = sorted(glob.glob(os.path.join(HERE, "cases", "*")))[::args.every]
+    every = sorted(glob.glob(os.path.join(HERE, "cases", "*")))
+    cases = sorted({*every[::args.every], *(case for case in every if "link" in os.path.basename(case))})
     items = sorted(glob.glob(os.path.join(HERE, "..", "oracle", "judges", "*", "manifests", "*.json"))) + cases
     items += sorted(glob.glob(os.path.join(HERE, "..", "oracle", "judges", "*", "tmp", "product-view")))
     items = [os.path.realpath(item) for item in items] + [MUTANT]

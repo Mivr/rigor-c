@@ -32,5 +32,5 @@ each driver/rules put_rule
 put rules/c.bzl native/c.bzl
 for directory in "${directories[@]}"; do each "$directory" put_source; done
 each gate/files put_file
-for file in canary/{compare,historical,judge.jq,one,pack,plan.jq,results.jq}; do put "$file" "selftest/$file"; done
+for file in canary/{compare,gate_hashes,historical,judge.jq,one,pack,plan.jq,results.jq}; do put "$file" "selftest/$file"; done
 finish "The gate with the C programs of rigor-c"

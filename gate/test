@@ -43,6 +43,7 @@ if [ "$1" = kill ]; then [ ! -e buck-out/daemon ] || kill "$(cat buck-out/daemon
 if [ "$1" = log ]; then cat buck-out/ran; exit 0; fi
 if [[ "$*" = *toolchains//:llvm_* ]]; then # the two commands that verify the toolchain
   mkdir -p buck-out
+  echo "$*" >> "$seen/toolchain"
   [ ! -e "$seen/differs" ] || [[ "$*" != *_verified* ]] || { printf 'Stderr:\nthe tree is not the one of toolchains/jdk.manifest:\nchanged: bin/a b\nextra: c\n\nBUILD FAILED\n'; exit 3; } >&2
   [ ! -e "$seen/misfit" ] || [[ "$*" != *_ref* ]] || { printf 'Stderr:\nthe tree is not the one of toolchains/llvm.manifest:\nmissing: bin/clang\n\nBUILD FAILED\n'; exit 3; } >&2
   [ ! -e "$seen/no-archive" ] || [[ "$*" != *_ref* ]] || { echo "no such archive"; exit 3; } >&2
@@ -66,10 +67,16 @@ ls -A > "$seen/files"
 pwd > "$seen/place"
 git rev-parse HEAD > "$seen/commit"
 cp source "$seen/source"
+how='re(x)'
+[ ! -e "$seen/cached-anyway" ] || how=cache
+[ -e "$seen/nothing-ran" ] || printf 'build\tscan (c_compile a.c)\tre(x)\tcommand\nbuild\trigor (link)\t%s\tcommand\n' "$how" > buck-out/ran
+[ ! -e "$seen/nothing-ran" ] || : > buck-out/ran
 [ ! -e "$seen/slow" ] || sleep 1
 [ ! -e "$seen/broken" ] || { echo "it does not compile" >&2; exit 3; }
+[ ! -e "$out" ] || { chmod -R u+w "$out"; rm -rf "$out"; }
 mkdir "$out"
 cp source "$out/tool"
+echo data > "$out/Upper" # another place in the order of most languages than in the one of C
 [ ! -e "$seen/empty" ] || exit 0
 cat > "$out/rigor" <<'RIGOR'
 #!/bin/bash -p
@@ -78,6 +85,8 @@ one=$(cat "$directory/tool")
 [ "$1" != slow ] || { touch "$2"; sleep 1.5; }
 echo "$one $(cat "$directory/tool") $*"
 [ "$1" != path ] || echo "$PATH"
+[ "$1" != stuck ] || chmod u-w "$directory/.."
+[ "$1" != commit ] || echo "$RIGOR_GATE_COMMIT $(umask)"
 [ "$1" != builds ] || { grep -h '^# build' "$directory"/* | sort | uniq -c; }
 [ ! -e "$SEEN/hang" ] || { trap 'echo stopped; exit 2' TERM; touch "$SEEN/hangs"; while :; do sleep 0.02; done; }
 [ "$1" != red ] || exit 1
@@ -99,6 +108,8 @@ check 'the exit code is the one of the program' 'one one red
 exit 1, 0 builds' run red
 check 'the program has the PATH of the caller' "*$PATH:/here*" env PATH="$PATH:/here" "$gate/gate/rigor" path
 check 'the build is of the commit of the checkout' "$(git -C "$gate" rev-parse HEAD)" cat "$seen/commit"
+check 'the program learns the commit it was built from, and has the umask of the caller' "*$(git -C "$gate" rev-parse HEAD) 0027*" \
+  bash -c "umask 027; RIGOR_GATE_COMMIT=x $gate/gate/rigor commit"
 commit two
 check 'another commit gets other programs' 'two two x
 exit 0, 1 builds' run x
@@ -110,6 +121,16 @@ check 'no programs' 'two two x*, 1 builds' tamper 'rm -r programs'
 check 'no record' 'two two x*, 1 builds' tamper 'rm programs.sha256'
 check 'a record of another commit' 'two two x*, 1 builds' tamper 'sed -i 1s/./x/ programs.sha256'
 check 'an empty record' 'two two x*, 1 builds' tamper ': > programs.sha256'
+
+check 'a hidden file too many' 'two two x*, 1 builds' tamper 'echo > programs/.more'
+check 'a directory too many' 'two two x*, 1 builds' tamper 'mkdir programs/more'
+check 'a program that cannot be read' 'two two x*, 1 builds' tamper 'chmod 111 programs/tool'
+check 'programs that are in another place' 'two two x*, 1 builds' tamper 'mv programs ../../elsewhere; ln -s ../../elsewhere programs'
+check 'the other place stays as it is' 'tool' bash -c "cd $scratch/elsewhere && ls tool && rm -rf ../elsewhere"
+check 'programs that are a link to nowhere' 'two two x*, 1 builds' tamper 'rm -r programs; ln -s nowhere programs'
+languages() { LC_ALL=C tamper 'rm programs.sha256' > /dev/null; LC_ALL=$(locale -a | grep -v -x -E 'C|C\..*|POSIX' | head -n 1) run x; }
+check 'a caller with another language' 'two two x
+exit 0, 0 builds' languages
 
 one_build() { # the judge binary and the tools say that they are from one build, and from which commit
   local said
@@ -139,34 +160,48 @@ exit 0, 0 builds' run x
 check 'an uncached grade builds without the cache' 'two two grade --uncached
 exit 0, 1 builds' run grade --uncached
 check 'the flag reaches the build' 'build --no-remote-cache gate//native:programs --out *' cat "$seen/builds"
+check 'and the check of the toolchain' '*--no-remote-cache toolchains//:llvm_verified *toolchains//:jdk_verified' tail -n 1 "$seen/toolchain"
 check 'a cached grade without programs builds them' '*exit 0, 1 builds' tamper 'rm programs.sha256'
 check 'with the cache' 'build gate//native:programs --out *' cat "$seen/builds"
-broken_toolchain() { touch "$seen/$1"; run grade --uncached; rm "$seen/$1"; }
+faulty() { touch "$seen/$1"; run grade --uncached; rm "$seen/$1"; }
 check 'an uncached grade with another toolchain' '*extra: c*gate/rigor: cannot verify the toolchain: it is not what toolchains/jdk.manifest says (changed: bin/a b)
-exit 2, 0 builds' broken_toolchain differs
+exit 2, 0 builds' faulty differs
 check 'an uncached grade whose toolchain archive is not what its manifest says' '*gate/rigor: cannot fetch the toolchain: it is not what toolchains/llvm.manifest says (missing: bin/clang)
-exit 2, 0 builds' broken_toolchain misfit
+exit 2, 0 builds' faulty misfit
 check 'an uncached grade whose toolchain cannot be fetched' '*no such archive
 gate/rigor: cannot fetch the toolchain
-exit 2, 0 builds' broken_toolchain no-archive
+exit 2, 0 builds' faulty no-archive
 check 'an uncached grade whose toolchain was verified by the cache' '*the toolchain tree jdk was not verified by a worker
-exit 2, 0 builds' broken_toolchain from-cache
+exit 2, 0 builds' faulty from-cache
 check 'an uncached grade whose toolchain was verified in part' '*the toolchain tree jdk was not verified by a worker
-exit 2, 0 builds' broken_toolchain not-run
+exit 2, 0 builds' faulty not-run
+check 'an uncached grade whose programs came from the cache' '*gate/rigor: the programs came from the cache
+exit 2, 1 builds' faulty cached-anyway
+check 'an uncached grade whose programs nobody compiled' '*gate/rigor: the programs came from the cache
+exit 2, 1 builds' faulty nothing-ran
 
 stopped() { # a signal to gate/rigor alone, while an uncached grade runs
   local code=0
   rm -f "$seen/hangs"
   touch "$seen/hang"
-  "$gate/gate/rigor" grade --uncached &
+  env --default-signal "$gate/gate/rigor" grade --uncached &
   until [ -e "$seen/hangs" ]; do sleep 0.02; done
   kill "-$1" "$!"
   wait "$!" || code=$?
   rm "$seen/hang"
   echo "exit $code, $(find "$gate/gate" -name 'programs.*[0-9a-f]' -type d | wc -l) left"
 }
-for signal in HUP TERM; do check "an uncached grade that gets SIG$signal" '*stopped
+for signal in HUP INT QUIT TERM; do check "an uncached grade that gets SIG$signal" '*stopped
 exit 2, 0 left' stopped "$signal"; done
+stuck() { # the program forbids that its own directory is removed
+  local code=0 left
+  "$gate/gate/rigor" stuck --uncached || code=$?
+  chmod u+w "$gate/gate"
+  left=("$gate/gate"/programs.????????????????)
+  echo "exit $code, ${#left[@]} left"
+  rm -rf -- "${left[@]}"
+}
+check 'programs that cannot be removed do not change the exit code of a command' '*exit 0, 1 left' stuck
 given() { echo word | "$gate/gate/rigor" read --uncached; }
 check 'an uncached command has the standard input of the caller' '*read word' given
 
@@ -207,6 +242,19 @@ check 'another git configuration of the checkout' 'two two x*, 1 builds' tamper 
 check 'the fsmonitor of the checkout did not run' '' find "$seen" -name hook
 git -C "$gate" config --unset core.fsmonitor
 
+nested() { # a repository in the gate, at another commit than the one that the gate names, and a configuration that says to ignore it
+  local nested=$scratch/nested
+  git clone -q "$gate" "$nested"
+  git init -q "$nested/sub"
+  git -C "$nested/sub" commit -q --allow-empty -m one
+  printf '[submodule "sub"]\n path = sub\n url = ./sub\n ignore = all\n' > "$nested/.gitmodules"
+  git -C "$nested" -c advice.addEmbeddedRepo=false add -A
+  git -C "$nested" commit -q -m nested
+  git -C "$nested/sub" commit -q --allow-empty -m two
+  "$nested/gate/rigor" x
+}
+check 'a repository in the gate at another commit is a change' '*has changes that are not committed*two two x' nested
+
 # where the build is
 inside() { # inside TMPDIR WORD...
   rm -f "$gate/gate/programs.sha256"
@@ -230,6 +278,28 @@ exit 2, 0 builds" run grade --product-repo "$gate"
 nowhere() { rm -f "$gate/gate/programs.sha256"; TMPDIR=$scratch/nowhere run x; }
 check 'a TMPDIR that is not there' '*exit 2, 0 builds' nowhere
 
+for place in 'a b' "q'\"q" 'a:b' '*' '-x' 'back\slash' 'dollar$HOME' 'é'; do
+  mkdir "$TMPDIR/$place" "$scratch/$place"
+  git clone -q "$gate" "$scratch/$place/gate"
+  odd() { rm -f "$gate/gate/programs.sha256"; (cd "$scratch" && TMPDIR="tmp/$place" "./$place/gate/gate/rigor" grade --work "$scratch/$place/work"); rmdir "$TMPDIR/$place"; }
+  check "a gate and a TMPDIR, relative to the caller, in the directory $place" 'two two grade --work *' odd
+done
+mkdir "$scratch/end" "$scratch/end"$'\n'
+git clone -q "$gate" "$scratch/end/gate"
+git clone -q "$gate" "$scratch/end"$'\n'/gate
+(cd "$scratch/end/gate" && echo other > source && git commit -q -a -m other)
+ends=$scratch/end$'\n'
+beside() { "$ends/gate/gate/rigor" x 2> /dev/null || echo "exit $?"; }
+check 'a gate in a directory whose name ends with a line break is refused, and is not the one beside it' 'exit 2' beside
+for mask in 000 077 277 777; do
+  masked() { rm -f "$gate/gate/programs.sha256"; umask "$1"; run x; }
+  check "a caller with the umask $mask" 'two two x
+exit 0, 1 builds' masked "$mask"
+  check 'and others cannot write the programs' '' find "$gate/gate" -path '*/programs*' -perm /022
+done
+locked() { chmod -R u+w "$gate/gate/programs"; rm -rf "$gate/gate/programs" "$gate"/gate/programs.*; chmod u-w "$gate/gate"; run x; run grade --uncached; chmod u+w "$gate/gate"; }
+check 'a gate that cannot be written' '*exit 2, 0 builds*exit 2, 1 builds' locked
+
 # a build that fails
 broken() { rm -f "$gate/gate/programs.sha256"; touch "$seen/$1"; run x; rm "$seen/$1"; }
 check 'a build that fails' '*it does not compile*cannot build the programs
@@ -245,7 +315,7 @@ check 'no daemon is left' '' daemons
 interrupted() { # interrupted SIGNAL: the wrapper gets it while it builds
   rm -f "$gate/gate/programs.sha256" "$seen/place"
   touch "$seen/slow"
-  "$gate/gate/rigor" x & local wrapper=$! code=0
+  env --default-signal "$gate/gate/rigor" x & local wrapper=$! code=0 # a command in the background ignores SIGINT and SIGQUIT otherwise
   until [ -s "$seen/place" ]; do sleep 0.05; done
   kill "-$1" "$wrapper"
   wait "$wrapper" || code=$?
@@ -253,7 +323,28 @@ interrupted() { # interrupted SIGNAL: the wrapper gets it while it builds
   echo "exit $code"
   daemons
 }
-check 'a build that is interrupted' 'exit 2' interrupted TERM
+for signal in HUP INT QUIT TERM; do check "a build that gets SIG$signal" 'exit 2' interrupted "$signal"; done
+killed() { # SIGKILL to the wrapper, whose build goes on and ends after another command has built the programs of another commit
+  rm -f "$gate/gate/programs.sha256" "$seen/place"
+  touch "$seen/slow"
+  "$gate/gate/rigor" x 2> /dev/null & local wrapper=$!
+  until [ -s "$seen/place" ]; do sleep 0.02; done
+  kill -KILL "$wrapper"
+  wait "$wrapper" 2> /dev/null || true
+  rm "$seen/slow"
+  commit after
+  "$gate/gate/rigor" x
+  sleep 1.5
+  run x
+  xargs kill < <(tail -n 2 "$seen/daemons") 2> /dev/null || true
+  rm -rf "$TMPDIR"/rigor-programs.*
+  chmod -R u+w "$gate"/gate/programs.????????????????
+  rm -r "$gate"/gate/programs.????????????????
+}
+check 'the build of a command that was killed does not become that of another' 'after after x
+after after x
+exit 0, 0 builds' killed
+commit two
 check 'the next command builds again' 'two two x
 exit 0, 1 builds' run x
 

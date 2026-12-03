@@ -24,10 +24,22 @@ scratch=$(mktemp -d "${TMPDIR:-/var/tmp}/canary-twice.XXXXXXXX")
 export TMPDIR=$scratch
 trap 'chmod -R u+rwX "$scratch"; rm -rf -- "${scratch:?}"' EXIT
 
+stop() { # the pack stops its grades, and then it is gone
+  trap '' HUP INT QUIT TERM
+  kill -TERM "$pack" 2> /dev/null || true
+  wait "$pack" || true
+  exit 2
+}
+pack='' stopped=''
+trap 'stopped=yes; [ -z "$pack" ] || stop' HUP INT QUIT TERM
+
 grade() { # grade WHICH NAME: the kept pack goes to $scratch/NAME
   local kept
   echo "== $1"
-  if [ -d "$1" ]; then env -u RIGOR GATE="$1" "$here/pack" --keep "${@:3}"; else "$here/pack" --keep --engine "$1" "${@:3}"; fi
+  if [ -d "$1" ]; then env -u RIGOR GATE="$1" "$here/pack" --keep "${@:3}" & else "$here/pack" --keep --engine "$1" "${@:3}" & fi
+  pack=$!
+  [ -z "$stopped" ] || stop
+  wait "$pack"
   kept=("$scratch"/rigor-canaries.*)
   [ "${#kept[@]}" = 1 ]
   mv "${kept[0]}" "$scratch/$2"

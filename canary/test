@@ -207,6 +207,23 @@ check 'jq says nothing when it judges' 1 'judge.jq did not finish, exit 0' repla
 check 'jq says nothing when it plans' 2 'plan.jq said' replace jq '[[ $* != *plan.jq* ]] || exit 0; exec "$real" "$@"' "$pack"
 check 'jq does not find the text it looks for' 1 'it failed for another reason' replace jq '[[ $* != *--rawfile\ text* ]] || exit 4; exec "$real" "$@"' "$pack"
 
+# a pack that is stopped by a signal leaves no grade behind, which would spoil the next one
+interrupted() { # interrupted SIGNAL COMMAND...: what is left of it
+  local code=0 running
+  rm -f "$GRADES.hangs"
+  FAULTY=weak-test FAULT=hang env --default-signal "${@:2}" > /dev/null 2>&1 & # a command in the background ignores SIGINT and SIGQUIT otherwise
+  until [ -s "$GRADES.hangs" ]; do sleep 0.02; done
+  kill "-$1" "$!"
+  wait "$!" || code=$?
+  read -r running < "$GRADES.hangs"
+  echo "exit $code, $(tail -n 1 "$GRADES.hangs"), left: ($([ ! -d "/proc/$running" ] || echo "$running")$(ls -A "$TMPDIR"))"
+}
+for signal in HUP INT QUIT TERM; do
+  check "a pack that gets SIG$signal while it grades" 0 'exit 2, stopped, left: ()' interrupted "$signal" "$pack" --jobs 2
+done
+check 'two packs that are stopped' 0 'exit 2, stopped, left: ()' interrupted TERM "$here/twice" "$GATE" "$GATE"
+check 'nothing is left of them' 0 '' test -z "$(ls -A "$TMPDIR")"
+
 # the uncached canary: weak-test, and in the tripwires another one each day, in the order of their names
 uncached() { : > "$GRADES"; "$pack" "$@" > /dev/null; sed -n 's/ grade uncached=yes.*//p' "$GRADES"; }
 check 'weak-test is graded uncached' 0 weak-test uncached
@@ -475,6 +492,9 @@ both 'nulls although assemble ran' 'and assemble is not NOT_RUN' "$(change bad-h
 both 'a manifest of a grade that assembled nothing' 'and assemble is not NOT_RUN' "$(change bad-head/verdict.json '.metadata.gate_metadata.assemble.manifest = []')"
 both 'a result of assemble of a grade that did not run it' "$core is null, and" "cp $assemble bad-head/grade/results/assemble.json"
 both 'one null of a grade that assembled nothing' 'and assemble is not NOT_RUN' "$(change bad-head/verdict.json '.core.inputs.toolchain_buck_sha256 = "1"')"
+cp -r "$scratch/c_pack" "$scratch/more_pack"
+(cd "$scratch/more_pack" && bash -e -c "$(change $assemble '.metadata.manifest += [["product/gate/a.c", "1"]]')")
+check 'a file of the product in a directory named gate' 1 'the packs differ' between "$scratch/more_pack"
 verified=weak-test/grade/results/toolchain.json
 for row in "${!trees[@]}"; do
   both "another hash of the manifest of ${trees[row]}" "${manifests[row]} is 1, and" "$(change $verified ".findings[0].manifests[$row].sha256 = \"1\"")"
@@ -519,6 +539,10 @@ check 'a file of accepted fields that is not there' 1 'No such file' "$compare" 
 accept_all
 check 'accepted fields of two engines' 2 '--accepted is for two gates' "$here/twice" --accepted "$accepted" inprocess graph
 check 'accepted fields that no verdict has' 5 'no results/assemble.json, and assemble is not NOT_RUN' "$here/twice" --accepted "$accepted" "$python_gate" "$c_gate"
+of_commit=$("$here/gate_hashes" "$c_gate")
+sed -i s/old/new/ "$c_gate/toolchains/llvm.manifest"
+echo more >> "$c_gate/toolchains/BUCK"
+check 'a change that is not committed is not of the gate' 0 "$of_commit" "$here/gate_hashes" "$c_gate"
 sed -i /worker_image/d "$c_gate/.buckconfig"
 commit_gate "$c_gate" 'no image'
 check 'a gate without a worker image' 2 'no worker image' "$here/gate_hashes" "$c_gate"

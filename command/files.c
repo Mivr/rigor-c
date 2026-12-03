@@ -5,6 +5,7 @@
 #include "buffer.h"
 #include "directory.h"
 #include "layout_text.h"
+#include "look.h"
 #include "native_text.h"
 #include "pyrepr.h"
 
@@ -114,7 +115,7 @@ bool files_failed_as_bytes(struct arena *arena, const char *path, struct failure
 static bool take_type(bool is_found, const struct stat *status, mode_t *type)
 {
     *type = is_found ? status->st_mode & S_IFMT : 0;
-    return is_found || errno == ENOENT || errno == ENOTDIR || errno == ELOOP;
+    return is_found || look_means_absent(errno);
 }
 
 bool files_look(struct arena *arena, const char *path, mode_t *type, struct failure *failure)

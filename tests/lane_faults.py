@@ -3,6 +3,7 @@ forged ends as PASS.
 
   lane_faults.py run --rigor RIGOR"""
 import argparse
+import json
 import os
 import shutil
 import subprocess
@@ -97,6 +98,59 @@ def interrupted(stage, number):
     return case
 
 
+def dangerous_work(make):
+    """The work directory is cleared: `src` and `tree` of a checkout would be gone."""
+    world = make("")
+    world.write("repo/src/mine.c", "mine")
+    world.write("given/src/mine.c", "mine")
+    world.write("given/tree/approvals/mine.json", "mine")
+    os.symlink(world.at("repo"), world.at("link"))
+    inside, holds = "it is inside the checkout: ", "the work directory is cleared, and it holds "
+    for work, text in (("repo", holds), ("repo/core", inside), ("repo/none/deeper", inside), ("link", holds), ("link/core", inside), ("link/../repo", holds),
+                       (".", holds), ("given", holds + world.at("given/product.toml"))):
+        expect(world.measure("--work", world.at(work), "--head", "HEAD", work=False), 2, text)
+    for option in ("--approvals", "--allowed-signers"):
+        expect(world.measure("--work", world.at("given/tree"), option, world.at("given/tree/approvals"), work=False), 2, holds + world.at("given/tree/approvals"))
+    for name in ("repo/src/mine.c", "given/src/mine.c", "given/tree/approvals/mine.json"):
+        assert os.path.isfile(world.at(name)), name + " is gone"
+    expect(world.measure("--work", world.at("repository"), "--head", "HEAD", work=False), 0, "PASS")
+
+
+def lying_git(make):
+    """The git of the caller says that nothing changed."""
+    world = make("")
+    world.write("path/git", "#!/bin/sh\ncase \"$*\" in *status*) ;; *) exec /usr/bin/git \"$@\" ;; esac\n")
+    os.chmod(world.at("path/git"), 0o755)
+    world.write("repo/core/core.c", "int changed;\n")
+    expect(world.measure(environment={"PATH": world.at("path") + ":" + os.environ["PATH"]}), 2, "has uncommitted changes to tracked files")
+
+
+def moved_gate(make):
+    expect(make("").measure(environment={"RIGOR_GATE_COMMIT": "0" * 40}), 2, "this program is built from " + "0" * 40)
+
+
+def no_verdict(make):
+    """A lane leaves nothing that looks like a verdict, and nothing that a grade in the same directory takes."""
+    world = make("", "mutants-run-survived")
+    expect(world.measure(), 1)
+    files = {os.path.relpath(os.path.join(place, name), world.at("work")) for place, _, names in os.walk(world.at("work")) for name in names}
+    assert os.listdir(world.at("work/results")) == [] and not [name for name in files if "verdict" in os.path.basename(name)], sorted(files)
+    code, said = world.grade()
+    assert (code, world.overall()) == (0, "PASS"), said
+    with open(world.at("verdict.json"), "rb") as file:
+        after = file.read()
+    shutil.rmtree(world.at("work"))
+    world.grade()
+    with open(world.at("verdict.json"), "rb") as file:
+        assert stable(file.read()) == stable(after), "the grade after a lane has another verdict"
+    assert not os.path.exists(world.at("work/mutants-reports")), "the grade kept the reports of the lane"
+
+
+def stable(verdict):
+    core = json.loads(verdict)["core"]
+    return json.dumps(core, sort_keys=True)
+
+
 def broken_approvals(make):
     expect(make("").measure("--approvals", "/nonexistent"), 2, "approvals path is not a directory")
 
@@ -134,6 +188,10 @@ CASES = {
     "reports of an earlier run": earlier_reports,
     "repeated once": repeated_once,
     "approvals that cannot be read": broken_approvals,
+    "a work directory that holds what is not the lane's": dangerous_work,
+    "a git of the caller": lying_git,
+    "a gate with another commit": moved_gate,
+    "a grade after a lane": no_verdict,
 }
 CASES.update({"%s in the command %s" % (number.name, stage): interrupted(stage, number) for number in SIGNALS for stage in ("lane_layout", "lane_mutants")})
 

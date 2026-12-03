@@ -13,7 +13,6 @@ files (the list SCAN_OBJECTS) and has the real SCAN_NM read them. A difference i
 import argparse
 import concurrent.futures
 import contextlib
-import glob
 import io
 import os
 import random
@@ -90,11 +89,7 @@ def mutated(source, seeds, separators=(b"\n",)):
 
 
 def text_seeds():
-    found = []
-    for path in glob.glob(os.path.join(HERE, "data", "*.json.xz")):
-        for case in store.read(path) if "probe" not in path else []:
-            found += [data for name, data in case["files"].items() if name.endswith(".i") and len(data) < 200000]
-    return sorted(set(found))
+    return sorted({data for data in store.recorded_inputs("scan/*", ".i") if len(data) < 200000})
 
 
 class Text:

@@ -133,13 +133,7 @@ class Trees:
 
     @staticmethod
     def read_seeds():
-        found = []
-        for path in glob.glob(os.path.join(HERE, "data", "*structure*.json.xz")):
-            for case in store.read(path):
-                data = case["files"].get("dump.json", b"")
-                if 0 < len(data) < 150000:
-                    found.append(data)
-        return sorted(set(found))
+        return sorted({data.replace(b"@CASE@/", b"{ROOT}/") for data in store.recorded_inputs("scan/*structure*", "dump.json") if 0 < len(data) < 150000})
 
     def tree(self, source):
         if source.random() < 0.35:

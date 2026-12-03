@@ -81,11 +81,10 @@ written() { # the stream: new content below its name, and a copy of what is ther
   echo 'done'
 }
 
-play() ( # play CASE [SECONDS]: with at most so much time of the processor
+play() ( # play CASE: at the terminal
   cd "$box/tree/$1/case"
   CASE=$PWD WORK=${PWD%/case}/work
   set +eu
-  ulimit -t "${2-unlimited}"
   # shellcheck disable=SC1091
   . ../run
 )
@@ -99,20 +98,53 @@ unseen() { # the file `unseen` of a case: what git does not keep. Empty director
     awk '{ path = $0; sub(/^[^ ]* /, "", path); file = "tree/" substr(path, 1, index(path, "/")) "unseen"
            print $1, substr(path, index(path, "/") + 1) >> file; close(file) }'
 }
+# shellcheck disable=SC2016 # perl has its own variables
+runner='use strict; use warnings; use POSIX ();
+my ($bash, $bin, $box) = @ARGV;
+sub listing { opendir my $directory, $box or die; return grep { !/^\.\.?$/ } readdir $directory }
+while (my $name = <STDIN>) {
+  chomp $name;
+  my ($case, $seconds, $late) = ("$box/tree/$name", 2, 0);
+  if (-s "$case/cpu") {
+    open my $file, "<", "$case/cpu" or die;
+    ($seconds) = (<$file> // "") =~ /^([0-9]{1,3}) \S/ or do { print "Bail out! tests/replay: the file cpu of $name has no number of seconds and a reason\n"; exit 2 };
+  }
+  my %before = map { $_ => 1 } listing();
+  my $pid = fork // die;
+  if (!$pid) {
+    POSIX::setsid();
+    chdir "$case/case" or die;
+    open STDIN, "<", "/dev/null" or die;
+    open STDOUT, ">", "../stdout" or die;
+    open STDERR, ">", "../stderr" or die;
+    exec { $bash } $bash, "-c", q{CASE=$1 WORK=$2 BIN=$3; ulimit -t "$4"; shift 4; . ../run}, "play", "$case/case", "$case/work", $bin, $seconds or die;
+  }
+  local $SIG{ALRM} = sub { $late = 1; kill "KILL", -$pid };
+  alarm 15 * $seconds;
+  waitpid $pid, 0;
+  my $status = $?;
+  alarm 0;
+  my @unseen = kill("KILL", -$pid) ? ("! processes that it left behind") : ();
+  push @unseen, "! killed after " . 15 * $seconds . " s on the clock" if $late;
+  push @unseen, map { "! outside: $_" } grep { !$before{$_} } listing();
+  open my $exit, ">", "$case/exit" or do { print STDERR "$case/exit: $!\n"; exit 1 };
+  print $exit (($status & 127) ? 128 + ($status & 127) : $status >> 8), "\n";
+  next if !@unseen;
+  open my $file, ">>", "$case/unseen" or die;
+  print $file map { "$_\n" } @unseen;
+}'
 run() { # the chosen cases. The names of this run are taken out of what they write.
-  local name code file
+  local file farm
   place
-  while IFS= read -r name; do
-    code=0
-    play "$name" 2 > "tree/$name/stdout" 2> "tree/$name/stderr" < /dev/null || code=$?
-    echo "$code" > "tree/$name/exit"
-  done < chosen
+  farm=$(sed -E 's#(/buck-out/v2/[^/]+/[^/]+/)[0-9a-f]{16}/#\1~/#' <<< "$box") # the scanners write the configuration of a path of Buck2 as `~`
+  perl -e "$runner" "$BASH" "$BIN" "$box" < chosen || exit "$(($? == 2 ? 2 : 1))"
   find tree -mindepth 2 -maxdepth 2 \( -name stdout -o -name stderr \) -empty -delete
   unseen
   store ls-files -z -o -m > changed
   while IFS= read -r -d '' file; do
     if [ -f "tree/$file" ] && [ ! -L "tree/$file" ]; then printf 'tree/%s\0' "$file"; fi
-  done < changed | xargs -0 -r sed -i -E "s|$box/tree/[^/]*/case|@CASE@|g; s|$box/tree/[^/]*/work|@WORK@|g; s|\.rigor-[A-Za-z0-9_]{6,8}|.rigor-XXXXXX|g"
+  done < changed | xargs -0 -r sed -i -E "s#($box|$farm)/tree/[^/]*/case#@CASE@#g; s#($box|$farm)/tree/[^/]*/work#@WORK@#g; s|\.rigor-[A-Za-z0-9_]{6,8}|.rigor-XXXXXX|g
+    s#@WORK@/tmp/(inert|mutant)-[A-Za-z0-9_]{6,8}#@WORK@/tmp/\1-XXXXXX#g"
   store add -A -f .
 }
 compare() { # TAP for the chosen cases, with the command and the difference of a case that is not as recorded

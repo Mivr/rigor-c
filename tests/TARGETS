@@ -25,27 +25,29 @@ rigor_c_library(
     for kind, name in [("json", "json_test"), ("toml", "toml_test"), ("regex", "regex_test"), ("pyparse", "pyparse_test"), ("unicode", "unicode_test"), ("pyint", "pyint_test"), ("entropy", "entropy_test"), ("", "look_test"), ("", "sha256_test")]
 ]
 
+TOOLS = {name: "//{}:{}".format(package, name) for package, names in {"generate": ["bin2c", "enum2c", "po2c", "sim_merge"], "mutate": ["mutate_gen", "mutate_tool"]}.items() for name in names}
+
+SCANNERS = {"rigor-scan": "//scan:rigor-scan", "scan-probe": "//tests/scan:scan-probe"}
+
 [
     script_check(
-        name = "cases_" + cases.removeprefix("cases/").removesuffix(".cases").replace("/", "_"),
+        name = "cases_" + cases.removeprefix("cases/").removesuffix(".cases").replace("/", "_").replace("-", "_"),
         script = "replay",
-        programs = {"rigor": "//src:rigor"},
+        programs = programs,
         args = [cases],
         data = ["cases/counts"] + glob(["cases/*/*.cases"]),
     )
-    for cases in glob(["cases/judge/*.cases"])
+    for collection, programs in {"judge": {"rigor": "//src:rigor"}, "scan": SCANNERS, "tool": TOOLS}.items()
+    for cases in glob(["cases/{}/*.cases".format(collection)])
 ]
 
-[
-    python_check(
-        name = tool + "_cases",
-        script = "tool_cases.py",
-        args = ["run", "{}=$(location //{}:{})".format(tool, package, tool)],
-        data = ["tool_cases/{}.json".format(tool), "tool_written.py", "tool_written_mutate.py"],
-    )
-    for package, tools in {"generate": ["bin2c", "enum2c", "po2c", "sim_merge"], "mutate": ["mutate_gen", "mutate_tool"]}.items()
-    for tool in tools
-]
+script_check(
+    name = "changed",
+    script = "changed",
+    programs = {name: target for programs in [TOOLS, SCANNERS] for name, target in programs.items()},
+    args = glob(["cases/tool/*.cases", "cases/scan/*.cases"]),
+    data = ["replay", "cases/counts"],
+)
 
 [
     python_check(

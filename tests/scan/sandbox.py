@@ -220,14 +220,6 @@ def record(case, gate, scratch=None, timeout=TIMEOUT):
         return dict(case, **box.run(python_command(gate, case["tool"]), os.path.join(gate, SCRIPTS["cscan"]), timeout))
 
 
-def check(case, scanner, scratch=None, timeout=TIMEOUT):
-    """The problems of the C scanner with one case: [] when it does what Python did."""
-    with Sandbox(case, scratch) as box:
-        got = box.run([scanner, case["tool"]], "cscan.py", timeout)
-    return ["%s: expected %r, got %r" % (key, shorten(case[key], got[key]), shorten(got[key], case[key]))
-            for key in ("exit", "stderr", "outputs") if case[key] != got[key]]
-
-
 def shorten(value, other):
     """A value for a message: of two long texts, the place where they part."""
     if isinstance(value, dict):

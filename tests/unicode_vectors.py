@@ -12,7 +12,7 @@ list are separated by `;`, and the result is one item per string: the code point
 `chr(c).isdigit()` (digit). A block is `FIRST LAST` and the result lists each code point the function changes as
 [code point, result] (normalize, casefold, lower, and decimal, which makes a decimal digit of any script its value) or
 the ranges [first, last] where the answer is true (the others). The blocks cover every code point; the strings put starters,
-combining marks in odd orders, composition pairs, Hangul jamo, lone surrogates and edge code points together.
+combining marks in odd orders, strings that start with combining marks, composition pairs, Hangul jamo, lone surrogates and edge code points together.
 The classes of CLASSES, `combining` (the combining classes that are not 0) and `names` (the names of U+0000 to U+00FF), are there to check the tables of src/ and scan/ from end to end.
 """
 
@@ -29,6 +29,10 @@ EDGES = [0x0, 0x1, 0x7F, 0x80, 0xFF, 0x100, 0x2FF, 0x300, 0x36F, 0x370, 0xD7FF, 
 HANGUL = [0x1100, 0x1101, 0x1112, 0x1113, 0x115F, 0x1160, 0x1161, 0x1175, 0x1176, 0x11A2, 0x11A7, 0x11A8, 0x11C2, 0x11C3,
           0x11FF, 0xAC00, 0xAC01, 0xAC1B, 0xAC1C, 0xD788, 0xD7A3, 0xD7A4, 0x3131, 0x314F, 0x3164, 0xFFA0, 0xFFA1, 0xFFC2]
 NORMALIZERS = {"nfc": "NFC", "nfkc": "NFKC"}
+LEADING_MARKS = [[0x301], [0x301, 0x41], [0x316, 0x301], [0x301, 0x316], [0x301, 0x316, 0x41], [0x301, 0x301, 0x316, 0x327, 0x61],
+                 [0x345, 0x301, 0x316, 0x334, 0x65, 0x301], [0x5B0, 0x591, 0x5B9, 0x5D0], [0x308, 0x301, 0x1100, 0x1161],
+                 [0x327, 0x300, 0x43], [0x302, 0x323, 0x61, 0x302, 0x323], [0x1D16D, 0x1D165, 0x301], [0x344, 0x316],
+                 [0xFF9E, 0xFF9F, 0x304B], [0x3099, 0x302, 0x5B0, 0x334, 0x316, 0x301, 0x345]]
 
 
 def apply(mode, text):
@@ -190,7 +194,8 @@ def string_lines(generator):
     alphabet = marks[:200] + generator.sample(marks, 100) + firsts + decomposable[::7] + HANGUL + EDGES + foldable[::5]
     normal = (mark_strings(marks, generator) + pair_strings(pairs, marks, generator) +
               decomposable_strings(decomposable, marks, generator) + hangul_strings(generator) +
-              random_strings(alphabet, generator, 2000) + [text_of([code_point]) for code_point in EDGES] + [""])
+              random_strings(alphabet, generator, 2000) + [text_of([code_point]) for code_point in EDGES] + [""] +
+              [text_of(code_points) for code_points in LEADING_MARKS])
     lines = []
     for mode in ("nfc", "nfkc"):
         lines += grouped(mode, normal)

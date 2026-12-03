@@ -163,7 +163,7 @@ def two_modules(make):
         outcome = world.measure(modules=("//lib", "//core"))
         expect(outcome, code, *texts)
         if code == 0:
-            assert outcome[1].index("//core:core: 1 mutants") < outcome[1].index("//lib:lib: 1 mutants"), outcome[1]
+            assert re.search(r"//core:core +core/core\.c:(.|\n)*//core:core: 1 mutants(.|\n)*//lib:lib +lib/lib\.c:(.|\n)*//lib:lib: 1 mutants", outcome[1]), outcome[1]
 
 
 def approved(make):

@@ -16,15 +16,11 @@ wait "$beside" || code=1
 wait "$signer" || code=1
 [ "$code" = 0 ]
 python3 -I "$here/tests/tool_cases.py" run --bin "$out"
-python3 -I "$here/tests/grade_faults.py" run --rigor "$out/rigor"
-python3 -I "$here/tests/lane_faults.py" run --rigor "$out/rigor"
-python3 -I "$here/tests/grade_choices.py" run --rigor "$out/rigor"
-python3 -I "$here/tests/grade_runs.py" run --rigor "$out/rigor"
+prove "$here/tests/grade_faults" "$here/tests/lane_faults" "$here/tests/grade_choices" "$here/tests/grade_runs" :: "$out"
 python3 -I "$here/tests/differences.py" run --rigor "$out/rigor"
 python3 -I "$here/tests/scan/probe.py" run --probe "$out/scan-probe"
 python3 -I "$here/tests/scan/replay.py" run --scanner "$out/rigor-scan"
 if [ -e "$out/opens.so" ]; then # a release build: the sanitizers do not go with it
   "$here/oracle/trace_test" "$out"
-  python3 -I "$here/tests/grade_looks.py" run --rigor "$out/rigor" --failing "$out/failing.so"
-  prove "$here/tests/judge_looks" :: "$out"
+  prove "$here/tests/grade_looks" "$here/tests/judge_looks" :: "$out"
 fi

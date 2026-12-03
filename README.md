@@ -60,11 +60,11 @@ file (a stale one is removed): judge it with the Python gate.
   replay some of the judge's own cases, enough to reach every branch, message and finding that all of them reach
   (`tests/command_judged.py`). `tests/command_fuzz.py` compared the two programs in random worlds; the chosen ones are recorded.
 - Grade driver (`grade/`, `driver/rules/`, `gate/`): `rigor grade` without Python. The C program runs git and at most three `buck2 bxl` commands and
-  writes the verdict (docs/driver.md). `tests/grade_faults.py` grades a small product with a stand-in for Buck2 that plays one fault at a time
-  (a judge that did not run, a cut event log, a lost farm): none may end as PASS. `tests/grade_runs.py` does the same for what is around a grade:
+  writes the verdict (docs/driver.md). `tests/grade_faults` grades a small product with a stand-in for Buck2 that plays one fault at a time
+  (a judge that did not run, a cut event log, a lost farm): none may end as PASS. `tests/grade_runs` does the same for what is around a grade:
   signals, a grade that was killed, two in one work directory, files that cannot be read, few descriptors. In
-  `tests/grade_looks.py` each look at an approval or a baseline fails once, and in `tests/judge_looks` each look of a judge.
-  `rigor lane-mutants` measures chosen modules with the same actions (`tests/lane_faults.py`).
+  `tests/grade_looks` each look at an approval or a baseline fails once, and in `tests/judge_looks` each look of a judge.
+  `rigor lane-mutants` measures chosen modules with the same actions (`tests/lane_faults`).
 - Style: `tools/style OUT_DIR` (no comments, no macros, functions of at most 20 lines, ...). Our own `rigor-scan` measures the functions.
 - `tests/ledger.md` says what each Python file here protects, and what becomes of it.
 - Oracle: `oracle/judges` are the golden judge cases of c-rigor-gate at `oracle/GATE_COMMIT` (refresh with

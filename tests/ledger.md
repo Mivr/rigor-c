@@ -11,14 +11,14 @@ Every program that ran in CI or by hand then is in one of the tables below, and 
 
 | Where | What | Time, with other work on the machine |
 |---|---|---|
-| CI, both jobs | `tools/test.sh`: 9 test programs in C, the four shell programs below, 9 Python programs, and `oracle/trace_test` in a release build | 102 s of `test.sh`, measured before #48 and #50 |
+| CI, both jobs | `tools/test.sh`: 9 test programs in C, the nine shell programs below, 4 Python programs, and `oracle/trace_test` in a release build | 102 s of `test.sh`, measured before #48 and #50 |
 | | the test programs in C | 1.7 s |
 | | `tests/replay` 3,607 judge cases (was `differential.py run`) | 5 s with 3 jobs (was 7.5 s with one) |
 | | `oracle/run` 65 golden cases, twice, beside the 67 tests of the replay (was `oracle/run.py`) | beside the replay (was 0.4 s, without red tests) |
 | | `tests/judge_looks` 17,526 failed looks (was `judge_looks.py`) | 8 s with 6 jobs, 10 s with 4 (was 10 s with 4) |
 | | `tool_cases.py` 1,959 runs of the generators and the mutation tool | 11.8 s |
 | | `tests/cases/command` 2,429 command cases in the judges' replay (was `command_cases.py`, 2,468 runs), and `tests/command/real_signer` 219 of them with the real ssh-keygen beside it; `differences.py` 10 cases | 20 s with 3 jobs, and 22 s with 2 jobs beside it: the replays with them take 30 s with 3 jobs, as long as the replays and `command_cases.py` did (was 22 s) |
-| | `grade_faults.py` 82 and `grade_runs.py` 30 grades with a stand-in for Buck2 | 38.5 s |
+| | `tests/grade_faults` 113, `tests/grade_runs` 33, `tests/grade_choices` 26, `tests/lane_faults` 45 and `tests/grade_looks` 6 cases with the stand-in `tests/grade/buck2` (were the same `.py`, 205 cases) | 82 s with 3 jobs, 31 s of it the two cases that wait for a process that stays (was 100 s with 4 threads) |
 | | `scan/replay.py` 625 runs, `scan/probe.py` 3,142 answers of the scanners | 20.7 s |
 | CI, both jobs | `tools/style` (was `tools/style_check.py`) | 16 s with 3 jobs (was 1 s) |
 | The farm, by hand | `//tests/...` and `//oracle:report`: the same programs as Buck2 actions | |
@@ -99,10 +99,10 @@ These have no recordings: their world is made up, and what they expect is writte
 
 | File | Lines | What it protects | | What becomes of it |
 |---|---|---|---|---|
-| `tests/grade/fake_buck2.py` | 312 | the stand-in for Buck2, with its faults | N | shell and `jq`, like `canary/test_rigor` |
-| `tests/grade_faults.py`, `tests/grade_runs.py` | 908 | no fault between the driver and Buck2, and nothing around a grade, ends as a wrong PASS | N | shell and TAP. C only for what shell cannot do (limits, signals at a time, a descriptor that is closed) |
+| `tests/grade/fake_buck2.py` | 312 | the stand-in for Buck2, with its faults | N | done: `tests/grade/buck2`, shell and `jq`. The Python tests passed with it in place of the Python one. It also unpacks every archive of the inputs and requires the keys of the plan that the rules read |
+| `tests/grade_faults.py`, `tests/grade_runs.py` | 908 | no fault between the driver and Buck2, and nothing around a grade, ends as a wrong PASS | N | done: `tests/grade_faults`, `tests/grade_runs`, shell and TAP. Limits, signals and closed descriptors come from `prlimit`, `env` and the shell, so no C was needed |
 | `judge_looks.py` | 119 | a look of a judge that fails does not count as "nothing there" | N | done: `tests/judge_looks`, with `tests/trace/sweep.c` for the 18,277 runs. Shell alone took twice as long |
-| `grade_choices.py`, `grade_looks.py`, `lane_faults.py` | 568 | what the caller may choose, failed looks at files, the lane | N | the same |
+| `grade_choices.py`, `grade_looks.py`, `lane_faults.py` | 568 | what the caller may choose, failed looks at files, the lane | N | done: `tests/grade_choices`, `tests/grade_looks` (with `tests/trace/failing.c`), `tests/lane_faults` |
 | `driver/faults.py`, `driver/broken_tools.py` | 372 | faults on the real farm, by hand | N | shell. `faults.py` loses its part that needs a grade of the Python gate |
 | `driver/stand_in.py`, `driver/commands.py` | 484 | the BXL script alone, and the words of the actions, against the Python gate | R | |
 

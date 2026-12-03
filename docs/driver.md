@@ -107,7 +107,7 @@ of 2 to 5 s. The same command run again in the same daemon gave the whole answer
 **A limit that stays:** a worker that kills a program (out of memory) reports an exit code, so it counts as the product's failure. It does today.
 
 ## What could end as PASS, and what stops it
-The tests are `driver/faults.py` (against the farm), and `tests/grade_faults.py` and `tests/grade_runs.py` (in CI, with a stand-in for Buck2 that plays the fault). A row
+The tests are `driver/faults.py` (against the farm), and `tests/grade_faults` and `tests/grade_runs` (in CI, with a stand-in for Buck2 that plays the fault, `tests/grade/buck2`). A row
 names its cases: "farm: " those of `driver/faults.py`, "faults: " and "runs: " those of the other two. Every row marked "to test" or "to write" gets its fault test in the
 pull request that writes the code, not at the end.
 
@@ -141,7 +141,7 @@ pull request that writes the code, not at the end.
 | 26 | A full disk, few descriptors, files that may not grow, closed standard descriptors | every failed call ends the grade with exit 2 | runs: "few descriptors", "small files", "descriptors that the caller closed", "odd callers"; faults: "nothing of the caller's environment" |
 | 27 | A tool of the rules crashes, writes nothing, writes empty files, or is missing | its action fails, and a gate says so. A missing output counts as a farm failure (point 3 above), and a judge does not read an empty file: exit 2 | farm: "rigor-scan", "mutate_gen" and "mutate_tool", each "exits 3", "is killed", "writes nothing", "writes empty files", "is gone"; `driver/broken_tools.py`: whole grades with a tool that fails for one file or target; faults: "an action that ended well and left an output out" |
 | 28 | The tools of the rules are not the programs of the gate: one too many, one missing, another name. No rule compares their bytes with the gate's commit | the driver takes exactly the programs of `gate//native:programs`, and copies them and the judge from one directory. The wrapper builds that directory from the gate's clean commit and keeps the hashes: after any change it builds again, so a tool that was swapped is never used. A build gets a directory of its own and is moved into place when it is done, so a build whose wrapper was killed cannot write into the programs of another | faults: "tools of the gate", "other programs"; `gate/test`: "the judge binary and the tools are from one build of the commit", "a tool that was swapped is built again" |
-| 29 | One look at a file or a directory fails, for another reason than that nothing is there. Absence can help a product: a directory that cannot be listed hides its files from `buckfiles`, and a second approval of a baseline is an error | only ENOENT and ENOTDIR count as absent, in the judges, the commands, the driver and `mutate_tool`. Any other failure is exit 2 | `tests/judge_looks`: every look of a judge fails once, in turn; `tests/grade_looks.py`: every look of the driver at approvals and baselines |
+| 29 | One look at a file or a directory fails, for another reason than that nothing is there. Absence can help a product: a directory that cannot be listed hides its files from `buckfiles`, and a second approval of a baseline is an error | only ENOENT and ENOTDIR count as absent, in the judges, the commands, the driver and `mutate_tool`. Any other failure is exit 2 | `tests/judge_looks`: every look of a judge fails once, in turn; `tests/grade_looks`: every look of the driver at approvals and baselines |
 
 **What the driver does not protect against:** somebody who can write the gate's checkout. He can change `gate/rigor` itself, which the caller starts, and hide that from git. He can
 forge objects of the repository: the wrapper clones it with `--shared`, so git does not hash them again (the Python did not either). He can also write `gate/programs` between the
@@ -179,7 +179,7 @@ The comparison is `canary/twice` (#39): the pack with two gates. It lists these 
 
 ## What the later commands judge, and who proves it
 `first` judges the same gates in every grade. For `later` and `witness` the driver chooses. Each choice below is in the pack, where the result files are compared with the
-Python, or has a run of its own. `tests/grade_choices.py` has all of them in CI with a stand-in for Buck2 (21 cases). The numbers are of 224 grades on 2026-12-02.
+Python, or has a run of its own. `tests/grade_choices` has all of them in CI with a stand-in for Buck2 (21 cases). The numbers are of 224 grades on 2026-12-02.
 
 | Choice | Canaries (number, examples) |
 |---|---|

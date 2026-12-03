@@ -22,7 +22,7 @@ A case is a directory:
   and files whose mode is not 644 or 755. The content of a `.git` is not compared.
 - `note`: why the case expects something else than the Python gate does, in both commits. A case without it expects what Python does.
 
-Everything below the directory is compared, also the files that the program should leave alone. What it writes outside is not seen. `@CASE@` and `@WORK@` stand for the two names, and `.rigor-XXXXXX` for the
+Everything below the directory is compared, also the files that the program should leave alone. A file written beside the cases in the scratch directory is red, and so is a process that a case leaves behind in its directories or with one of its files open (it is stopped). What a program writes elsewhere is not seen. `@CASE@` and `@WORK@` stand for the two names, and `.rigor-XXXXXX` for the
 name of a temporary file.
 
 ## One case

@@ -3,7 +3,8 @@
 # real ssh-keygen in place of the stand-in. Each key of a case becomes a real ed25519 key made here, each signature of the stand-in a real
 # one over the same bytes (or over other bytes, where no file of the case has the signed ones), and each public key in the files of the
 # case the real one. After the run every signature is the stand-in's again, as the real ssh-keygen finds its key and namespace, so the case
-# must end as recorded, apart from the calls of ssh-keygen. A case with a `note` expects what rigor-c alone meets, and is left out.
+# must end as recorded, apart from the calls of ssh-keygen. A case with a `note` expects what rigor-c alone meets, and is left out, as is one
+# with an ssh-keygen script of its own. A copy of the stand-in that is not tests/command/ssh-keygen is red.
 # Prints TAP. Without an ssh-keygen that can make a key here (it needs an entry in passwd), it skips.
 set -euo pipefail
 shopt -s inherit_errexit
@@ -118,7 +119,12 @@ for cases in "$@"; do
     name=$(basename "$directory")
     case=$directory/case
     recorded=$scratch/cases/after/$name
-    if [ -e "$directory/note" ] || ! grep -q 'ssh-keygen -Y ' "$recorded/case/calls.log" 2> /dev/null || ! cmp -s "$case/bin/ssh-keygen" "$here/ssh-keygen"; then
+    if [ -e "$directory/note" ] || ! grep -q 'ssh-keygen -Y ' "$recorded/case/calls.log" 2> /dev/null || ! grep -q '^# A stand-in for ' "$case/bin/ssh-keygen"; then
+      continue
+    fi
+    if ! cmp -s "$case/bin/ssh-keygen" "$here/ssh-keygen"; then
+      number=$((number + 1)) failed=$((failed + 1))
+      echo "not ok $number - $(basename "$cases" .cases) $name: its bin/ssh-keygen is not tests/command/ssh-keygen"
       continue
     fi
     work=$scratch/work

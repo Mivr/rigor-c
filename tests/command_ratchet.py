@@ -87,6 +87,8 @@ CASES = {
     "ratchet-ram-down": files(ram(a_b=9, c_d=8), ram(a_b=10, c_d=8), RAM_SPEC),
     "ratchet-ram-up": files(ram(a_b=11, c_d=8), ram(a_b=10, c_d=8), RAM_SPEC),
     "ratchet-ram-new": files(ram(a_b=10, e_f=8), ram(a_b=10, c_d=8), RAM_SPEC),
+    "ratchet-ram-other-name": files('[binary."//a:b"]\nmax_bytes = 10\nmin_bytes = 3\n[other."//a:b"]\nmax_bytes = 11\n',
+                                    '[binary."//a:b"]\nmax_bytes = 10\nmin_bytes = 2\n[other."//a:b"]\nmax_bytes = 10\n', RAM_SPEC),
     "ratchet-ram-other-key": files(ram(a_b=10) + "other = 2\nmax_bytes.x = 2\n[binary.x.y]\nz = 1\n", ram(a_b=10), RAM_SPEC),
     "ratchet-ram-not-a-table": files("binary = 4\n", ram(a_b=10), RAM_SPEC),
     "ratchet-ram-empty-table": files("[binary]\n", ram(a_b=10), RAM_SPEC),

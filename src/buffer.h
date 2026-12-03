@@ -16,6 +16,7 @@ void buffer_add(struct buffer *buffer, const char *bytes, size_t length);
 void buffer_add_text(struct buffer *buffer, struct text value);
 void buffer_add_string(struct buffer *buffer, const char *zero_terminated);
 void buffer_add_byte(struct buffer *buffer, char byte);
+void buffer_add_padded(struct buffer *buffer, struct text value, size_t width);
 void buffer_add_unsigned(struct buffer *buffer, unsigned long long number);
 void buffer_add_signed(struct buffer *buffer, long long number);
 void buffer_add_hex(struct buffer *buffer, unsigned long number, int digits);

@@ -3,6 +3,11 @@
 
 #include "command.h"
 
-int commands_main(int argument_count, char **arguments, const struct command_entry *grade);
+struct command_list {
+    const struct command_entry *const *items;
+    size_t count;
+};
+
+int commands_main(int argument_count, char **arguments, const struct command_list *graders);
 
 #endif

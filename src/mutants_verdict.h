@@ -59,6 +59,7 @@ struct run_answer {
     const char *why;
 };
 
+const char *mutant_verdict_name(enum verdict_kind kind);
 bool outcome_compile(struct arena *arena, struct outcome_patterns *patterns);
 bool outcome_of_run(struct module_run *run, size_t test, const struct json_value *record, struct run_answer *answer);
 bool outcome_baseline(struct module_run *run);

@@ -13,26 +13,14 @@ import tempfile
 from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from grade_faults import FAIL, PASS, World, expect   # noqa: E402
+from lane_faults import Lane  # noqa: E402
+from grade_faults import FAIL, PASS, World, add_signers, expect, sign   # noqa: E402
 
 ENTRY = '[function-length."util/util.c"]\n"%s" = 90\n'
-AGENT, HUMAN = "c-rigor-gate", "c-rigor-gate-human"
-
-
-def add_key(world, name, signers, options=""):
-    subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-C", "t", "-f", world.at(name)], check=True)
-    with open(world.at(name + ".pub"), encoding="utf-8") as file:
-        world.write("gate/gate/" + signers, "%s %s%s" % (name, options, file.read()))
 
 
 def approve(world, version):
-    scope = "fake:baselines/structure.toml:sha256:" + hashlib.sha256(version.encode()).hexdigest()
-    text = json.dumps({"kind": "ratchet", "reason": "t", "repo_sha": world.head, "scope": scope}, sort_keys=True, separators=(",", ":")) + "\n"
-    path = world.at("approvals/%s.json" % hashlib.sha256(text.encode()).hexdigest())
-    world.write(path, text)
-    for key, space, suffix in (("agent", AGENT, ".sig"), ("owner", HUMAN, ".human.sig")):
-        done = subprocess.run(["ssh-keygen", "-Y", "sign", "-f", world.at(key), "-n", space], input=text, text=True, check=True, capture_output=True)
-        world.write(path + suffix, done.stdout)
+    sign(world, "ratchet", "fake:baselines/structure.toml:sha256:" + hashlib.sha256(version.encode()).hexdigest())
 
 
 def one_version(world):
@@ -61,10 +49,7 @@ CASES = {
 
 def make(root, rigor, prepare):
     world = World(root, rigor)
-    add_key(world, "agent", "allowed_signers")
-    add_key(world, "owner", "human_signers", 'namespaces="%s" ' % HUMAN)
-    world.commit("gate")
-    os.mkdir(world.at("approvals"))
+    add_signers(world)
     prepare(world)
     return world
 
@@ -109,6 +94,19 @@ def blind(rigor, failing):
         return [] if code == 2 and world.overall() is None and os.path.exists(world.at("failed")) else ["exit %d, %s: %s" % (code, world.overall(), said)]
 
 
+def lane(rigor, failing):
+    """A lane whose look at the Buck2 of its tree, or at the processes in it, fails does not say that the module passed."""
+    wrong = []
+    with tempfile.TemporaryDirectory(prefix="looks-") as root:
+        world = Lane(root, rigor)
+        for count, part in [*((number, "/gate/tools/buck2") for number in range(1, 4)), *((number, "/proc") for number in (1, 2, 3, 4))]:
+            request = {"LD_PRELOAD": failing, "FAIL_LOOK": str(count), "FAIL_PART": part, "FAIL_REPORT": world.at("failed")}
+            code, said = world.measure(environment=request)
+            if not os.path.exists(world.at("failed")) or code != 2 or ": PASS" in said:
+                wrong.append("look %d at %s: exit %d: %s" % (count, part, code, said[-300:]))
+        return 7, wrong
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("action", choices=["run"])
@@ -118,6 +116,7 @@ def main():
     with ThreadPoolExecutor(4) as pool:
         done = list(pool.map(lambda name: run_one(name, os.path.abspath(args.rigor), os.path.abspath(args.failing)), CASES))
     done.append(("a process that nobody can see", 1, blind(os.path.abspath(args.rigor), os.path.abspath(args.failing))))
+    done.append(("a lane", *lane(os.path.abspath(args.rigor), os.path.abspath(args.failing))))
     for name, count, wrong in done:
         print("%s: %d looks, %d of them with another end" % (name, count, len(wrong)))
         print("".join("  %s\n" % line for line in wrong), end="")

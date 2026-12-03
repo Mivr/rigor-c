@@ -170,3 +170,6 @@ file (a stale one is removed): judge it with the Python gate.
     the set of the claimed seeds and runs out of memory, rigor-c reports the mismatch Python would. `invariants` of the stats
     given as a list of mixed types: Python sorts a set, so its `TypeError` names the two types in hash order, rigor-c in the
     order of the document.
+
+License: MIT OR Apache-2.0 (`LICENSE-MIT`, `LICENSE-APACHE`), as for c-rigor-gate. The recorded cases of the scanners hold copies of third-party
+headers under their own licences: `NOTICE` names each.

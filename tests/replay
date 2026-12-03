@@ -132,6 +132,8 @@ while (my $name = <STDIN>) {
   waitpid $pid, 0;
   my $status = $?;
   alarm 0;
+  my $wait = 0;
+  $wait++ while $wait < 100 && kill(0, -$pid) && defined select undef, undef, undef, 0.01; # what is still on its way out
   my @said = kill("KILL", -$pid) ? ("a process was left behind") : ();
   push @said, "killed after " . 15 * $seconds . " s on the clock" if $late;
   open my $exit, ">", "$case/exit" or do { print STDERR "$case/exit: $!\n"; exit 1 };

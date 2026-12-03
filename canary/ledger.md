@@ -128,7 +128,7 @@ that make their product themselves. `canary/test` has the cases in which `change
 
 ### `rigor` itself
 `fuzz.sh`, `mutate.sh`, `product_checks.sh`, `profiles.sh`, `require.sh`, `structure.sh` and `third_party.sh` run `gate/rigor` and need no change. These have
-`python3 -I -B` in front of it: `selftest/android.sh` (4 places), `selftest/grade.sh` (2), `selftest/mutants_cache.sh`, `selftest/mutants_lane.sh`, `selftest/sim.sh` and `tools/mutants`.
+`python3 -I -B` in front of it: `selftest/android.sh` (4 places), `selftest/grade.sh` (2), `selftest/mutants_cache.sh`, `selftest/mutants_lane.sh` and `selftest/sim.sh`.
 The C `gate/rigor` does not start so, and #56 takes it away. `selftest/grade_engine.sh:29` goes with the in-process engine.
 
 ### Inline programs that imported the gate's library

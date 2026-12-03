@@ -6,6 +6,7 @@
 #include "json_read.h"
 #include "json_write.h"
 #include "layout_text.h"
+#include "repo_path.h"
 #include "sha256.h"
 #include "third_party.h"
 #include "tree_daemon.h"
@@ -248,4 +249,13 @@ const struct json_value *stage_answer_about(const struct stage_answer *answer, c
 {
     const struct json_value *part = answer->document == NULL ? NULL : json_get_literal(answer->document, what);
     return part == NULL || part->kind != JSON_OBJECT ? NULL : json_get_literal(part, gate);
+}
+
+const char *stage_output(const struct grading *grading, const struct stage_answer *answer, const struct json_value *where)
+{
+    if (where == NULL || where->kind != JSON_STRING || repo_path_unsafe_reason(where->string) != NULL ||
+        !text_starts_with(where->string, text_of("buck-out/"))) {
+        return NULL;
+    }
+    return directory_join(grading->arena, grading_path(grading, answer->tree), where->string);
 }

@@ -4,6 +4,7 @@
 #include "decoupling_config.h"
 #include "grading.h"
 
+bool product_files_list(struct grading *grading);
 bool product_files_take(struct grading *grading, const char *directory);
 const char *product_files_find(const struct grading *grading, const char *name);
 const char *product_files_salt(const struct grading *grading);

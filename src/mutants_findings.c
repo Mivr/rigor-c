@@ -12,6 +12,11 @@ enum { MAX_UNVIABLE_PERCENT = 25, MIN_KILLS = 4, RATIO_SPACE = 32 };
 static const char *const verdict_names[] = {"killed-assert", "killed-crash", "killed-perf", "survived",
                                             "equivalent",    "duplicate",    "unviable",    "unrun"};
 
+const char *mutant_verdict_name(enum verdict_kind kind)
+{
+    return verdict_names[kind];
+}
+
 static void put_count(struct module_run *run, struct json_value *object, const char *key, size_t count)
 {
     json_put_literal(run->context->arena, object, key, json_integer(run->context->arena, (long long)count));

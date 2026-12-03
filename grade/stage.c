@@ -12,7 +12,7 @@
 
 #include <string.h>
 
-enum { BUCK_SECONDS = 3600, FIXED_WORDS = 14, TAIL_BYTES = 2000, EXIT_INFRASTRUCTURE = 2 };
+enum { FIXED_WORDS = 7, TAIL_BYTES = 2000, EXIT_INFRASTRUCTURE = 2 };
 
 static const char plan_name[] = "plan.bzl";
 
@@ -125,9 +125,7 @@ static bool call_buck(const struct attempt *attempt, struct child_result *result
     const struct grading *grading = attempt->grading;
     const struct stage *stage = attempt->stage;
     struct text *words = arena_allocate(grading->arena, (FIXED_WORDS + stage->setting_count) * sizeof *words);
-    const char *product = directory_join(grading->arena, grading_path(grading, stage->tree), grading->options.cell);
-    const char *const fixed[] = {"env",  "--chdir", product, "bash", tree_buck(grading, stage->tree), "bxl", "--target-platforms", "toolchains//:linux_release",
-                                 "--event-log", attempt->log};
+    const char *const fixed[] = {"bxl", "--target-platforms", "toolchains//:linux_release", "--event-log", attempt->log};
     size_t count = 0;
     for (size_t i = 0; i < sizeof fixed / sizeof fixed[0]; i++) {
         words[count++] = text_of(fixed[i]);
@@ -139,8 +137,8 @@ static bool call_buck(const struct attempt *attempt, struct child_result *result
         words[count++] = text_of("--no-remote-cache");
     }
     words[count++] = buffer_wrapped(grading->arena, "gate//rules:grade.bxl:", text_of(stage->name), "");
-    struct child_call call = {words, count, 0, NULL, NULL, BUCK_SECONDS};
-    return child_run_or_refuse(grading->arena, &call, result, grading->failure);
+    const struct buck_call buck = {stage->tree, words, count};
+    return tree_buck_run(grading, &buck, result);
 }
 
 static struct text tail_of(struct arena *arena, struct text output)
@@ -188,6 +186,16 @@ static bool read_answer(const struct attempt *attempt, struct text output, struc
     return true;
 }
 
+static bool accept_events(struct attempt *attempt, const struct event_summary *events)
+{
+    attempt->why = events->farm_failure;
+    if (events->farm_failure.length != 0) {
+        return refuse_command(attempt, "lost the farm: ", events->farm_failure);
+    }
+    return !attempt->grading->options.uncached || events->cached == 0 ||
+           refuse_command(attempt, "of an uncached grade took actions from the cache", text_of(""));
+}
+
 static bool try_once(struct attempt *attempt, struct stage_answer *answer)
 {
     const struct grading *grading = attempt->grading;
@@ -202,11 +210,9 @@ static bool try_once(struct attempt *attempt, struct stage_answer *answer)
         attempt->why = result.code == EXIT_INFRASTRUCTURE ? text_of("exit 2") : attempt->why;
         return refuse_code(attempt, &result);
     }
-    if (!event_log_read(grading->arena, attempt->log, &answer->events, grading->failure)) {
-        return false;
-    }
-    attempt->why = answer->events.farm_failure;
-    return attempt->why.length == 0 ? read_answer(attempt, result.output, answer) : refuse_command(attempt, "lost the farm: ", attempt->why);
+    const struct event_log log = {attempt->log, EVENT_BXL};
+    return event_log_read(grading->arena, &log, &answer->events, grading->failure) && accept_events(attempt, &answer->events) &&
+           read_answer(attempt, result.output, answer);
 }
 
 static bool print_retry(const struct attempt *attempt)

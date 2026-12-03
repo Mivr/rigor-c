@@ -129,6 +129,7 @@ verify() { # verify TIER EXIT TEXT: `rigor verify --require-tier TIER` on the si
 
 mkdir "$work"
 trap finish EXIT
+trap 'why "stopped by a signal"; exit 2' HUP INT QUIT TERM # after the command that runs: a grade stops its daemons first
 unset "${!GIT_@}"
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_TERMINAL_PROMPT=0 TMPDIR=$work
 export GIT_AUTHOR_NAME=canary GIT_AUTHOR_EMAIL=canary@example.invalid GIT_COMMITTER_NAME=canary GIT_COMMITTER_EMAIL=canary@example.invalid

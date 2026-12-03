@@ -29,8 +29,9 @@ and `llvm-nm`. `selftest/android.sh`, `selftest/toolchain.sh` and `selftest/thir
 ## What is different
 - **An archive is compared with its manifest in the action that unpacks it** (`toolchains/unpack.sh`). `unzip` gives `../x`, `/x` and `a//b` harmless names and
   keeps a link that points anywhere, with exit 0. The comparison refuses such an archive, and no other action ever sees the tree. `tar` trees get the same check.
-- So a manifest that does not fit its archive fails the unpacking. The gate `toolchain` then says `toolchain-mismatch` with the step `fetch`, without the name
-  of the manifest. A tree that the action cache changed still fails the verifier, with the name and the path.
+- So a manifest that does not fit its archive fails the unpacking. The driver finds that action in Buck2's event log, so the gate `toolchain`
+  says what the Python said: `toolchain-mismatch` with the step `verify`, the manifest and the first path. An archive that cannot be unpacked at all is the step `fetch`.
+  A tree that the action cache changed still fails the verifier. `gate/rigor --uncached` finds both before it has a driver: exit 2 and no verdict (docs/driver.md).
 - The manifests have a new form, which `find` and `sha256sum` write: a line for each directory, link and executable, and the sha256 of each file. I converted the old
   manifests to this form and compared: the same entries, and `dexdump`. `toolchains//:NAME[manifest]` writes one, and `gen_manifests.sh` uses that.
 - The bytes of an APK change once, because `jar` writes another time and other attribute bits. The content of every entry of the three example APKs is the same.

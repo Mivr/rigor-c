@@ -4,6 +4,7 @@
 
 #include "cli.h"
 #include "file_io.h"
+#include "look.h"
 #include "native_text.h"
 
 #include <fcntl.h>
@@ -123,7 +124,7 @@ static int flush_output(const struct command *command, int exit_code)
 static int run_parsed(const struct command_entry *entry, struct command *command)
 {
     int exit_code = EXIT_ERROR;
-    if (!entry->run(command, &exit_code)) {
+    if (!entry->run(command, &exit_code) || !look_all_worked(command_arena(command), command_failure(command))) {
         exit_code = fail(command);
     }
     return flush_output(command, exit_code);

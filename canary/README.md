@@ -8,6 +8,7 @@ GATE=/path/to/c-rigor-gate canary/pack                         # every canary; -
 GATE=/path/to/c-rigor-gate canary/pack --root tripwires        # the tripwires, one of them --uncached, another one each day
 canary/twice OLD_GATE NEW_GATE                                 # two gates: both packs are right, and every result file and verdict is equal
 GATE=/path/to/c-rigor-gate canary/twice inprocess graph        # two engines of one gate
+canary/twice --accepted canary/accepted OLD_GATE NEW_GATE      # the same, when the gates' own files differ in the listed fields
 canary/compare OLD_PACK NEW_PACK                               # two packs that `pack --keep` left, made with the same TMPDIR
 canary/record RUN/ID/grade oracle/judges/CASE GATE...          # a golden case of these judges from a kept grade
 canary/test                                                    # what must turn a pack red does. Needs no farm
@@ -25,6 +26,7 @@ one, and nothing else here knows the difference. `RIGOR` names another command f
 | `historical` | the repository of a canary with a `pin.toml`. Refuses a patch that is not the reverse of changes of the fix commit |
 | `compare`, `results.jq` | `diff -r` of two packs after making equal what differs between any two runs |
 | `twice` | two packs and `compare` |
+| `accepted`, `gate_hashes` | the fields that may differ between two gates, and the value each must have on each side |
 | `record` | the golden cases of the judges |
 | `decoupling_baseline.jq` | the baseline of the gate `decoupling` from a grade's result |
 | `test`, `test_rigor` | the red tests, with a stand-in for `rigor` |
@@ -46,10 +48,24 @@ one, and nothing else here knows the difference. `RIGOR` names another command f
 
 `canary/test` injects each of these faults and checks that the pack turns red for that reason.
 
+A signal to `pack` or `twice` goes on to every grade. They end with 2 when the grades have stopped their daemons and are gone, so the next run starts alone. After SIGKILL the
+grades go on.
+
 ## What `compare` does not see
 The time, the action counts and Buck2's stderr in `metadata` (only that they are there), the name of the scratch directory, the gate's own files in the manifest of
 `assemble`, `core_sha256`, and the commit ids, which become their names. `one` has checked the commits and the digest. Everything else in the result
 files and verdicts counts, byte for byte. What the grade prints and its other files (`judges/`, `facts/`, ...) are not compared.
+
+## Fields that may differ between two gates
+A verdict holds a hash of the `.buckconfig` that the gate generates. The gate with the C driver writes two more lines there, so the hash is another one. `--accepted FILE` names such fields by their
+full path, one in a line with the reason. Without it every difference is red. `compare` does not skip a listed field: each side must have the value that `gate_hashes` computes from
+that side's gate commit, in every grade, and the two values must differ. `gate_hashes` writes the `.buckconfig` itself. It does not read the one of a grade.
+
+The same holds for `toolchains/BUCK` and the six manifests of the toolchain, which `package/` changes. An uncached grade lists the hashes of the manifests, and the verdict has
+the digest of that finding. `gate_hashes` computes the digest from that side's list, and a list in another order or with one more entry is red.
+
+A grade that ends before a tree is assembled has null in these fields. That is right only when `assemble` is NOT_RUN in both verdicts and there is no manifest. The line `unassembled N` in the
+file says how many such grades the pack has, and any other number is red.
 
 ## What the host needs
 bash 4.4 or newer, coreutils, diffutils, findutils, git, `ssh-keygen`, `jq` 1.7 and Perl with `prove` (package `perl` in Debian). The Python runner

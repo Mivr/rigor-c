@@ -110,6 +110,7 @@ static bool read_options(struct command *command, struct lane *lane)
     grading->command = command;
     grading->statuses = json_new(grading->arena, JSON_OBJECT);
     grading->left_to_judges = json_new(grading->arena, JSON_OBJECT);
+    grading->archives = json_new(grading->arena, JSON_OBJECT);
     grading->options.tier = text_of("nightly");
     grading->options.cell = text_of("product");
     grading->options.allow_dirty = true;

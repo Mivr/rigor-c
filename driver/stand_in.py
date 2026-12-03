@@ -104,7 +104,7 @@ class Grade:
     """The kept grade at `work`, with one of its trees ("tree" or "tree-witness") made ready for grade.bxl."""
 
     def __init__(self, work):
-        self.work, self.kept, self.answers, self.refused = work, {}, {}, None
+        self.work, self.kept, self.answers, self.refused, self.packed = work, {}, {}, None, {}
 
     def record(self, name):
         return load_if(os.path.join(self.work, "judges", name + ".json"))
@@ -133,17 +133,19 @@ class Grade:
                 os.path.join(given, "product", name) for name in BESIDE_PRODUCT]:
             if os.path.isfile(source):
                 shutil.copyfile(source, os.path.join(inputs, os.path.basename(source)))
+        self.packed[tree] = {}
         for name, directory in (("gitfacts", os.path.join(self.work, "gitfacts")), ("witness", os.path.join(given, "witness")),
                                 ("oracle", os.path.join(given, "oracle")), ("perf", os.path.join(given, "perf")),
                                 ("product", os.path.join(root, "product"))):
             if os.path.isdir(directory):
-                self.pack_once(directory, os.path.join(inputs, name + ".tar"), tree + "-" + name)
+                self.packed[tree][name + ".tar"] = self.pack_once(directory, os.path.join(inputs, name + ".tar"), tree + "-" + name)
         paths = self.record("buckfiles.plan") or {"product_paths": []}
         write(os.path.join(inputs, "product-paths.json"), json.dumps(paths).encode())
         return inputs
 
     def pack_once(self, directory, archive, name):
-        """The product's archive is made before the files Buck2 cannot hold (a backslash in the name) leave the directory it reads."""
+        """The product's archive is made before the files Buck2 cannot hold (a backslash in the name) leave the directory it reads. Returns the
+        sha256 and the size of what was packed, for the plan, as the driver takes them."""
         kept = os.path.join(self.work, "archive-" + name)
         if not os.path.isfile(kept):
             pack(directory, kept)
@@ -152,6 +154,9 @@ class Grade:
                     for file in [file for file in files if "\\" in file]:
                         os.unlink(os.path.join(base, file))
         shutil.copyfile(kept, archive)
+        with open(kept, "rb") as packed:
+            data = packed.read()
+        return {"sha256": hashlib.sha256(data).hexdigest(), "size": len(data)}
 
     def use_package(self, tree, name):
         source = os.path.join(self.kept[tree], name)
@@ -194,7 +199,7 @@ class Grade:
         root = os.path.join(self.work, tree)
         packages = sorted(os.listdir(root + "/grade/product")) if os.path.isdir(root + "/grade/product") else []
         inputs = sorted({"plan.bzl", *os.listdir(root + "/grade/inputs")})
-        whole = {"cell": "product", "inputs": inputs, "packages": packages, "test_author": self.test_author(), "tier": self.tier(), "trusted": sorted(facts_third_party.load(os.path.join(GATE, "third_party")).trusted), **plan}
+        whole = {"cell": "product", "inputs": inputs, "packages": packages, "test_author": self.test_author(), "tier": self.tier(), "trusted": sorted(facts_third_party.load(os.path.join(GATE, "third_party")).trusted), "archives": self.packed.get(tree, {}), **plan}
         whole["id"] = hashlib.sha256(("%s %s" % (stage, json.dumps(whole, sort_keys=True))).encode()).hexdigest()
         text = json.dumps(json.dumps(whole, ensure_ascii=True), ensure_ascii=True)
         write(os.path.join(root, "grade", "inputs", "plan.bzl"), ("PLAN = %s\n" % text).encode())

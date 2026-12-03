@@ -18,6 +18,11 @@ def _third_party(ctx, actions):
                 lists[folder + name] = ctx.fs.source("{}/{}{}".format(root, folder, name))
     return actions.copied_dir("third_party", lists)
 
+def _written(grade, name):
+    """NAME=SHA256=SIZE of the archive NAME.tar as the driver wrote it, for the judge to check before it unpacks it."""
+    about = grade.plan["archives"][name + ARCHIVE]
+    return "{}={}={}".format(name, about["sha256"], about["size"])
+
 def _judge(grade, gate, roles, table = None):
     """The judge of `gate` over `roles`: an artifact, a text (a path) or None for each. An input NAME.tar is given as `unpacked(NAME)`."""
     archives = {}
@@ -40,7 +45,7 @@ def _judge(grade, gate, roles, table = None):
             gate,
             manifest,
             table or "",
-            [cmd_args(archive, format = name + "={}") for name, archive in sorted(archives.items())],
+            [cmd_args(archive, format = _written(grade, name) + "={}") for name, archive in sorted(archives.items())],
             hidden = grade.policies if values.get("policy") else [],
         ),
         category = "judge",

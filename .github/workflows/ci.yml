@@ -44,7 +44,7 @@ jobs:
           git fetch -q --depth 1 "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" "${GITHUB_SHA}"
           git checkout -q FETCH_HEAD
       - name: Shellcheck
-        run: grep -rlE --exclude='*.cases' '^#!/bin/(ba)?sh' canary gate oracle tests tools | xargs shellcheck
+        run: grep -rlE --exclude='*.cases' '^#!/bin/(ba)?sh' canary driver gate oracle tests tools | xargs shellcheck
       - name: No Python comes back
         run: tools/no_python && tools/no_python_test
       - name: The recorded Unicode vectors against perl's

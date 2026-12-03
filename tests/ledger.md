@@ -1,6 +1,6 @@
 # The Python of rigor-c, and what becomes of it
 
-Point 3 of "Deleting it" in `docs/parity.md`. `main` at 24dd6c20 had 82 Python files with 19,586 lines. Now 13 are left, with 4,199 lines: the tests of the
+Point 3 of "Deleting it" in `docs/parity.md`. `main` at 24dd6c20 had 82 Python files with 19,586 lines. Now 13 are left, with 4,245 lines: the tests of the
 grade driver below, and the three files of the judges' recorder that `tests/grade_runs.py` imports (`differential_oracle.py`, `differential_fuzz.py`,
 `differential_facts.py`), which go with it. Everything else is done: `docs/parity.md` says what became of it. `tools/no_python` fails when Python comes back,
 apart from the lines of `tools/no_python.txt`, and each of those goes with its file.

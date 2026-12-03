@@ -1,4 +1,4 @@
-"""Edge cases of the `fuzz` gate (tests/differential.py).
+"""Edge cases of the `fuzz` gate, recorded in tests/cases/judge.
 
 `fuzz_case` builds a case: the task contract, the plan of grade_fuzz, the policy, the facts of a parser module
 (`//p:parse`) and its `c_fuzz` harness (`//p:fz`), the results directory of the runs and optionally the applicability

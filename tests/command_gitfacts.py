@@ -1,6 +1,5 @@
 """Cases of `rigor gitfacts`: the situations of the gate's test_gitfacts, and answers git never gives, from a scripted one."""
 
-import json
 import os
 
 import command_baselines as baselines
@@ -182,19 +181,6 @@ def products(world):
 
 # --------------------------------------------------------------------------------------------- answers of a scripted git
 
-SCRIPT = r'''#!%(python)s -IS
-import json, sys
-words = sys.argv[sys.argv.index("-C") + 2:]
-while words[0] == "-c":
-    words = words[2:]
-asked = sys.stdin.buffer.read().decode("latin-1").split("\n")
-more = words[1] if words[0] == "diff" else "".join(line[:1] for line in asked) if words[0] == "cat-file" else words[-1][:1]
-answers = json.load(open(%(answers)r))
-code, out, err = answers.get(words[0] + " " + more) or answers[words[0]]
-sys.stdout.buffer.write(out.encode("latin-1"))
-sys.stderr.buffer.write(err.encode("latin-1"))
-sys.exit(code)
-'''
 OLD, NEW, BASE, HEAD = "1" * 40, "2" * 40, "b" * 40, "a" * 40
 RAW = ":100644 100644 %s %s M\0" % (OLD, NEW)
 PATCH = "diff --git a/a.c b/a.c\nindex 1..2 100644\n--- a/a.c\n+++ b/a.c\n@@ -1 +1,2 @@ f\n-old\n+new\n+more\n"
@@ -206,7 +192,7 @@ BOTH = {"diff --raw": RAW + "a\0" + RAW + "b\0", "diff -U0": "diff --git a/a b/a
 def answered(answers):
     def case(world):
         given = {key: value if isinstance(value, list) else [0, value, ""] for key, value in {**ANSWERS, **answers}.items()}
-        world.program("git", SCRIPT % {"python": world.python(), "answers": world.write("answers.json", json.dumps(given))})
+        world.answers(given)
         return [gitfacts(world, "base", "a", repo="")]
     return stand_in(case)
 

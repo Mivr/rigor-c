@@ -6,6 +6,12 @@
 | Collection | What it runs | Recorded by |
 |---|---|---|
 | `judge` | `rigor judge` | `tests/differential.py` |
+| `command` | the other commands of `rigor`, and `command-probe` | `tests/command_cases.py` |
+
+A command case keeps its world in `case`: the inputs, keys, and repositories as `.git-saved`, which its `run` moves into place first. The `run`
+reads `steps` (a copy of `tests/command/steps`), starts each program with `r N`, which writes `work/N.exit`, `N.out` and `N.err`, and ends with
+`end`. The stand-ins of `ssh-keygen` and `git` in its `bin/` are copies of those in `tests/command`, and `calls.log` is what they were asked. A changed
+stand-in is copied into every case (`open`, copy, `close`); `real_signer` is red for a case with an older copy of `ssh-keygen`.
 
 A case is a directory:
 
@@ -17,7 +23,7 @@ A case is a directory:
   and files whose mode is not 644 or 755. The content of a `.git` is not compared.
 - `note`: why the case expects something else than the Python gate does, in both commits. A case without it expects what Python does.
 
-Everything below the directory is compared, also the files that the program should leave alone. What it writes outside is not seen. `@CASE@` and `@WORK@` stand for the two names, and `.rigor-XXXXXX` for the
+Everything below the directory is compared, also the files that the program should leave alone. A file written beside the cases in the scratch directory is red, and so is a process that a case leaves behind in its directories or with one of its files open (it is stopped). What a program writes elsewhere is not seen. `@CASE@` and `@WORK@` stand for the two names, and `.rigor-XXXXXX` for the
 name of a temporary file.
 
 ## One case

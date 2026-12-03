@@ -3,6 +3,7 @@ situations of the gate's test_baselines and malformed input."""
 
 import hashlib
 import json
+import os
 
 import command_approvals as approvals
 
@@ -257,6 +258,20 @@ def copy_is_odd(world):
             world.probe("baselines-apply", dict(request, baselines=world.at("empty"))), world.probe("baselines-apply", dict(request, baselines=None))]
 
 
+MANY = {("function-length", "//a:a", "f"): 1, **{("function-length", "//util:util", "g%02d" % number): number for number in range(12)}, **SEED}
+
+
+def seed_unlisted_approvals(world):
+    """The approvals directory cannot be listed: the seed fails, as the snapshot of a grade does."""
+    start(world)
+    world.write("result.json", json.dumps(result(violation(LONG))))
+    world.mkdir("approvals")
+    put_baseline(world, SEED, directory="copy")
+    world.write("resolved.json", json.dumps(valid()))
+    os.chmod(world.at("approvals"), 0)
+    return [seed(world, "--approvals", world.at("approvals")), apply(world, result(violation(LONG)))]
+
+
 def usage(*commands):
     return lambda world: [list(command) for command in commands]
 
@@ -327,6 +342,7 @@ CASES = {
     "baseline-product-not-toml": files(raw_product="x"),
     "seed": seeds(result(violation(LONG), violation(STATEMENTS), violation(OTHER, 81), violation(FILE, 600))),
     "seed-nothing": seeds(result()),
+    "seed-unlisted-approvals": seed_unlisted_approvals,
     "seed-info-only": seeds(result({"rule": "function-length", "severity": "info"}, {"rule": "x"}, {})),
     "seed-baselined": seeds(result({**violation(LONG, 60), "rule": "baselined", "severity": "info", "violation": "function-length", "entry": "x"},
                                    violation(STATEMENTS), violation(LONG, 50))),
@@ -364,6 +380,8 @@ CASES = {
     "seed-unwritable": seed_unwritable,
     "seed-deep-approval": deep_approval,
     "apply-covered": graded([violation(LONG), violation(STATEMENTS)]),
+    "apply-many-symbols": graded([violation(LONG), violation(STATEMENTS), violation(("function-length", "//util:util", "g11"), 12)], listed=MANY,
+                                 versions=(MANY,)),
     "apply-moved": graded([violation(LONG, 60, 300), violation(STATEMENTS, line=300)]),
     "apply-twin": graded([violation(LONG), violation(STATEMENTS), violation(LONG, line=9)]),
     "apply-grown": graded([violation(LONG, 91, baseline_measure=3), violation(STATEMENTS)]),

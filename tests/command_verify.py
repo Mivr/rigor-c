@@ -120,6 +120,8 @@ CASES = {
     "verify-baselines-null": bound(None),
     "verify-uncached": signed(document(core(inputs={"uncached": True}, uncached=True)), ("--require-uncached",)),
     "verify-uncached-disagrees": signed(document(core(inputs={"uncached": True})), ("--require-uncached",)),
+    "verify-uncached-lists": signed(document(core(inputs={"uncached": [1, {"a": [True]}]}, uncached=[1.0, {"a": [1]}]))),
+    "verify-uncached-objects": signed(document(core(inputs={"uncached": {"a": 1, "b": [2.0, None]}}, uncached={"b": [2, None], "a": True}))),
     "verify-uncached-one": odd_core(uncached=0),
     "verify-uncached-absent": signed(document(without(core(), "uncached"))),
     "verify-merge": signed(document(core(inputs={"tier": "merge"})), ("--require-tier", "nightly"), ("--require-tier", "merge")),

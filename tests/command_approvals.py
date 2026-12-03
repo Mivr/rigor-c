@@ -311,6 +311,14 @@ def odd_names(world):
             handle.write(b"x")
 
 
+def near_names(world):
+    """Names of 64 characters and more that start with lowercase hex and are no approval: unrecognised files."""
+    put(world, canonical(approval(world)))
+    for name in (b"0" + b"g" * 63 + b".json", b"a" * 63 + b"G.json.sig", b"f" * 62 + b"-0.json.human.sig", b"a" * 64 + b".txt", b"b" * 64 + b".jso"):
+        with open(os.path.join(os.fsencode(world.at("approvals")), name), "wb") as handle:
+            handle.write(b"x")
+
+
 def grafts(world):
     start(world)
     put(world, canonical(approval(world, repo_sha=world.side)))
@@ -454,6 +462,7 @@ CASES = {
     "resolve-empty-human-signature": case_put(lambda world: world.write(put(world, canonical(approval(world))) + ".human.sig", "")),
     "resolve-orphans": case_put(orphans),
     "resolve-odd-names": case_put(odd_names),
+    "resolve-near-names": case_put(near_names),
     "resolve-directory-approval": case_put(lambda world: world.mkdir("approvals/" + "ab" * 32 + ".json")),
     "resolve-directory-signature": case_put(directory_signatures(".sig")),
     "resolve-directory-human-signature": case_put(directory_signatures(".human.sig")),
@@ -512,6 +521,7 @@ CASES = {
     "tool-says-yes": scripted_tool("echo anybody\nexit 0\n"),
     "tool-blank-principals": scripted_tool('printf " \\n\\t\\n\\302\\240\\n"\nexit 0\n'),
     "tool-odd-principals": scripted_tool('case "$2" in find-principals) printf "a b\\r\\nc\\rd\\377\\342\\200\\250e"; exit 0;; verify) [ "$6" = "c" ];; esac\n'),
+    "tool-writes-and-fails": scripted_tool('for word; do last=$word; done\n[ "$2" != sign ] || { [ ! -f "$last" ] || echo x > "$last.sig"; echo x; }\nexit 1\n'),
     "tool-dies": scripted_tool("kill -9 $$\n"),
     "tool-silent": scripted_tool("exit 0\n"),
     "tool-closes-input": scripted_tool("exec <&-\necho owner\nexit 0\n"),

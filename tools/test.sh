@@ -9,11 +9,13 @@ printf '%s\n' "$out"/*_test | xargs -P "${JOBS:-6}" -I '{}' sh -c 'code=0; said=
 $said"; exit "$code"' sh '{}' "$here/tests"
 prove -j 2 "$here/tests/replay_test" "$here/oracle/run" :: "$out" &
 beside=$! code=0
+prove -j 2 -e "$here/tests/command/real_signer $out" "$here"/tests/cases/command/*.cases &
+signer=$!
 prove -j "${JOBS:-6}" -e "$here/tests/replay $out" "$here"/tests/cases/*/*.cases || code=1
 wait "$beside" || code=1
+wait "$signer" || code=1
 [ "$code" = 0 ]
 python3 -I "$here/tests/tool_cases.py" run --bin "$out"
-python3 -I "$here/tests/command_cases.py" run --rigor "$out/rigor"
 python3 -I "$here/tests/grade_faults.py" run --rigor "$out/rigor"
 python3 -I "$here/tests/lane_faults.py" run --rigor "$out/rigor"
 python3 -I "$here/tests/grade_choices.py" run --rigor "$out/rigor"

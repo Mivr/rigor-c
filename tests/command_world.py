@@ -13,7 +13,6 @@ import json
 import os
 import re
 import resource
-import shlex
 import shutil
 import signal
 import stat
@@ -29,67 +28,8 @@ SYSTEM_PATH = os.environ.get("PATH", "/usr/bin:/bin")
 DEFAULT_PATH = "/usr/bin:/bin"
 NO_PATHS = (None, "", ":", ".", "near", "::near/:.")
 
-STAND_IN = r'''#!%(python)s -IS
-import base64, hashlib, json, os, sys
-LOG = %(log)r
-def public(text):
-    return "ssh-ed25519 " + base64.b64encode(hashlib.sha256(text).digest()).decode()
-def read(path):
-    with open(path, "rb") as handle:
-        return handle.read()
-args = sys.argv[1:]
-data = sys.stdin.buffer.read()
-with open(LOG, "a") as log:
-    log.write(json.dumps([["ssh-keygen"] + args, sorted([k, v] for k, v in os.environ.items() if k not in ("PATH", "LC_CTYPE")),
-                          hashlib.sha256(data).hexdigest()]) + "\n")
-action = args[1]
-named = dict(zip(args[2::2], args[3::2]))
-rest = args[-1] if len(args) %% 2 else None
-def signature(path):
-    lines = read(path).decode("latin-1").split("\n")
-    if len(lines) != 5 or lines[0] != "STAND-IN SIGNATURE" or lines[4]:
-        sys.exit(255)
-    return lines[1:4]
-def listed(path):
-    for line in read(path).decode("latin-1").split("\n"):
-        fields = line.split()
-        if fields and not fields[0].startswith("#") and len(fields) >= 3:
-            at = 2 if fields[1].startswith("namespaces=") else 1
-            spaces = fields[1][len('namespaces="'):-1].split(",") if at == 2 else None
-            yield fields[0], spaces, " ".join(fields[at:at + 2])
-try:
-    if action == "sign":
-        secret = read(named["-f"])
-        if not secret.startswith(b"STAND-IN KEY "):
-            sys.exit(255)
-        signed = data if rest is None else read(rest)
-        text = "\n".join(["STAND-IN SIGNATURE", public(secret), named["-n"], hashlib.sha256(signed).hexdigest(), ""])
-        if rest is None:
-            sys.stdout.write(text)
-        else:
-            with open(rest + ".sig", "w") as out:
-                out.write(text)
-        sys.exit(0)
-    key, space, digest = signature(named["-s"])
-    if action == "check-novalidate":
-        sys.exit(0 if space == named["-n"] and digest == hashlib.sha256(data).hexdigest() else 255)
-    owners = [(name, spaces) for name, spaces, text in listed(named["-f"]) if text == key]
-    if action == "find-principals":
-        sys.stdout.write("".join(name + "\n" for name, _ in owners[:1]))
-        sys.exit(0 if owners else 255)
-    good = any(name == named["-I"] and (spaces is None or space in spaces) for name, spaces in owners) and space == named["-n"] and digest == hashlib.sha256(data).hexdigest()
-    sys.exit(0 if good else 255)
-except (OSError, KeyError, IndexError):
-    sys.exit(255)
-'''
-
-GIT_WRAPPER = r'''#!%(python)s -IS
-import json, os, sys
-with open(%(log)r, "a") as log:
-    log.write(json.dumps([["git"] + sys.argv[1:], sorted([k, v] for k, v in os.environ.items() if k not in ("PATH", "LC_CTYPE"))]) + "\n")
-os.environ.pop("LC_CTYPE", None)
-os.execv(%(git)r, ["git"] + sys.argv[1:])
-'''
+# The stand-ins of the cases, in shell: `ssh-keygen`, a `git` that writes its calls down, and a `git` with answers of its own.
+STAND_INS = os.path.join(HERE, "command")
 
 GIT_ENVIRONMENT = {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1", "GIT_AUTHOR_NAME": "Test",
                    "GIT_AUTHOR_EMAIL": "test@example.invalid", "GIT_COMMITTER_NAME": "Test",
@@ -111,23 +51,6 @@ def ssh_keygen_works(scratch):
     return subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", key], capture_output=True).returncode == 0
 
 
-# What rigor-c gives git beyond the Python gate, on purpose: with `diff.relative` and `core.worktree` a repository hides changes,
-# and one that says it is a partial clone has git run the command of its configuration to fetch what is missing.
-OWN_WORDS = ("--no-relative",)
-OWN_SETTINGS = (["GIT_NO_LAZY_FETCH", "1"],)
-
-# How every call of git starts.
-GIT_START = ("GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_GRAFT_FILE=/dev/null GIT_NO_REPLACE_OBJECTS=1 GIT_TERMINAL_PROMPT=0 LC_ALL=C "
-             "git --literal-pathspecs -c core.fsmonitor=false -c core.hooksPath=/dev/null -C ")
-
-
-def shown_call(words, settings, *data):
-    """A recorded call as one line of a shell, with the sha256 of its standard input."""
-    settings = [name + "=" + shlex.quote(value) for name, value in settings if [name, value] not in OWN_SETTINGS]
-    line = " ".join(settings + [shlex.join(word for word in words if word not in OWN_WORDS)] + ["< " + digest for digest in data])
-    return "@GIT@ " + line[len(GIT_START):] if line.startswith(GIT_START) else line
-
-
 class World:
     """One scratch directory. Paths are relative to it."""
 
@@ -147,11 +70,7 @@ class World:
         os.makedirs(self.at("bin"))
         os.makedirs(self.at("keys"))
         if signer == "stand-in":
-            self.program("ssh-keygen", STAND_IN % {"python": self.python(), "log": self.at("calls.log")})
-
-    @staticmethod
-    def python():
-        return os.path.realpath(shutil.which("python3"))
+            self.program("ssh-keygen", self.stand_in("ssh-keygen"))
 
     def at(self, name):
         return os.path.join(self.root, name)
@@ -162,10 +81,23 @@ class World:
             handle.write(text)
         os.chmod(path, 0o755)
 
+    @staticmethod
+    def stand_in(name):
+        with open(os.path.join(STAND_INS, name), encoding="utf-8") as handle:
+            return handle.read()
+
     def watch_git(self):
         """Write down every git call too."""
         if self.signer == "stand-in":
-            self.program("git", GIT_WRAPPER % {"python": self.python(), "log": self.at("calls.log"), "git": shutil.which("git")})
+            self.program("git", self.stand_in("git-calls"))
+
+    def answers(self, given):
+        """`git` gives these answers, {"COMMAND [MORE]": [exit code, stdout, stderr]} (tests/command/git-answers)."""
+        for key, (code, out, err) in given.items():
+            self.write("answers/%s/code" % key, "%d\n" % code)
+            self.write("answers/%s/out" % key, out.encode("latin-1"))
+            self.write("answers/%s/err" % key, err.encode("latin-1"))
+        self.program("git", self.stand_in("git-answers"))
 
     def write(self, name, data=b""):
         path = os.path.join(os.fsencode(self.root), os.fsencode(name))
@@ -326,8 +258,8 @@ class World:
     def calls(self):
         if not os.path.exists(self.at("calls.log")):
             return []
-        with open(self.at("calls.log"), encoding="utf-8") as handle:
-            return [shown_call(*json.loads(line.replace(self.root, "@WORK@"))) for line in handle]
+        with open(self.at("calls.log"), "rb") as handle:
+            return [self.clean(line.rstrip(b"\n")) for line in handle]
 
     def files(self):
         """{relative path: what is there} of everything the commands could have written."""

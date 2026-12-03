@@ -492,6 +492,7 @@ both 'nulls although assemble ran' 'and assemble is not NOT_RUN' "$(change bad-h
 both 'a manifest of a grade that assembled nothing' 'and assemble is not NOT_RUN' "$(change bad-head/verdict.json '.metadata.gate_metadata.assemble.manifest = []')"
 both 'a result of assemble of a grade that did not run it' "$core is null, and" "cp $assemble bad-head/grade/results/assemble.json"
 both 'one null of a grade that assembled nothing' 'and assemble is not NOT_RUN' "$(change bad-head/verdict.json '.core.inputs.toolchain_buck_sha256 = "1"')"
+both 'the other null' 'and assemble is not NOT_RUN' "$(change bad-head/verdict.json '.core.inputs.buckconfig_sha256 = "1"')"
 cp -r "$scratch/c_pack" "$scratch/more_pack"
 (cd "$scratch/more_pack" && bash -e -c "$(change $assemble '.metadata.manifest += [["product/gate/a.c", "1"]]')")
 check 'a file of the product in a directory named gate' 1 'the packs differ' between "$scratch/more_pack"

@@ -78,6 +78,8 @@ one=$(cat "$directory/tool")
 [ "$1" != slow ] || { touch "$2"; sleep 1.5; }
 echo "$one $(cat "$directory/tool") $*"
 [ "$1" != path ] || echo "$PATH"
+[ "$1" != stuck ] || chmod u-w "$directory/.."
+[ "$1" != commit ] || echo "$RIGOR_GATE_COMMIT $(umask)"
 [ "$1" != builds ] || { grep -h '^# build' "$directory"/* | sort | uniq -c; }
 [ ! -e "$SEEN/hang" ] || { trap 'echo stopped; exit 2' TERM; touch "$SEEN/hangs"; while :; do sleep 0.02; done; }
 [ "$1" != red ] || exit 1
@@ -99,6 +101,8 @@ check 'the exit code is the one of the program' 'one one red
 exit 1, 0 builds' run red
 check 'the program has the PATH of the caller' "*$PATH:/here*" env PATH="$PATH:/here" "$gate/gate/rigor" path
 check 'the build is of the commit of the checkout' "$(git -C "$gate" rev-parse HEAD)" cat "$seen/commit"
+check 'the program learns the commit it was built from, and has the umask of the caller' "*$(git -C "$gate" rev-parse HEAD) 0027*" \
+  bash -c "umask 027; RIGOR_GATE_COMMIT=x $gate/gate/rigor commit"
 commit two
 check 'another commit gets other programs' 'two two x
 exit 0, 1 builds' run x
@@ -110,6 +114,16 @@ check 'no programs' 'two two x*, 1 builds' tamper 'rm -r programs'
 check 'no record' 'two two x*, 1 builds' tamper 'rm programs.sha256'
 check 'a record of another commit' 'two two x*, 1 builds' tamper 'sed -i 1s/./x/ programs.sha256'
 check 'an empty record' 'two two x*, 1 builds' tamper ': > programs.sha256'
+
+check 'a hidden file too many' 'two two x*, 1 builds' tamper 'echo > programs/.more'
+check 'a directory too many' 'two two x*, 1 builds' tamper 'mkdir programs/more'
+check 'a program that cannot be read' 'two two x*, 1 builds' tamper 'chmod 111 programs/tool'
+check 'programs that are in another place' 'two two x*, 1 builds' tamper 'mv programs ../../elsewhere; ln -s ../../elsewhere programs'
+check 'the other place stays as it is' 'tool' bash -c "cd $scratch/elsewhere && ls tool && rm -rf ../elsewhere"
+check 'programs that are a link to nowhere' 'two two x*, 1 builds' tamper 'rm -r programs; ln -s nowhere programs'
+languages() { tamper 'rm programs.sha256' > /dev/null; LC_ALL=$(locale -a | grep -v -x -E 'C|C\..*|POSIX' | head -n 1) run x; }
+check 'a caller with another language' 'two two x
+exit 0, 0 builds' languages
 
 one_build() { # the judge binary and the tools say that they are from one build, and from which commit
   local said
@@ -158,15 +172,26 @@ stopped() { # a signal to gate/rigor alone, while an uncached grade runs
   local code=0
   rm -f "$seen/hangs"
   touch "$seen/hang"
+  set -m
   "$gate/gate/rigor" grade --uncached &
+  set +m
   until [ -e "$seen/hangs" ]; do sleep 0.02; done
   kill "-$1" "$!"
   wait "$!" || code=$?
   rm "$seen/hang"
   echo "exit $code, $(find "$gate/gate" -name 'programs.*[0-9a-f]' -type d | wc -l) left"
 }
-for signal in HUP TERM; do check "an uncached grade that gets SIG$signal" '*stopped
+for signal in HUP INT QUIT TERM; do check "an uncached grade that gets SIG$signal" '*stopped
 exit 2, 0 left' stopped "$signal"; done
+stuck() { # the program forbids that its own directory is removed
+  local code=0 left
+  "$gate/gate/rigor" stuck --uncached || code=$?
+  chmod u+w "$gate/gate"
+  left=("$gate/gate"/programs.????????????????)
+  echo "exit $code, ${#left[@]} left"
+  rm -rf -- "${left[@]}"
+}
+check 'programs that cannot be removed do not change the exit code of a command' '*exit 0, 1 left' stuck
 given() { echo word | "$gate/gate/rigor" read --uncached; }
 check 'an uncached command has the standard input of the caller' '*read word' given
 
@@ -228,6 +253,28 @@ exit 2, 0 builds" run grade --product-repo "$gate"
 nowhere() { rm -f "$gate/gate/programs.sha256"; TMPDIR=$scratch/nowhere run x; }
 check 'a TMPDIR that is not there' '*exit 2, 0 builds' nowhere
 
+for place in 'a b' "q'\"q" 'a:b' '*' '-x' 'back\slash' 'dollar$HOME' 'é'; do
+  mkdir "$TMPDIR/$place" "$scratch/$place"
+  git clone -q "$gate" "$scratch/$place/gate"
+  odd() { rm -f "$gate/gate/programs.sha256"; (cd "$scratch" && TMPDIR="tmp/$place" "./$place/gate/gate/rigor" grade --work "$scratch/$place/work"); rmdir "$TMPDIR/$place"; }
+  check "a gate and a TMPDIR, relative to the caller, in the directory $place" 'two two grade --work *' odd
+done
+mkdir "$scratch/end" "$scratch/end"$'\n'
+git clone -q "$gate" "$scratch/end/gate"
+git clone -q "$gate" "$scratch/end"$'\n'/gate
+(cd "$scratch/end/gate" && echo other > source && git commit -q -a -m other)
+ends=$scratch/end$'\n'
+beside() { "$ends/gate/gate/rigor" x 2> /dev/null || echo "exit $?"; }
+check 'a gate in a directory whose name ends with a line break is refused, and is not the one beside it' 'exit 2' beside
+for mask in 000 077 277 777; do
+  masked() { rm -f "$gate/gate/programs.sha256"; umask "$1"; run x; }
+  check "a caller with the umask $mask" 'two two x
+exit 0, 1 builds' masked "$mask"
+  check 'and others cannot write the programs' '' find "$gate/gate" -path '*/programs*' -perm /022
+done
+locked() { chmod -R u+w "$gate/gate/programs"; rm -rf "$gate/gate/programs" "$gate"/gate/programs.*; chmod u-w "$gate/gate"; run x; run grade --uncached; chmod u+w "$gate/gate"; }
+check 'a gate that cannot be written' '*exit 2, 0 builds*exit 2, 1 builds' locked
+
 # a build that fails
 broken() { rm -f "$gate/gate/programs.sha256"; touch "$seen/$1"; run x; rm "$seen/$1"; }
 check 'a build that fails' '*it does not compile*cannot build the programs
@@ -243,7 +290,9 @@ check 'no daemon is left' '' daemons
 interrupted() { # interrupted SIGNAL: the wrapper gets it while it builds
   rm -f "$gate/gate/programs.sha256" "$seen/place"
   touch "$seen/slow"
+  set -m # otherwise the shell lets a command in the background ignore SIGINT and SIGQUIT
   "$gate/gate/rigor" x & local wrapper=$! code=0
+  set +m
   until [ -s "$seen/place" ]; do sleep 0.05; done
   kill "-$1" "$wrapper"
   wait "$wrapper" || code=$?
@@ -251,7 +300,7 @@ interrupted() { # interrupted SIGNAL: the wrapper gets it while it builds
   echo "exit $code"
   daemons
 }
-check 'a build that is interrupted' 'exit 2' interrupted TERM
+for signal in HUP INT QUIT TERM; do check "a build that gets SIG$signal" 'exit 2' interrupted "$signal"; done
 check 'the next command builds again' 'two two x
 exit 0, 1 builds' run x
 

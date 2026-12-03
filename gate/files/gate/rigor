@@ -4,20 +4,24 @@
 # A build is kept in gate/programs and used again only when nothing can tell it from a new one: the checkout is clean and at the commit
 # the programs were built from, and each program has the sha256 that was recorded then. A command holds a lock on it until it ends, so nobody can put another
 # build in its place meanwhile. A checkout with changes and a grade with --uncached get a build of their own, which goes when the command ends.
-# With --uncached nothing of it comes from the cache but the toolchain trees, and these are compared with their manifests first, as in a grade. (`bash -p` reads no BASH_ENV and takes no functions from the environment.)
+# With --uncached nothing of it comes from the cache but the toolchain trees, and these are compared with their manifests first, as in a grade. The program
+# learns the commit from RIGOR_GATE_COMMIT, and a grade refuses a gate that got another one meanwhile. (`bash -p` reads no BASH_ENV and takes no
+# functions from the environment.)
 set -Eeuo pipefail
 trap 'exit 2' ERR # 1 would say that the product failed
 shopt -s inherit_errexit
-callers_path=$PATH
+callers_path=$PATH callers_umask=$(umask)
 PATH=/usr/local/bin:/usr/bin:/bin
-here=$(dirname "$(realpath "$0")")
-root=$(dirname "$here")
+umask 022
+self=$(realpath "$0")
+here=${self%/*}
+root=${here%/*}
 kept=$here/programs record=$here/programs.sha256 scratch='' own=''
 
 refuse() { echo "gate/rigor: $1" >&2; exit 2; }
 
 git_here() { # git without the configuration of the user, the host and the environment
-  env -i PATH="$PATH" HOME=/nonexistent GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_ATTR_NOSYSTEM=1 GIT_NO_REPLACE_OBJECTS=1 GIT_TERMINAL_PROMPT=0 \
+  env -i PATH="$PATH" HOME=/nonexistent GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_ATTR_NOSYSTEM=1 GIT_NO_REPLACE_OBJECTS=1 GIT_TERMINAL_PROMPT=0 GIT_OPTIONAL_LOCKS=0 \
     git -c core.fsmonitor=false -c core.hooksPath=/dev/null "$@"
 }
 
@@ -28,9 +32,16 @@ buck2() { # its standard output goes to $scratch/ran
 }
 
 remove() { # Buck2 writes files and directories without the write permission
-  [ -n "$1" ] && [ -e "$1" ] || return 0
-  chmod -R u+w "$1"
-  rm -rf -- "$1"
+  [ -z "$1" ] || [ -L "$1" ] || [ ! -e "$1" ] || chmod -R u+w "$1"
+  [ -z "$1" ] || rm -rf -- "$1"
+}
+
+finish() { # whatever cannot be removed is no result of the product: the exit code stays
+  local code=$?
+  trap - EXIT ERR
+  close || true
+  remove "$own" || true
+  exit "$code"
 }
 
 close() { # ends the build: its daemon and its clone
@@ -85,21 +96,31 @@ build() { # build OUT [FLAG...]
   close
 }
 
-sums() { (cd "$1" && sha256sum -- *); }
+sums() { (shopt -s dotglob; LC_ALL=C; cd "$1" && sha256sum -- *); }
 
-is_current() { [ -x "$kept/rigor" ] && [ -f "$record" ] && [ "$(cat "$record")" = "$commit"$'\n'"$(sums "$kept")" ]; }
+is_current() {
+  local found
+  [ ! -L "$kept" ] && [ -x "$kept/rigor" ] && [ -f "$record" ] && found=$(sums "$kept" 2> /dev/null) && [ "$(cat "$record")" = "$commit"$'\n'"$found" ]
+}
 
 renew() {
+  local made
   rm -f -- "$record"
   remove "$kept"
   build "$kept"
-  printf '%s\n%s\n' "$commit" "$(sums "$kept")" > "$record.new"
+  made=$(sums "$kept")
+  printf '%s\n%s\n' "$commit" "$made" > "$record.new"
   mv -- "$record.new" "$record"
 }
 
-words=("$@") flags=()
-trap 'close; remove "$own"' EXIT
-trap 'exit 2' HUP INT TERM
+start() { # start PROGRAM WORD...: in this process
+  umask "$callers_umask"
+  PATH=$callers_path RIGOR_GATE_COMMIT=$commit exec "$@"
+}
+
+words=("$@") flags=() running='' stopped=''
+trap finish EXIT
+trap 'exit 2' HUP INT QUIT TERM
 for word in "$@"; do
   [ "$word" != --uncached ] || flags=(--no-remote-cache)
 done
@@ -111,10 +132,12 @@ if [ -n "$changes" ] || [ "${#flags[@]}" != 0 ]; then
   [ -z "$changes" ] || echo "gate/rigor: the gate has changes that are not committed; the programs are those of $commit" >&2
   own=$here/programs.$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n')
   build "$own" "${flags[@]}"
-  PATH=$callers_path "$own/rigor" "$@" <&0 &
+  trap 'stopped=yes; [ -z "$running" ] || kill -TERM "$running" 2> /dev/null || true' HUP INT QUIT TERM # a grade stops its daemons first
+  start "$own/rigor" "$@" <&0 &
   running=$!
-  trap 'kill -TERM "$running" 2> /dev/null || true' HUP INT QUIT TERM # a grade stops its daemons first
-  while status=0; wait "$running" || status=$?; kill -0 "$running" 2> /dev/null; do :; done
+  [ -z "$stopped" ] || kill -TERM "$running" 2> /dev/null || true
+  while status=0; wait "$running" || status=$?; [ "$status" -gt 128 ] && kill -0 "$running" 2> /dev/null; do :; done
+  [ "$status" -le 128 ] || { status=0; wait "$running" || status=$?; } # the signal ended the wait, and then the program ended
   exit "$status"
 fi
 
@@ -123,4 +146,4 @@ until flock -s -w 3600 9 || refuse "another command holds $here/programs.lock"; 
   flock -x -w 3600 9 || refuse "another command holds $here/programs.lock"
   is_current || renew
 done
-PATH=$callers_path exec "$kept/rigor" "$@"
+start "$kept/rigor" "$@"

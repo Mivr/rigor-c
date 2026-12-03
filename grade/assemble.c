@@ -65,7 +65,9 @@ static bool write_product_file(struct assembly *assembly, const struct tree_file
     if (memchr(file->path.bytes, '\\', file->path.length - name.length) != NULL) {
         return grading_refuse(assembly->grading, "Buck2 cannot read a directory with a backslash in its name: ", file->path);
     }
-    archive_add_file(&assembly->archive, file->path, file->data);
+    if (!archive_add_file(&assembly->archive, file->path, file->data, assembly->grading->failure)) {
+        return false;
+    }
     if (memchr(name.bytes, '\\', name.length) == NULL) {
         return tree_write(&assembly->product, file);
     }

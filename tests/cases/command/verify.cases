@@ -132,7 +132,8 @@ r 1 "$BIN/rigor" verify --verdict "$CASE"/verdict.json --allowed-signers "$CASE"
 end
 
 M 100644 inline verify-any-namespace/steps
-data 4047
+data 4224
+#!/bin/bash
 # shellcheck shell=bash
 # The steps of the command cases (tests/cases/command), which the `run` of each case reads in its world `case`. They run a program as
 # tests/command_cases.py did: in an environment of its own, with SIGCHLD ignored and an empty standard input.
@@ -183,7 +184,7 @@ end() { # one look at the files, and work only for what it found
         if [[ $target == "$CASE"* ]]; then ln -sfn "@CASE@${target#"$CASE"}" "$name"; fi
         ;;
       temporary) mv -T "$name" "${name%/*}/.rigor-XXXXXX" ;;
-      large) printf 'sha256 %s\n' "$(sha256sum < "$name" | cut -c1-64)" > "$name" ;;
+      large) large "$name" ;;
       empty) rm "$name" ;;
       output) outputs+=("$name") ;;
     esac
@@ -199,7 +200,15 @@ unreadable() { # once: what cannot be read is listed in $WORK/unreadable, and ma
   find . -type d \( ! -readable -o ! -executable \) -exec chmod u+rx {} \; 2> /dev/null
   find . ! -type l ! -readable -exec chmod u+r {} +
   find . -name .git -prune -exec rm -rf {} +
-  find . -type f -size +64k -exec sh -c 'for name; do printf "sha256 %s\n" "$(sha256sum < "$name" | cut -c1-64)" > "$name"; done' sh {} +
+  while IFS= read -r -d '' name; do large "$name"; done < <(find . -type f -size +64k -print0)
+}
+large() { # a file over 64 KiB becomes its sha256, and keeps its mode
+  local mode
+  [ "$(stat -c %s "$1")" -gt 65536 ] || return 0
+  mode=$(stat -c %a "$1")
+  chmod u+w "$1"
+  printf 'sha256 %s\n' "$(sha256sum < "$1" | cut -c1-64)" > "$1"
+  chmod "$mode" "$1"
 }
 hints() { sed -i -z -E 's/(hint:[^\n]*\n)+/@HINTS@/g' "$1"; } # git's hints, which each version words differently, are @HINTS@
 

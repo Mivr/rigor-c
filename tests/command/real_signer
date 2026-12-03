@@ -57,7 +57,7 @@ sign_again() { # each signature of the stand-in becomes a real one by the same k
   local signature data key space digest name saved
   find "$case" -name .git-saved -prune -o -type f -exec sha256sum {} + > "$work/digests"
   while IFS= read -r -d '' signature; do
-    [ "$(head -n 1 "$signature")" = 'STAND-IN SIGNATURE' ] && [ "$(wc -l < "$signature")" = 4 ] || continue
+    if [ "$(head -n 1 "$signature")" != 'STAND-IN SIGNATURE' ] || [ "$(wc -l < "$signature")" != 4 ]; then continue; fi
     { read -r _; read -r key; read -r space; read -r digest; } < "$signature"
     name=$(owner_of "$key")
     [ -n "$name" ] || continue

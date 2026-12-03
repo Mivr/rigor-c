@@ -20,7 +20,10 @@ case ${words[0]-} in
 esac
 answer=$here/${words[0]-}
 [ ! -d "$here/${words[0]-} $more" ] || answer="$here/${words[0]-} $more"
-[ -n "${words[0]-}" ] && [ -d "$answer" ] || { echo "git-answers: nothing for: ${words[*]}" >&2; exit 1; }
+if [ -z "${words[0]-}" ] || [ ! -d "$answer" ]; then
+  echo "git-answers: nothing for: ${words[*]}" >&2
+  exit 1
+fi
 cat "$answer/out"
 cat "$answer/err" >&2
 exit "$(< "$answer/code")"

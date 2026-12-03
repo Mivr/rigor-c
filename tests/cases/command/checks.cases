@@ -164,7 +164,8 @@ r 13 "$CASE"/gate/programs/rigor buckfiles --root ./view/../view
 end
 
 M 100644 inline check-buckfiles-options/steps
-data 4047
+data 4224
+#!/bin/bash
 # shellcheck shell=bash
 # The steps of the command cases (tests/cases/command), which the `run` of each case reads in its world `case`. They run a program as
 # tests/command_cases.py did: in an environment of its own, with SIGCHLD ignored and an empty standard input.
@@ -215,7 +216,7 @@ end() { # one look at the files, and work only for what it found
         if [[ $target == "$CASE"* ]]; then ln -sfn "@CASE@${target#"$CASE"}" "$name"; fi
         ;;
       temporary) mv -T "$name" "${name%/*}/.rigor-XXXXXX" ;;
-      large) printf 'sha256 %s\n' "$(sha256sum < "$name" | cut -c1-64)" > "$name" ;;
+      large) large "$name" ;;
       empty) rm "$name" ;;
       output) outputs+=("$name") ;;
     esac
@@ -231,7 +232,15 @@ unreadable() { # once: what cannot be read is listed in $WORK/unreadable, and ma
   find . -type d \( ! -readable -o ! -executable \) -exec chmod u+rx {} \; 2> /dev/null
   find . ! -type l ! -readable -exec chmod u+r {} +
   find . -name .git -prune -exec rm -rf {} +
-  find . -type f -size +64k -exec sh -c 'for name; do printf "sha256 %s\n" "$(sha256sum < "$name" | cut -c1-64)" > "$name"; done' sh {} +
+  while IFS= read -r -d '' name; do large "$name"; done < <(find . -type f -size +64k -print0)
+}
+large() { # a file over 64 KiB becomes its sha256, and keeps its mode
+  local mode
+  [ "$(stat -c %s "$1")" -gt 65536 ] || return 0
+  mode=$(stat -c %a "$1")
+  chmod u+w "$1"
+  printf 'sha256 %s\n' "$(sha256sum < "$1" | cut -c1-64)" > "$1"
+  chmod "$mode" "$1"
 }
 hints() { sed -i -z -E 's/(hint:[^\n]*\n)+/@HINTS@/g' "$1"; } # git's hints, which each version words differently, are @HINTS@
 
@@ -2950,9 +2959,9 @@ Unnamed repository; edit this file 'description' to name the repository.
 
 M 100644 inline suppressions-approved-other/case/repo/.git-saved/index
 data 209
-DIRC      k1$Ükkk1$Ükk hğ  ¤  è  è   
-Ua÷ËB´ÉıEşåAxY„;L a.c       k1$Nk¶k1$Nk¶ hì  ¤  è  è   ûğˆ†ü©©·Sì‡4ÈOËå,Ÿ a.txt     TREE    2 0
-qúˆ«-ô4Ğt1t#c™b…œŸ>juàÂ(&UYAöÉ†*Éd
+DIRC      kÂ"eBkÂ"eB ±‰E  ¤  è  è   
+Ua÷ËB´ÉıEşåAxY„;L a.c       kÂ‹–qkÂ‹–q ±‰C  ¤  è  è   ûğˆ†ü©©·Sì‡4ÈOËå,Ÿ a.txt     TREE    2 0
+qúˆ«-ô4Ğt1t#c™b…*Î3¼ùìøêú H“ğÁì
 M 100644 inline suppressions-approved-other/case/repo/.git-saved/info/exclude
 data 240
 # git ls-files --others --exclude-from=.git/info/exclude
@@ -3119,8 +3128,8 @@ ref: refs/heads/main
 
 M 100644 inline suppressions-approved/case/repo/.git-saved/index
 data 209
-DIRC      k1`Fmk1`Fm ùø’  ¤  è  è   ’×³u7à:#£zs#-øˆ©Ê a.c       k1Ş½bk1Ş½b ùø‰  ¤  è  è   ûğˆ†ü©©·Sì‡4ÈOËå,Ÿ a.txt     TREE    2 0
-u0YrHzÜÃ±b‰¤2Z?¿,ç~ÒœÈ8!’y+«ëwQ¼Vçgœ
+DIRC      kÂª^kÂª^ Àl  ¤  è  è   ’×³u7à:#£zs#-øˆ©Ê a.c       kÂ£€kÂ£€ Àl  ¤  è  è   ûğˆ†ü©©·Sì‡4ÈOËå,Ÿ a.txt     TREE    2 0
+u0YrHzÜÃ±b‰¤2Z?¿,ç¨cšÀ ¾6åß›“~œ}£è
 M 100644 inline suppressions-approved/case/repo/.git-saved/logs/HEAD
 data 1203
 0000000000000000000000000000000000000000 ce88175e8f25a5a46cbc48b2e4dc6b1e502668d8 Test <test@example.invalid> 1700000000 +0000	commit (initial): first
@@ -3186,8 +3195,8 @@ ref: refs/heads/main
 
 M 100644 inline suppressions-artifacts/case/repo/.git-saved/index
 data 497
-DIRC      k1)«útk1)«út ùøú  ¤  è  è   ûğˆ†ü©©·Sì‡4ÈOËå,Ÿ a.txt     k1*4úk1*4ú ùøÿ  ¤  è  è   ×¨¢8³”³q¦Ğ;Í-€3ÌšÅ lib.a     k1*5ïk1*5ï ùÁ  ¤  è  è    æâ›²ÑÖCK‹)®wZØÂäŒS‘ lib.abc   k1*5ğk1*5ğ ùøû  ¤  è  è   ‡2ñ5Úg>îe9¡é>›ªÆ¤ old.so    k1*4ˆWk1*4ˆW ùÀ  ¤  è  è    æâ›²ÑÖCK‹)®wZØÂäŒS‘ x.o       k1*5ïk1*5ï ùÂ  ¤  è  è    æâ›²ÑÖCK‹)®wZØÂäŒS‘ ÿ.so      TREE    6 0
-{6½9Şb‚Ú6àÚ­x«üw,örõ¤‹p-îV ùª´U·?
+DIRC      kÂçõ_kÂçõ_ O,  ¤  è  è   ûğˆ†ü©©·Sì‡4ÈOËå,Ÿ a.txt     kÂi€kÂi€ zDÌ  ¤  è  è   ×¨¢8³”³q¦Ğ;Í-€3ÌšÅ lib.a     kÂ€wîkÂ€wî zE*  ¤  è  è    æâ›²ÑÖCK‹)®wZØÂäŒS‘ lib.abc   kÂ€wîkÂ€wî zE(  ¤  è  è   ‡2ñ5Úg>îe9¡é>›ªÆ¤ old.so    kÂi€kÂi€ zDÑ  ¤  è  è    æâ›²ÑÖCK‹)®wZØÂäŒS‘ x.o       kÂ€wîkÂ€wî zE0  ¤  è  è    æâ›²ÑÖCK‹)®wZØÂäŒS‘ ÿ.so      TREE    6 0
+{6½9Şb‚Ú6àÚ­x«üwü-º§×œv^×zé•Ñ0«
 M 100644 inline suppressions-artifacts/case/repo/.git-saved/logs/HEAD
 data 1203
 0000000000000000000000000000000000000000 ce88175e8f25a5a46cbc48b2e4dc6b1e502668d8 Test <test@example.invalid> 1700000000 +0000	commit (initial): first
@@ -3283,8 +3292,8 @@ ref: refs/heads/main
 
 M 100644 inline suppressions-errors/case/repo/.git-saved/index
 data 137
-DIRC      k1,sâ^k1,sâ^ ¨”¨”  ¤  è  è   ûğˆ†ü©©·Sì‡4ÈOËå,Ÿ a.txt     TREE    1 0
-{Í·j1¨WjË"¨£[¼w:ÇÍ5û]ˆ:­»o[Şi²%*
+DIRC      kÂÔkÂÔ mWåF  ¤  è  è   ûğˆ†ü©©·Sì‡4ÈOËå,Ÿ a.txt     TREE    1 0
+{Í·j1¨WjË"¨£[¼w:ÇÍŠºœù™"|	{kö6HG¥Å’
 M 100644 inline suppressions-errors/case/repo/.git-saved/logs/HEAD
 data 757
 0000000000000000000000000000000000000000 ce88175e8f25a5a46cbc48b2e4dc6b1e502668d8 Test <test@example.invalid> 1700000000 +0000	commit (initial): first
@@ -3357,8 +3366,8 @@ ref: refs/heads/main
 
 M 100644 inline suppressions-forged/case/repo/.git-saved/index
 data 209
-DIRC      k1.ÓW`k1.ÓW` À‘”ü  ¤  è  è   X{æ´Ãù?“Ä‰ÀºU–z&Ë a.c       k1.V&ik1.V&i À‘”ç  ¤  è  è   ûğˆ†ü©©·Sì‡4ÈOËå,Ÿ a.txt     TREE    2 0
-ô_ÛU²Êßì”·÷„VîÇú+ÔæúLVj$Ç¥Èhi)×lşş
+DIRC      kÂ!1¾»kÂ!1¾» Àl  ¤  è  è   X{æ´Ãù?“Ä‰ÀºU–z&Ë a.c       kÂ RškÂ Rš À£]  ¤  è  è   ûğˆ†ü©©·Sì‡4ÈOËå,Ÿ a.txt     TREE    2 0
+ô_ÛU²Êßì”·÷„VîÇúÊ¼Hûßíx·p;’åìÆÔÕĞ
 M 100644 inline suppressions-forged/case/repo/.git-saved/logs/HEAD
 data 1203
 0000000000000000000000000000000000000000 ce88175e8f25a5a46cbc48b2e4dc6b1e502668d8 Test <test@example.invalid> 1700000000 +0000	commit (initial): first
@@ -3422,8 +3431,8 @@ ref: refs/heads/main
 
 M 100644 inline suppressions-green/case/repo/.git-saved/index
 data 209
-DIRC      k12Ì¹æk12Ì¹æ I5×  ¤  è  è  ˆÑògøC[úv%¢¬ñË¢œ a.c       k12/¶k12/¶ I6“  ¤  è  è   ûğˆ†ü©©·Sì‡4ÈOËå,Ÿ a.txt     TREE    2 0
-÷kç„š…ˆCèÇ£Sü•Š&yPôW~%“·H åbüäOAµü+
+DIRC      kÂ%1M.kÂ%1M. `69X  ¤  è  è  ˆÑògøC[úv%¢¬ñË¢œ a.c       kÂ$œ©RkÂ$œ©R `4ê,  ¤  è  è   ûğˆ†ü©©·Sì‡4ÈOËå,Ÿ a.txt     TREE    2 0
+÷kç„š…ˆCèÇ£Sü•Š&yP} éÒ^ÌòxÊrQh¤E š‡l
 M 100644 inline suppressions-green/case/repo/.git-saved/logs/HEAD
 data 1203
 0000000000000000000000000000000000000000 ce88175e8f25a5a46cbc48b2e4dc6b1e502668d8 Test <test@example.invalid> 1700000000 +0000	commit (initial): first
@@ -3510,9 +3519,9 @@ ref: refs/heads/main
 
 M 100644 inline suppressions-latin/case/repo/.git-saved/index
 data 209
-DIRC      k15v¹~k15v¹~ ræü  ¤  è  è   è"Ä‰áh~X¹
-*»®2ØA²ñ' a.c       k14ónOk14ónO ræ  ¤  è  è   ûğˆ†ü©©·Sì‡4ÈOËå,Ÿ a.txt     TREE    2 0
-ÄòÃša:åF1ŸÀAÜİvÊÂÊ5¤d†ß®2áT‡kJV›¾
+DIRC      kÂ(­ÅkÂ(­Å "A¥  ¤  è  è   è"Ä‰áh~X¹
+*»®2ØA²ñ' a.c       kÂ'·¿kÂ'·¿ "A¶  ¤  è  è   ûğˆ†ü©©·Sì‡4ÈOËå,Ÿ a.txt     TREE    2 0
+ÄòÃša:åF1ŸÀAÜİáŞÈEåúW‡œ¾“O_Æcd$ì
 M 100644 inline suppressions-latin/case/repo/.git-saved/logs/HEAD
 data 1203
 0000000000000000000000000000000000000000 ce88175e8f25a5a46cbc48b2e4dc6b1e502668d8 Test <test@example.invalid> 1700000000 +0000	commit (initial): first
@@ -3589,8 +3598,8 @@ ref: refs/heads/main
 
 M 100644 inline suppressions-link/case/repo/.git-saved/index
 data 137
-DIRC      k17ùàk17ùà lÙv      è  è   	F†¯šì™FX4V"aÅJ;ãÙÈO a.txt     TREE    1 0
-ÍZÖÏù™R–×I+HRQ8J¼1nkù:t¬ĞxÅé+
+DIRC      kÂ*DÏQkÂ*DÏQ mWåq      è  è   	F†¯šì™FX4V"aÅJ;ãÙÈO a.txt     TREE    1 0
+ÍZÖÏù™R–×I+HØ<J™$-Øû^Ã©yªer-
 M 100644 inline suppressions-link/case/repo/.git-saved/logs/HEAD
 data 897
 0000000000000000000000000000000000000000 ce88175e8f25a5a46cbc48b2e4dc6b1e502668d8 Test <test@example.invalid> 1700000000 +0000	commit (initial): first
@@ -3646,10 +3655,10 @@ ref: refs/heads/main
 
 M 100644 inline suppressions-lookalike/case/repo/.git-saved/index
 data 395
-DIRC      k1:Høkk1:Høk Š(ş7  ¤  è  è   ûğˆ†ü©©·Sì‡4ÈOËå,Ÿ a.txt     k1:Êk1:Ê ræ%  ¤  è  è   f®_‚·ı²ÊüuÊú@_´d€\ Oapprovals/0000000000000000000000000000000000000000000000000000000000000000.json   k1:ÊâËk1:ÊâË Š(ş4  ¤  è  è   ÏŠåqŠ±.U®%æÂY¦‚‰õ 
+DIRC      kÂ,\MÀkÂ,\MÀ ñ§¹’  ¤  è  è   ûğˆ†ü©©·Sì‡4ÈOËå,Ÿ a.txt     kÂ,ô*^kÂ,ô*^ À£^  ¤  è  è   f®_‚·ı²ÊüuÊú@_´d€\ Oapprovals/0000000000000000000000000000000000000000000000000000000000000000.json   kÂ,ôèskÂ,ôès ñ§¹“  ¤  è  è   ÏŠåqŠ±.U®%æÂY¦‚‰õ 
 x.json.sig        TREE   ; 3 1
  ÛûÔ«-D¦R¤bù§é{÷lapprovals 1 0
-˜ĞAÇ³àÙÁQb¨l|œeˆì¤AaHæˆ¦rïYn¤¦X
+˜ĞAÇ³àÙÁQb¨l|œeˆc{\ŞcEÑ™ä7PŸ¢nç
 M 100644 inline suppressions-lookalike/case/repo/.git-saved/logs/HEAD
 data 1203
 0000000000000000000000000000000000000000 ce88175e8f25a5a46cbc48b2e4dc6b1e502668d8 Test <test@example.invalid> 1700000000 +0000	commit (initial): first
@@ -3725,8 +3734,8 @@ ref: refs/heads/main
 
 M 100644 inline suppressions-marked/case/repo/.git-saved/index
 data 281
-DIRC      k2'5k2'5 ræ3  ¤  è  è   TöNãd¢Á—]zc×#İMnÁ­f a.c       k2‘Ñ4k2‘Ñ4 ræ  ¤  è  è   ûğˆ†ü©©·Sì‡4ÈOËå,Ÿ a.txt     k2'¨Bk2'¨B ræ4  ¤  è  è   G·’Ôàñ»"À¯€äEÉ|w b.c       TREE    3 0
-~\O ÔOïÂçX’÷5ÀÂ7˜e°Œa¾tÒ °Q‰!×³"\ã
+DIRC      kÂ/½ñÕkÂ/½ñÕ ¡fF“  ¤  è  è   TöNãd¢Á—]zc×#İMnÁ­f a.c       kÂ/8¹ºkÂ/8¹º ¡f=ö  ¤  è  è   ûğˆ†ü©©·Sì‡4ÈOËå,Ÿ a.txt     kÂ/¾´ukÂ/¾´u ¡fF»  ¤  è  è   G·’Ôàñ»"À¯€äEÉ|w b.c       TREE    3 0
+~\O ÔOïÂçX’÷5ÀÂ7˜e°g ä³ê£¸{8Ğ¿›“”ÊŞ
 M 100644 inline suppressions-marked/case/repo/.git-saved/logs/HEAD
 data 1203
 0000000000000000000000000000000000000000 ce88175e8f25a5a46cbc48b2e4dc6b1e502668d8 Test <test@example.invalid> 1700000000 +0000	commit (initial): first
@@ -3805,8 +3814,8 @@ ref: refs/heads/main
 
 M 100644 inline suppressions-marker-before/case/repo/.git-saved/index
 data 209
-DIRC      k2^(k2^( IS¦  ¤  è  è   TöNãd¢Á—]zc×#İMnÁ­f a.c       k2~[tk2~[t IS   ¤  è  è   ûğˆ†ü©©·Sì‡4ÈOËå,Ÿ a.txt     TREE    2 0
-õ³Àx"=¬.%<Èü8]°®xM%x}iøZ¸©O,´äÖ
+DIRC      kÂ2f‹„kÂ2f‹„ ¸=:*  ¤  è  è   TöNãd¢Á—]zc×#İMnÁ­f a.c       kÂ1ç^ókÂ1ç^ó ¸=96  ¤  è  è   ûğˆ†ü©©·Sì‡4ÈOËå,Ÿ a.txt     TREE    2 0
+õ³Àx"=¬.%<Èü8bb½T>	ênVÄÏ0fhÆÈ
 M 100644 inline suppressions-marker-before/case/repo/.git-saved/logs/HEAD
 data 1203
 0000000000000000000000000000000000000000 ce88175e8f25a5a46cbc48b2e4dc6b1e502668d8 Test <test@example.invalid> 1700000000 +0000	commit (initial): first
@@ -3872,12 +3881,12 @@ ref: refs/heads/main
 
 M 100644 inline suppressions-odd-names/case/repo/.git-saved/index
 data 308
-DIRC      k2W˜Æk2W˜Æ èÓ   ¤  è  è   ûğˆ†ü©©·Sì‡4ÈOËå,Ÿ a.txt     k2à–k2à– èÓ¥  ¤  è  è   
+DIRC      kÂ4†ÁíkÂ4†Áí y<¼¸  ¤  è  è   ûğˆ†ü©©·Sì‡4ÈOËå,Ÿ a.txt     kÂ5#~ kÂ5#~  y<¼¹  ¤  è  è   
 Ua÷ËB´ÉıEşåAxY„;L café 
-.c  k2á„Vk2á„V ¢1  ¤  è  è   
+.c  kÂ5$‡ïkÂ5$‡ï ÚU‡  ¤  è  è   
 Ua÷ËB´ÉıEşåAxY„;L Ã©/	.c    TREE   4 3 1
 ó®×Ù‘‰öB@Ü«lK$ºB"Ã© 1 0
-H¶lÚºA¤Ša÷ğ³ÌÜ·ãÆöU©“\& /iT*c
+H¶lÚºA¤Ša÷ğ³ÌÜ·Ó"ÕrÊUyø¿Ãi $cM´ìk
 M 100644 inline suppressions-odd-names/case/repo/.git-saved/logs/HEAD
 data 1203
 0000000000000000000000000000000000000000 ce88175e8f25a5a46cbc48b2e4dc6b1e502668d8 Test <test@example.invalid> 1700000000 +0000	commit (initial): first
@@ -3944,12 +3953,8 @@ ref: refs/heads/main
 
 M 100644 inline suppressions-only-old-lines/case/repo/.git-saved/index
 data 209
-DIRC      k2
-¬)õk2
-¬)õ ˜~Sú  ¤  è  è   uÁ‹ ïÏØ!K$•òHñª$Cª a.c       k2
-@ãk2
-@ã ˜~Sı  ¤  è  è   ûğˆ†ü©©·Sì‡4ÈOËå,Ÿ a.txt     TREE    2 0
-ş:ú¢ŒŸ¤\=öu½¿fÀæ8îº-°$²	"}:YulÃO
+DIRC      kÂ7ÈÇkÂ7ÈÇ )ô¶)  ¤  è  è   uÁ‹ ïÏØ!K$•òHñª$Cª a.c       kÂ7D©gkÂ7D©g )ô²ü  ¤  è  è   ûğˆ†ü©©·Sì‡4ÈOËå,Ÿ a.txt     TREE    2 0
+ş:ú¢ŒŸ¤\=öu½¿fÀíÙîÖÆ©¸½KAlIG˜
 M 100644 inline suppressions-only-old-lines/case/repo/.git-saved/logs/HEAD
 data 1203
 0000000000000000000000000000000000000000 ce88175e8f25a5a46cbc48b2e4dc6b1e502668d8 Test <test@example.invalid> 1700000000 +0000	commit (initial): first
@@ -4026,9 +4031,9 @@ ref: refs/heads/main
 
 M 100644 inline suppressions-red/case/repo/.git-saved/index
 data 361
-DIRC      k2T[k2T[ (^Á4  ¤  è  è  _Û‰Z	”ˆµ4L±ÏK)¶³Uğ a.c       k2ro¡k2ro¡ (^Á~  ¤  è  è   ûğˆ†ü©©·Sì‡4ÈOËå,Ÿ a.txt     k2¡qk2¡q (^Á  ¤  è  è  _Û‰Z	”ˆµ4L±ÏK)¶³Uğ doc.md    k2	Gœk2	Gœ (^Á+  ¤  è  è  _Û‰Z	”ˆµ4L±ÏK)¶³Uğ 
+DIRC      kÂ:ˆÉkÂ:ˆÉ s†à  ¤  è  è  _Û‰Z	”ˆµ4L±ÏK)¶³Uğ a.c       kÂ9äbkÂ9äb s†à  ¤  è  è   ûğˆ†ü©©·Sì‡4ÈOËå,Ÿ a.txt     kÂ: ÊÇkÂ: ÊÇ s†à  ¤  è  è  _Û‰Z	”ˆµ4L±ÏK)¶³Uğ doc.md    kÂ:¡xkÂ:¡x s†à  ¤  è  è  _Û‰Z	”ˆµ4L±ÏK)¶³Uğ 
 one_fuzz.c        TREE    4 0
-V»ŞhØõúïgË–F¿	SÄÃŠ³ÀGîëÃt½®åÑ4ÙØQ“
+V»ŞhØõúïgË–F¿	SÄÃåÖ#j	’œĞ,û8¬6£cA
 M 100644 inline suppressions-red/case/repo/.git-saved/logs/HEAD
 data 1203
 0000000000000000000000000000000000000000 ce88175e8f25a5a46cbc48b2e4dc6b1e502668d8 Test <test@example.invalid> 1700000000 +0000	commit (initial): first
@@ -4120,8 +4125,8 @@ ref: refs/heads/main
 
 M 100644 inline suppressions-tokens/case/repo/.git-saved/index
 data 209
-DIRC      k2ßYìk2ßYì ¸—ıF  ¤  è  è  ¤g<7N}¹î‘²{š$_©UÚšç›¶ a.c       k2Z 4k2Z 4 ¸˜©}  ¤  è  è   ûğˆ†ü©©·Sì‡4ÈOËå,Ÿ a.txt     TREE    2 0
-! AŞÛHËIw7 wCXØŸºŞ®á¯ÛÀ¼øêÌƒ¿=®E!Ñâ
+DIRC      kÃkX/kÃkX/ Qw!)  ¤  è  è  ¤g<7N}¹î‘²{š$_©UÚšç›¶ a.c       kÃ ÙckÃ Ùc Qw!-  ¤  è  è   ûğˆ†ü©©·Sì‡4ÈOËå,Ÿ a.txt     TREE    2 0
+! AŞÛHËIw7 wCXØŸº¨·"ÄŒwÈ¬…IqB	\³.¤QÇÎ
 M 100644 inline suppressions-tokens/case/repo/.git-saved/logs/HEAD
 data 1203
 0000000000000000000000000000000000000000 ce88175e8f25a5a46cbc48b2e4dc6b1e502668d8 Test <test@example.invalid> 1700000000 +0000	commit (initial): first

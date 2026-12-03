@@ -216,12 +216,19 @@ class Snapshot:
                 self.made.append(self.name(path))
             self.mode(path, status, 0o755)
         elif stat.S_ISFIFO(status.st_mode):
-            self.lines.append("mkfifo " + self.name(path))
+            self.fifo(path)
             self.mode(path, status, 0o644)
         elif stat.S_ISREG(status.st_mode):
             self.file(path, there, status)
         else:
             raise AssertionError("cannot keep %r" % path)
+
+    def fifo(self, path):
+        try:
+            path.decode("utf-8")
+            self.lines.append("mkfifo " + self.name(path))
+        except UnicodeDecodeError:
+            self.lines.append("mkfifo .fifo && mv .fifo " + self.name(path))
 
     def link(self, path, there):
         target = os.readlink(path)
@@ -405,6 +412,10 @@ def record_group(job):
         os.renames(before, os.path.join(held, name))
         os.rename(python, before)
     replay("accept", bin_dir, directory, *names)
+    said = [os.path.join(directory, "after", name, "stderr") for name in names]
+    loud = [path for path in said if os.path.exists(path) and os.path.getsize(path)]
+    if loud:
+        raise AssertionError("a run of the case said something: %s" % " ".join(loud))
     for name in noted:
         before = os.path.join(directory, "before", name)
         shutil.rmtree(before)

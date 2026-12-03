@@ -1,12 +1,13 @@
 #!/bin/bash
 # In the container. step-runner plan: the jobs of every workflow. step-runner run: the steps of the job on stdin, like GitHub (bash -e).
 set -euo pipefail
+json_of() { perl -MYAML::XS=LoadFile -MJSON::PP -e '$YAML::XS::Boolean = "JSON::PP"; print JSON::PP->new->canonical->encode(LoadFile($ARGV[0]))' "$1"; }
 case "$1" in
   plan)
     shopt -s nullglob
     workflows=(.github/workflows/*)
     [ "${#workflows[@]}" -gt 0 ] || { echo "no workflow" >&2; exit 2; }
-    for workflow in "${workflows[@]}"; do yq . "$workflow" | jq -c -f /ci/plan.jq; done | jq -cs 'add'
+    for workflow in "${workflows[@]}"; do json_of "$workflow" | jq -c -f /ci/plan.jq; done | jq -cs 'add'
     ;;
   run)
     job=$(cat)

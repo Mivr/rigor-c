@@ -4,7 +4,7 @@
 Owner decision, 2026-12-02: a green local run is enough to merge. GitHub's run counts as well, and neither replaces the review.
 
 - **What it tests:** the merge of the pull request's head with the current `main`, like GitHub. If either side moved during the run, it does not merge.
-- **Which steps:** those of `.github/workflows` in that merge, read with `yq` and `jq` (`plan.jq`). Anything they use that `ci/local` does not know (an action, a condition,
+- **Which steps:** those of `.github/workflows` in that merge, read with `YAML::XS` of perl and `jq` (`plan.jq`). Anything they use that `ci/local` does not know (an action, a condition,
   an expression, another runner) stops the run with exit 2. The checkout step is the only one it replaces.
 - **Where:** one container for each job, from `ci/Dockerfile` (Ubuntu 24.04 and the packages our steps use). It has no network, no token, nothing of the host but a fresh
   checkout and scratch, a read-only system, 6 GB of memory and 8 CPUs. One run at a time.

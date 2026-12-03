@@ -3,7 +3,7 @@
 # not accept the answer, or that a judgement says so. GRADE is the work directory of a grade whose verdict is PASS (`canary/pack --only control --keep`
 # leaves one: RUN/control/grade). The C driver decided what is in its tree; each case starts from a copy of it. The pinned Buck2 is
 # /usr/local/bin/buck2, and FARM (host:port of the remote execution service) is reached through a proxy of its own for the outages. It writes into GRADE,
-# so no other run may use it meanwhile. Prints TAP; about 30 minutes.
+# so no other run may use it meanwhile. Prints TAP; about three minutes.
 # shellcheck disable=SC2016,SC2034 # the programs of jq and of sh in single quotes have their own $, and holds reads its condition with eval
 set -uo pipefail
 shopt -s nullglob
@@ -56,7 +56,7 @@ command_of() { # command_of STAGE PLAN [WORD...]: one command of grade.bxl; its 
   buck bxl --target-platforms toolchains//:linux_release --event-log "$log" "$@" "gate//rules:grade.bxl:$stage" > "$work/c-$stage.out" 2> "$work/c-$stage.err" < /dev/null
   code=$?
   refused=''
-  if [ "$code" != 0 ]; then refused="exit $code"; return 1; fi
+  if [ "$code" != 0 ]; then refused="exit $code $(grep -m 1 -o 'grade_judge.sh: .*' "$work/c-$stage.err")"; return 1; fi
   [ "$(jq -r .plan "$work/c-$stage.out")" = "$id" ] || { refused='the command read another plan'; return 1; }
   refused=$(tail -n +2 "$log" | jq -r '.Event.data.SpanEnd.data.ActionExecution // empty | select(.failed)
     | ([.commands[].status] | last) as $status | select($status == null or ($status | has("Failure") or has("Timeout") | not))
@@ -98,6 +98,31 @@ missing_input() { # missing_input NAME GATE...: without the input, the command i
 }
 
 cut_archive() { fresh && truncate -s 1000 "$tree/grade/inputs/$1" && refuses "$1 cut short" first '{}'; } # cut_archive NAME
+cut_to() { fresh && truncate -s "$3" "$tree/grade/inputs/$1" && refuses "$1 $2" first "${4:-{\}}"; } # cut_to NAME HOW BYTES [PLAN]
+
+written() { # written NAME: the plan with the digest of the input archive NAME as it is now, as if the driver had written it so
+  local file=$tree/grade/inputs/$1
+  jq -c --arg name "$1" --arg sum "$(sha256sum < "$file" | cut -d ' ' -f 1)" --argjson size "$(wc -c < "$file")" \
+    '{archives: (.archives + {($name): {sha256: $sum, size: $size}})}' "$work/kept-plan.json"
+}
+
+archives() { cut_archive product.tar; cut_archive gitfacts.tar; cuts product.tar; cuts gitfacts.tar; } # the input archives the judges unpack
+
+cuts() { # cuts NAME: the input archive NAME cut where tar takes it for a shorter one, or whole without one entry: no judge may unpack it
+  local listing second data last size
+  listing=$(tar -tvR -f "$kept/inputs/$1")
+  second=$(awk 'NR == 2 { print $2 * 512 }' <<< "$listing")
+  data=$(awk '$3 ~ /^-/ && $5 > 0 { print ($2 + 1) * 512 + 10; exit }' <<< "$listing")
+  last=$(awk '$3 ~ /^-/ { name = $NF } END { print name }' <<< "$listing")
+  size=$(wc -c < "$kept/inputs/$1")
+  cut_to "$1" "cut at its second header" "$second"
+  cut_to "$1" "cut in a header" $((second + 100))
+  cut_to "$1" "cut in the data of a file" "$data"
+  cut_to "$1" "without its last block" $((size - 512))
+  fresh && truncate -s $((second + 100)) "$tree/grade/inputs/$1"
+  refuses "$1 cut in a header, with the digest of what is left" first "$(written "$1")"
+  fresh && tar --delete -f "$tree/grade/inputs/$1" "$last" && refuses "$1 with an entry left out" first '{}'
+}
 
 odd_input() { # odd_input NAME TEXT GATE: a file that the judge of GATE finds by its place reaches it: with nonsense in it there is no judgement
   local code=''
@@ -259,11 +284,12 @@ outage() { # the farm is away for some seconds of a cached grade. Buck2 may end 
   check "one of the outages was noticed" "$(holds '[ "$noticed" -gt 0 ]')" "$noticed"
 }
 
+nothing_broken() { fresh && if command_of first '{}'; then check "nothing broken" yes ''; else check "nothing broken" no "$refused"; fi; }
+
 all() {
   local not_loaded='{"build": ["query-failed"], "clean": [], "facts": false, "layout": false}'
   local in_release='{"build": ["build-failed"], "clean": ["release"], "facts": true, "layout": true}'
-  fresh
-  if command_of first '{}'; then check "nothing broken" yes ''; else check "nothing broken" no "$refused"; fi
+  nothing_broken
   judge_script "judge exits 3" 'exit 3'
   judge_script "judge is killed" 'kill -9 $$'
   judge_script "judge says PASS, no result" 'exit 0'
@@ -272,8 +298,7 @@ all() {
   numbers
   other_inputs "an input is not there" +decoupling.toml
   other_inputs "an input nobody planned" -rigor
-  cut_archive product.tar
-  cut_archive gitfacts.tar
+  archives
   odd_input ram-budget.toml nonsense symbols
   product "package does not load" core/BUCK $'nonsense(\n' "$not_loaded"
   product "select in a package" core/BUCK $'\nc_library(name = "s", deps = select({"DEFAULT": [":core"]}))\n' "$not_loaded"

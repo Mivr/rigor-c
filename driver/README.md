@@ -1,19 +1,20 @@
 # driver: the graph engine as `buck2 bxl` commands
 
 The design is `docs/driver.md`. This directory holds the BXL script: all 23 judges in three commands
-(`first`, `later`, `witness`). The C driver that runs them is `grade/`. `stand_in.py` plays its part on trees that a Python grade left behind, and takes
-the driver's decisions from the recorded grade. It tests the script alone.
+(`first`, `later`, `witness`). The C driver that runs them is `grade/`.
 
 ```
-export BUCK2=/path/to/the/pinned/buck2 GATE=/path/to/c-rigor-gate/at/64b6e93 GATE_TREE=/new/directory
+export GATE=/path/to/c-rigor-gate/at/64b6e93 GATE_TREE=/new/directory    # and the pinned Buck2 at /usr/local/bin/buck2
 gate/make_tree.sh "$GATE" "$GATE_TREE"
-JOBS=2 python3 -I -B driver/stand_in.py KEPT_PACK [CANARY...]     # run every kept grade again, compare every judgement with Python's
-python3 -B driver/commands.py GRADE...                                # every action has the words it has with the Python tools
-FARM=host:port python3 -B driver/faults.py CONTROL_GRADE          # break one thing at a time: no answer may be accepted
-python3 -B driver/broken_tools.py "$GATE_TREE"                    # `rigor grade` with a tool that fails for one file or target: no grade may pass
+GATE=$GATE_TREE canary/pack --only control --keep             # leaves RUN/control/grade, a grade that passed
+driver/commands check GRADE...                                # every action has the words it had with the Python tools
+FARM=host:port driver/faults CONTROL_GRADE [CASE...]          # break one thing at a time: no answer may be accepted
+driver/broken_tools "$GATE_TREE" [CASE...]                    # `rigor grade` with a tool that fails for one file or target: no grade may pass
 ```
 
-The first three write into the kept trees, so a tree must not be used by two runs at once.
+Each prints TAP or a line of counts, and exits 0 when nothing is wrong. `commands` and `faults` write into the kept trees, so a tree must not be
+used by two runs at once. `driver/commands.expected` holds the words of the Python side: `driver/commands record` wrote it once, with the
+frozen gate's rules (`gate/patches/2-c-tools.patch` taken back), from the grades that its first line names.
 
 The plan (`project//grade/inputs:plan.bzl`) names every file of `grade/inputs` in `inputs`, `plan.bzl` too. Most of them are optional for their
 judge, which passes without them, so the script fails when the directory holds other files.
@@ -27,7 +28,7 @@ judge, which passes without them, so the script fails when the directory holds o
 | `rules/grade_first.bzl`, `rules/grade_later.bzl` | which evidence each judge gets |
 | `rules/grade_judge.sh` | runs one judge; fails when the judge did not judge |
 | `../gate` | the gate these rules belong to: `make_tree.sh`, the patches against c-rigor-gate, and the files it adds |
-| `stand_in.py`, `commands.py`, `faults.py`, `broken_tools.py` | Python, and go with the Python |
+| `commands`, `commands.expected`, `faults`, `broken_tools` | the tests above, against the farm |
 
 Where the script differs from the Python:
 - A package with a module `x` and a target named `x_structure` does not load, so the product fails. The Python takes it. `buckfiles` has to
@@ -41,7 +42,9 @@ Where the script differs from the Python:
 - A `deps` that names a program of the gate (`gate//native:...`, `project//grade/tools:...`): `buckfiles` and `symbols` refuse it, as any other label of the gate.
   The Python has no such targets, so there `build` fails too.
 
-What `stand_in.py` does not compare, so it proves nothing about it:
+`stand_in.py` ran every kept grade of a pack again with the script alone and compared each judgement with the Python's. It needed the Python
+gate, so it went with it; `canary/twice` and `tests/replay` compare the two gates now (tests/ledger.md). What it did not compare, so it proved
+nothing about it:
 - A gate without a result in the recorded grade (NOT_RUN). The C driver decides that.
 - An internal error the Python raised before its judge: here the gate must have no judgement or end with exit 2.
 - Which gates `later` and `witness` judge, the scope of the witness, and the text of `gate-perf`, `gate-mutants` and `gate-oracle`: they come

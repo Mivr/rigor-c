@@ -20,6 +20,8 @@ file (a stale one is removed): judge it with the Python gate.
   (`tests/unicode_vectors.py`, and `tests/unicode_check` holds the same answers against perl's Unicode 15.0.0),
   the arithmetic on integers of any size (`src/pyint.c`) against Python's `int` (`tests/pyint_vectors.py`), the floors for the
   entropy of random seeds against the gate's, with the values on both sides of each (`tests/entropy_vectors.py`).
+- `tests/changed OUT_DIR CASES...` changes the inputs of recorded cases at random, with no Python, and looks for crashes, reports of the sanitizers, hangs
+  and results of the wrong form.
 - Edge cases: 3,607 judgements in `tests/cases/judge/`, replayed by `tests/replay` (`buck2 build //tests:cases_judge_build`, and so on): exit code, stdout,
   stderr and every file must match, also those the program should leave alone. `tests/cases/README.md` says how to run one of them, and how to add one.
   3,582 were recorded from the Python gate by `tests/differential.py`, and the others were added with `tests/replay` and the Python gate: malformed manifests, refused roles and outputs, odd statuses, contracts
@@ -41,11 +43,10 @@ file (a stale one is removed): judge it with the Python gate.
   with the arguments, output bytes, exit code and messages of its Python original. `generate/` holds `bin2c`,
   `enum2c`, `sim_merge` and `po2c`; `mutate/` holds `mutate_gen` (the gate's `mutate/gen.py`) and `mutate_tool`
   (`mutate/tool.py`).
-  `tests/tool_cases/` holds cases recorded from the Python programs: every call the gate's own unit tests make
-  (`tests/tool_harvest.py`), the odd command lines and inputs of `tests/tool_written.py`, and the inputs of real build
-  actions of the gate's canaries and selftests (the cases named `real-...`). `tests/tool_cases.py` records and replays
-  them (`buck2 build //tests:sim_merge_cases`, and so on), `tests/tool_fuzz.py` compares the two programs on random
-  inputs.
+  `tests/cases/tool/` holds cases recorded from the Python programs, replayed by `tests/replay`: every call the gate's own unit tests make
+  (`tests/tool_harvest.py`), the odd command lines and inputs of `tests/tool_written.py`, the inputs of real build actions of the gate's canaries and
+  selftests (the cases named `real-...`, and `action.cases` with the environment and argument files of the farm), and random inputs that reach an edge
+  or a message no other case reaches (`random-*.cases`). `tests/tool_fuzz.py` compares the two programs on any number of fresh random inputs.
 - Commands (`command/`): the other commands of `rigor`, each with the output files, stdout, stderr and exit code of the
   Python one: `approve`, `countersign`, `approvals resolve`, `baseline seed`, `baseline digest`, `ratchet`, `verdict`,
   `verify`, `gitfacts`, and the checks that run alone: `facts`, `buckfiles`, `structure`, `suppressions`, `policy-check`,

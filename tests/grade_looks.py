@@ -1,5 +1,6 @@
-"""A grade of which one look at a file (stat, lstat) fails, for every look at the approvals and the baselines. What is there must not count as absent:
-a second approval of a baseline, or an entry that nobody signed, makes the grade fail, so without it the grade would pass.
+"""A grade of which one look at a file (tests/trace/failing.c: stat, open, readdir, read, ...) fails, for every look at the approvals and the baselines.
+What is there must not count as absent: a second approval of a baseline, or an entry that nobody signed, makes the grade fail, so without it the grade
+would pass. Each such grade ends with exit 2, or with the verdict of a grade without a fault.
 
   grade_looks.py run --rigor RIGOR --failing FAILING_SO"""
 import argparse
@@ -54,6 +55,7 @@ CASES = {
     "approvals that name one version": (one_version, PASS, "/approvals"),
     "approvals that name two versions": (two_versions, FAIL, "/approvals"),
     "a baseline that nobody signed": (unsigned, FAIL, "/baselines"),
+    "the Buck2 whose daemon must stop": (lambda world: None, PASS, "/gate/tools/buck2"),
 }
 
 
@@ -67,6 +69,11 @@ def make(root, rigor, prepare):
     return world
 
 
+def core(world):
+    with open(world.at("verdict.json"), encoding="utf-8") as file:
+        return json.load(file)["core"]
+
+
 def run_one(name, rigor, failing):
     prepare, wanted, part = CASES[name]
     with tempfile.TemporaryDirectory(prefix="looks-") as root:
@@ -75,21 +82,31 @@ def run_one(name, rigor, failing):
         wrong, count = [], 0
         try:
             expect(world, world.grade(*options), *wanted)
+            wanted_core = core(world)
             while True:
                 request = {"LD_PRELOAD": failing, "FAIL_LOOK": str(count + 1), "FAIL_PART": part, "FAIL_REPORT": world.at("failed")}
                 done = subprocess.run(world.command(*options), capture_output=True, text=True, stdin=subprocess.DEVNULL, env={**os.environ, **request})
                 if not os.path.exists(world.at("failed")):
                     break
                 with open(world.at("failed"), encoding="utf-8") as file:
-                    path = os.path.relpath(file.read(), root)
+                    look, _, path = file.read().partition(" ")
                 os.unlink(world.at("failed"))
                 count += 1
-                if done.returncode != 2:
-                    wrong.append("look %d, at %s: exit %d, %s" % (count, path, done.returncode, world.overall()))
-            assert count > 5, "only %d looks, so this tests nothing" % count
+                if world.overall() == "PASS" if done.returncode == 2 else core(world) != wanted_core:
+                    wrong.append("look %d, %s of %s: exit %d, %s" % (count, look, os.path.relpath(path, root), done.returncode, world.overall()))
+            assert count > 1, "only %d looks, so this tests nothing" % count
         except (AssertionError, OSError, subprocess.SubprocessError) as error:
             wrong.append("%s: %s" % (type(error).__name__, error))
         return name, count, wrong
+
+
+def blind(rigor, failing):
+    """No look at the directory of a process works, and one that a command left behind runs in the tree."""
+    with tempfile.TemporaryDirectory(prefix="looks-") as root:
+        world = World(root, rigor, "daemon-stays")
+        request = {"LD_PRELOAD": failing, "FAIL_LOOK": "-1", "FAIL_PART": "/cwd", "FAIL_REPORT": world.at("failed")}
+        code, said = world.grade(**request)
+        return [] if code == 2 and world.overall() is None and os.path.exists(world.at("failed")) else ["exit %d, %s: %s" % (code, world.overall(), said)]
 
 
 def main():
@@ -100,8 +117,9 @@ def main():
     args = parser.parse_args()
     with ThreadPoolExecutor(4) as pool:
         done = list(pool.map(lambda name: run_one(name, os.path.abspath(args.rigor), os.path.abspath(args.failing)), CASES))
+    done.append(("a process that nobody can see", 1, blind(os.path.abspath(args.rigor), os.path.abspath(args.failing))))
     for name, count, wrong in done:
-        print("%s: %d looks, %d of them not exit 2" % (name, count, len(wrong)))
+        print("%s: %d looks, %d of them with another end" % (name, count, len(wrong)))
         print("".join("  %s\n" % line for line in wrong), end="")
     sys.exit(any(wrong for _, _, wrong in done))
 

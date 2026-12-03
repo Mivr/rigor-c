@@ -48,6 +48,9 @@ one, and nothing else here knows the difference. `RIGOR` names another command f
 
 `canary/test` injects each of these faults and checks that the pack turns red for that reason.
 
+A signal to `pack` or `twice` goes on to every grade. They end with 2 when the grades have stopped their daemons and are gone, so the next run starts alone. After SIGKILL the
+grades go on.
+
 ## What `compare` does not see
 The time, the action counts and Buck2's stderr in `metadata` (only that they are there), the name of the scratch directory, the gate's own files in the manifest of
 `assemble`, `core_sha256`, and the commit ids, which become their names. `one` has checked the commits and the digest. Everything else in the result

@@ -6,11 +6,13 @@
 #include "grade_run.h"
 #include "grade_start.h"
 #include "interrupts.h"
+#include "look.h"
 #include "signatures.h"
 #include "standard_files.h"
 #include "tree_daemon.h"
 #include "verdict_grade.h"
 
+#include <stdlib.h>
 #include <string.h>
 
 enum { GRADE_REPOSITORY, GRADE_BASE, GRADE_HEAD, GRADE_TASK, GRADE_PRODUCT, GRADE_APPROVALS, GRADE_WITNESS, GRADE_PERF, GRADE_ORACLE, GRADE_SIM_SALT };
@@ -77,6 +79,7 @@ static bool read_options(struct command *command, struct grading *grading)
     options->cell = text_option(command, GRADE_CELL, "product");
     options->uncached = options_has(&command->options, GRADE_UNCACHED);
     options->allow_dirty = options_has(&command->options, GRADE_ALLOW_DIRTY);
+    grading->gate.built_from = getenv("RIGOR_GATE_COMMIT");
     return read_paths(command, grading) && gate_files_path(signing, "allowed_signers", &grading->sources.allowed_signers);
 }
 
@@ -143,7 +146,8 @@ static bool conclude(const struct grade *grade, const size_t *left, int *exit_co
     if (grade->problem.gate != NULL) {
         return write_verdict(grade->grading, exit_code) && refuse_stopped(grade);
     }
-    return check_trees(grade, left) && write_verdict(grade->grading, exit_code) && sign(grade->grading);
+    return check_trees(grade, left) && look_all_worked(grade->grading->arena, grade->grading->failure) &&
+           write_verdict(grade->grading, exit_code) && sign(grade->grading);
 }
 
 static bool run_grade(struct command *command, int *exit_code)

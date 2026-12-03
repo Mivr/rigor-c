@@ -3,7 +3,7 @@
 A C rewrite of the judges of [c-rigor-gate](https://github.com/Mivr/c-rigor-gate) (`rigor judge GATE --inputs
 MANIFEST --out RESULT`), one gate at a time, byte for byte against the Python gate's golden cases (`oracle/`).
 The implemented gates are listed in `oracle/IMPLEMENTED`. A gate that is not implemented yet exits 3 and leaves no result
-file (a stale one is removed): judge it with the Python gate.
+file (a stale one is removed).
 
 - Build on the RE farm with the pinned LLVM 19 and sysroot: `buck2 build //src:rigor` (`--target-platforms
   toolchains//:linux_san` for ASan/UBSan). Without the farm: `buck2 build --config-file .buckconfig.local-exec ...`,
@@ -36,7 +36,7 @@ file (a stale one is removed): judge it with the Python gate.
   internal-error line and the result file must match (`buck2 build //tests:differential`).
 - Generators and mutation tools (`generate/`, `mutate/`): programs that the gate's Buck2 rules run as build actions, each
   with the arguments, output bytes, exit code and messages of its Python original. `generate/` holds `bin2c`,
-  `enum2c`, `sim_merge`, `po2c`; `mutate/` holds `mutate_gen` (the gate's `mutate/gen.py`) and `mutate_tool`
+  `enum2c`, `sim_merge` and `po2c`; `mutate/` holds `mutate_gen` (the gate's `mutate/gen.py`) and `mutate_tool`
   (`mutate/tool.py`).
   `tests/tool_cases/` holds cases recorded from the Python programs: every call the gate's own unit tests make
   (`tests/tool_harvest.py`), the odd command lines and inputs of `tests/tool_written.py`, and the inputs of real build
@@ -59,7 +59,7 @@ file (a stale one is removed): judge it with the Python gate.
   writes the verdict (docs/driver.md). `tests/grade_faults.py` grades a small product with a stand-in for Buck2 that plays one fault at a time
   (a judge that did not run, a cut event log, a lost farm): none may end as PASS. `tests/grade_runs.py` does the same for what is around a grade:
   signals, a grade that was killed, two in one work directory, files that cannot be read, few descriptors. In
-  `tests/grade_looks.py` each `stat` of an approval or a baseline fails once.
+  `tests/grade_looks.py` each look at an approval or a baseline fails once, and in `tests/judge_looks.py` each look of a judge.
   `rigor lane-mutants` measures chosen modules with the same actions (`tests/lane_faults.py`).
 - Style: `python3 -I tools/style_check.py` (no comments, no macros, functions of at most 20 lines, ...).
 - Oracle: `oracle/judges` are the golden judge cases of c-rigor-gate at `oracle/GATE_COMMIT` (refresh with
@@ -146,6 +146,8 @@ file (a stale one is removed): judge it with the Python gate.
   - `buckfiles` reserves the name `<target>_structure` of every target of the same BUCK file, whatever its macro, because the gate's macros make a
     target of that name beside a module. It is a `bad-argument` with the reason `value`, the Python's finding for a value that a macro does not take.
     Python has no such rule, and its gate tree no such target.
+  - A look at a file or a directory (`stat`, `open`, `readdir`, ...) that fails for another reason than that nothing is there is an internal error. Python
+    takes most of them for an absent file, which can turn a FAIL into a PASS.
   - `gate/rigor grade --uncached` with a gate whose toolchain is not what its manifest says ends with exit 2 and no verdict, and names the manifest. Python
     ended with exit 1 and a FAIL of the gate `toolchain`. The wrapper compares the toolchain before it compiles the programs, so no program is there
     to write a verdict. It is a broken gate and not a failed product, and it never passes.

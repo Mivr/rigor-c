@@ -21,6 +21,7 @@ python3 -I "$here/tests/scan/replay.py" run --scanner "$out/rigor-scan"
 if [ -e "$out/opens.so" ]; then # a release build: the sanitizers do not go with it
   "$here/oracle/trace_test" "$out"
   python3 -I "$here/tests/grade_looks.py" run --rigor "$out/rigor" --failing "$out/failing.so"
+  python3 -I "$here/tests/judge_looks.py" run --rigor "$out/rigor" --failing "$out/failing.so"
 fi
 if [ -e "$here/oracle/run.py" ]; then
   python3 -I "$here/oracle/run.py" --rigor "$out/rigor" --report "$out/oracle-report.txt"

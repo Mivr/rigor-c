@@ -4,6 +4,7 @@
 
 #include "buffer.h"
 #include "file_io.h"
+#include "look.h"
 
 #include <dirent.h>
 #include <errno.h>
@@ -13,19 +14,19 @@
 bool directory_exists(const char *path)
 {
     struct stat status;
-    return stat(path, &status) == 0 && S_ISDIR(status.st_mode);
+    return look_behind(path, &status) && S_ISDIR(status.st_mode);
 }
 
 bool path_is_link(const char *path)
 {
     struct stat status;
-    return lstat(path, &status) == 0 && S_ISLNK(status.st_mode);
+    return look_at(path, &status) && S_ISLNK(status.st_mode);
 }
 
 bool path_lexists(const char *path)
 {
     struct stat status;
-    return lstat(path, &status) == 0;
+    return look_at(path, &status);
 }
 
 static bool is_dot_entry(const char *name)

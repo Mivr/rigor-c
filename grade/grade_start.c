@@ -24,7 +24,8 @@ static bool take_sources(struct grading *grading)
 {
     struct pyaccess access = {grading->arena, grading->failure};
     const char *product_directory = path_parent(grading->arena, grading->sources.product);
-    return verdict_snapshot(access, grading->work, &grading->sources, &grading->hashes) && product_files_take(grading, product_directory) &&
+    return verdict_snapshot(access, grading->work, &grading->sources, &grading->hashes) && gate_checkout_check_copies(grading) &&
+           product_files_take(grading, product_directory) &&
            file_read(grading->arena, grading->sources.order_file, &grading->order, grading->failure) &&
            product_load(&grading->command->context, grading->sources.product, &grading->product);
 }
@@ -75,7 +76,7 @@ static bool take_bundles(struct grading *grading)
 bool grade_start(struct grade *grade)
 {
     struct grading *grading = grade->grading;
-    return remove_verdict(grading) && tree_config_check_cell(grading, grading->options.cell) && gate_checkout_find(grading) &&
-           work_directory_open(grading) && work_directory_seal(grading) && work_directory_clear(grading) && take_sources(grading) &&
+    return remove_verdict(grading) && tree_config_check_cell(grading, grading->options.cell) && work_directory_seal(grading) &&
+           gate_checkout_find(grading) && work_directory_open(grading) && work_directory_clear(grading) && take_sources(grading) &&
            selection_make(grade) && take_bundles(grading);
 }

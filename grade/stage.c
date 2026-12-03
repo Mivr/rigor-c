@@ -187,6 +187,16 @@ static bool read_answer(const struct attempt *attempt, struct text output, struc
     return true;
 }
 
+static bool accept_events(struct attempt *attempt, const struct event_summary *events)
+{
+    attempt->why = events->farm_failure;
+    if (events->farm_failure.length != 0) {
+        return refuse_command(attempt, "lost the farm: ", events->farm_failure);
+    }
+    return !attempt->grading->options.uncached || events->cached == 0 ||
+           refuse_command(attempt, "of an uncached grade took actions from the cache", text_of(""));
+}
+
 static bool try_once(struct attempt *attempt, struct stage_answer *answer)
 {
     const struct grading *grading = attempt->grading;
@@ -202,11 +212,8 @@ static bool try_once(struct attempt *attempt, struct stage_answer *answer)
         return refuse_code(attempt, &result);
     }
     const struct event_log log = {attempt->log, EVENT_BXL};
-    if (!event_log_read(grading->arena, &log, &answer->events, grading->failure)) {
-        return false;
-    }
-    attempt->why = answer->events.farm_failure;
-    return attempt->why.length == 0 ? read_answer(attempt, result.output, answer) : refuse_command(attempt, "lost the farm: ", attempt->why);
+    return event_log_read(grading->arena, &log, &answer->events, grading->failure) && accept_events(attempt, &answer->events) &&
+           read_answer(attempt, result.output, answer);
 }
 
 static bool print_retry(const struct attempt *attempt)

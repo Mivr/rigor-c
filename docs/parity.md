@@ -45,7 +45,7 @@ Lines are code lines at the frozen commit, unit tests excluded. "Own directory" 
 | Android, toolchain and third-party helpers | `rules/*.py`, `toolchains/*.py`, `third_party/extract.py`, `third_party/tls_peer/*.py`, `wasm_exports` | about 1,700 | `package/` | merged (#37): shell, Starlark and the pinned tools. `package/install` puts them into an unchanged tree of `64b6e93`, before the patches of `gate/` |
 | Canary runner, witness and perf tools | `canaries/*.py`, `gate/tools/*.py`, `tools/sim`, `tools/lanes` | about 2,500 | `canary/` | merged (#39): `prove`, `jq` and shell. `canary/ledger.md` has each feature and what is left |
 | The edit scripts of the canaries | here-documents in 29 `canaries/*/edit.sh` | about 300 | `gate/patches/3-canaries.patch`, `gate/files/canaries/` | merged (#54): `git apply` behind a check that the text is there once, and coreutils |
-| The selftests | `selftest/*.sh`, `tools/validate.sh` | about 1,800 | `gate/patches/4-selftests.patch`, `5-selftests-driver.patch`, `gate/files/selftest/` | `jq` and shell. Left for the Python's end: `gate.sh`, `rigor_py.sh`, `grade_engine.sh` |
+| The selftests | `selftest/*.sh`, `tools/validate.sh` | about 1,800 | `gate/patches/4-selftests.patch`, `5-selftests-driver.patch`, `gate/files/selftest/` | merged (#55, the driver group in #56): `jq` and shell. Left for the Python's end: `gate.sh`, `rigor_py.sh`, `grade_engine.sh` |
 | Development helpers | `tools/pydeps.py`, `tools/agents`, `tools/backlog_fold.py`, `tools/affected*.py`, ... | about 1,500 | none | decide per file: most exist only to manage the Python |
 
 Commands of the frozen gate that are not ported, because neither the graph engine, the canaries, the selftests nor a

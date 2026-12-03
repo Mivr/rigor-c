@@ -1,0 +1,37 @@
+# Validating a branch
+
+```sh
+tools/validate.sh [--dry-run] [--full] BRANCH
+```
+It runs every selftest and prints one table: selftest, exit code, seconds, last line. Run it in a worktree at the branch, merged with `main`. It never merges, pushes or fetches. Exit 0 only if every selftest exited 0. The logs are `$TMPDIR/validate/<selftest>.log`. `--dry-run` prints the plan and runs
+nothing. `--full` says what it does anyway.
+
+Nothing is left out for a small change. A whole run is mostly cache hits, and a map from paths to selftests has to be right to be safe.
+
+| Lane | Selftests |
+|---|---|
+| root, one after the other, because they share one Buck2 daemon and read `buck2 log what-ran`, which names the last command | `product_checks profiles require ctest perf toolchain android fuzz sim sanmodes structure mutate third_party` |
+| one lane each, because they build in their own clones or not at all | `files`, `grade`, `canaries` (`--jobs 32`), `tripwires` (`--jobs 12`) |
+
+`selftest/<name>.sh` can be run alone. A script that is a step of another one:
+
+| Script | Is a step of |
+|---|---|
+| `selftest/embed.sh` | `ctest` |
+| `selftest/worker_image.sh` | `product_checks` |
+| `selftest/mutants_cache.sh`, `selftest/mutants_lane.sh` | `grade` |
+
+A new selftest goes into one of the two lists of `tools/validate.sh` or is called by a script that is in one. `selftest/files.sh` fails for one that nothing runs.
+
+## `selftest/files.sh`
+The one selftest without Buck2 and without the farm: it needs `bash`, `git` and `jq`, takes a few seconds, and runs on every push (`.github/workflows/files.yml`). It checks what nothing else notices:
+- there is no Python file, no script with a Python interpreter and no call of Python;
+- every file, script and program that a text names exists, and the links of the documents lead somewhere;
+- what stands in two places is the same in both: the gate's libraries, the system libraries, the fuzz budgets, the wire constants;
+- the worker image is pinned, and the rules read only known keys of the root configuration;
+- the recorded inputs have their recorded sums; every tripwire is whole, every gate has a canary that expects it to fail or a reason why not, and every witness directory has its shape.
+
+`selftest/files.txt` lists the exceptions, each with its reason. One that nothing needs any more is an error.
+
+## The nightly run
+The farm validator runs `tools/validate.sh --full HEAD` once a night on `main`, and posts the result as the commit status `nightly`. It takes the same lock as the validator of the pull requests, so the farm stays serial.

@@ -1,0 +1,2 @@
+gate/tests/fixtures/mutate/attributes.ast.json selftest/mutate/attributes.ast.json
+gate/tests/fixtures/mutate/attributes.c selftest/mutate/attributes.c

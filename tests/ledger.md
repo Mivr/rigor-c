@@ -16,7 +16,7 @@ Every program that ran in CI or by hand then is in one of the tables below, and 
 | | `tests/replay` 3,607 judge cases (was `differential.py run`) | 5 s with 3 jobs (was 7.5 s with one) |
 | | `oracle/run` 65 golden cases, twice, beside the 95 tests of the replay (was `oracle/run.py`) | beside the replay (was 0.4 s, without red tests) |
 | | `tests/judge_looks` 17,526 failed looks (was `judge_looks.py`) | 8 s with 6 jobs, 10 s with 4 (was 10 s with 4) |
-| | `tests/replay` 3,420 runs of the generators, the mutation tool and the scanners (was `tool_cases.py`, `scan/replay.py` and `scan/probe.py`) | 36 s with 2 jobs, beside the Python programs below |
+| | `tests/replay` 3,432 runs of the generators, the mutation tool and the scanners (was `tool_cases.py`, `scan/replay.py` and `scan/probe.py`) | 36 s with 2 jobs, beside the Python programs below |
 | | `tests/changed` 300 changed inputs of those, without Python | after them, 14 s alone with 3 jobs |
 | | `tests/cases/command` 2,429 command cases in the judges' replay (was `command_cases.py`, 2,468 runs), and `tests/command/real_signer` 219 of them with the real ssh-keygen beside it; `differences.py` 10 cases | 20 s with 3 jobs, and 22 s with 2 jobs beside it: the replays with them take 30 s with 3 jobs, as long as the replays and `command_cases.py` did (was 22 s) |
 | | `grade_faults.py` 82 and `grade_runs.py` 30 grades with a stand-in for Buck2 | 38.5 s |

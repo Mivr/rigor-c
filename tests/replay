@@ -9,6 +9,7 @@
 #   tests/replay close DIR CASES                     write DIR as CASES, and its line in `counts`
 # A run takes such a DIR for CASES too.
 # shellcheck disable=SC2016,SC2034 # the `run` of a case has its own $, and uses BIN, CASE and WORK
+{ # bash reads a script while it runs it: this group is read whole first, so a change to this file cannot run a part of it in a replay that has started
 set -euo pipefail
 shopt -s inherit_errexit
 [ "${REPLAY-}" = "$$" ] || exec env -i REPLAY="$$" PATH="$PATH" TMPDIR="${TMPDIR-/tmp}" TERM="${TERM-dumb}" LC_ALL=C "$BASH" "$0" "$@"
@@ -109,8 +110,13 @@ left_behind() { # the processes that still work in the cases or hold one of thei
   done <<< "$found"
 }
 # shellcheck disable=SC2016 # perl has its own variables
-runner='use strict; use warnings; use POSIX ();
+runner='use strict; use warnings; use POSIX (); use Config;
 my ($bash, $bin, $box) = @ARGV;
+my %prctl = ("x86_64-linux" => 157, "aarch64-linux" => 167); # what leaves its session and the cases comes back to this process, as a child
+my ($number) = grep { $Config{archname} =~ /^\Q$_\E/ } keys %prctl;
+syscall($prctl{$number}, 36, 1, 0, 0, 0) == 0 or die "tests/replay: prctl: $!\n" if defined $number;
+sub children { open my $file, "<", "/proc/$$/task/$$/children" or return (); my @found = split " ", <$file> // ""; return @found }
+sub reap { 1 while waitpid(-1, POSIX::WNOHANG()) > 0 }
 while (my $name = <STDIN>) {
   chomp $name;
   my ($case, $seconds, $late) = ("$box/tree/$name", 2, 0);
@@ -135,6 +141,16 @@ while (my $name = <STDIN>) {
   my $wait = 0;
   $wait++ while $wait < 250 && kill(0, -$pid) && defined select undef, undef, undef, 0.001; # what is still on its way out
   my @said = kill("KILL", -$pid) ? ("a process was left behind") : ();
+  reap();
+  $wait = 0;
+  $wait++ while $wait < 250 && children() && defined select(undef, undef, undef, 0.001) && (reap() || 1);
+  for (my $round = 0; my @left = children(); $round++) {
+    @said = ("a process was left behind") if !@said;
+    kill "KILL", @left;
+    select undef, undef, undef, 0.01;
+    reap();
+    last if $round > 100;
+  }
   push @said, "killed after " . 15 * $seconds . " s on the clock" if $late;
   open my $exit, ">", "$case/exit" or do { print STDERR "$case/exit: $!\n"; exit 1 };
   print $exit (($status & 127) ? 128 + ($status & 127) : $status >> 8), "\n";
@@ -259,8 +275,11 @@ case $action in
     name=$(basename "$(dirname "$second")")/$(basename "$second")
     counts=$(dirname "$second")/../counts
     touch "$counts"
-    cat stream > "$second"
-    { awk -v name="$name" '$1 != name' "$counts"; line_in_counts "$second"; } | sort > new_counts
-    cat new_counts > "$counts"
+    cat stream > "$second.$$" # a stream is never cut where it lies: it is replaced whole
+    mv -f -- "$second.$$" "$second"
+    { awk -v name="$name" '$1 != name' "$counts"; line_in_counts "$second"; } | sort > "$counts.$$"
+    mv -f -- "$counts.$$" "$counts"
     ;;
 esac
+exit
+}

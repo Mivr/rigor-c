@@ -27,8 +27,13 @@ NM = "bin/llvm-nm"
 REAL_NM = """#!/bin/sh
 answer=$1 nm=%s
 shift 2
-for last; do :; done
-set -- "$@" "../programs/real-${last##*/}"
+count=$#
+for word; do  # the last word, the object, is the real one kept beside the answers
+  count=$((count - 1))
+  [ "$count" != 0 ] || word=../programs/real-${word##*/}
+  set -- "$@" "$word"
+  shift
+done
 code=0
 "$nm" "$@" > "$answer/stdout" 2> "$answer/stderr" || code=$?
 sed -i 's|\\.\\./programs/real-||; s|^[^ ]*/llvm-nm:|llvm-nm:|' "$answer/stdout" "$answer/stderr"

@@ -174,6 +174,13 @@ def approved(make):
     expect(world.measure("--approvals", world.at("approvals")), 0, "verdict of //core:core: PASS")
 
 
+def full_output(make):
+    world = make("")
+    with open("/dev/full", "w", encoding="utf-8") as full:
+        done = subprocess.run(world.lane(), stdout=full, stderr=subprocess.PIPE, text=True, stdin=subprocess.DEVNULL)
+    assert done.returncode not in (0, 1), "nothing was printed, and exit %d" % done.returncode
+
+
 def link_in_the_product(make):
     world = make("")
     os.symlink("/etc/passwd", world.at("repo/core/link"))
@@ -278,6 +285,7 @@ CASES = {
     "a survivor without measured costs": perf("mutants-run-survived", 1, "'perf-build-failed'", ": FAIL"),
     "two modules": two_modules,
     "a mutant that the owner approved": approved,
+    "an output that cannot be written": full_output,
     "a link in the product": link_in_the_product,
     "a work directory that holds what is not the lane's": dangerous_work,
     "a git of the caller": lying_git,

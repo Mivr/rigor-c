@@ -95,19 +95,16 @@ def blind(rigor, failing):
 
 
 def lane(rigor, failing):
-    """A lane whose look at the Buck2 of its tree fails does not say that the module passed."""
+    """A lane whose look at the Buck2 of its tree, or at the processes in it, fails does not say that the module passed."""
     wrong = []
     with tempfile.TemporaryDirectory(prefix="looks-") as root:
         world = Lane(root, rigor)
-        for count in range(1, 50):
-            request = {"LD_PRELOAD": failing, "FAIL_LOOK": str(count), "FAIL_PART": "/gate/tools/buck2", "FAIL_REPORT": world.at("failed")}
+        for count, part in [*((number, "/gate/tools/buck2") for number in range(1, 4)), *((number, "/proc") for number in (1, 2, 3, 4))]:
+            request = {"LD_PRELOAD": failing, "FAIL_LOOK": str(count), "FAIL_PART": part, "FAIL_REPORT": world.at("failed")}
             code, said = world.measure(environment=request)
-            if not os.path.exists(world.at("failed")):
-                break
-            os.unlink(world.at("failed"))
-            if code not in (0, 2) or (code == 0) != (": PASS" in said):
-                wrong.append("look %d: exit %d: %s" % (count, code, said[-300:]))
-        return count - 1, wrong if count > 2 else ["no look, so this tests nothing"]
+            if not os.path.exists(world.at("failed")) or code != 2 or ": PASS" in said:
+                wrong.append("look %d at %s: exit %d: %s" % (count, part, code, said[-300:]))
+        return 7, wrong
 
 
 def main():

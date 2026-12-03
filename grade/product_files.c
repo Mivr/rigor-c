@@ -17,7 +17,7 @@ static const char *const names[] = {"product.toml",         "policy.toml",      
 
 enum { NAME_COUNT = sizeof names / sizeof names[0] };
 
-static bool take_copies(struct grading *grading)
+bool product_files_list(struct grading *grading)
 {
     struct directory_listing copies;
     const char *place = path_parent(grading->arena, grading->sources.product);
@@ -45,7 +45,7 @@ static bool check_salt(const struct grading *grading)
 
 bool product_files_take(struct grading *grading, const char *directory)
 {
-    if (!take_copies(grading)) {
+    if (!product_files_list(grading)) {
         return false;
     }
     for (size_t i = 0; i < NAME_COUNT; i++) {

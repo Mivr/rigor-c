@@ -3,7 +3,7 @@
 
 #include "json.h"
 
-enum option_kind { OPTION_FLAG, OPTION_VALUE, OPTION_INTEGER, OPTION_GROUP };
+enum option_kind { OPTION_FLAG, OPTION_VALUE, OPTION_INTEGER, OPTION_GROUP, OPTION_WORDS };
 
 struct option_spec {
     const char *name;

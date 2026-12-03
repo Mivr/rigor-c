@@ -3,7 +3,6 @@
 #include "directory.h"
 #include "file_io.h"
 #include "json_read.h"
-#include "repo_path.h"
 #include "tree_daemon.h"
 
 #include <string.h>
@@ -34,12 +33,10 @@ bool judgement_is_there(const struct stage_answer *answer, const char *gate)
 static bool find_directory(struct judged_files *files, const struct stage_answer *answer)
 {
     const struct grading *grading = files->grading;
-    const struct json_value *where = stage_answer_about(answer, "judged", files->gate);
-    if (where == NULL || where->kind != JSON_STRING || repo_path_unsafe_reason(where->string) != NULL ||
-        !text_starts_with(where->string, text_of("buck-out/"))) {
+    files->directory = stage_output(grading, answer, stage_answer_about(answer, "judged", files->gate));
+    if (files->directory == NULL) {
         return refuse(files, "is not in an output of Buck2");
     }
-    files->directory = directory_join(grading->arena, grading_path(grading, answer->tree), where->string);
     return file_read(grading->arena, directory_join(grading->arena, files->directory, text_of("exit")), &files->code, grading->failure);
 }
 

@@ -215,6 +215,41 @@ static void add_extra(struct parsing *parsing, const char *argument)
     buffer_add_text(&parsing->extras, native_text_decode(parsing->options->arena, argument));
 }
 
+static size_t find_words(const struct option_parser *parser)
+{
+    size_t option = 0;
+    while (option < parser->count && parser->specs[option].kind != OPTION_WORDS) {
+        option++;
+    }
+    return option;
+}
+
+static bool is_word(const struct parsing *parsing, size_t next)
+{
+    return next < parsing->arguments.count && (next >= parsing->end || classify(parsing->parser, parsing->arguments.items[next]).kind == TOKEN_VALUE);
+}
+
+static enum options_outcome take_words(struct parsing *parsing, size_t option, size_t *next)
+{
+    enum options_outcome outcome = OPTIONS_PARSED;
+    (*next)--;
+    while (outcome == OPTIONS_PARSED && is_word(parsing, *next)) {
+        outcome = *next == parsing->end ? OPTIONS_PARSED : record(parsing, option, parsing->arguments.items + *next);
+        (*next)++;
+    }
+    return outcome;
+}
+
+static enum options_outcome take_word(struct parsing *parsing, size_t *next)
+{
+    size_t words = find_words(parsing->parser);
+    if (words < parsing->parser->count && !options_has(parsing->options, words)) {
+        return take_words(parsing, words, next);
+    }
+    add_extra(parsing, parsing->arguments.items[*next - 1]);
+    return OPTIONS_PARSED;
+}
+
 static enum options_outcome take_next(struct parsing *parsing, size_t *next)
 {
     char *argument = parsing->arguments.items[*next];
@@ -229,6 +264,9 @@ static enum options_outcome take_next(struct parsing *parsing, size_t *next)
     if (token.kind == TOKEN_HELP) {
         fputs(parsing->parser->usage, stdout);
         return OPTIONS_HELP;
+    }
+    if (token.kind == TOKEN_VALUE) {
+        return take_word(parsing, next);
     }
     add_extra(parsing, argument);
     return OPTIONS_PARSED;

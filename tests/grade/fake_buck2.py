@@ -2,6 +2,7 @@
 gate tree, names the fault to play."""
 import json
 import os
+import shutil
 import signal
 import subprocess
 import sys
@@ -15,6 +16,8 @@ LAYOUT = {"apart": [], "binaries": [], "deps": {}, "external": [], "libs": [], "
 MODULE = {"apart": [], "binaries": [], "deps": {"//core:core": [], "//core:core_test": ["//core:core"]}, "external": ["gate//ctest:ctest"],
           "libs": ["//core:core"], "links": {"//core:core": [], "//core:core_test": ["//core:core", "gate//ctest:ctest"], "gate//ctest:ctest": []},
           "sourceless": [], "tests": ["//core:core_test"]}
+COSTLY = {**MODULE, "binaries": ["//gate-perf:walk"], "deps": {**MODULE["deps"], "//gate-perf:walk": ["//core:core", "gate//ctest:perf"]},
+          "links": {**MODULE["links"], "//gate-perf:walk": ["//core:core", "gate//ctest:perf"], "gate//ctest:perf": []}}
 SECOND = {"//lib:lib": [], "//lib:lib_test": ["//lib:lib"]}
 MODULES = {**MODULE, "deps": {**MODULE["deps"], **SECOND}, "libs": ["//core:core", "//lib:lib"], "tests": ["//core:core_test", "//lib:lib_test"],
            "links": {**MODULE["links"], "//lib:lib": [], "//lib:lib_test": ["//lib:lib", "gate//ctest:ctest"]}}
@@ -187,6 +190,31 @@ def build():
     return code
 
 
+def lane(stage, plan):
+    """The two commands of `rigor lane-mutants`. The files of a module are REPORT-<its name> and PERF-<its name>, beside this file."""
+    if stage == "lane_layout":
+        module = COSTLY if os.path.isdir(os.path.join(TREE, "grade/product/gate-perf")) else MODULES if "two-modules" in TWIST else MODULE
+        layout = "odd" if "odd-layout" in TWIST else None if "no-layout" in TWIST else module
+        broken = None if "no-broken" in TWIST else {"product//core": "no rule"} if "broken" in TWIST else {}
+        return {"broken": broken, "layout": layout, "plan": plan["id"]}
+    made = {}
+    for name in ["core", "lib"] if "two-modules" in TWIST else ["core"]:
+        os.makedirs(os.path.join(TREE, "buck-out"), exist_ok=True)
+        label = "//%s:%s" % (name, name)
+        made[label] = {"perf": None, "report": None}
+        for kind in ("perf", "report"):
+            given, place = os.path.join(HERE, kind.upper() + "-" + name), "buck-out/%s-%s.json" % (kind, name)
+            if os.path.exists(given) and not (kind == "report" and "not-built" in TWIST):
+                shutil.copy(given, os.path.join(TREE, place))
+                made[label][kind] = place
+    for twist, place in (("elsewhere", "gate/tools/REPORT-core"), ("above", "buck-out/../gate/tools/REPORT-core")):
+        if twist in TWIST:
+            made["//core:core"]["report"] = place
+    if "no-module" in TWIST:
+        del made["//core:core"]
+    return {"errors": ["core.c:1: no"] if "not-built" in TWIST else [], "modules": made, "plan": plan["id"]}
+
+
 def daemon(command):
     """What Buck2 leaves behind: a process in the tree, which only `kill` with the same HOME finds."""
     info = os.path.join(os.environ["HOME"], "daemon-" + os.path.basename(TREE))
@@ -241,8 +269,8 @@ def main():
     with open(counter, "a") as file:
         file.write("x")
     write_log(sys.argv[sys.argv.index("--event-log") + 1], tries)
-    touch_product(stage)
-    if "daemon-stays" in TWIST and stage == "first":
+    touch_product("first" if stage == "lane_layout" else stage)
+    if "daemon-stays" in TWIST and stage in ("first", "lane_layout"):
         subprocess.Popen(["sleep", "90"], cwd=TREE, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     if "log-of-first-try" in TWIST and stage == "later" and tries == 1:
         return 2
@@ -250,6 +278,9 @@ def main():
         if twist.startswith("exit-%s:" % stage):
             print("the farm is away", file=sys.stderr)
             return int(twist.partition(":")[2])
+    if stage.startswith("lane_"):
+        print(json.dumps(lane(stage, plan) | ({"plan": "0" * 64} if "stale-plan-lane" in TWIST else {})))
+        return 0
     gates = [gate for gate in (FIRST if stage == "first" else plan["gates"]) if "not-judged:" + gate not in TWIST]
     answer = {"broken": {}, "driver": {"structure": {"exit_code": 0}}, "judged": {gate: judged(gate) for gate in gates}, "plan": plan["id"]}
     if "odd-driver" in TWIST:

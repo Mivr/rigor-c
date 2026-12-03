@@ -1,0 +1,150 @@
+diff --git a/selftest/android.sh b/selftest/android.sh
+index ccafe0b..15df22b 100755
+--- a/selftest/android.sh
++++ b/selftest/android.sh
+@@ -95,7 +95,7 @@ allow = ["__android_log_write", "ANativeActivity_finish"]
+ TOML
+ gate_case() { # <name> <want-exit> <facts dir> <policy> <expected rule[:detail]>...
+   local name="$1" want="$2" fd="$3" pol="$4"; shift 4
+-  python3 -I -B gate/rigor facts --gate symbols --facts "$fd" --policy "$pol" --libc "$out/libc_android.symbols" --out "$out/res/$name.json" > "$out/res/$name.txt" 2>&1
++  gate/rigor facts --gate symbols --facts "$fd" --policy "$pol" --libc "$out/libc_android.symbols" --out "$out/res/$name.json" > "$out/res/$name.txt" 2>&1
+   local rc=$?
+   [ "$rc" = "$want" ] || fail "$CUR: $name exited $rc, wanted $want" "$out/res/$name.txt"
+   bash selftest/tool.sh errors '.rule + (one_of(.symbol) | if . == "" then . else ":" + . end)' "$out/res/$name.json" "$@" ||
+@@ -133,8 +133,8 @@ void ANativeActivity_onCreate(void *activity, void *saved, size_t saved_size) {
+     (void)ANativeWindow_lock();
+ }
+ C
+-python3 -I -B gate/rigor buckfiles --root "$scratch" > "$out/bf.txt" 2>&1 || fail "$CUR: buckfiles refuses a c_android_so" "$out/bf.txt"
+-python3 -I -B gate/rigor buckfiles --root examples > "$out/bf2.txt" 2>&1 || fail "$CUR: buckfiles refuses examples/" "$out/bf2.txt"
++gate/rigor buckfiles --root "$scratch" > "$out/bf.txt" 2>&1 || fail "$CUR: buckfiles refuses a c_android_so" "$out/bf.txt"
++gate/rigor buckfiles --root examples > "$out/bf2.txt" 2>&1 || fail "$CUR: buckfiles refuses examples/" "$out/bf2.txt"
+ must_pass build --target-platforms $AND //selftest/scratch_android:bad_facts //selftest/scratch_android:clash_facts --show-output
+ for n in bad clash; do
+   mkdir -p "$out/facts_$n"
+@@ -289,7 +289,7 @@ begin "c_apk takes no signing argument, validates every attribute, and refuses a
+ for bad in 'signing = "release"' 'keystore = "k.jks"' 'min_sdk = 21' 'java_flags = ["-nowarn"]' 'processors = ["p.Proc"]' 'raw_manifest = "<x/>"' 'manifest_xml = "<receiver/>"'; do
+   mkdir -p "$scratch"; : > "$scratch/a.c"
+   printf 'load("@gate//rules:c.bzl", "c_android_so", "c_apk")\nc_android_so(name = "club", srcs = ["a.c"], exports = ["ANativeActivity_onCreate"])\nc_apk(name = "app", so = ":club", package = "org.example.club", label = "Club", version_code = 1, version_name = "1", %s)\n' "$bad" > "$scratch/BUCK"
+-  python3 -I -B gate/rigor buckfiles --root "$scratch" > "$out/bf_bad.txt" 2>&1 && fail "$CUR: buckfiles accepted c_apk with $bad" "$out/bf_bad.txt"
++  gate/rigor buckfiles --root "$scratch" > "$out/bf_bad.txt" 2>&1 && fail "$CUR: buckfiles accepted c_apk with $bad" "$out/bf_bad.txt"
+   grep -q "bad-argument" "$out/bf_bad.txt" || fail "$CUR: buckfiles refused $bad for another reason" "$out/bf_bad.txt"
+   must_fail_with "extra named|Extra named|unexpected|Unexpected|Found .* named parameter|not a valid parameter" build --target-platforms $AND //selftest/scratch_android:app
+   rm -rf "$scratch"
+diff --git a/selftest/grade.sh b/selftest/grade.sh
+index 8597e2b..3be432d 100755
+--- a/selftest/grade.sh
++++ b/selftest/grade.sh
+@@ -13,7 +13,7 @@ cd "$root"
+ export TMPDIR="${TMPDIR:-/var/tmp}"
+ work="$(realpath "$(mktemp -d "$TMPDIR/rigor-grade.XXXXXX")")"
+ repo="$work/repo"
+-rigor=(python3 -I -B gate/rigor)
++rigor=(gate/rigor)
+ product=products/selftest/product.toml
+ 
+ kill_daemons() {
+@@ -487,11 +487,13 @@ step_ta_no_new() {  # the same stub head, but the expected list gains no id: no-
+ 
+ step_ta_a018() {  # A018 shape: core_sign is stubbed too, so the old core/sign fails on the head; the witness passes it
+   grade_ta ta-a018 "$ta_a018" "$work/ta-inputs" "" || fail "ta-a018"
+-  local mode
++  local mode files
+   for mode in release san; do
+-    [ "$(cat "$work/ta-a018/test-results/$mode"/*.jsonl | jq -s -c '[.[] | select(.id == "core/sign") | .status]')" = '["fail"]' ] || fail "ta-a018: core/sign does not fail once in $mode"
++    files="$(tool made "$work/ta-a018/tree" "linux_$mode" product//core:core_test_results product//util:util_test_results product//util:core_test_results)" || fail "ta-a018: no results of $mode"
++    [ "$(xargs cat <<< "$files" | jq -s -c '[.[] | select(.id == "core/sign") | .status]')" = '["fail"]' ] || fail "ta-a018: core/sign does not fail once in $mode"
+   done
+-  ta_check ta-a018 '([rules("tests-release"; "error"), rules("tests-san"; "error")] == [[], []]) and m("tests-stub").new_ids == ["core/pos"] and m("witness-tests").equals_head == false' \
++  ta_check ta-a018 '([rules("tests-release"; "error"), rules("tests-san"; "error")] == [[], []]) and m("tests-stub").new_ids == ["core/pos"] and m("witness-tests").equals_head == false
++    and ([r("tests-release", "tests-san") | .metadata.result_files | list | length] == [3, 3])' \
+     && echo "  core/sign fails on the head in both modes; tests-release, tests-san and witness-tests pass" || fail "ta-a018: wrong findings"
+ }
+ 
+@@ -719,9 +721,15 @@ plant() {
+ }
+ flipped="$(plant "$mismatch_gate" llvm "")" || fail "toolchain mismatch: plant"
+ started="$(now)"
+-python3 -I -B "$mismatch_gate/gate/rigor" grade --product-repo "$repo" --base "$base" --head "$last_head" \
+-    --task "$work/task.toml" --product "$mismatch_gate/$product" --work "$work/toolchain-mismatch" \
+-    --out "$work/toolchain-mismatch.verdict.json" --uncached > "$work/toolchain-mismatch.log" 2>&1
++mismatch=(grade --product-repo "$repo" --base "$base" --head "$last_head" --task "$work/task.toml" --product "$mismatch_gate/$product" --uncached)
++# The command itself compiles its programs without the cache for an uncached grade. It refuses the toolchain there, before there is a grade.
++"$mismatch_gate/gate/rigor" "${mismatch[@]}" --work "$work/toolchain-refused" --out "$work/toolchain-refused.verdict.json" > "$work/toolchain-refused.log" 2>&1
++code=$?
++[ "$code" = 2 ] && [ ! -e "$work/toolchain-refused.verdict.json" ] && grep -Fq "the tree is not the one of toolchains/planted/llvm.manifest:" "$work/toolchain-refused.log" \
++  && grep -Fxq "changed: $flipped" "$work/toolchain-refused.log" || { tail -n 30 "$work/toolchain-refused.log" >&2; fail "toolchain mismatch: gate/rigor did not refuse it, exit $code"; }
++# The driver has its own check. The programs come from the cache for this.
++"$mismatch_gate/gate/rigor" verify --help > "$work/toolchain-programs.log" 2>&1
++"$mismatch_gate/gate/programs/rigor" "${mismatch[@]}" --work "$work/toolchain-mismatch" --out "$work/toolchain-mismatch.verdict.json" > "$work/toolchain-mismatch.log" 2>&1
+ code=$?
+ echo "  exit $code, $(elapsed "$started")s, flipped: $flipped"
+ say_gates "$work/toolchain-mismatch.verdict.json" \
+@@ -734,7 +742,7 @@ say_gates "$work/toolchain-mismatch.verdict.json" \
+     "toolchain-mismatch verify toolchains/llvm.manifest $flipped 1 number" \
+   || { tail -n 30 "$work/toolchain-mismatch.log" >&2; fail "toolchain mismatch: wrong verdict"; }
+ echo "  toolchain-mismatch: manifest toolchains/llvm.manifest, first difference $flipped"
+-grep -Eq "^build +not run: gate toolchain is FAIL$" "$work/toolchain-mismatch.log" || fail "toolchain mismatch: no not-run reason in the log"
++grep -Eq "^build +NOT_RUN$" "$work/toolchain-mismatch.log" || fail "toolchain mismatch: the log does not say that the build did not run"
+ [ -z "$(find_daemons "$work/toolchain-mismatch")" ] || fail "toolchain mismatch: a process is still running"
+ [ "$(git -C "$root" status --porcelain=v1 --untracked-files=no)" = "$root_status_before" ] || fail "toolchain mismatch: the gate checkout changed"
+ echo "  the gate checkout is unchanged and no daemon is left"
+diff --git a/selftest/mutants_cache.sh b/selftest/mutants_cache.sh
+index c5988bf..787979f 100755
+--- a/selftest/mutants_cache.sh
++++ b/selftest/mutants_cache.sh
+@@ -70,7 +70,7 @@ head_of() {  # head_of <name> <edit command run in the repo>: a commit on top of
+ }
+ 
+ grade() {  # grade <name> <head>: its own work dir; the exit code is not judged here (c fails the mutants gate on purpose)
+-  python3 -I -B gate/rigor grade --product-repo "$repo" --base "$base" --head "$2" --task "$work/task.toml" \
++  gate/rigor grade --product-repo "$repo" --base "$base" --head "$2" --task "$work/task.toml" \
+       --product "$product" --work "$work/$1" --out "$work/$1.verdict.json" > "$work/$1.log" 2>&1
+   echo "  graded $1 (exit $?)"
+ }
+diff --git a/selftest/mutants_lane.sh b/selftest/mutants_lane.sh
+index 5b8a415..6b57c97 100755
+--- a/selftest/mutants_lane.sh
++++ b/selftest/mutants_lane.sh
+@@ -68,7 +68,7 @@ head_of() {  # head_of <name> <edit command run in the repo>: a commit on top of
+ }
+ 
+ grade() {  # grade <name> <head>: its own work dir; the exit code is not judged here (c fails the mutants gate on purpose)
+-  python3 -I -B gate/rigor grade --product-repo "$repo" --base "$base" --head "$2" --task "$work/task.toml" \
++  gate/rigor grade --product-repo "$repo" --base "$base" --head "$2" --task "$work/task.toml" \
+       --product "$product" --work "$work/$1" --out "$work/$1.verdict.json" > "$work/$1.log" 2>&1
+   echo "  graded $1 (exit $?)"
+ }
+@@ -99,15 +99,10 @@ ran g
+ tool holds '[to_entries[] | select(.key | contains("_core_extra_")) | .value[0]] | . != [] and all(. == "Cache")' "$work/g.ran" ||
+   fail "(b) the grade executed a mutant_run action of //core:extra"
+ echo "  $(jq '[keys[] | select(contains("_core_extra_"))] | length' "$work/g.ran") mutant_run actions of //core:extra, 0 executed by the grade"
+-report() { # report DIR: the one report of //core:extra
+-  local label found=() file
+-  for file in "$1"/*.json; do
+-    label="$(tool say '.label | sub(".*:"; "")' "$file")" || return 1
+-    [[ "$label" != *core_extra* ]] || found+=("$file")
+-  done
+-  [ "${#found[@]}" = 1 ] && echo "${found[0]}"
+-}
+-lane="$(report "$work/lane/mutants-reports")" && graded="$(report "$work/g/mutants-reports")" || fail "(b) not one report of //core:extra"
++lane="$(echo "$work"/lane/mutants-reports/*.json)"
++label="$(tool say '.label | select(contains("m_core_extra_"))' "$lane")" || fail "(b) not one report of //core:extra"
++# a grade keeps no report. Its tree has it in the action cache
++graded="$(tool made "$work/g/tree" linux_release "//grade/product${label#/}")" || fail "(b) the grade has no report of //core:extra"
+ tool holds '(.[0] | need("label")) == (.[1] | need("label"))' "$lane" "$graded" && cmp "$lane" "$graded" || fail "(b) the lane's report differs from the grade's"
+ # the rows of the table, counted by their first word, are the verdicts of the grade that are not 0
+ counted="$(awk '{ print $1 }' "$work/lane.out" | jq -R -s -c 'split("\n") | group_by(.) | map({(.[0]): length}) | add')"
+diff --git a/selftest/sim.sh b/selftest/sim.sh
+index b8e697f..89d6aa9 100755
+--- a/selftest/sim.sh
++++ b/selftest/sim.sh
+@@ -10,7 +10,7 @@ set -uo pipefail
+ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ cd "$root"
+ B=(tools/buck2)
+-RIGOR=(python3 -I -B gate/rigor)
++RIGOR=(gate/rigor)
+ REL=toolchains//:linux_release
+ SAN=toolchains//:linux_san
+ scratch="selftest/scratch_sim"

@@ -105,6 +105,12 @@ check 'a file with changes' '*src/main.c*not committed, exit 2, left ' "$(make "
 ours
 echo > "$scratch/ours/gate/files/native/more.bzl"
 check 'a file that is not in the commit' '*more.bzl*not committed, exit 2, left ' "$(make "$scratch/ours" "$checkout")"
+ours
+echo >> "$scratch/ours/canary/judge.jq"
+check 'a file of the pack with changes' '*canary/judge.jq*not committed, exit 2, left ' "$(make "$scratch/ours" "$checkout")"
+git -C "$scratch/ours" rm -q -f canary/judge.jq
+git -C "$scratch/ours" commit -q -m gone
+check 'a file of the pack is gone' '*canary/judge.jq*, exit 1, left ' "$(make "$scratch/ours" "$checkout")"
 broken 'a patch for other lines' '2-c-tools.patch applies at other lines' "sed -i 's/^@@ -9,13 +8,9 @@/@@ -10,13 +9,9 @@/' gate/patches/2-c-tools.patch"
 broken 'a patch for another text' '2-c-tools.patch does not apply' "sed -i 's/^     cmd = cmd_args($/     cmd = cmd_arg(/' gate/patches/2-c-tools.patch"
 broken 'a file of the gate is written over' 'rules/c.bzl is already in the gate' 'mkdir gate/files/rules; echo > gate/files/rules/c.bzl'

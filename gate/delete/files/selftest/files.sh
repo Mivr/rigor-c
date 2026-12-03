@@ -63,6 +63,11 @@ xargs -d '\n' grep -noP '(?<![A-Za-z0-9_./-])((native|rules|selftest|toolchains)
 git ls-files | awk -F / '{ path = $1; print path; for (i = 2; i <= NF; i++) print path = path "/" $i }' | sort -u > "$out/there" # with the directories
 awk 'NR == FNR { there[$0]; next } { name = $0; sub(/^[^:]*:[^:]*:(gate\/\/)?/, "", name); inside = name; sub(/^gate\//, "", inside) } # a product has the gate in gate/
   !(name in there) && !(inside in there)' "$out/there" "$out/named" | excepted . > "$out/left"
+git ls-files selftest/canary | while IFS= read -r script; do # a script of the pack calls the files beside it
+  grep -oP '"\$here/\K[A-Za-z0-9_][A-Za-z0-9_.-]*' "$script" | sort -u | while IFS= read -r name; do
+    grep -qxF "selftest/canary/$name" "$out/there" || echo "$script: \$here/$name"
+  done
+done >> "$out/left"
 none
 
 begin "every link of a document leads to a file, and every section that a text names is there"

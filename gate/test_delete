@@ -114,6 +114,7 @@ files 'a document names a program that is not there' 'docs/fuzz.md:*tools/job*FA
 files 'a document names a directory that is not there' 'docs/fuzz.md:*gate/rigor_lib*FAIL \[2\]' 'echo "see gate/rigor_lib/" >> docs/fuzz.md'
 files 'a file that git does not have' 'docs/fuzz.md:*tools/mine*FAIL \[2\]' 'echo "see tools/mine" >> docs/fuzz.md; mkdir -p .git/info; echo /tools/mine >> .git/info/exclude; echo > tools/mine'
 files 'a canary names a file that is not there' 'canaries/kills/edit.sh:*docs/gone.md*FAIL \[2\]' 'echo "# see docs/gone.md" >> canaries/kills/edit.sh'
+files 'a script of the pack calls a file that is not there' '*selftest/canary/one: $here/gone*FAIL \[2\]' 'echo "\"\$here/gone\"" >> selftest/canary/one'
 files 'a link leads nowhere' 'docs/fuzz.md: docs/fuzzy.md*FAIL \[3\]' 'echo "see [this](fuzzy.md)" >> docs/fuzz.md'
 files 'a link leads to no section' 'docs/fuzz.md: docs/grade.md#gone*FAIL \[3\]' 'echo "see [this](grade.md#gone)" >> docs/fuzz.md'
 files 'a script names a section that is not there' 'rules/fuzz.bzl:*"No such"*FAIL \[3\]' 'echo "# docs/grade.md, \"No such\"" >> rules/fuzz.bzl'

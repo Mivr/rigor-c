@@ -1,4 +1,4 @@
-"""Edge cases of the `oracle` gate (tests/differential.py).
+"""Edge cases of the `oracle` gate, recorded in tests/cases/judge.
 
 `oracle_case` builds a case: the task contract, the plan of grade_oracle, the policy, the oracle bundle (`oracle.toml` and
 the Rust traces, whose hashes and step counts are filled in), the results directory (the replayer's traces, by default the

@@ -14,7 +14,7 @@ good() { # a tree that passes: Python only where an exception or a recording all
   cd "$box/tree"
   git init -q .
   cp "$here/no_python" tools/no_python
-  printf '%s\t%s\t%s\n' '# FILE' 'TEXT' 'REASON' 'tools/no_python' '.*' 'the check' 'gate/old' 'python3 -c' 'a record' > tools/no_python.txt
+  printf '%s\t%s\t%s\n' '# FILE' 'TEXT' 'REASON' 'tools/no_python' '.*' 'the check' 'tools/no_python.txt' '.*' 'its exceptions' 'gate/old' 'python3 -c' 'a record' > tools/no_python.txt
   printf '#!/bin/sh\necho "the Python gate"\n' > tools/run.sh
   printf '#!/usr/bin/perl\nprint "float_format_python\\n";\n' > tools/run.pl
   printf 'python3 -c 1\n' > tests/cases/data.cases

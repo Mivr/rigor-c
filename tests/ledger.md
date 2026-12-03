@@ -1,6 +1,6 @@
 # The Python of rigor-c, and what becomes of it
 
-Point 3 of "Deleting it" in `docs/parity.md`. `main` at 24dd6c20 had 82 Python files with 19,586 lines. After #57 and the judges' replay it has 74 with 18,595.
+Point 3 of "Deleting it" in `docs/parity.md`. `main` at 24dd6c20 had 82 Python files with 19,586 lines. After #57 and the judges' replay it has 74 with 18,595, and after the scanners and generators 78 with 19,492: the replay of three programs went, and five recorders came, which go with the Python gate.
 Every program that ran in CI or by hand then is in one of the tables below, and `done` says that its new form is here.
 
 - **R, a recorder.** It makes cases and has the Python gate say what is right. It stays while that gate exists and is deleted with it. Its recorded cases stay.
@@ -11,13 +11,13 @@ Every program that ran in CI or by hand then is in one of the tables below, and 
 
 | Where | What | Time, with other work on the machine |
 |---|---|---|
-| CI, both jobs | `tools/test.sh`: 9 test programs in C, the three shell programs below, 10 Python programs, and `oracle/trace_test` in a release build | 102 s of `test.sh`, measured before #48 and #50 |
+| CI, both jobs | `tools/test.sh`: 9 test programs in C, the shell and perl programs below, 7 Python programs, and `oracle/trace_test` in a release build | 186 s of `test.sh` with 3 jobs (190 s before the scanners and generators) |
 | | the test programs in C | 1.7 s |
 | | `tests/replay` 3,607 judge cases (was `differential.py run`) | 5 s with 3 jobs (was 7.5 s with one) |
 | | `oracle/run` 65 golden cases, twice, beside the 67 tests of the replay (was `oracle/run.py`) | beside the replay (was 0.4 s, without red tests) |
 | | `tests/judge_looks` 17,526 failed looks (was `judge_looks.py`) | 8 s with 6 jobs, 10 s with 4 (was 10 s with 4) |
-| | `tests/replay` 3,422 runs of the generators, the mutation tool and the scanners (was `tool_cases.py`, `scan/replay.py` and `scan/probe.py`) | TIME_REPLAY |
-| | `tests/changed` 300 changed inputs of those, without Python | TIME_CHANGED |
+| | `tests/replay` 3,420 runs of the generators, the mutation tool and the scanners (was `tool_cases.py`, `scan/replay.py` and `scan/probe.py`) | in the same `prove` as the judges: 29 to 34 s with 3 jobs for all 7,027 cases |
+| | `tests/changed` 300 changed inputs of those, without Python | beside the commands: 14 s alone with 3 jobs |
 | | `command_cases.py` 2,468 runs of the commands; `differences.py` 10 cases | 22 s |
 | | `grade_faults.py` 82 and `grade_runs.py` 30 grades with a stand-in for Buck2 | 38.5 s |
 | CI, both jobs | `tools/style` (was `tools/style_check.py`) | 16 s with 3 jobs (was 1 s) |

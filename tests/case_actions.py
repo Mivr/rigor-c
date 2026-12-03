@@ -89,7 +89,9 @@ def sha256(path):
 
 
 def answer(tree, directory, program, *words):
-    """The `programs/real` of these cases: run the real PROGRAM in TREE, and write its answer to DIRECTORY."""
+    """The `programs/real` of these cases: run the real PROGRAM in TREE, and write its answer to DIRECTORY.
+
+    Without address randomization, so that clang's syntax trees and what a mutant reads from memory it never wrote repeat."""
     case = os.getcwd()
     key = open(program, "rb").read().splitlines()[-1].decode()
     target = words[[index for index, word in enumerate(words) if word in ("-o", "--out")][-1] + 1] if {"-o", "--out"} & set(words) else None
@@ -97,7 +99,7 @@ def answer(tree, directory, program, *words):
         if os.path.isfile(os.path.join(case, word)) and not os.path.exists(os.path.join(tree, word)):   # a mutant that the tool wrote
             shutil.copy(os.path.join(case, word), os.path.join(tree, word))
     linked = os.path.join(tree, "linked-" + key[2:])
-    done = subprocess.run([linked if os.path.exists(linked) else program, *words], cwd=tree, stdin=subprocess.DEVNULL, capture_output=True, check=False)
+    done = subprocess.run(["setarch", "-R", linked if os.path.exists(linked) else program, *words], cwd=tree, stdin=subprocess.DEVNULL, capture_output=True, check=False)
     assert done.returncode >= 0, (program, words, done.returncode)
     for stream, data in (("stdout", done.stdout), ("stderr", done.stderr)):
         if data:

@@ -265,7 +265,7 @@ class Sources(Trees):
         name = "p/s%d.c" % index
         with open(os.path.join(directory, name), "wb") as handle:
             handle.write(self.text(source))
-        command = [os.environ.get("SCAN_CLANG", "clang"), "-w", "-ferror-limit=0", "-fsyntax-only", "-nostdinc", "-Wno-everything", "-Xclang",
+        command = ["setarch", "-R", os.environ.get("SCAN_CLANG", "clang"), "-w", "-ferror-limit=0", "-fsyntax-only", "-nostdinc", "-Wno-everything", "-Xclang",
                    "-ast-dump=json", "-H", name]
         done = subprocess.run(command, cwd=directory, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False)
         dump = done.stdout

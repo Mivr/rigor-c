@@ -4,7 +4,8 @@
     python3 -I tests/case_edges.py trim BIN LIMIT CASES...                           # take the cases of more than LIMIT bytes out that show nothing which the others do not. Here it counts too how often an edge is taken (1, 2, 3, 4, 8, 16, 32, 128)
     python3 -I tests/case_edges.py random GATE BIN OUT_DIR TARGET FIRST COUNT CASES...   # OUT_DIR/random-TARGET.cases, from COUNT seeds from FIRST on. CASES are there already
 
-What a case shows: the edges of the C programs it takes, and its message without the words of its own command. Of the cases that show something new, the smallest goes first.
+What a case shows: the edges of the C programs it takes, and its message without the words of its own command. The edges of the code in CLOCK
+do not count: whether a child of `mutate_tool` has ended at the first look, and how long it took, depend on the machine. Of the cases that show something new, the smallest goes first.
 TARGET is a program of `tool_fuzz_inputs.py`, or `text`, `nm`, `trees`, `sources` or `objects` (`scan/fuzz.py`), or `probe`.
 """
 import glob
@@ -27,10 +28,12 @@ import case_random  # noqa: E402
 CLANG = """#!/bin/sh
 case " $* " in
   *" -shared "*) exec clang "$@" ;;
-  *" -c "*) exec clang -fsanitize-coverage=trace-pc-guard "$@" -Wframe-larger-than=65536 ;;
-  *) exec clang -fsanitize-coverage=trace-pc-guard "$@" -Wframe-larger-than=65536 '%s/edges.o' ;;
+  *" -c "*) exec clang -fsanitize-coverage=trace-pc-guard -fsanitize-coverage-ignorelist='%(dir)s/clock' "$@" -Wframe-larger-than=65536 ;;
+  *) exec clang -fsanitize-coverage=trace-pc-guard -fsanitize-coverage-ignorelist='%(dir)s/clock' "$@" -Wframe-larger-than=65536 '%(dir)s/edges.o' ;;
 esac
 """
+CLOCK = "src:*/mutate/timed_process.c\nfun:test_run_adaptive_limit\n"   # code whose edges depend on when a child ends, not on the input
+TWICE = ("mutate_tool",)   # its runs start children, and some edges depend on when they end: a new input counts with what two runs show, the cases there with what one shows
 WORKERS = 3
 STEPS = (1, 2, 3, 4, 8, 16, 32, 128, 256)
 OFTEN = bytes([0] + [1 << step for step in range(8) for _ in range(STEPS[step], STEPS[step + 1])])   # how often an edge was taken, as one of 8 bits
@@ -40,7 +43,8 @@ ONCE = bytes([0] + [1] * 255)
 def build(directory):
     os.makedirs(directory, exist_ok=True)
     subprocess.run(["clang", "-std=c17", "-D_GNU_SOURCE", "-O2", "-c", os.path.join(HERE, "trace", "edges.c"), "-o", os.path.join(directory, "edges.o")], check=True)
-    case_form.write(os.path.join(directory, "cc"), CLANG % directory, True)
+    case_form.write(os.path.join(directory, "clock"), CLOCK)
+    case_form.write(os.path.join(directory, "cc"), CLANG % {"dir": directory}, True)
     subprocess.run([os.path.join(HERE, "..", "tools", "cc_build.sh"), "release", directory], check=True, env={**os.environ, "CC": os.path.join(directory, "cc"), "JOBS": str(WORKERS)})
     for path in glob.glob(os.path.join(directory, "*")):
         if os.path.isfile(path) and os.access(path, os.X_OK):
@@ -104,11 +108,12 @@ class Known:
         self.edges, self.messages = {}, set()
 
     def is_new(self, edges, said):
-        return said not in self.messages or any(bits & ~self.edges.get(program, 0) for program, bits in edges.items())
+        return (said is not None and said not in self.messages) or any(bits & ~self.edges.get(program, 0) for program, bits in edges.items())
 
     def add(self, edges, said):
         new = self.is_new(edges, said)
         self.messages.add(said)
+        self.messages.discard(None)
         for program, bits in edges.items():
             self.edges[program] = self.edges.get(program, 0) | bits
         return new
@@ -154,14 +159,19 @@ def chunk_shows(binaries, gate, target_name, seeds, known):
             case_form.write(os.path.join(tree, "after", name, "run"), "")
             case_form.write(os.path.join(tree, "after", name, "exit"), "")
             shutil.copy(os.path.join(tree, "before", name, "run"), os.path.join(tree, "after", name, "run"))
-        return [(size, name, edges, said) for size, name, edges, said in shown_by(binaries, None, tree) if known.is_new(edges, said)]
+        shown = shown_by(binaries, None, tree)
+        if target_name in TWICE:
+            shown = [(size, name, {program: bits & edges.get(program, 0) for program, bits in again.items()}, said if said == said_again else None)
+                     for (size, name, edges, said), (_, _, again, said_again) in zip(shown, shown_by(binaries, None, tree))]
+        return [(size, name, edges, said) for size, name, edges, said in shown if known.is_new(edges, said)]
 
 
 def random_cases(gate, binaries, out, target_name, first, count, *streams):
     known = Known()
-    for _, cases in shown_by_all(binaries, streams):
-        for _, _, edges, said in cases:
-            known.add(edges, said)
+    for _ in range(2 if target_name in TWICE else 1):
+        for _, cases in shown_by_all(binaries, streams):
+            for _, _, edges, said in cases:
+                known.add(edges, said)
     seeds, step = range(int(first), int(first) + int(count)), case_random.step(target_name)
     with multiprocessing.Pool(WORKERS) as pool:
         chunks = pool.starmap(chunk_shows, [(binaries, gate, target_name, seeds[start:start + step], known) for start in range(0, len(seeds), step)], chunksize=1)

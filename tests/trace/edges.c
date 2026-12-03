@@ -5,11 +5,7 @@
 #include <sys/mman.h>
 #include <unistd.h>
 
-enum
-{
-    EDGE_LIMIT = 1 << 20,
-    NAME_LIMIT = 4096
-};
+enum { EDGE_LIMIT = 1 << 20, NAME_LIMIT = 4096 };
 
 static uint8_t outside[EDGE_LIMIT];
 static uint8_t *reached = outside;

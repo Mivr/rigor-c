@@ -611,8 +611,8 @@ M 100644 inline 161-33-structure_scan/case/33.txt
 data 0
 
 M 100644 inline 161-33-structure_scan/note
-data 206
-The C refuses a syntax tree that clang never writes (README.md). Python said: structure_scan: ScanError: no location of the dump names p/a.c; the scan would be blind (it is not only `#include "..."` lines)
+data 211
+The C refuses a syntax tree that clang never writes (scan/README.md). Python said: structure_scan: ScanError: no location of the dump names p/a.c; the scan would be blind (it is not only `#include "..."` lines)
 
 M 100644 inline 162-38-structure_scan/case/38.json
 data 2445
@@ -1626,8 +1626,8 @@ M 100644 inline 94-13-structure_scan/case/13.txt
 data 0
 
 M 100644 inline 94-13-structure_scan/note
-data 149
-The C refuses a syntax tree that clang never writes (README.md). Python said: TypeError: '<' not supported between instances of 'NoneType' and 'int'
+data 154
+The C refuses a syntax tree that clang never writes (scan/README.md). Python said: TypeError: '<' not supported between instances of 'NoneType' and 'int'
 
 M 100644 inline 94-27-structure_scan/case/27.json
 data 576

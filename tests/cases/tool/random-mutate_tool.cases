@@ -522,31 +522,6 @@ M 100644 inline 158/case/results
 data 8
 n
 thin9g
-M 100755 inline 1612/case/bin
-data 33
-#!/bin/sh
-cp results "$4"
-exit 2
-
-M 100644 inline 1612/case/m
-data 0
-
-M 100644 inline 1612/case/prior
-data 382
-{"runs": {"a": {"rc": 0, "timed_out": false, "results": "{\"id\":\"a\",\"asserts\":7,\"status\":\"pass\",\"reason\":\"\"}\r\nnothing\r\n{\"id\":\"a\",\"asserts\":true,\"reason\":\"1\"}"}, "b": {"rc": 0, "timed_out": false, "results": "{\\\"id\":\"a\",\"asserts\":0,\"reason\":\"0x1F 0x 0xg 00 12ab34\"}\n{\"\u00e9\":\"\u2028\"}\n{\"id\":\"a\",\"asserts\":true,\"reason\":\"1\"\\"}}}
-M 100644 inline 1612/case/results
-data 63
-{"id":"a","asserts":1.5,"reason":"9"}{"é":" "}{} {}	{}{} {}
-M 100644 inline 1612/run
-data 350
-mkdir "$WORK/tmp"
-trap '' PIPE
-exec 5< /dev/null
-env -i PATH=/usr/bin:/bin LC_ALL=C.UTF-8 TMPDIR="$WORK"/tmp "$BIN/mutate_tool" linkrun-batch --stop-on never --test x 1 bin --test y 1 bin --test z 1 bin --item 1 0.json m --prior prior --item 1 1.json m --prior prior -- ./ld @TEST_OBJECTS@ @MUTANT_OBJECTS@
-code=$?
-ls -A "$WORK/tmp" >&2
-exit "$code"
-
 M 100644 inline 1647/case/g0.json
 data 42
 {"runs": {"t": {"rc": 0}, "u": {"rc": 1}}}
@@ -2035,21 +2010,6 @@ data 194
 M 100644 inline 3867/case/run.json
 data 9
 {"rc": 0}
-M 100755 inline 3958/case/bin
-data 33
-#!/bin/sh
-cp results "$4"
-exit 1
-
-M 100644 inline 3958/case/m
-data 0
-
-M 100644 inline 3958/case/prior
-data 171
-{"runs": {"a": 1, "b": {"rc": 0, "timed_out": false, "results": "{\"id\":\"a\",\"a\nerts\":1,\"reason\":\"1 of 2 checks failed; first:x\"}\r\n{\"a\":1,\"a\":2}\r\n[1,2"}}}
-M 100644 inline 3958/case/results
-data 112
-{"id":"a","asserts":0,"reason":"0x1F 0x 0xg 00 12ab34"}{"id":"a","asserts":99999999999999999999999,"reason":"9"}
 M 100644 inline 398/case/g0.json
 data 42
 {"runs": {"t": {"rc": 0}, "u": {"rc": 1}}}
@@ -2366,7 +2326,6 @@ C "1014/case/ld" 1521/case/ld
 C "1029/case/cc" 1529/case/cc
 C "1014/case/ld" 158/case/ld
 C "1014/run" 158/run
-C "1014/case/ld" 1612/case/ld
 C "1072/run" 1647/run
 C "1014/case/ld" 1676/case/ld
 C "1175/case/manifest" 1702/case/manifest
@@ -2460,8 +2419,6 @@ C "1029/case/cc" 3859/case/cc
 C "3532/run" 3859/run
 C "1072/case/gen.json" 3867/case/gen.json
 C "1072/run" 3867/run
-C "1014/case/ld" 3958/case/ld
-C "1014/run" 3958/run
 C "1175/case/manifest" 398/case/manifest
 C "1072/run" 398/run
 C "1072/case/gen.json" 496/case/gen.json
@@ -2885,22 +2842,6 @@ data 2
 0
 
 M 100644 inline 158/unseen
-data 11
-d work/tmp
-
-M 100644 inline 1612/case/0.json
-data 155
-{"runs":{"x":{"rc":-1,"results":"!\n","timed_out":false},"y":{"rc":-1,"results":"!\n","timed_out":false},"z":{"rc":-1,"results":"!\n","timed_out":false}}}
-
-M 100644 inline 1612/case/1.json
-data 155
-{"runs":{"x":{"rc":-1,"results":"!\n","timed_out":false},"y":{"rc":-1,"results":"!\n","timed_out":false},"z":{"rc":-1,"results":"!\n","timed_out":false}}}
-
-M 100644 inline 1612/exit
-data 2
-0
-
-M 100644 inline 1612/unseen
 data 11
 d work/tmp
 
@@ -4052,18 +3993,6 @@ data 21
 KeyError: 'baseline'
 
 M 100644 inline 3867/unseen
-data 11
-d work/tmp
-
-M 100644 inline 3958/case/o.json
-data 43
-{"rc":1,"results":"!\n","timed_out":false}
-
-M 100644 inline 3958/exit
-data 2
-0
-
-M 100644 inline 3958/unseen
 data 11
 d work/tmp
 

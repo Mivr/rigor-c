@@ -221,7 +221,7 @@ check 'a file left in the scratch directory' 1 '+left' with_start "$calls; ./gcc
 changed() { printf '#!/bin/sh\n%s\n' "$1" > "$box/bin/tool"; JOBS=1 "$here/changed" "$box/bin" "$box/cases/small/changed.cases" -- 20; }
 mkdir -p "$box/json/before/one/case"
 printf '%s\n' 'mkdir "$WORK/tmp"' '"$BIN/tool" in.json out.json "$WORK/tmp"' > "$box/json/before/one/run"
-echo '{"a":[1,2.5e+30,"\\ud800",NaN],"b":{}}' > "$box/json/before/one/case/in.json"
+printf '%s\n' '{"a":[1,2.5e+30,"\\ud800",NaN],"b":{}}' > "$box/json/before/one/case/in.json"
 cp -a "$box/json/before" "$box/json/after"
 cp "$box/json/after/one/case/in.json" "$box/json/after/one/case/out.json"
 echo 0 > "$box/json/after/one/exit"

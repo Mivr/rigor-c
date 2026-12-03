@@ -134,7 +134,7 @@ def read(path):
 
 
 def noted(name, collection, binaries):
-    """Where the C programs differ in a way that README.md lists, the case expects what they do, with a `note`."""
+    """Where the C programs differ in a way that README.md or scan/README.md lists, the case expects what they do, with a `note`."""
     tree = os.path.join(collection.scratch, "c")
     shutil.copytree(collection.tree, tree, symlinks=True)
     collection.replay("accept", binaries, tree, *collection.names)
@@ -145,9 +145,9 @@ def noted(name, collection, binaries):
             continue
         why, matches = NOTES.get(name, ("", lambda python, c: False))
         if read(os.path.join(c, "exit")).strip() != "1" or not matches(read(os.path.join(python, "stderr")), read(os.path.join(c, "stderr"))):
-            raise SystemExit("%s %s: the C programs differ from Python, and README.md does not say so" % (name, case))
+            raise SystemExit("%s %s: the C programs differ from Python, and no README says so" % (name, case))
         for side in (os.path.join(collection.tree, "before", case), c):
-            case_form.write(os.path.join(side, "note"), "The C %s (README.md). Python said: %s" % (why, read(os.path.join(python, "stderr"))))
+            case_form.write(os.path.join(side, "note"), "The C %s (%s). Python said: %s" % (why, "scan/README.md" if kind(name) is Scans else "README.md", read(os.path.join(python, "stderr"))))
         shutil.rmtree(python)
         shutil.copytree(c, python, symlinks=True)
     shutil.rmtree(tree)

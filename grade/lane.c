@@ -50,14 +50,26 @@ static bool refuse_broken(const struct grading *grading, const struct json_value
     return grading_refuse(grading, "the product does not load: ", buffer_text(&message));
 }
 
+static bool require_read(const struct grading *grading)
+{
+    const struct json_value *left = grading->left_to_judges;
+    return left->count == 0 || failure_raise(grading->failure, "InternalError", left->members[0].value->string);
+}
+
+static bool prepare_tree(struct lane *lane)
+{
+    const struct grading *grading = lane->grade.grading;
+    return inputs_write_programs(grading, "tree") && later_write_perf(&lane->grade) && require_read(grading) &&
+           toolchain_require_verified(grading, "tree");
+}
+
 static bool read_layout(struct lane *lane)
 {
     struct grade *grade = &lane->grade;
     const struct grading *grading = grade->grading;
     struct stage_answer *answer = &grade->answers[STAGE_FIRST];
     const struct stage stage = {"lane_layout", "tree", json_new(grading->arena, JSON_OBJECT), NULL, 0};
-    if (!inputs_write_programs(grading, "tree") || !later_write_perf(grade) || !toolchain_require_verified(grading, "tree") ||
-        !stage_run(grading, &stage, answer)) {
+    if (!prepare_tree(lane) || !stage_run(grading, &stage, answer)) {
         return false;
     }
     const struct json_value *broken = json_get_literal(answer->document, "broken");
@@ -66,7 +78,7 @@ static bool read_layout(struct lane *lane)
     }
     grade->layout = json_get_literal(answer->document, "layout");
     bool is_layout = grade->layout != NULL && grade->layout->kind == JSON_OBJECT;
-    return is_layout ? grade_run_set_apart(grade) : grading_refuse(grading, "Buck2 answered without a layout", text_of(""));
+    return is_layout ? grade_run_set_apart(grade) && require_read(grading) : grading_refuse(grading, "Buck2 answered without a layout", text_of(""));
 }
 
 static bool write_plan(struct lane *lane, const char **path)

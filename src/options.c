@@ -224,12 +224,17 @@ static size_t find_words(const struct option_parser *parser)
     return option;
 }
 
+static bool is_word(const struct parsing *parsing, size_t next)
+{
+    return next < parsing->arguments.count && (next >= parsing->end || classify(parsing->parser, parsing->arguments.items[next]).kind == TOKEN_VALUE);
+}
+
 static enum options_outcome take_words(struct parsing *parsing, size_t option, size_t *next)
 {
     enum options_outcome outcome = OPTIONS_PARSED;
     (*next)--;
-    while (outcome == OPTIONS_PARSED && *next < parsing->end && classify(parsing->parser, parsing->arguments.items[*next]).kind == TOKEN_VALUE) {
-        outcome = record(parsing, option, parsing->arguments.items + *next);
+    while (outcome == OPTIONS_PARSED && is_word(parsing, *next)) {
+        outcome = *next == parsing->end ? OPTIONS_PARSED : record(parsing, option, parsing->arguments.items + *next);
         (*next)++;
     }
     return outcome;
@@ -238,7 +243,7 @@ static enum options_outcome take_words(struct parsing *parsing, size_t option, s
 static enum options_outcome take_word(struct parsing *parsing, size_t *next)
 {
     size_t words = find_words(parsing->parser);
-    if (*next <= parsing->end && words < parsing->parser->count && !options_has(parsing->options, words)) {
+    if (words < parsing->parser->count && !options_has(parsing->options, words)) {
         return take_words(parsing, words, next);
     }
     add_extra(parsing, parsing->arguments.items[*next - 1]);

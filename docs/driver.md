@@ -57,8 +57,10 @@ judgements, the daemon within one grade. `witness-tests` takes the head's result
 
 **`rigor lane-mutants`** has two commands of its own in `grade.bxl`, `lane_layout` and `lane_mutants`. They run no judge, and the driver judges the
 reports itself, so nothing in a grade's script can narrow the mutants to chosen modules. It prints what the Python printed, except: a lane whose modules all failed to build
-ends with exit 1 and the compiler's errors, where the Python ended with exit 2 and `no mutation reports`, a module that is asked for twice is refused, and
-one that did not build is followed by the reason.
+ends with exit 1 and the compiler's errors, where the Python ended with exit 2 and `no mutation reports`, a module that is asked for twice is refused,
+one that did not build is followed by the reason, and a work directory that holds the checkout, the product file, the approvals or the signers, or is inside the checkout, is
+refused. The Python clears `src`, `tree`, `home` and others in it, whatever they are. A lane writes no verdict and no result file, and a grade in the same work directory clears
+what it left.
 
 ## Between the driver and the script
 - **In:** files under `<tree>/grade/inputs`: the judge binary, the gate-owned product files, tars of the git facts and bundles, and `plan.bzl` with

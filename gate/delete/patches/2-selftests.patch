@@ -108,7 +108,7 @@ diff --git a/selftest/grade.sh b/selftest/grade.sh
        "${rigor[@]}" grade --product-repo "$repo" --base "$base" --head "$last_head" --task "$work/task.toml" \
        --product "$product" --work "$work/hostile" --out "$work/hostile.verdict.json" > "$work/hostile.log" 2>&1
    code=$?
-@@ -677,6 +642,12 @@ tool say '.metadata.gate_metadata | [(.build, .structure, .["mode-divergence"],
+@@ -678,6 +643,12 @@ tool say '.metadata.gate_metadata | [(.build, .structure, .["mode-divergence"],
      and $uncached.metadata.gate_metadata.toolchain.verified == true and $warm.metadata.gate_metadata.toolchain.verified == false
      and ($uncached.core_sha256 | text) != ($warm.core_sha256 | text)' "$work/uncached.verdict.json" "$work/warm.verdict.json" || fail "uncached: wrong counts or flag"
  echo "  toolchain: verified in the uncached grade, not verified (cached grade) in the warm one"
@@ -121,7 +121,7 @@ diff --git a/selftest/grade.sh b/selftest/grade.sh
  
  tool holds '. as [$nightly, $merge] | ["//core:core", "//util:util"] as $both | $nightly.metadata.gate_metadata.mutants as $n | $merge.metadata.gate_metadata.mutants as $m
      | $nightly.core.inputs.tier == "nightly" and $merge.core.inputs.tier == "merge" and ($nightly.core_sha256 | text) != ($merge.core_sha256 | text)
-@@ -806,12 +777,6 @@ done
+@@ -807,12 +778,6 @@ done
  [ -z "$(find_daemons "$work/cells-root")$(find_daemons "$work/cells-product")$(find_daemons "$work/cells-cn_x")" ] || fail "product cell names: a process is still running"
  echo "  $(elapsed "$started")s"
  
@@ -200,27 +200,21 @@ diff --git a/selftest/tool.sh b/selftest/tool.sh
 @@ -12,7 +12,7 @@
  #   take FROM DIR FILE...                  copy these files of the directory FROM, which must all be there
  #   pin FILE                               print the image of the workers that the `[rbe]` section of a .buckconfig pins
- #   made TREE PLATFORM TARGET...           print the file that the grading tree TREE has for each TARGET, which is in the action cache after the grade
+ #   made TREE PLATFORM TARGET...           print the file of each TARGET in the grading tree TREE. Every action must be one of that grade, from the cache
 -#   ran TREE                               {identity: [executor, digest]} of each mutant_run action of the grading tree TREE
 +#   ran TREE [CATEGORY]                    {identity: [executor, digest]} of each action of the category (mutant_run) in the grading tree TREE
  # A null is less than any number and has the length 0, so a FILTER says `number`, `list`, `text` or `need("key")` where a missing key could look right.
  # shellcheck disable=SC2016 # the filters in single quotes have their own $
  set -euo pipefail
-@@ -132,12 +132,12 @@ pin() {
-   echo "${BASH_REMATCH[1]}"
+@@ -154,7 +154,7 @@ graded() { # graded [OPTION OF what-ran]...: the same for the grade whose tree i
  }
  ran() {
--  local log logs
-+  local log logs category=${2-mutant_run}
    cd "$1"
-   logs=$(find buck-out/v2/log -name '*_build_*_events.pb.zst' -o -name '*_bxl_*_events.pb.zst' | sort)
-   [ -n "$logs" ] || die "$1 has no log of a build"
-   for log in $logs; do
--    bash gate/tools/buck2 log what-ran --filter-category mutant_run --format json "$log"
-+    bash gate/tools/buck2 log what-ran --filter-category "$category" --format json "$log"
-   done | jq -n "$defs"'reduce inputs as $action ({}; .[$action.identity] = ($action.reproducer | [(.executor | text), (.details.digest | text)]))'
+-  graded --filter-category mutant_run
++  graded --filter-category "${2-mutant_run}"
  }
  made() {
+   local tree=$1 platform=$2 said file files known now
 diff --git a/selftest/toolchain.sh b/selftest/toolchain.sh
 --- a/selftest/toolchain.sh
 +++ b/selftest/toolchain.sh

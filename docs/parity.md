@@ -18,8 +18,10 @@ All of these hold, on one commit, with the output of each run kept:
 4. **No Python needed.** Point 3 is run with no `python3` on the farm workers or the host. A missed call then fails
    loudly. The farm runs each action in a pinned worker image, so this needs a worker image without Python.
 5. **At least as fast.** No grade is slower than under the Python graph engine. The Python measured 4.5 to 4.9 s for a
-   warm grade and 405 s for the pack with `--jobs 10` (`docs/grade.md` at `64b6e93`). State: **holds for warm grades and
-   the pack, not for `--uncached`**, which waits for a decision (below).
+   warm grade and 405 s for the pack with `--jobs 10` (`docs/grade.md` at `64b6e93`). State: **holds** for warm grades,
+   the pack and the grade itself, with one exception that the owner accepted on 2026-12-03: `gate/rigor --uncached`
+   compiles the gate's programs without the cache before the grade, which the Python, having nothing to compile, never
+   did (below).
 
 A difference from Python that is accepted on purpose is written down in the README, and no canary may depend on it.
 
@@ -48,13 +50,17 @@ shared: a load of 16 to 30 on 32 cores. Every grade of a series had the same ver
   Peak memory without the page cache was 0.74 to 0.78 GB on both sides. Per canary (medians of two packs) the C was
   faster in 214 of 222 and slower by more than a second in 6: the uncached canary (`weak-test`, 73 and 128 s), and the
   five that ran beside it in the other job while it compiled the programs, by 1.5 to 12 s each.
-- **`--uncached` is slower** because the wrapper compiles the gate's programs without the cache before the grade starts
-  (decision 2 of `docs/driver.md`): 486 C files, 6 archives and 8 links on the farm, 55 to 58 s, plus 4 s to verify the
-  toolchain in its own daemon. The farm ran about 9 of these actions a second: each compile took 0.4 s to run and 0.9 s
-  to set up its inputs on the worker, the toolchain included. The grade itself takes about as long as the Python's
-  (`first` 56 to 63 s against 53 to 57 s for the Python's first two builds, with 496 and 491 actions run). Decision 2
-  guards against a forged entry of the action cache for the programs, so it is not taken out to gain speed. The owner
-  decides.
+- **`--uncached` is slower, by an accepted exception.** The wrapper compiles the gate's programs without the cache
+  before the grade starts (decision 2 of `docs/driver.md`): 486 C files, 6 archives and 8 links on the farm, 55 to 58 s,
+  plus 4 s to verify the toolchain in its own daemon. The farm ran about 9 of these actions a second: each compile took
+  0.4 s to run and 0.9 s to set up its inputs on the worker, the toolchain included. The grade itself takes about as
+  long as the Python's (`first` 56 to 63 s against 53 to 57 s for the Python's first two builds, with 496 and 491
+  actions run). Decision 2 is the check against a forged entry of the action cache for the programs, and the owner kept
+  it, and decision 3 with it (an uncached grade always compiles them again): the Python ran no program of its own that
+  could come from the cache. In the pack this costs the uncached canary 55 s, and the canaries beside it 1.5 to 12 s
+  each.
+- **Later, with the same trust:** compile the programs in fewer and larger farm actions, so that the inputs are set up
+  on a worker less often than once a file. Not measured yet.
 - **The Buck2 client.** A client command that took 11 to 20 s was seen on a day with thousands of idle kernel threads,
   which the client reads in `/proc`. On these days the machine had 1,800 to 3,100 processes, and a command spent 0.1 s
   or less before its first event. With a PID namespace and a `/proc` of its own a warm control took the C 3.29 s

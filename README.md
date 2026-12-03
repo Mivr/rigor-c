@@ -155,6 +155,8 @@ file (a stale one is removed): judge it with the Python gate.
   - `gate/rigor grade --uncached` with a gate whose toolchain is not what its manifest says ends with exit 2 and no verdict, and names the manifest. Python
     ended with exit 1 and a FAIL of the gate `toolchain`. The wrapper compares the toolchain before it compiles the programs, so no program is there
     to write a verdict. It is a broken gate and not a failed product, and it never passes.
+  - `gate/rigor grade --uncached` takes about twice as long (132 s against 66 s for the control): it compiles the gate's programs without the cache
+    before the grade, which the Python had none of. Accepted by the owner, with the numbers in `docs/parity.md`, point 5.
   - `suppressions`: an added line whose number is a float, a boolean or an integer beyond 64 bits stops the judge with an
     internal error; Python judges it. The gate's own git facts hold only small integers.
   - `structure`: whether a call through a value may reach an address-taken function is decided over a Python set of

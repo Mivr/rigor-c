@@ -82,13 +82,15 @@ tools/buck2 log show LOG | jq -n '[inputs | .Event.data.SpanEnd?.data.ActionExec
 | `witness.py digest`, `check`, `perf.py digest`, `check` (54) | `docs/witness.md`, `docs/perf.md` | dropped. No script runs them. `rigor grade --witness` and `--perf` make the same checks at `clone` and put the digest into the verdict, in C with #40, which is open |
 
 ```
-jq -n --slurpfile old products/P/expected-tests.json '{ids: ($old[0].ids + [inputs | .id // empty] | unique)}' WORK/test-results/*/*.jsonl > new.json
+jq -n --slurpfile old products/P/expected-tests.json \
+  '{ids: ($old[0].ids + [inputs.findings[] | select(.rule | startswith("unexpected-")).id] | unique)}' WORK/results/tests-{release,san}.json > new.json
 
 mkdir -p DIR/files && git -C REPO archive COMMIT core/core.c | tar -x -C DIR/files
 printf 'product = "P"\n\n[module."//core:core"]\norigin = "from-commit"\nwritten_against = "%s"\n' "$(git -C REPO rev-parse COMMIT)" > DIR/witness.toml
 ```
 
 Each command was run beside its Python tool on kept grades: the same ids, the same baselines for six canaries, and the same bundle.
+The first one takes the ids from the results of the two test gates, because a grade of the C driver keeps no `test-results/`. The ids are those of the result files.
 
 ### `tools/sim/fixture_to_fr.py` (184): left
 Who uses it: `docs/sim.md`, and a unit test that checks the committed output. It made `sim/inv/tests/fixtures_data.{h,c}` from two recordings of a relay board.

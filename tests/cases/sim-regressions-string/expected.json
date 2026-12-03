@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: sim: @CASE@/regressions.json: bad entry for '//p:sim' (a label and a list of distinct 16-digit lowercase hex seeds)",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"sim\",\"metadata\":{\"error\":\"InternalError: sim: @CASE@/regressions.json: bad entry for '//p:sim' (a label and a list of distinct 16-digit lowercase hex seeds)\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

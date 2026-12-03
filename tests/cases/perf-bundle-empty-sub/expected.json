@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: perf bundle: empty directory gen/empty",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"perf\",\"metadata\":{\"error\":\"InternalError: perf bundle: empty directory gen/empty\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

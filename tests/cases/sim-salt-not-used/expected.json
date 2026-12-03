@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: sim: //p:sim: the run used another salt than the grader's (salt_sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855)",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"sim\",\"metadata\":{\"error\":\"InternalError: sim: //p:sim: the run used another salt than the grader's (salt_sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855)\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: fuzz: //p:parse: a fuzz result for something that is not a c_fuzz target of the facts",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"fuzz\",\"metadata\":{\"error\":\"InternalError: fuzz: //p:parse: a fuzz result for something that is not a c_fuzz target of the facts\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

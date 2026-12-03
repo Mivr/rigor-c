@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: sim: @CASE@/results/t0.hashes: bad hashes line '004 5d4e8aa98ad5c4a3 0000000000000005 00000000000000aa'",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"sim\",\"metadata\":{\"error\":\"InternalError: sim: @CASE@/results/t0.hashes: bad hashes line '004 5d4e8aa98ad5c4a3 0000000000000005 00000000000000aa'\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

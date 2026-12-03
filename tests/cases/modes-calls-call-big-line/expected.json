@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"file\":\"core/core.c\",\"item\":\"core_add\",\"item_kind\":\"call\",\"line\":10000000000000000000000000,\"only_in\":\"san\",\"rule\":\"mode-divergent-code\",\"severity\":\"error\",\"target\":\"//core:core\",\"unit\":\"core.c.o\"},{\"file\":\"core/core.c\",\"item\":\"core_add\",\"item_kind\":\"call\",\"line\":3,\"only_in\":\"release\",\"rule\":\"mode-divergent-code\",\"severity\":\"error\",\"target\":\"//core:core\",\"unit\":\"core.c.o\"}],\"gate\":\"mode-divergence\",\"metadata\":{\"msan_units\":2,\"san_units\":2,\"targets\":2,\"tsan_units\":2,\"units\":2},\"status\":\"FAIL\"}\n",
- "stdout": "mode-divergence FAIL (2 findings)\n"
-}

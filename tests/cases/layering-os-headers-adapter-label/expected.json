@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"file\":\"core/core.c\",\"header\":\"fcntl.h\",\"layer\":\"high\",\"line\":3,\"rule\":\"os-header-outside-adapter\",\"severity\":\"error\",\"target\":\"//app:app\",\"unit\":\"a.o\"}],\"gate\":\"layering\",\"metadata\":{\"edges\":1,\"modules\":2},\"status\":\"FAIL\"}\n",
- "stdout": "layering FAIL (1 findings)\n"
-}

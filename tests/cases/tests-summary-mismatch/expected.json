@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"counted_passed\":2,\"counted_total\":2,\"file\":\"t.jsonl\",\"rule\":\"summary-mismatch\",\"severity\":\"error\",\"summary_passed\":0,\"summary_total\":123456789012345678901234567890}],\"gate\":\"tests-release\",\"metadata\":{\"approvals_used\":[],\"expected_count\":2,\"result_files\":[\"t.jsonl\"]},\"status\":\"FAIL\"}\n",
- "stdout": "tests-release FAIL (1 findings)\n"
-}

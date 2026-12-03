@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: TypeError: 'int' object is not subscriptable",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"witness-tests\",\"metadata\":{\"error\":\"TypeError: 'int' object is not subscriptable\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

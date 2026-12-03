@@ -1,5 +1,0 @@
-[global]
-deny = []
-cast_module = "//core:core"
-[module."//core:core"]
-allow = ["memcpy"]

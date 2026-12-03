@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"file\":\"buck-out/v2/gen/product/a/buck-headers\",\"function\":\"inline_add\",\"module\":\"//core:core\",\"reason\":\"macro\",\"rule\":\"unmutated-function\",\"severity\":\"error\",\"source\":\"core/core.c\"}],\"gate\":\"mutants\",\"metadata\":{\"approvals_used\":[],\"modules\":{\"//core:core\":{\"operators\":{\"arithmetic\":2},\"survivors\":[],\"tce\":{\"equivalent_o0\":0,\"equivalent_o2\":0},\"total\":2,\"verdicts\":{\"duplicate\":0,\"equivalent\":0,\"killed-assert\":2,\"killed-crash\":0,\"killed-perf\":0,\"survived\":0,\"unrun\":0,\"unviable\":0}}},\"targets\":{\"//core:core\":\"//gate-mutants:m_core_core_e8c011ea\"},\"tier\":\"full\"},\"status\":\"FAIL\"}\n",
- "stdout": "mutants FAIL (1 findings)\n"
-}

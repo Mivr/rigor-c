@@ -46,6 +46,9 @@ SNIPPETS = [
     '(a, b): int',
     'x = 1if 1 else 2',
     'x = 0x1for',
+    'x = 1in [1]',
+    'x = 1is 2',
+    'x = 1io 2',
     'x = 1.real',
     'x = 1 .real',
     'x = 012',
@@ -736,7 +739,7 @@ def undecidable(source):
 
 
 UNDECIDED = ['x = "\\N{BULLET}"', 'x = f"{1:\\N{BULLET}}"', "c_library(name = '\\N{GREEK SMALL LETTER ALPHA}')",
-             "x = '\\N{NOT A NAME}'", "x = '\\N{LF}'"]
+             "x = '\\N{NOT A NAME}'", "x = '\\N{LF}'", "x = '\\N{XANGUL SYLLABLE GA}'", "x = '\\N{XJK UNIFIED IDEOGRAPH-4E00}'"]
 
 
 def vector(source):

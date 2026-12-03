@@ -1,1 +1,0 @@
-{"deps": [], "kind": "c_library", "label": "//util:util", "schema": 1, "system_libs": [], "units": [{"attributes": [], "data": [], "defined": ["a"], "guards": [], "identifiers": [], "line_directives": [], "mutable": [], "name": "u.o", "pragmas": [], "system_includes": [], "undefined": [], "weak": []}]}

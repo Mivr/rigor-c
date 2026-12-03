@@ -1,1 +1,0 @@
-{"deps": [], "kind": "c_test", "label": "//parts/cart:cart_test", "schema": 1, "system_libs": [], "units": [{"attributes": [], "data": [], "defined": ["main"], "guards": [], "identifiers": [], "line_directives": [], "mutable": [], "name": "cart_test.c.o", "pragmas": [], "system_includes": [], "undefined": ["cart_total"], "weak": []}]}

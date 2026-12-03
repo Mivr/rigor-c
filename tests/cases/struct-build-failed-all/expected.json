@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"module\":\"//a:a\",\"rule\":\"structure-build-failed\",\"severity\":\"error\"},{\"module\":\"//core:core\",\"rule\":\"policy-module-without-facts\",\"severity\":\"error\"}],\"gate\":\"structure\",\"metadata\":{\"modules\":{}},\"status\":\"FAIL\"}\n",
- "stdout": "structure FAIL (2 findings)\n"
-}

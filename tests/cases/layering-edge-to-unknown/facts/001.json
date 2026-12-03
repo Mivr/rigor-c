@@ -1,1 +1,0 @@
-{"deps": ["//core:core"], "kind": "c_binary", "label": "//app:app", "schema": 1, "system_libs": [], "units": [{"attributes": [], "data": [], "defined": ["own"], "guards": [], "identifiers": [], "line_directives": [], "mutable": [], "name": "a.o", "pragmas": [], "system_includes": [], "undefined": ["core_add", "core_sub", "own"], "weak": []}]}

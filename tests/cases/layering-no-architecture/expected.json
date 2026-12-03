@@ -1,6 +1,0 @@
-{
- "exit": 0,
- "internal_error": null,
- "result": "{\"findings\":[{\"rule\":\"no-architecture\",\"severity\":\"info\"}],\"gate\":\"layering\",\"metadata\":{},\"status\":\"PASS\"}\n",
- "stdout": "layering PASS (1 findings)\n"
-}

@@ -1,5 +1,0 @@
-{"id": "a/z", "status": "fail", "asserts": 2, "reason": "1 of 2 checks failed"}
-{"id": "a/new", "status": "skip", "asserts": 2, "reason": "1 of 2 checks failed"}
-{"id": "a/x", "status": "fail", "asserts": 2, "reason": "timeout after 3 s"}
-{"id": "a/new", "status": "pass", "asserts": 2, "reason": "1 of 2 checks failed"}
-{"summary": {"total": 4, "passed": 1}}

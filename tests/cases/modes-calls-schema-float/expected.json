@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: @CASE@/modes/san/000.calls.json: unsupported schema",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"mode-divergence\",\"metadata\":{\"error\":\"InternalError: @CASE@/modes/san/000.calls.json: unsupported schema\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

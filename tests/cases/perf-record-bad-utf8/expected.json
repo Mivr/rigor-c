@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: //gate-perf:walk_perf:1: not JSON: 'utf-8' codec can't decode byte 0xff in position 7: invalid start byte",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"perf\",\"metadata\":{\"error\":\"InternalError: //gate-perf:walk_perf:1: not JSON: 'utf-8' codec can't decode byte 0xff in position 7: invalid start byte\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

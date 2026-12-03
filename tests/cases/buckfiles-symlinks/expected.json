@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"kind\":\"Assign\",\"line\":1,\"path\":\"real/BUCK\",\"rule\":\"bad-statement\",\"severity\":\"error\"},{\"path\":\"app/**\",\"reason\":\"no file at the product head matches this include\",\"rule\":\"stale-include\",\"severity\":\"error\"},{\"path\":\"core/BUCK.v2\",\"rule\":\"symlink\",\"severity\":\"error\"},{\"path\":\"core/link.c\",\"rule\":\"symlink\",\"severity\":\"error\"},{\"path\":\"link\",\"rule\":\"symlink\",\"severity\":\"error\"},{\"path\":\"real/BUCK\",\"reason\":\"code outside layout.include\",\"rule\":\"ungraded-path\",\"severity\":\"error\"}],\"gate\":\"buckfiles\",\"metadata\":{\"files\":3},\"status\":\"FAIL\"}\n",
- "stdout": "buckfiles FAIL (6 findings)\n"
-}

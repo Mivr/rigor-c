@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: gitfacts.json: not a version 1 document",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"witness-tests\",\"metadata\":{\"error\":\"InternalError: gitfacts.json: not a version 1 document\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

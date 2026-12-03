@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: ValueError: embedded null byte",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"decoupling\",\"metadata\":{\"error\":\"ValueError: embedded null byte\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

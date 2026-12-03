@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: architecture: //core:core is listed by two layers: ['low', 'high']",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"layering\",\"metadata\":{\"error\":\"InternalError: architecture: //core:core is listed by two layers: ['low', 'high']\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

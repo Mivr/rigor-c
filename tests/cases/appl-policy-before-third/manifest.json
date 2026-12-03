@@ -1,1 +1,0 @@
-{"gate": "applicability", "inputs": {"facts": "facts", "plan": "plan.json", "policy": "policy/policy.toml", "structure": "structure", "third_party": "nowhere"}, "schema": 1}

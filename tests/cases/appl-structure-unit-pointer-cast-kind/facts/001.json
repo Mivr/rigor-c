@@ -1,1 +1,0 @@
-{"deps": ["//core:core", "gate//ctest:ctest"], "kind": "c_test", "label": "//core:core_test", "schema": 1, "system_libs": [], "units": [{"attributes": [], "data": [], "defined": [], "guards": [], "identifiers": [], "line_directives": [], "mutable": [], "name": "core_test.c.o", "pragmas": [], "system_includes": [], "undefined": [], "weak": []}]}

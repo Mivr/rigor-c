@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"list\":\"allow\",\"reason\":\"not referenced\",\"rule\":\"unused-allow\",\"severity\":\"info\",\"symbol\":\"memcpy\",\"target\":\"//core:core\"},{\"local\":false,\"rule\":\"mutable-data\",\"section\":\"bss\",\"severity\":\"error\",\"size\":3,\"symbol\":\"a\",\"target\":\"//core:core\",\"unit\":\"core.c.o\"},{\"local\":false,\"rule\":\"mutable-data\",\"section\":\"bss\",\"severity\":\"error\",\"size\":3,\"symbol\":\"a\",\"target\":\"//core:core\",\"unit\":\"core.c.o\"},{\"local\":false,\"rule\":\"mutable-data\",\"section\":\"data\",\"severity\":\"error\",\"size\":4,\"symbol\":\"b\",\"target\":\"//core:core\",\"unit\":\"core.c.o\"},{\"local\":false,\"rule\":\"mutable-data\",\"section\":\"tls\",\"severity\":\"error\",\"size\":3,\"symbol\":\"a\",\"target\":\"//core:core\",\"unit\":\"core.c.o\"},{\"local\":true,\"rule\":\"mutable-data\",\"section\":\"bss\",\"severity\":\"error\",\"size\":10000000000000000000000,\"symbol\":\"a\",\"target\":\"//core:core\",\"unit\":\"core.c.o\"},{\"local\":true,\"rule\":\"mutable-data\",\"section\":\"bss\",\"severity\":\"error\",\"size\":3,\"symbol\":\"a\",\"target\":\"//core:core\",\"unit\":\"core.c.o\"}],\"gate\":\"symbols\",\"metadata\":{\"libraries\":0,\"ram\":{},\"targets\":3,\"units\":2},\"status\":\"FAIL\"}\n",
- "stdout": "symbols FAIL (7 findings)\n"
-}

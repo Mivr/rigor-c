@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: @CASE@/structure/000.json: declared name scope must be one of file, block, member",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"applicability\",\"metadata\":{\"error\":\"InternalError: @CASE@/structure/000.json: declared name scope must be one of file, block, member\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

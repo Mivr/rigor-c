@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: bad glob '/core/**': absolute path",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"buckfiles\",\"metadata\":{\"error\":\"InternalError: bad glob '/core/**': absolute path\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

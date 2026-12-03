@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: TypeError: expected str, bytes or os.PathLike object, not int",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"decoupling\",\"metadata\":{\"error\":\"TypeError: expected str, bytes or os.PathLike object, not int\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

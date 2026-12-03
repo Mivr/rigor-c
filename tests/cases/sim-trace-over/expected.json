@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: sim: @CASE@/results/t0.failure.trace: larger than 65536 bytes",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"sim\",\"metadata\":{\"error\":\"InternalError: sim: @CASE@/results/t0.failure.trace: larger than 65536 bytes\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

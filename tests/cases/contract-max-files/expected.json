@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"count\":2,\"max\":1,\"rule\":\"too-many-files\",\"severity\":\"error\"}],\"gate\":\"contract\",\"metadata\":{\"changed_paths\":2,\"contract_id\":\"c\",\"head\":\"2222222222222222222222222222222222222222\",\"merge_base\":\"3333333333333333333333333333333333333333\"},\"status\":\"FAIL\"}\n",
- "stdout": "contract FAIL (1 findings)\n"
-}

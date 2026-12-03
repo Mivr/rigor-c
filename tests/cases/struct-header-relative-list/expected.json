@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: TypeError: join() argument must be str, bytes, or os.PathLike object, not 'list'",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"structure\",\"metadata\":{\"error\":\"TypeError: join() argument must be str, bytes, or os.PathLike object, not 'list'\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

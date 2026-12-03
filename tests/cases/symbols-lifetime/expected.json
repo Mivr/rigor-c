@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"file\":\"core/core.c\",\"line\":1,\"rule\":\"third-party-pointer-stored\",\"severity\":\"error\",\"storage\":\"typedef\",\"symbol\":\"lv_obj_t\",\"target\":\"//core:core\",\"unit\":\"core.c.o\"},{\"file\":\"core/core.c\",\"line\":3,\"rule\":\"third-party-pointer-stored\",\"severity\":\"error\",\"storage\":\"member\",\"symbol\":\"lv_obj_t\",\"target\":\"//core:core\",\"unit\":\"core.c.o\"},{\"rule\":\"third-party-lifetime-call\",\"severity\":\"error\",\"symbol\":\"lv_obj_delete\",\"target\":\"//core:core\",\"unit\":\"core.c.o\"},{\"rule\":\"undeclared-symbol\",\"severity\":\"error\",\"symbol\":\"lv_obj_delete\",\"target\":\"//core:core\",\"unit\":\"core.c.o\"}],\"gate\":\"symbols\",\"metadata\":{\"libraries\":1,\"ram\":{},\"targets\":3,\"units\":2},\"status\":\"FAIL\"}\n",
- "stdout": "symbols FAIL (4 findings)\n"
-}

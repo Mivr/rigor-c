@@ -1,11 +1,59 @@
+#include "pyname.h"
+#include "unicode_classes.h"
 #include "unicode_normal.h"
+#include "unicode_printable.h"
+#include "unicode_table.h"
 #include "vectors.h"
 
+#include <stdlib.h>
 #include <string.h>
 
-enum unicode_mode { MODE_NFC, MODE_NFKC, MODE_CASEFOLD, MODE_LOWER, MODE_DECIMAL, MODE_XID_START, MODE_XID_CONTINUE, MODE_UPPER, MODE_DIGIT, MODE_UNKNOWN };
+enum unicode_mode { MODE_NFC, MODE_NFKC, MODE_CASEFOLD, MODE_LOWER, MODE_DECIMAL, MODE_COMBINING, MODE_FIRST_PREDICATE };
 
-static const char *const mode_names[] = {"nfc", "nfkc", "casefold", "lower", "decimal", "xid_start", "xid_continue", "upper", "digit"};
+struct predicate {
+    const char *name;
+    bool (*holds)(unsigned long code_point);
+};
+
+static const char *const mode_names[] = {"nfc", "nfkc", "casefold", "lower", "decimal", "combining"};
+
+static struct arena sigma_words;
+
+static bool ends_sigma(unsigned long before, unsigned long code_point)
+{
+    unsigned long word[] = {before, code_point, 0x3A3};
+    struct code_points lowered = unicode_lower(&sigma_words, (struct code_points){word, 3});
+    return lowered.items[lowered.count - 1] == 0x3C2;
+}
+
+static bool ends_sigma_after_letter(unsigned long code_point)
+{
+    return ends_sigma('A', code_point);
+}
+
+static bool ends_sigma_itself(unsigned long code_point)
+{
+    return ends_sigma('!', code_point);
+}
+
+static const struct predicate predicates[] = {
+    {"xid_start", unicode_is_xid_start},
+    {"xid_continue", unicode_is_xid_continue},
+    {"upper", unicode_is_upper},
+    {"digit", unicode_is_digit},
+    {"alnum", unicode_is_alnum},
+    {"space", unicode_is_space},
+    {"printable", unicode_is_printable},
+    {"alphabetic", unicode_is_alphabetic},
+    {"lowercase", unicode_is_lowercase},
+    {"uppercase", unicode_is_uppercase},
+    {"sigma_after_letter", ends_sigma_after_letter},
+    {"sigma_itself", ends_sigma_itself},
+};
+
+enum { SOILED_SIZE = 1 << 16, SOILED_BYTE = 0xA5 };
+
+enum { PREDICATE_COUNT = sizeof predicates / sizeof predicates[0], MODE_UNKNOWN = MODE_FIRST_PREDICATE + PREDICATE_COUNT };
 
 static struct text split_at(struct text *rest, char separator)
 {
@@ -53,45 +101,69 @@ static struct json_value *integers(struct arena *arena, struct code_points value
     return array;
 }
 
-static struct code_points decimal_digits(struct arena *arena, struct code_points input)
+static unsigned long digit_or_itself(unsigned long code_point)
 {
-    struct code_points digits = {arena_allocate(arena, (input.count + 1) * sizeof *digits.items), input.count};
-    for (size_t i = 0; i < input.count; i++) {
-        int digit = unicode_decimal_digit(input.items[i]);
-        digits.items[i] = digit < 0 ? input.items[i] : (unsigned long)digit;
-    }
-    return digits;
+    int digit = unicode_decimal_digit(code_point);
+    return digit < 0 ? code_point : (unsigned long)digit;
 }
 
-static struct code_points transform(struct arena *arena, enum unicode_mode mode, struct code_points input)
+static unsigned long class_or_itself(unsigned long code_point)
+{
+    unsigned int combining_class = unicode_combining_class(code_point);
+    return combining_class == 0 ? code_point : combining_class;
+}
+
+static struct code_points replaced(struct arena *arena, unsigned mode, struct code_points input)
+{
+    struct code_points output = {arena_allocate(arena, (input.count + 1) * sizeof *output.items), input.count};
+    for (size_t i = 0; i < input.count; i++) {
+        output.items[i] = mode == MODE_DECIMAL ? digit_or_itself(input.items[i]) : class_or_itself(input.items[i]);
+    }
+    return output;
+}
+
+static struct code_points transform(struct arena *arena, unsigned mode, struct code_points input)
 {
     if (mode == MODE_CASEFOLD || mode == MODE_LOWER) {
         return mode == MODE_CASEFOLD ? unicode_casefold(arena, input) : unicode_lower(arena, input);
     }
-    return mode == MODE_DECIMAL ? decimal_digits(arena, input) : unicode_normalize(arena, input, mode == MODE_NFKC);
+    return mode == MODE_NFC || mode == MODE_NFKC ? unicode_normalize(arena, input, mode == MODE_NFKC) : replaced(arena, mode, input);
 }
 
-static bool answer(enum unicode_mode mode, unsigned long code_point)
+static struct json_value *normalized(struct arena *arena, unsigned mode, struct code_points input)
 {
-    if (mode == MODE_UPPER || mode == MODE_DIGIT) {
-        return mode == MODE_UPPER ? unicode_is_upper(code_point) : unicode_is_digit(code_point);
+    struct arena soiled;
+    arena_open(&soiled);
+    unsigned char *spoil = arena_allocate(&soiled, SOILED_SIZE);
+    memset(spoil, SOILED_BYTE, SOILED_SIZE);
+    arena_resize(&soiled, spoil, SOILED_SIZE, 0);
+    struct code_points exact = {malloc(input.count * sizeof *input.items), input.count};
+    if (exact.items == NULL) {
+        abort();
     }
-    return mode == MODE_XID_START ? unicode_is_xid_start(code_point) : unicode_is_xid_continue(code_point);
+    memcpy(exact.items, input.items, input.count * sizeof *input.items);
+    struct json_value *result = integers(arena, unicode_normalize(&soiled, exact, mode == MODE_NFKC));
+    free(exact.items);
+    arena_close(&soiled);
+    return result;
 }
 
-static struct json_value *string_result(struct arena *arena, enum unicode_mode mode, struct code_points input)
+static struct json_value *string_result(struct arena *arena, unsigned mode, struct code_points input)
 {
-    if (mode < MODE_XID_START) {
+    if (mode == MODE_NFC || mode == MODE_NFKC) {
+        return normalized(arena, mode, input);
+    }
+    if (mode < MODE_FIRST_PREDICATE) {
         return integers(arena, transform(arena, mode, input));
     }
     struct json_value *array = json_new(arena, JSON_ARRAY);
     for (size_t i = 0; i < input.count; i++) {
-        json_append(arena, array, json_boolean(arena, answer(mode, input.items[i])));
+        json_append(arena, array, json_boolean(arena, predicates[mode - MODE_FIRST_PREDICATE].holds(input.items[i])));
     }
     return array;
 }
 
-static struct json_value *strings_result(struct arena *arena, enum unicode_mode mode, struct text rest)
+static struct json_value *strings_result(struct arena *arena, unsigned mode, struct text rest)
 {
     struct json_value *array = json_new(arena, JSON_ARRAY);
     size_t count = 1;
@@ -113,7 +185,7 @@ static void add_change(struct arena *arena, struct json_value *array, unsigned l
     json_append(arena, array, entry);
 }
 
-static struct json_value *changed_code_points(struct arena *arena, enum unicode_mode mode, unsigned long first, unsigned long last)
+static struct json_value *changed_code_points(struct arena *arena, unsigned mode, unsigned long first, unsigned long last)
 {
     struct json_value *array = json_new(arena, JSON_ARRAY);
     struct arena scratch;
@@ -138,13 +210,13 @@ static void add_range(struct arena *arena, struct json_value *array, unsigned lo
     json_append(arena, array, range);
 }
 
-static struct json_value *true_ranges(struct arena *arena, enum unicode_mode mode, unsigned long first, unsigned long last)
+static struct json_value *true_ranges(struct arena *arena, unsigned mode, unsigned long first, unsigned long last)
 {
     struct json_value *array = json_new(arena, JSON_ARRAY);
     unsigned long start = first;
     bool inside = false;
     for (unsigned long code_point = first; code_point <= last + 1; code_point++) {
-        bool now = code_point <= last && answer(mode, code_point);
+        bool now = code_point <= last && predicates[mode - MODE_FIRST_PREDICATE].holds(code_point);
         if (now && !inside) {
             start = code_point;
         }
@@ -156,24 +228,40 @@ static struct json_value *true_ranges(struct arena *arena, enum unicode_mode mod
     return array;
 }
 
-static struct json_value *block_result(struct arena *arena, enum unicode_mode mode, struct text rest)
+static struct json_value *block_result(struct arena *arena, unsigned mode, struct text rest)
 {
     unsigned long first = hex_number(split_at(&rest, ' '));
     unsigned long last = hex_number(rest);
-    if (mode < MODE_XID_START) {
+    if (mode < MODE_FIRST_PREDICATE) {
         return changed_code_points(arena, mode, first, last);
     }
     return true_ranges(arena, mode, first, last);
 }
 
-static enum unicode_mode mode_of(struct text name)
+static unsigned mode_of(struct text name)
 {
-    for (size_t i = 0; i < MODE_UNKNOWN; i++) {
-        if (text_is(name, mode_names[i])) {
-            return (enum unicode_mode)i;
+    for (unsigned i = 0; i < MODE_UNKNOWN; i++) {
+        if (text_is(name, i < MODE_FIRST_PREDICATE ? mode_names[i] : predicates[i - MODE_FIRST_PREDICATE].name)) {
+            return i;
         }
     }
     return MODE_UNKNOWN;
+}
+
+static struct json_value *names(struct arena *arena)
+{
+    struct json_value *array = json_new(arena, JSON_ARRAY);
+    size_t count = 0;
+    const struct py_named_character *characters = py_named_characters(&count);
+    for (size_t i = 0; i < count; i++) {
+        struct json_value *entry = json_new(arena, JSON_ARRAY);
+        unsigned long code_point = 0;
+        enum py_name_lookup found = py_name_lookup(text_of(characters[i].name), &code_point);
+        json_append(arena, entry, json_string(arena, text_of(characters[i].name)));
+        json_append(arena, entry, json_integer(arena, found == PY_NAME_FOUND ? (long long)code_point : -1));
+        json_append(arena, array, entry);
+    }
+    return array;
 }
 
 static bool judge_vector(struct arena *arena, struct text input, struct json_value **result, struct failure *failure)
@@ -183,11 +271,16 @@ static bool judge_vector(struct arena *arena, struct text input, struct json_val
     struct text suffix = text_of("_block");
     bool block = name.length > suffix.length && memcmp(name.bytes + name.length - suffix.length, suffix.bytes, suffix.length) == 0;
     struct text base = {name.bytes, block ? name.length - suffix.length : name.length};
-    enum unicode_mode mode = mode_of(base);
+    unsigned mode = mode_of(base);
+    if (text_is(input, "names")) {
+        *result = names(arena);
+        return true;
+    }
     if (mode == MODE_UNKNOWN) {
         return failure_raise(failure, "error", text_of("unknown mode"));
     }
     *result = block ? block_result(arena, mode, rest) : strings_result(arena, mode, rest);
+    arena_close(&sigma_words);
     return true;
 }
 

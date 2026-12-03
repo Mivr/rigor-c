@@ -1,7 +1,0 @@
-product = "p"
-[module."//core:core"]
-origin = "o"
-written_against = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
-[module."//util:util"]
-origin = "o"
-written_against = "1111111111111111111111111111111111111111"

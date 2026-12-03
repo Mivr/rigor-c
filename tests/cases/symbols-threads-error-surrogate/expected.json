@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: a\\ud800b\\udfff",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"symbols\",\"metadata\":{\"error\":\"InternalError: a\\ud800b\\udfff\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

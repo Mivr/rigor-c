@@ -1,1 +1,0 @@
-{"label": "//app:app", "schema": 1, "units": [{"name": "main.c.o", "calls": [{"name": "core_add", "file": "app/main.c", "line": 7}]}]}

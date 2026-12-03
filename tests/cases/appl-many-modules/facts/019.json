@@ -1,1 +1,0 @@
-{"deps": [], "kind": "c_library", "label": "//m19:m", "schema": 1, "system_libs": [], "units": [{"attributes": [], "data": [], "defined": ["p19"], "guards": [], "identifiers": [], "line_directives": [], "mutable": [], "name": "core.c.o", "pragmas": [], "system_includes": [], "undefined": ["open"], "weak": []}]}

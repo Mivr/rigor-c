@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: architecture: [layer.*] tables must be exactly the layers of [layers] order (and there must be one)",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"layering\",\"metadata\":{\"error\":\"InternalError: architecture: [layer.*] tables must be exactly the layers of [layers] order (and there must be one)\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

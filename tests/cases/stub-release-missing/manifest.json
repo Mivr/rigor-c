@@ -1,1 +1,0 @@
-{"gate": "tests-stub", "inputs": {"expected": "expected-tests.json", "previous": "previous-tests.json", "release": "nowhere", "san": "results/san", "task": "TASK.toml"}, "schema": 1}

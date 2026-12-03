@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: main/BUCK: second target //main:shop",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"decoupling\",\"metadata\":{\"error\":\"InternalError: main/BUCK: second target //main:shop\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

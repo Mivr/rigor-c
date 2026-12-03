@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: TypeError: unhashable type: 'dict'",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"semantic-suppressions\",\"metadata\":{\"error\":\"TypeError: unhashable type: 'dict'\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

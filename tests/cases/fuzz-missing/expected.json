@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"module\":\"//p:parse\",\"rule\":\"fuzz-missing\",\"severity\":\"error\"}],\"gate\":\"fuzz\",\"metadata\":{\"required_modules\":[\"//p:parse\"],\"targets\":{\"//p:fz\":{\"corpus_files\":2,\"phase\":\"budget\",\"replayed\":2,\"runs_done\":200000}}},\"status\":\"FAIL\"}\n",
- "stdout": "fuzz FAIL (1 findings)\n"
-}

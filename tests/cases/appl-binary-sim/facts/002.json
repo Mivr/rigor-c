@@ -1,1 +1,0 @@
-{"deps": [], "kind": "c_android_so", "label": "//so:so", "schema": 1, "system_libs": [], "units": [{"attributes": [], "data": [], "defined": [], "guards": [], "identifiers": [], "line_directives": [], "mutable": [], "name": "a.o", "pragmas": [], "system_includes": [], "undefined": ["open"], "weak": []}]}

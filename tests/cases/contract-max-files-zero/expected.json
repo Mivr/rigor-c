@@ -1,6 +1,0 @@
-{
- "exit": 0,
- "internal_error": null,
- "result": "{\"findings\":[],\"gate\":\"contract\",\"metadata\":{\"changed_paths\":0,\"contract_id\":\"c\",\"head\":\"2222222222222222222222222222222222222222\",\"merge_base\":\"3333333333333333333333333333333333333333\"},\"status\":\"PASS\"}\n",
- "stdout": "contract PASS (0 findings)\n"
-}

@@ -1,1 +1,0 @@
-{"query": "ok", "targets": ["root//core:core_test_results", "root//util:util_test_results"]}

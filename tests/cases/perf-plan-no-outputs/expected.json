@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: KeyError: 'outputs'",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"perf\",\"metadata\":{\"error\":\"KeyError: 'outputs'\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

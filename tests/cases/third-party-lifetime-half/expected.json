@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: @CASE@/third_party/lvgl: LIFETIME_EXPORTS and LIFETIME_TYPES go together",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"semantic-suppressions\",\"metadata\":{\"error\":\"InternalError: @CASE@/third_party/lvgl: LIFETIME_EXPORTS and LIFETIME_TYPES go together\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

@@ -1,3 +1,0 @@
-[modules]
-frozen = ["//lib/**"]
-fake = ["//lib/base:base"]

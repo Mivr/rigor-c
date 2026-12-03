@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: decoupling baseline: unused-dep must be a list of violation keys",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"decoupling\",\"metadata\":{\"error\":\"InternalError: decoupling baseline: unused-dep must be a list of violation keys\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

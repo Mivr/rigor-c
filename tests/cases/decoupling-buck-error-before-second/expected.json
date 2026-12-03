@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: parts/cart/BUCK: line 4: not a macro call",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"decoupling\",\"metadata\":{\"error\":\"InternalError: parts/cart/BUCK: line 4: not a macro call\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

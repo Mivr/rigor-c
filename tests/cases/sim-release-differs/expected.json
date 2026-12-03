@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"index\":0,\"rule\":\"sim-nondeterministic\",\"severity\":\"error\",\"target\":\"//p:sim\",\"why\":\"release and san differ\"},{\"index\":1,\"rule\":\"sim-nondeterministic\",\"severity\":\"error\",\"target\":\"//p:sim\",\"why\":\"release and san differ\"}],\"gate\":\"sim\",\"metadata\":{\"required_seeds\":12,\"salt_id\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"seed_digest\":\"99edcd241048d6b19b4bc4da15a8d91438cdc370c01e70af1a2b80d65b4681b0\",\"spec_sha256\":null,\"targets\":{\"//p:sim\":{\"count\":12,\"distinct_hashes\":12,\"failures\":0,\"seeds_run\":12}},\"tier\":\"nightly\"},\"status\":\"FAIL\"}\n",
- "stdout": "sim FAIL (2 findings)\n"
-}

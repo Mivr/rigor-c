@@ -1,6 +1,0 @@
-{
- "exit": 0,
- "internal_error": null,
- "result": "{\"findings\":[],\"gate\":\"tests-msan\",\"metadata\":{\"approvals_used\":[],\"exit_code\":0,\"expected_count\":1,\"mode\":\"msan\",\"result_files\":[\"t.jsonl\"],\"targets\":[\"r@//a:b+c\",\"root//a:A-z_0.9\",\"root//\\u00fc:x y\"]},\"status\":\"PASS\"}\n",
- "stdout": "tests-msan PASS (0 findings)\n"
-}

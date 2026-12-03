@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: third-party directory not found: @CASE@/nowhere",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"layering\",\"metadata\":{\"error\":\"InternalError: third-party directory not found: @CASE@/nowhere\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

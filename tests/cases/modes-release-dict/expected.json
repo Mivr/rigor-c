@@ -1,6 +1,0 @@
-{
- "exit": 0,
- "internal_error": null,
- "result": "{\"findings\":[],\"gate\":\"mode-divergence\",\"metadata\":{\"msan_units\":2,\"san_units\":2,\"targets\":2,\"tsan_units\":2,\"units\":2},\"status\":\"PASS\"}\n",
- "stdout": "mode-divergence PASS (0 findings)\n"
-}

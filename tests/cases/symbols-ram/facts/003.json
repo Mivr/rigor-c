@@ -1,1 +1,0 @@
-{"deps": [], "kind": "c_binary", "label": "//app:free", "schema": 1, "system_libs": [], "units": [{"attributes": [], "data": [], "defined": [], "guards": [], "identifiers": [], "line_directives": [], "mutable": [], "name": "f.o", "pragmas": [], "system_includes": [], "undefined": [], "weak": []}]}

@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"mode\":\"msan\",\"rule\":\"build-failed\",\"severity\":\"error\",\"target\":\"*\"}],\"gate\":\"tests-msan\",\"metadata\":{\"exit_code\":2,\"mode\":\"msan\",\"targets\":[\"root//a:a_results\",\"root//b:b_results\"]},\"status\":\"FAIL\"}\n",
- "stdout": "tests-msan FAIL (1 findings)\n"
-}

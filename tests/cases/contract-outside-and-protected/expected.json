@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"path\":\"core/BUCK\",\"pattern\":\"**/BUCK\",\"rule\":\"protected\",\"severity\":\"error\"},{\"path\":\"core/BUCK\",\"pattern\":\"core/**\",\"rule\":\"protected\",\"severity\":\"error\"},{\"path\":\"core/a.h\",\"pattern\":\"core/**\",\"rule\":\"protected\",\"severity\":\"error\"},{\"path\":\"core/a.h\",\"pattern\":\"core/*.h\",\"rule\":\"protected\",\"severity\":\"error\"},{\"path\":\"core/sub/x.c\",\"pattern\":\"core/**\",\"rule\":\"protected\",\"severity\":\"error\"},{\"path\":\"docs/x.txt\",\"rule\":\"outside-allowed\",\"severity\":\"error\"}],\"gate\":\"contract\",\"metadata\":{\"changed_paths\":4,\"contract_id\":\"c\",\"head\":\"2222222222222222222222222222222222222222\",\"merge_base\":\"3333333333333333333333333333333333333333\"},\"status\":\"FAIL\"}\n",
- "stdout": "contract FAIL (6 findings)\n"
-}

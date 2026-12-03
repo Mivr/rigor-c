@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"line\":1,\"path\":\"core/a.c\",\"pattern\":\"nolint\",\"rule\":\"forbidden-pattern-in-tree\",\"severity\":\"error\"},{\"line\":1,\"path\":\"core/b.sh\",\"pattern\":\"w-flag\",\"rule\":\"forbidden-pattern-in-tree\",\"severity\":\"error\"},{\"line\":2,\"path\":\"core/a.c\",\"pattern\":\"pragma-diagnostic\",\"rule\":\"forbidden-pattern-in-tree\",\"severity\":\"error\"},{\"line\":2,\"path\":\"core/r.c\",\"pattern\":\"nolint\",\"rule\":\"forbidden-pattern-in-tree\",\"severity\":\"error\"},{\"line\":3,\"path\":\"core/n.c\",\"pattern\":\"nolint\",\"rule\":\"forbidden-pattern-in-tree\",\"severity\":\"error\"}],\"gate\":\"suppressions\",\"metadata\":{\"approvals_used\":[],\"head\":\"2222222222222222222222222222222222222222\",\"merge_base\":\"3333333333333333333333333333333333333333\"},\"status\":\"FAIL\"}\n",
- "stdout": "suppressions FAIL (5 findings)\n"
-}

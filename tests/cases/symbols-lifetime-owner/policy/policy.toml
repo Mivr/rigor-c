@@ -1,9 +1,0 @@
-[global]
-deny = ["kill", "setjmp"]
-trusted = ["gate//ctest:ctest"]
-[module."//core:core"]
-exports = ["core_add"]
-owns_ui_objects = true
-third_party = ["gate//third_party/lvgl:lvgl"]
-[module."//core:core_test"]
-allow = []

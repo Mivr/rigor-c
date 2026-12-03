@@ -1,5 +1,0 @@
-[global]
-deny = []
-allow_unions = ["//core:core"]
-[module."//core:core"]
-allow = ["memcpy"]

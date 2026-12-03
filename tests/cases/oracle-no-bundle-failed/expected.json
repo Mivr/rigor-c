@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"reason\":\"no bundle\",\"rule\":\"oracle-bundle-missing\",\"severity\":\"error\"},{\"replayer\":\"//p:replay\",\"rule\":\"oracle-replay-failed\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"replayed\":0,\"steps\":0,\"traces\":0},\"status\":\"FAIL\"}\n",
- "stdout": "oracle FAIL (2 findings)\n"
-}

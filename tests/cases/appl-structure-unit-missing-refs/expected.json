@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: @CASE@/structure/000.json: unit must be an object with the keys ['files', 'functions', 'refs', 'src'] and maybe ['conversions', 'declared_types', 'gate_files', 'int_casts', 'names', 'pointer_casts', 'unions']",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"applicability\",\"metadata\":{\"error\":\"InternalError: @CASE@/structure/000.json: unit must be an object with the keys ['files', 'functions', 'refs', 'src'] and maybe ['conversions', 'declared_types', 'gate_files', 'int_casts', 'names', 'pointer_casts', 'unions']\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

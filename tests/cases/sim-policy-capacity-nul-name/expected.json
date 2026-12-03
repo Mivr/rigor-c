@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: sim: [soak.capacity.a\u0000b]: odd name",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"sim\",\"metadata\":{\"error\":\"InternalError: sim: [soak.capacity.a\\u0000b]: odd name\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

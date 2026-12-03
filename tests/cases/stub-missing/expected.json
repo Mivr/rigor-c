@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"id\":\"a/new\",\"mode\":\"release\",\"rule\":\"missing-test\",\"severity\":\"error\"},{\"id\":\"a/new\",\"mode\":\"san\",\"rule\":\"missing-test\",\"severity\":\"error\"}],\"gate\":\"tests-stub\",\"metadata\":{\"fail_kinds\":{\"release\":{\"check\":0,\"crash\":0,\"no-checks\":0,\"other\":0,\"timeout\":0},\"san\":{\"check\":0,\"crash\":0,\"no-checks\":0,\"other\":0,\"timeout\":0}},\"new_count\":1,\"new_ids\":[\"a/new\"],\"role\":\"test-author\"},\"status\":\"FAIL\"}\n",
- "stdout": "tests-stub FAIL (2 findings)\n"
-}

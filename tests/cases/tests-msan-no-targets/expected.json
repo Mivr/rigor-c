@@ -1,6 +1,0 @@
-{
- "exit": 0,
- "internal_error": null,
- "result": "{\"findings\":[{\"rule\":\"no-msan-targets\",\"severity\":\"info\"}],\"gate\":\"tests-msan\",\"metadata\":{\"mode\":\"msan\",\"targets\":[]},\"status\":\"PASS\"}\n",
- "stdout": "tests-msan PASS (1 findings)\n"
-}

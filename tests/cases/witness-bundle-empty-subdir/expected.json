@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: witness bundle: empty directory files/core/empty",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"witness-tests\",\"metadata\":{\"error\":\"InternalError: witness bundle: empty directory files/core/empty\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

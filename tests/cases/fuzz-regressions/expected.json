@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"rule\":\"fuzz-regression-missing\",\"severity\":\"error\",\"sha256\":\"6d50cde23b5689b189d7557fc937a98fbd6b7adc860884fe32d977eeb0802b8c\",\"target\":\"//z:gone\"},{\"rule\":\"fuzz-regression-missing\",\"severity\":\"error\",\"sha256\":\"9b81b79778cd70804668df1ecfb5737335ede70c878bce1f9b156167666ae315\",\"target\":\"//p:fz\"}],\"gate\":\"fuzz\",\"metadata\":{\"required_modules\":[\"//p:parse\"],\"targets\":{\"//p:fz\":{\"corpus_files\":2,\"phase\":\"budget\",\"replayed\":2,\"runs_done\":200000}}},\"status\":\"FAIL\"}\n",
- "stdout": "fuzz FAIL (2 findings)\n"
-}

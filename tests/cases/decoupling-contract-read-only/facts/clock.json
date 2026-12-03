@@ -1,1 +1,0 @@
-{"deps": [], "kind": "c_library", "label": "//contracts/clock:clock", "schema": 1, "system_libs": [], "units": [{"attributes": [], "data": [{"local": false, "name": "a", "section": "ro", "size": 4}], "defined": [], "guards": [], "identifiers": [], "line_directives": [], "mutable": [], "name": "clock.c.o", "pragmas": [], "system_includes": [], "undefined": [], "weak": []}]}

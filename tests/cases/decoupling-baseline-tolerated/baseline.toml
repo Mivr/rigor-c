@@ -1,1 +1,0 @@
-unused-dep = ["//a:a -> //b:b", "//lib/base:base -> //contracts/clock:clock", "//z:z"]

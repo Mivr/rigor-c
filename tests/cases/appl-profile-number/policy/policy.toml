@@ -1,5 +1,0 @@
-[global]
-deny = []
-[module."//core:core"]
-allow = []
-profile = 1

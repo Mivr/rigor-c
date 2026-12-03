@@ -80,15 +80,20 @@ static void compress(uint32_t *state, const unsigned char *block)
     }
 }
 
+void sha256_plain_blocks(uint32_t *state, const unsigned char *blocks, size_t count)
+{
+    for (size_t i = 0; i < count; i++) {
+        compress(state, blocks + i * 64);
+    }
+}
+
 static void add_blocks(uint32_t *state, const unsigned char *blocks, size_t count)
 {
     if (sha256_has_instructions()) {
         sha256_instruction_blocks(state, blocks, count);
         return;
     }
-    for (size_t i = 0; i < count; i++) {
-        compress(state, blocks + i * 64);
-    }
+    sha256_plain_blocks(state, blocks, count);
 }
 
 static void finish(uint32_t *state, struct text data)

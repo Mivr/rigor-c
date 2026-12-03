@@ -1,3 +1,0 @@
-name = "demo"
-[layout]
-include = ["core/**", "gone/**", "tools/**", "x.bzl", "**/.git*", "Tools/**"]

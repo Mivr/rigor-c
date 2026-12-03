@@ -1,3 +1,0 @@
-required = true
-replayer = "//p:replay"
-traces = ["one"]

@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"kind\":\"Assign\",\"line\":3,\"path\":\"core/BUCK\",\"rule\":\"bad-statement\",\"severity\":\"error\"},{\"path\":\"app/**\",\"reason\":\"no file at the product head matches this include\",\"rule\":\"stale-include\",\"severity\":\"error\"}],\"gate\":\"buckfiles\",\"metadata\":{\"files\":3},\"status\":\"FAIL\"}\n",
- "stdout": "buckfiles FAIL (2 findings)\n"
-}

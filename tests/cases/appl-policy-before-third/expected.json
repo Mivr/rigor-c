@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: @CASE@/policy/policy.toml is not valid TOML: Invalid initial character for a key part (at end of document)",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"applicability\",\"metadata\":{\"error\":\"InternalError: @CASE@/policy/policy.toml is not valid TOML: Invalid initial character for a key part (at end of document)\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

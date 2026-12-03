@@ -1,1 +1,0 @@
-{"error": null, "problems": [{"rule": "approval-bad", "severity": "error", "module": "//gate-mutants:m_core_core_e8c011ea"}, {"rule": "approval-bad", "severity": "info", "module": "//gate-mutants:m_util_util_9908b1a3x"}], "valid": []}

@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: @CASE@/baseline.toml: not UTF-8",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"decoupling\",\"metadata\":{\"error\":\"InternalError: @CASE@/baseline.toml: not UTF-8\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

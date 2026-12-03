@@ -2,8 +2,8 @@
 
 A C rewrite of the judges of [c-rigor-gate](https://github.com/Mivr/c-rigor-gate) (`rigor judge GATE --inputs
 MANIFEST --out RESULT`), one gate at a time, byte for byte against the Python gate's golden cases (`oracle/`).
-The implemented gates are listed in `oracle/IMPLEMENTED`. A gate that is not implemented yet exits 3 and leaves no result
-file (a stale one is removed).
+The implemented gates are those of `oracle/counts`. A gate that is not implemented yet exits 3 and leaves no result
+file (a stale one is removed): judge it with the Python gate.
 
 - Build on the RE farm with the pinned LLVM 19 and sysroot: `buck2 build //src:rigor` (`--target-platforms
   toolchains//:linux_san` for ASan/UBSan). Without the farm: `buck2 build --config-file .buckconfig.local-exec ...`,
@@ -16,9 +16,13 @@ file (a stale one is removed).
   anything outside that subset (`\A`, `\Z`, a repeated assertion, a repeated capturing group, lookarounds other than a
   one-character `(?<!...)`, flags, ...).
 - The parser of BUCK files (`src/pytoken*.c`, `src/pyparse*.c`) is checked against CPython 3.12's `ast.parse`
-  (`tests/pyparse_vectors.py`), the Unicode tables against `unicodedata` and `str` (`tests/unicode_vectors.py`),
-  the arithmetic on integers of any size (`src/pyint.c`) against Python's `int` (`tests/pyint_vectors.py`).
-- Edge cases: `tests/differential.py` records malformed manifests, refused roles and outputs, odd statuses, contracts
+  (`tests/pyparse_vectors.py`), the Unicode tables against `unicodedata` and `str` for every code point
+  (`tests/unicode_vectors.py`, and `tests/unicode_check` holds the same answers against perl's Unicode 15.0.0),
+  the arithmetic on integers of any size (`src/pyint.c`) against Python's `int` (`tests/pyint_vectors.py`), the floors for the
+  entropy of random seeds against the gate's, with the values on both sides of each (`tests/entropy_vectors.py`).
+- Edge cases: 3,607 judgements in `tests/cases/judge/`, replayed by `tests/replay` (`buck2 build //tests:cases_judge_build`, and so on): exit code, stdout,
+  stderr and every file must match, also those the program should leave alone. `tests/cases/README.md` says how to run one of them, and how to add one.
+  3,582 were recorded from the Python gate by `tests/differential.py`, and the others were added with `tests/replay` and the Python gate: malformed manifests, refused roles and outputs, odd statuses, contracts
   and git facts, malformed facts, policies and third-party lists (`tests/differential_facts.py`), test results, id
   lists, resolved approvals and sanitizer plans (`tests/differential_tests.py`), mode plans, facts and calls directories
   (`tests/differential_modes.py`), structure facts, profiles and the applicability table
@@ -32,8 +36,7 @@ file (a stale one is removed).
   policies, specs, salts, stats, seed hashes and soaks of `sim` (`tests/differential_sim.py`), the policies, bundles,
   `vm-trace/1` records, normalisation tables, exclusions and replays of `oracle` (`tests/differential_oracle.py`), the
   configs, baselines, BUCK values, includes and frozen headers of `decoupling` (`tests/differential_decoupling.py`), and
-  internal errors from the Python gate (`tests/cases/`), and replays them against rigor-c: exit code, stdout, the
-  internal-error line and the result file must match (`buck2 build //tests:differential`).
+  internal errors.
 - Generators and mutation tools (`generate/`, `mutate/`): programs that the gate's Buck2 rules run as build actions, each
   with the arguments, output bytes, exit code and messages of its Python original. `generate/` holds `bin2c`,
   `enum2c`, `sim_merge` and `po2c`; `mutate/` holds `mutate_gen` (the gate's `mutate/gen.py`) and `mutate_tool`
@@ -59,15 +62,14 @@ file (a stale one is removed).
   writes the verdict (docs/driver.md). `tests/grade_faults.py` grades a small product with a stand-in for Buck2 that plays one fault at a time
   (a judge that did not run, a cut event log, a lost farm): none may end as PASS. `tests/grade_runs.py` does the same for what is around a grade:
   signals, a grade that was killed, two in one work directory, files that cannot be read, few descriptors. In
-  `tests/grade_looks.py` each look at an approval or a baseline fails once, and in `tests/judge_looks.py` each look of a judge.
+  `tests/grade_looks.py` each look at an approval or a baseline fails once, and in `tests/judge_looks` each look of a judge.
   `rigor lane-mutants` measures chosen modules with the same actions (`tests/lane_faults.py`).
 - Style: `tools/style OUT_DIR` (no comments, no macros, functions of at most 20 lines, ...). Our own `rigor-scan` measures the functions.
 - `tests/ledger.md` says what each Python file here protects, and what becomes of it.
 - Oracle: `oracle/judges` are the golden judge cases of c-rigor-gate at `oracle/GATE_COMMIT` (refresh with
-  `oracle/refresh.sh GATE_CHECKOUT [COMMIT]`). `python3 -I oracle/run.py --rigor BIN --report FILE` (or `buck2 build
-  //oracle:report`) runs every case: implemented gates must match byte for byte and by exit code, the rest must
-  refuse, and every gate listed in `oracle/IMPLEMENTED` must be judged. `oracle/trace` runs them again and writes down every path a judge gives to the C library:
-  it may touch only what its manifest names and what the grade driver declares with it. The report lists implemented and pending gates.
+  `oracle/refresh.sh GATE_CHECKOUT [COMMIT]`). `oracle/run OUT_DIR` (or `buck2 build //oracle:report`) runs every case in a plain environment
+  and in a hostile one: the result, the outputs and the exit code must match, and each gate must have as many judgements as `oracle/counts` says. `oracle/trace` runs them again and writes down every path a judge gives to the C library:
+  it may touch only what its manifest names and what the grade driver declares with it.
 - Known divergence of every program that reads JSON: a syntax error within a few brackets of the nesting limit (9,997 levels)
   is reported as the `JSONDecodeError`, where Python runs out of frames while raising it and reports `RecursionError`.
 - Known divergences of the generators and mutation tools:
@@ -119,6 +121,7 @@ file (a stale one is removed).
   - `gitfacts` takes a line number of more than 18 digits in a hunk header, which git cannot print, as an unparseable header.
   - stdout that cannot be written is exit 120, as in Python, without Python's `Exception ignored in` on stderr.
 - Known divergences from the Python gate (3.12.14):
+  - `rigor judge` with a wrong command line ends with exit 2 and writes nothing, as in Python. The text on stderr is our own and shorter, and `--` is refused.
   - TOML dates and times, and hex, octal or binary integers beyond 64 bits, are refused with `NotImplementedError`.
   - TOML nesting: the reader counts tomllib's Python frames from the depth each file is parsed at (`TASK.toml` and the
     policy at the `contract` judge's, `architecture.toml` one frame deeper, `ram-budget.toml` two, the files of

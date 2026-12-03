@@ -1,3 +1,0 @@
-name = "demo"
-[layout]
-include = ["core/../x"]

@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"rule\":\"oracle-bundle-missing\",\"severity\":\"error\",\"trace\":\"b\"}],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"77021f605e00b8557b7c30678cb9f4579fd65ee40a33527a3003250c2489a976\",\"replayed\":4,\"steps\":12,\"traces\":4},\"status\":\"FAIL\"}\n",
- "stdout": "oracle FAIL (1 findings)\n"
-}

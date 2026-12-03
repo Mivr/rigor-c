@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: fuzz: policy: module //p:parse: fuzz_runs must be an integer in [1, 2000000]",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"fuzz\",\"metadata\":{\"error\":\"InternalError: fuzz: policy: module //p:parse: fuzz_runs must be an integer in [1, 2000000]\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

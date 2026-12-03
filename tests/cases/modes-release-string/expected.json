@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"rule\":\"missing-msan-twin\",\"severity\":\"error\",\"target\":\"a\"},{\"rule\":\"missing-msan-twin\",\"severity\":\"error\",\"target\":\"b\"},{\"rule\":\"missing-san-twin\",\"severity\":\"error\",\"target\":\"a\"},{\"rule\":\"missing-san-twin\",\"severity\":\"error\",\"target\":\"b\"},{\"rule\":\"missing-tsan-twin\",\"severity\":\"error\",\"target\":\"a\"},{\"rule\":\"missing-tsan-twin\",\"severity\":\"error\",\"target\":\"b\"}],\"gate\":\"mode-divergence\",\"metadata\":{\"targets\":2},\"status\":\"FAIL\"}\n",
- "stdout": "mode-divergence FAIL (6 findings)\n"
-}

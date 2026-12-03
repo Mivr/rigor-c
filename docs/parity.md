@@ -16,10 +16,12 @@ All of these hold, on one commit, with the output of each run kept:
 3. **Same verdicts.** The whole canary pack, the tripwires and every selftest that `tools/validate.sh` runs pass with the
    C gate. `canary/compare` finds the pack's results equal to the Python gate's.
 4. **No Python needed.** Point 3 is run with no `python3` on the farm workers or the host. A missed call then fails
-   loudly. The farm runs each action in a pinned worker image, so this needs a worker image without Python.
+   loudly. The farm's pinned worker image is shared with other projects and keeps its Python (owner, 2026-12-03). So no
+   action may name Python (`selftest/files.sh`), and the gate's actions are also run in that image with every Python
+   replaced by a program that fails.
 5. **At least as fast.** No grade is slower than under the Python graph engine. The Python measured 4.5 to 4.9 s for a
    warm grade and 405 s for the pack with `--jobs 10` (`docs/grade.md` at `64b6e93`). State: **holds** for warm grades,
-   the pack and the grade itself, with one exception that the owner accepted on 2026-12-03: `gate/rigor --uncached`
+   the pack and the grade itself, with one exception, accepted on 2026-12-03 (lead's decision, the owner informed): `gate/rigor --uncached`
    compiles the gate's programs without the cache before the grade, which the Python, having nothing to compile, never
    did (below).
 
@@ -55,8 +57,8 @@ shared: a load of 16 to 30 on 32 cores. Every grade of a series had the same ver
   plus 4 s to verify the toolchain in its own daemon. The farm ran about 9 of these actions a second: each compile took
   0.4 s to run and 0.9 s to set up its inputs on the worker, the toolchain included. The grade itself takes about as
   long as the Python's (`first` 56 to 63 s against 53 to 57 s for the Python's first two builds, with 496 and 491
-  actions run). Decision 2 is the check against a forged entry of the action cache for the programs, and the owner kept
-  it, and decision 3 with it (an uncached grade always compiles them again): the Python ran no program of its own that
+  actions run). Decision 2 is the check against a forged entry of the action cache for the programs. It is kept, and
+  decision 3 with it (an uncached grade always compiles them again): the Python ran no program of its own that
   could come from the cache. In the pack this costs the uncached canary 55 s, and the canaries beside it 1.5 to 12 s
   each.
 - **Later, with the same trust:** compile the programs in fewer and larger farm actions, so that the inputs are set up

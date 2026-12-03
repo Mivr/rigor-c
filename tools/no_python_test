@@ -56,6 +56,13 @@ check 'a C program that starts Python' 'calls Python' 'echo "char *word = \"pyth
 check 'perl that starts Python' 'calls Python' 'echo "exec \"python3\";" >> tools/run.pl'
 check 'an exception covers only its own words' 'gate/old:2:python3 x: calls Python' 'echo "python3 x" >> gate/old'
 check 'an exception covers only its own file' 'gate/new:1:python3 -c 1: calls Python' 'echo "python3 -c 1" > gate/new'
+check 'an exception covers no other file that starts so' 'gate/old2:1:python3 -c 1: calls Python' 'echo "python3 -c 1" > gate/old2'
+check 'the action that installs Python' 'calls Python' 'echo "      - uses: actions/setup-python@v5" > ci.yml'
+check 'a rule of the prelude for Python' 'BUCK:1:python_binary(name = "x"): calls Python' 'echo "python_binary(name = \"x\")" > BUCK'
+check 'a link to Python' 'tools/interp:0:/usr/bin/python3: calls Python' 'ln -s /usr/bin/python3 tools/interp'
+check 'a script beside the recordings' 'tests/cases/helper:2:python3 -c 1: calls Python' 'printf "#!/bin/sh\npython3 -c 1\n" > tests/cases/helper'
+check 'a script with a NUL byte' 'tools/run.sh:3:python3 -c 1' 'printf "python3 -c 1\n\0\n" >> tools/run.sh'
+check 'a patch of something else than the Python gate' 'tools/x.patch:1:+python3 -c 1: calls Python' 'echo "+python3 -c 1" > tools/x.patch'
 check 'an exception that is not needed' 'not needed: gate/old' 'echo "nothing" > gate/old'
 check 'an exception without a reason' 'FILE, TEXT and REASON, with tabs' 'printf "x\tpython\n" >> tools/no_python.txt'
 echo "1..$number"

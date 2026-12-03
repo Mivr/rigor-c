@@ -1,4 +1,4 @@
-# What tools/no_python accepts: the beginning of a FILE's name, the TEXT (an extended regular expression) and the REASON, with tabs between them.
+# What tools/no_python accepts: a FILE (or a directory, ending with /), the TEXT (an extended regular expression) and the REASON, with tabs between them.
 # The tests of the grade driver, which another pull request replaces (tests/ledger.md). Each line goes with its file.
 driver/broken_tools.py	.*	a test of the grade driver
 driver/commands.py	.*	the same
@@ -21,8 +21,11 @@ toolchains/BUCK	prelude//toolchains:python\.bzl	the prelude's C++ toolchain has 
 canary/test	"\$python_gate" python|gate in python c|side in python c	the name of the side of the Python gate in a comparison of two grades
 gate/delete_python.sh	.*	removes Python from the gate, so it names it
 gate/test_delete	.*	its test, which plants Python
-gate/delete/files/selftest/files.	.*	the gate's own rules against Python, which this script repeats
-tools/no_python	.*	this check, its exceptions and its test
+gate/delete/files/selftest/files.sh	.*	the gate's own rules against Python, which this script repeats
+gate/delete/files/selftest/files.txt	.*	the same
+tools/no_python	.*	this check, which names what it refuses
+tools/no_python.txt	.*	its exceptions
+tools/no_python_test	.*	its test, which plants Python
 canary/ledger.md	`python3[^`]*`	a record of what the gate's scripts called
 docs/driver.md	`python3`	a record of how the grades were shown to run without Python
 docs/parity.md	`python3`|`python` in their names	the plan that removed it

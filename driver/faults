@@ -106,7 +106,19 @@ written() { # written NAME: the plan with the digest of the input archive NAME a
     '{archives: (.archives + {($name): {sha256: $sum, size: $size}})}' "$work/kept-plan.json"
 }
 
-archives() { cut_archive product.tar; cut_archive gitfacts.tar; cuts product.tar; cuts gitfacts.tar; } # the input archives the judges unpack
+archives() { cut_archive product.tar; cut_archive gitfacts.tar; cuts product.tar; cuts gitfacts.tar; witness_changed; } # the archives the judges unpack
+
+witness_changed() { # the witness's archive without its last entry after the first command: the plan of the second has what the driver packed
+  local plan='{"apart": [], "gates": ["witness-tests"], "soak": null, "witness": {"equals_head": false, "head": false, "judged": [], "layout": null, "same": []}}'
+  local code='' last
+  fresh
+  command_of first '{}'
+  cp "$kept/inputs/witness-tests.plan.json" "$tree/grade/inputs/"
+  if command_of later "$plan"; then code=$(code_of later witness-tests); fi
+  check "the witness judged after the first command" "$(holds '[ -n "$code" ]')" "${code:-$refused}"
+  last=$(tar -tf "$kept/inputs/witness.tar" | tail -n 1)
+  tar --delete -f "$tree/grade/inputs/witness.tar" "$last" && refuses "witness.tar changed after the first command" later "$plan"
+}
 
 cuts() { # cuts NAME: the input archive NAME cut where tar takes it for a shorter one, or whole without one entry: no judge may unpack it
   local listing second data last size

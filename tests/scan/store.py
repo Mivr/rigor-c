@@ -1,8 +1,15 @@
-"""Recorded scanner cases on disk: an xz-compressed JSON value, every distinct byte string in it once."""
+"""Recorded scanner cases on disk: an xz-compressed JSON value, every distinct byte string in it once. The recorders write them, and
+`case_form.py scans` makes streams of them. Goes with the Python gate."""
 
 import base64
+import glob
 import json
 import lzma
+import os
+import subprocess
+import tempfile
+
+CASES = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "cases")
 
 
 class Pool:
@@ -39,6 +46,7 @@ def write(path, cases):
     pool = Pool()
     packed = [convert(case, lambda data: {"#": pool.put(data)}, lambda value: isinstance(value, bytes)) for case in cases]
     text = json.dumps({"cases": packed, "texts": pool.items}, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "wb") as handle:
         handle.write(lzma.compress(text.encode("utf-8"), preset=9 | lzma.PRESET_EXTREME))
 
@@ -54,3 +62,15 @@ def read(path):
         document = json.loads(lzma.decompress(handle.read()))
     pool = Pool(document["texts"])
     return [unpack(case, pool) for case in document["cases"]]
+
+
+def recorded_inputs(pattern, suffix):
+    """The files ending in SUFFIX that the cases of tests/cases/PATTERN.cases find."""
+    found = []
+    with tempfile.TemporaryDirectory(prefix="inputs-") as scratch:
+        for number, stream in enumerate(sorted(glob.glob(os.path.join(CASES, pattern + ".cases")))):
+            subprocess.run([os.path.join(CASES, "..", "replay"), "open", stream, os.path.join(scratch, str(number))], check=True)
+            for path in sorted(glob.glob(os.path.join(scratch, str(number), "before", "*", "case", "**", "*" + suffix), recursive=True)):
+                with open(path, "rb") as handle:
+                    found.append(handle.read())
+    return found

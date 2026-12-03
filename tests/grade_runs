@@ -104,6 +104,18 @@ not_copied() { # not_copied KIND: each file beside product.toml is a link, a dir
   done
 }
 
+archive_beside() { # files beside product.toml named like an archive or the plan stay out of the inputs
+  local name names=(witness.tar oracle.tar perf.tar product.tar gitfacts.tar plan.bzl) path
+  world ''
+  for name in "${names[@]}"; do put "given/$name" x; done
+  grade
+  expect PASS
+  for name in "${names[@]}"; do
+    path=$w/work/tree/grade/inputs/$name
+    [ ! -e "$path" ] || [ "$(wc -c < "$path")" -gt 1 ] || fail "$name beside product.toml reached the inputs"
+  done
+}
+
 case_all_copied() { # every file beside product.toml reaches the judges with its bytes. The salt is for the driver alone
   local name text
   world ''
@@ -306,7 +318,7 @@ all_cases() {
   for signal in SIGHUP SIGINT SIGQUIT SIGTERM; do for stage in first later; do echo "$signal in the command $stage"; done; done
   for stage in fetch verify; do echo "SIGTERM in the $stage of the toolchain"; done
   printf '%s\n' 'a signal that the caller ignores' 'a grade after one that was killed' 'two grades in one work directory' '--only without contract' \
-    'beside product.toml, every file' 'odd witnesses' \
+    'beside product.toml, every file' 'beside product.toml, an archive' 'odd witnesses' \
     'a witness that the layout leaves out' 'a perf bundle for a strange module' 'an oracle without a replayer' \
     'the replay of the oracle'
   for kind in link directory unreadable; do echo "beside product.toml, $kind"; done
@@ -327,6 +339,7 @@ run_case() {
     'few descriptors') limited nofile {3..19} 32 ;;
     'small files') limited fsize 0 1 100 700 2000 4000 8000 16000 64000 300000 100000000 ;;
     'beside product.toml, every file') case_all_copied ;;
+    'beside product.toml, an archive') archive_beside ;;
     'a witness that the layout leaves out') case_witness_that_is_not_copied ;;
     'a perf bundle for a strange module') case_perf_of_a_strange_module ;;
     'beside product.toml, '*) not_copied "${words[2]}" ;;

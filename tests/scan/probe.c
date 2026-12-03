@@ -1,3 +1,4 @@
+#include "buffer.h"
 #include "directives.h"
 #include "file_io.h"
 #include "gate_headers.h"
@@ -44,6 +45,17 @@ static void append_text(struct arena *arena, struct json_value *array, struct te
     json_append(arena, array, json_string(arena, value));
 }
 
+static struct text new_lines(struct arena *arena, struct text value)
+{
+    struct buffer kept;
+    buffer_start(&kept, arena);
+    buffer_add(&kept, "", 0);
+    for (size_t i = 0; i < value.length; i++) {
+        buffer_add(&kept, value.bytes + i, value.bytes[i] == '\n' ? 1 : 0);
+    }
+    return buffer_text(&kept);
+}
+
 static struct json_value *probe_lex(struct work work, const struct json_value *request)
 {
     static const char *const kinds[] = {"code", "raw", "literal", "comment", "open", "newline"};
@@ -54,7 +66,8 @@ static struct json_value *probe_lex(struct work work, const struct json_value *r
     while (lexer_next(lexer, &piece)) {
         struct json_value *item = json_new(work.arena, JSON_ARRAY);
         json_append(work.arena, item, json_literal(work.arena, kinds[piece.kind]));
-        append_text(work.arena, item, piece.text);
+        bool comment = strcmp(kinds[piece.kind], "comment") == 0 || strcmp(kinds[piece.kind], "open") == 0;
+        append_text(work.arena, item, comment ? new_lines(work.arena, piece.text) : piece.text);
         json_append(work.arena, item, json_integer(work.arena, (long long)piece.line));
         json_append(work.arena, pieces, item);
     }
@@ -196,19 +209,18 @@ static bool answer_all(struct work work, const char *path)
 {
     struct text input;
     struct json_value *requests;
-    struct text output;
-    struct json_value *answers = json_new(work.arena, JSON_ARRAY);
     if (!file_read(work.arena, path, &input, work.failure) || !json_parse(work.arena, input, &requests, work.failure)) {
         return false;
     }
     for (size_t i = 0; i < requests->count; i++) {
-        json_append(work.arena, answers, answer(work, requests->items[i]));
+        struct text line;
+        struct json_value *found = answer(work, requests->items[i]);
+        failure_clear(work.failure);
+        if (!json_canonical_bytes(work.arena, found, &line, work.failure) || fwrite(line.bytes, 1, line.length, stdout) != line.length) {
+            return false;
+        }
     }
-    failure_clear(work.failure);
-    if (!json_canonical_bytes(work.arena, answers, &output, work.failure)) {
-        return false;
-    }
-    return fwrite(output.bytes, 1, output.length, stdout) == output.length;
+    return requests->count > 0;
 }
 
 int main(int argument_count, char **arguments)

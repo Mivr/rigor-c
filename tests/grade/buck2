@@ -259,6 +259,21 @@ packed() { # packed CELL: each NAME.tar of the inputs unpacks, without a word of
   rm -rf "$box"
 }
 
+archives_of() { # the sha256 and the size of every archive among the inputs, as the plan must hold them
+  local archive
+  for archive in "$inputs"/*.tar; do
+    jq -n --arg name "${archive##*/}" --arg sum "$(sha256sum < "$archive" | cut -d ' ' -f 1)" --argjson size "$(wc -c < "$archive")" \
+      '{($name): {sha256: $sum, size: $size}}'
+  done | jq -cSs 'add // {}'
+}
+
+change_archive() { # the product's archive written again without its last entry. It ends as an archive should, so only the digest that the driver
+  # took of what it wrote tells the two apart
+  local archive=$inputs/product.tar last
+  last=$(tar --quoting-style=literal -tf "$archive" | tail -n 1)
+  tar --delete --no-wildcards -f "$archive" "$last"
+}
+
 words=("$@")
 if twisted sealed && [ -n "$(strange_environment)" ]; then
   echo "got $(strange_environment)" >&2
@@ -274,7 +289,7 @@ inputs=$tree/grade/inputs
 shopt -s nullglob
 listed=("$inputs"/* "$inputs"/.[!.]* "$inputs"/..?*)
 plan=$(jq -cRs --arg stage "$stage" '
-  def wanted: ["cell", "id", "inputs", "packages"] + if $stage | startswith("lane_") then [] else ["test_author", "tier", "trusted"] end
+  def wanted: ["archives", "cell", "id", "inputs", "packages"] + if $stage | startswith("lane_") then [] else ["test_author", "tier", "trusted"] end
     + if $stage == "later" or $stage == "witness" then ["gates", "witness"] else [] end;
   if startswith("PLAN = ") and endswith("\n") then .[7:-1] else error("not a plan") end | fromjson
   | if type == "string" then fromjson else error("not a plan") end
@@ -282,6 +297,10 @@ plan=$(jq -cRs --arg stage "$stage" '
     elif wanted - keys != [] then error("the plan has no \(wanted - keys | join(", "))")
     elif .inputs != ($ARGS.positional | map(split("/")[-1]) | sort) then error("the plan names other inputs") else . end
   ' --args -- "${listed[@]}" < "$inputs/plan.bzl") || exit 1
+if [ "$(jq -cS .archives <<< "$plan")" != "$(archives_of)" ]; then
+  echo "the plan's archives are not the files" >&2
+  exit 1
+fi
 echo "$plan" > "$tree/plan-$stage.json"
 packed "$(jq -r .cell <<< "$plan")" || exit 1
 marks=''
@@ -291,6 +310,7 @@ printf '%s' "$marks" > "$tree/tries-$stage"
 write_log "${#marks}"
 if [ "$stage" = first ] || [ "$stage" = lane_layout ]; then
   touch_product
+  if twisted archive-changed && [ "$stage" = first ]; then change_archive; fi
   if twisted daemon-stays; then (cd "$tree" && exec < /dev/null > /dev/null 2>&1 && exec sleep 90) & fi
   if twisted daemon-stays-below; then (cd "$tree/product" && exec < /dev/null > /dev/null 2>&1 && exec sleep 90) & fi
 fi

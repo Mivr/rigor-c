@@ -72,6 +72,7 @@ static bool read_options(struct command *command, struct grading *grading)
     grading->command = command;
     grading->statuses = json_new(grading->arena, JSON_OBJECT);
     grading->left_to_judges = json_new(grading->arena, JSON_OBJECT);
+    grading->archives = json_new(grading->arena, JSON_OBJECT);
     options->base = command_option(command, GRADE_BASE);
     options->head = command_option(command, GRADE_HEAD);
     options->only = command_option(command, GRADE_ONLY);

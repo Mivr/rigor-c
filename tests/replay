@@ -110,17 +110,17 @@ left_behind() { # the processes that still work in the cases or hold one of thei
   done <<< "$found"
 }
 run() { # the chosen cases. The names of this run are taken out of what they write.
-  local name code file added
+  local name code file added beside
   recorded=$(store rev-parse --verify after)
   place
-  find . -mindepth 1 -maxdepth 1 -printf '%f\n' | sort > beside
+  beside=$(find . -mindepth 1 -maxdepth 1 -printf '%f\n' | sort)
   while IFS= read -r name; do
     code=0
     play "$name" 2 > "tree/$name/stdout" 2> "tree/$name/stderr" < /dev/null || code=$?
     echo "$code" > "tree/$name/exit"
   done < chosen
   left_behind
-  added=$(find . -mindepth 1 -maxdepth 1 -printf '%f\n' | sort | comm -13 beside -)
+  added=$(find . -mindepth 1 -maxdepth 1 -printf '%f\n' | sort | comm -13 <(echo "$beside") -)
   [ -z "$added" ] || stop "a case wrote beside the cases: ${added//$'\n'/ }"
   find tree -mindepth 2 -maxdepth 2 \( -name stdout -o -name stderr \) -empty -delete
   unseen

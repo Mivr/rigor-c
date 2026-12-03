@@ -84,8 +84,8 @@ tree 'a text names a module that goes' '*docs/ctest.md*a text names a module tha
 tree 'a record may name all of it' "$made" 'echo "see gate/rigor_lib, stub_judge.judge and tools/job" >> plan/backlog.md'
 
 # this repository
-ours 'a file goes without a reason' '*docs/lanes.md is not there, or has no reason, exit 2, left ' 'sed -i "s/^\(docs.lanes.md\).*/\1/" gate/delete/more'
-ours 'a file with a reason is not there' '*docs/lane.md is not there, or has no reason, exit 2, left ' 'sed -i "s/lanes.md/lane.md/" gate/delete/more'
+ours 'a file goes without a reason' '*docs/lanes.md has no reason, exit 2, left ' 'sed -i "s/^\(docs.lanes.md\).*/\1/" gate/delete/more'
+ours 'a file with a reason is not there' '*docs/lane.md is not there, exit 2, left ' 'sed -i "s/lanes.md/lane.md/" gate/delete/more'
 ours 'a file with a reason goes by a rule' '*tools/job goes by a rule, exit 2, left ' 'printf "tools/job\tPython\n" >> gate/delete/more'
 ours 'a file that is needed goes' '*docs/ctest.md*the files do not fit together, exit 2, left ' 'printf "docs/ctest.md\tnot needed\n" >> gate/delete/more'
 changed "$source" "$(git -C "$source" rev-parse HEAD)" :

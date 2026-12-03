@@ -56,7 +56,8 @@ found -lE '^#!.*python' | of_python | go
 found -lwF python3 -- '*.sh' '*.bzl' '*.bxl' '*BUCK' .github | go
 served | go
 while IFS=$'\t' read -r file reason; do
-  [ -n "$reason" ] && [ -f "$tree/$file" ] || refuse "gate/delete/more: $file is not there, or has no reason"
+  [ -n "$reason" ] || refuse "gate/delete/more: $file has no reason"
+  [ -f "$tree/$file" ] || refuse "gate/delete/more: $file is not there"
   ! grep -qxF "$file" "$making/gone" || refuse "gate/delete/more: $file goes by a rule"
   echo "$file"
 done < "$here/gate/delete/more" > "$making/listed"

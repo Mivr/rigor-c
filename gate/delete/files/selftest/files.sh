@@ -78,7 +78,7 @@ tracked . "${records[@]}" ':!selftest/files.sh'
 xargs -d '\n' grep -noP '[a-z-]+\.md[])`]*(\([^)]*\))?,? \(?"[^"]+"' -- < "$out/tracked" > "$out/sections" || die "no text names a section"
 while IFS=: read -r file line text; do
   name="docs/${text%%.md*}.md" title="${text#*\"}"
-  [ ! -f "$name" ] || grep -E '^(#|- |\*|\|)' "$name" | grep -qiF -- "${title%\"}" || echo "$file:$line:$text"
+  [ ! -f "$name" ] || grep -E '^(#|- |\*|\|)' "$name" | grep -iF -- "${title%\"}" > /dev/null || echo "$file:$line:$text"
 done < "$out/sections" >> "$out/left"
 none
 

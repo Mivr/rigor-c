@@ -7,7 +7,7 @@ out=$(realpath -e -- "$1")
 box=$(mktemp -d)
 trap 'rm -rf -- "${box:?}"' EXIT
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
-number=0 failed=0
+number=0 failed=0 use=$out
 
 good() { # the tree that passes: every limit is reached and none is passed
   rm -rf -- "${box:?}/tree"
@@ -70,6 +70,12 @@ int good_sum(int first, int second, int third, int fourth)
 C
 }
 at() { sed -i "$2" "src/$1"; }
+lonely() { # a header that nothing includes, with a function of 22 lines
+  { echo 'static inline int lonely_sum(int first)'; echo '{'; awk 'BEGIN { for (n = 0; n < 21; n++) print "    first++;" }'; echo '    return first;'; echo '}'; } > src/lonely.h
+}
+root_file() { printf '%s\nint rooted(int first)\n{\n    return first;\n}\n' "$1" > x.c; }
+named() { printf '// why\nint named(int first)\n{\n    return first;\n}\n' > "$1"; }
+gone() { git add -A; rm src/good.h; }
 after() { # after FILE TEXT LINE...: the lines behind the one with the text
   printf '%s\n' "${@:3}" > "$box/lines"
   sed -i "/$2/r $box/lines" "src/$1"
@@ -79,15 +85,26 @@ many() { # many FILE TEXT COUNT LINE: the same, with one line that often
   mapfile -t lines < <(yes "$4" | head -n "$3")
   after "$1" "$2" "${lines[@]}"
 }
+noscanner() { use=$box/nowhere; }
+scanner() { # scanner BODY: a rigor-scan that is a script, which is called with its --out as $out
+  mkdir -p "$box/stub"
+  printf '#!/bin/sh\nwhile [ "$1" != --out ]; do shift; done; out=$2\n%s\n' "$1" > "$box/stub/rigor-scan"
+  chmod +x "$box/stub/rigor-scan"
+  use=$box/stub
+}
 check() { # check NAME TEXT COMMAND...: after the command, which changes something, tools/style prints TEXT and fails, or passes when TEXT is empty
   local name=$1 text=$2 code=0 want=1 before
   shift 2
+  use=$out
   good
   before=$(cat src/*)
   "$@"
-  [ "$1" = true ] || [ "$before" != "$(cat src/*)" ] || { echo "Bail out! $name changed nothing"; exit 1; }
+  case $1 in
+    true | scanner | noscanner | root_file | named) ;;
+    *) [ "$before" != "$(cat src/*)" ] || { echo "Bail out! $name changed nothing"; exit 1; } ;;
+  esac
   [ -n "$text" ] || want=0
-  "$here/style" "$out" "$box/tree" > "$box/said" 2>&1 || code=$?
+  "$here/style" "$use" "$box/tree" > "$box/said" 2>&1 || code=$?
   number=$((number + 1))
   if [ "$code" = "$want" ] && { if [ "$want" = 1 ]; then grep -qF -- "$text" "$box/said"; else [ ! -s "$box/said" ]; fi; }; then
     echo "ok $number - $name"
@@ -141,5 +158,29 @@ check 'a function in a header' 'src/good.h:3: good_open: parameters 5 > 4' after
   'static inline int good_open(int one, int two, int three, int four, int five) { return one; }'
 check 'a file that does not compile' 'error:' after good.c 'include <string' 'int'
 check 'no C file' 'there is no C file' rm src/good.c
+check 'a header that no source includes' 'src/lonely.h:1: lonely_sum: lines 22 > 20' lonely
+check 'a comment after a backslash and a space' 'src/good.c:5: a line that goes on' after good.c 'include <string' '/\ ' '/ why'
+check 'a comment after a backslash and a carriage return' 'src/good.c:5: a line that goes on' after good.c 'include <string' $'/\\\r' '/ why'
+check 'a comment after a trigraph' 'src/good.c:5: a trigraph' after good.c 'include <string' '/??/' '/ why'
+check 'a macro behind a digraph' 'src/good.c:5: a digraph' after good.c 'include <string' '%:define LIMIT 5'
+check 'a block behind a digraph' 'src/good.c:5: a digraph' after good.c 'include <string' 'int values[1] = <% 0 %>;'
+check 'a guard of two letters' 'src/good.h:1: a short name: AB' at good.h 's/GOOD_H/AB/'
+check 'a float with a suffix' '' at good.c 's|int sum = 0;|int sum = 1.f;|'
+check 'a file with carriage returns' '' at good.c 's/$/\r/'
+check 'a line of 160 characters and a carriage return' '' at good.h "8s/(/($(printf '%101s' '')/;s/\$/\r/"
+check 'a file in the root' 'x.c:1: a comment' root_file '// why'
+check 'a file in the root with conditional code' 'x.c:1: a directive' root_file $'#if 0\n#endif'
+check 'a file whose name looks like an assignment' 'a=b.c:1: a comment' named 'a=b.c'
+check 'a file whose name looks like an option' '-x.c:1: a comment' named '-x.c'
+check 'a file with a space in its name' 'a b.c:1: a comment' named 'a b.c'
+check 'a file that is tracked and gone' 'cannot open' gone
+check 'a scanner that is not there' 'rigor-scan' noscanner
+check 'a scanner that writes nothing' 'wrote 0 results' scanner 'exit 0'
+check 'a scanner that fails' 'oops' scanner 'echo oops >&2; exit 3'
+check 'a scanner that is killed' 'terminated by signal' scanner 'kill -SEGV $$'
+check 'a scanner with an empty result' 'is empty or has no list' scanner ': > "$out"'
+check 'a scanner with a result that is no list' 'is empty or has no list' scanner 'echo "{}" > "$out"'
+check 'a scanner that sees no function' 'rigor-scan found 0 functions' scanner 'echo "{\"functions\": []}" > "$out"'
+check 'a scanner with a cut result' 'parse error' scanner 'echo "{\"functions\": [" > "$out"'
 echo "1..$number"
 [ "$failed" = 0 ] || { echo "$failed failed"; exit 1; }

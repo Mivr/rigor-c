@@ -5,9 +5,12 @@
 # 500 lines in a file.
 # The functions are measured as the gate measures those of a product, by the rigor-scan of OUT_DIR (a build of tools/cc_build.sh) on the syntax
 # trees of clang: at most 20 lines, 20 statements, 4 parameters, 3 levels of nesting, cyclomatic complexity 10.
-# One line for each problem. Exit 0: there is none. 1: there are some, or a file could not be read.
-set -euo pipefail
+# Lines are counted in bytes (LC_ALL=C), whatever the awk. Headers are measured too, each as a file of its own.
+# One line for each problem. Exit 0: there is none. 1: there are some, or a file could not be read, scanned or measured.
+set -Eeuo pipefail
 shopt -s inherit_errexit
+trap 'exit 1' ERR
+export LC_ALL=C
 here=$(dirname "$(realpath "$0")")
 scanner=$(realpath -e -- "$1/rigor-scan")
 root=$(realpath -e -- "${2:-$here/..}")
@@ -19,16 +22,16 @@ trap 'rm -rf -- "${box:?}"' EXIT
 cd "$root"
 git ls-files -z -co --exclude-standard -- '*.[ch]' ':!oracle/judges' ':!tests/cases' > "$box/files"
 grep -zE '\.c$' "$box/files" > "$box/sources" || { echo "tools/style: there is no C file in $root" >&2; exit 1; }
-xargs -0 awk -f "$here/style.awk" < "$box/files" > "$box/problems"
+sed -z 's|^|./|' "$box/files" | xargs -0 awk -f "$here/style.awk" | sed 's|^\./||' > "$box/problems"
 
 ln -s "$root" "$box/tree"
 cd "$box"
-(cd tree && xargs -0 awk '/^#if / { print FILENAME; nextfile }') < sources | tr '\n' '\0' > halves
+(cd tree && sed -z 's|^|./|' "$box/sources" | xargs -0 awk '/^#if / { print substr(FILENAME, 3); nextfile }') | tr '\n' '\0' > halves
 while IFS= read -r -d '' file; do # the functions after #else are measured in a copy
-  mkdir -p "other/${file%/*}"
+  mkdir -p "$(dirname "other/$file")"
   sed 's/^#if .*/#if 0/' "tree/$file" > "other/$file"
 done < halves
-mapfile -t directories < <(tr '\0' '\n' < files | sed -n 's|/[^/]*$||p' | sort -u)
+mapfile -t directories < <(tr '\0' '\n' < files | sed -E 's|/[^/]*$||; t; s|.*|.|' | sort -u)
 measure() { # measure TREE < FILES: rigor-scan writes only to a path like that of an output of Buck2
   local out=buck-out/v2/gen/root/$1
   (mkdir -p "$out" && cd "$out" && mkdir -p "${directories[@]}")
@@ -36,8 +39,16 @@ measure() { # measure TREE < FILES: rigor-scan writes only to a path like that o
     --product-cell root --product-root . --system-root /usr/include --system-root "$headers" \
     -- "$compiler" -std=c17 "${directories[@]/#/-Itree/}" 2> errors || { grep -vE '^\.+ ' errors >&2; exit 1; }
 }
-measure tree < sources
+measure tree < files
 measure other < halves
+expected=$(cat files halves | tr -cd '\0' | wc -c)
+found=$(find buck-out -type f -name '*.json' -print0 | tr -cd '\0' | wc -c)
+[ "$found" = "$expected" ] || { echo "tools/style: rigor-scan wrote $found results for $expected files" >&2; exit 1; }
+find buck-out -type f -name '*.json' -print0 | xargs -0 -n 1 jq -e '(.functions | type) == "array"' > /dev/null ||
+  { echo "tools/style: a result of rigor-scan is empty or has no list of functions" >&2; exit 1; }
+find buck-out -type f -name '*.json' -print0 | xargs -0 jq -r '.functions[] | "\(.file):\(.line)"' | sed -E 's/^(tree|other)\///' | sort -u > scanned
+written=$(cd tree && sed -z 's|^|./|' "$box/files" | xargs -0 awk '$0 == "{" { count++ } END { print count + 0 }' | awk '{ sum += $1 } END { print sum + 0 }')
+[ "$(wc -l < scanned)" -ge "$written" ] || { echo "tools/style: rigor-scan found $(wc -l < scanned) functions where $written bodies open" >&2; exit 1; }
 # shellcheck disable=SC2016 # the variables are jq's
 find buck-out -type f -name '*.json' -print0 | xargs -0 jq -r '
   .functions[] | "\(.file):\(.line): \(.name): " as $where

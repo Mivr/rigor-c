@@ -15,17 +15,22 @@ function opening(word) { # the body of a function opens on a line of its own, at
   level += (word == "{") - (word == "}")
   before = word
 }
+function short(word) { return word ~ /^[A-Za-z_][A-Za-z0-9_]?$/ && word !~ /^(i|j|if|do)$/ }
 function directive() {
+  if (/^#(ifndef|define) / && short($2)) problem("a short name: " $2)
   if (/^#include [<"]/ || /^#ifndef / && FNR == 1 || /^#endif$/ || $0 == "#define _POSIX_C_SOURCE 200809L") return
   if ($0 == "#define " guard || /^#if defined\(__x86_64__\)$|^#else$/ && FILENAME ~ /(^|\/)sha256_blocks\.c$/) return
   problem("a directive that is no #include and no include guard")
 }
+{ sub(/\r$/, "") }
 FNR == 1 { guard = /^#ifndef / ? $2 : "<none>"; after = control = before = ""; depth = level = 0 }
 FNR == 501 { problem("more than 500 lines") }
 length($0) > 160 { problem("a line of " length($0) " characters") }
+/\?\?[=\/'()!<>-]/ { problem("a trigraph") }
 { gsub(/"([^"\\]|\\.)*"|'([^'\\]|\\.)*'/, "\"\"") }
+/<%|%>|<:|:>|%:/ { problem("a digraph") }
 /\/\/|\/\*/ { problem("a comment") }
-/\\$/ { problem("a line that goes on in the next one") }
+/\\[ \t\f\v\r]*$/ { problem("a line that goes on in the next one") }
 /_Pragma/ { problem("a pragma") }
 /^[ \t]*#/ { directive(); next }
 {
@@ -33,8 +38,9 @@ length($0) > 160 { problem("a line of " length($0) " characters") }
   while (match($0, /[A-Za-z0-9_]+|[^ \t]/)) {
     word = substr($0, RSTART, RLENGTH)
     $0 = substr($0, RSTART + RLENGTH)
-    if (word ~ /^[A-Za-z_][A-Za-z0-9_]?$/ && word !~ /^(i|j|if|do)$/) problem("a short name: " word)
+    if (short(word) && !(before == "." && earlier ~ /^[0-9]+$/)) problem("a short name: " word)
     braces(word)
+    earlier = before
     opening(word)
   }
 }

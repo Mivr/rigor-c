@@ -7,6 +7,7 @@ here="$(cd "$(dirname "$0")/.." && pwd)"
 # shellcheck disable=SC2016 # the script of sh has its own variables
 printf '%s\n' "$out"/*_test | xargs -P "${JOBS:-6}" -I '{}' sh -c 'code=0; said="$("$1" "$2" 2>&1)" || code=$?; echo "== $(basename "$1")
 $said"; exit "$code"' sh '{}' "$here/tests"
+prove "$here/tests/judge_archives"
 prove -j 2 "$here/tests/replay_test" "$here/oracle/run" :: "$out" &
 beside=$! code=0
 prove -j 2 -e "$here/tests/command/real_signer $out" "$here"/tests/cases/command/*.cases &

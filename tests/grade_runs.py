@@ -131,6 +131,16 @@ def not_copied(kind):
     return case
 
 
+def archive_beside(make):
+    """Files beside product.toml named like an archive or the plan stay out of the inputs."""
+    world = make("")
+    names = ["witness.tar", "oracle.tar", "perf.tar", "product.tar", "gitfacts.tar", "plan.bzl"]
+    world.write_tree("given", {name: "x" for name in names})
+    expect(world, world.grade(), *PASS)
+    for path in [world.at("work/tree/grade/inputs/" + name) for name in names]:
+        assert not os.path.exists(path) or os.path.getsize(path) > 1, path
+
+
 def all_copied(make):
     """Every file beside product.toml reaches the judges with its bytes. The salt is for the driver alone."""
     world = make("")
@@ -271,7 +281,7 @@ CASES.update({"a signal that the caller ignores": ignored, "a grade after one th
               "--only without contract": without_contract, "descriptors that the caller closed": closed, "odd callers": odd_callers,
               "links in the work directory": links_in_the_work_directory, "few descriptors": limited(resource.RLIMIT_NOFILE, [*range(3, 20), 32]),
               "small files": limited(resource.RLIMIT_FSIZE, [0, 1, 100, 700, 2000, 4000, 8000, 16000, 64000, 300000, 100000000])})
-CASES.update({"beside product.toml, every file": all_copied, "odd witnesses": odd_witnesses,
+CASES.update({"beside product.toml, every file": all_copied, "beside product.toml, an archive": archive_beside, "odd witnesses": odd_witnesses,
               "a witness that the layout leaves out": witness_that_is_not_copied,
               "a perf bundle for a strange module": perf_of_a_strange_module, "an oracle without a replayer": oracle_without_a_replayer})
 CASES.update({"beside product.toml, %s" % kind: not_copied(kind) for kind in ("link", "directory", "unreadable")})

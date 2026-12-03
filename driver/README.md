@@ -25,7 +25,7 @@ judge, which passes without them, so the script fails when the directory holds o
 | `rules/grade_product.bzl` | loads the product's packages; the layout that `mutants` is planned from |
 | `rules/grade_evidence.bzl` | builds with failures as values |
 | `rules/grade_first.bzl`, `rules/grade_later.bzl` | which evidence each judge gets |
-| `rules/grade_judge.sh` | runs one judge; fails when the judge did not judge |
+| `rules/grade_judge.sh` | runs one judge; fails when the judge did not judge, or an input archive is not the one the driver wrote |
 | `../gate` | the gate these rules belong to: `make_tree.sh`, the patches against c-rigor-gate, and the files it adds |
 | `stand_in.py`, `commands.py`, `faults.py`, `broken_tools.py` | Python, and go with the Python |
 

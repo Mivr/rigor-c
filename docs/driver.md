@@ -32,7 +32,7 @@ Generated packages remain where a package is the interface: `gate-perf`, `gate-m
 | Approvals | `approvals_resolve` 64 | C command | in #29 |
 | Assembly of the tree, `.buckconfig`, manifest | `grade_steps` 197, `cells` 69, `grade_tree` | new C | `assemble`, `tree_files`, `tree_config`, `archive` |
 | Product layout (which file is copied) | `product_layout` 221 | C of the judges | exists |
-| Toolchain check (`--uncached` only) | `toolchain_verify` 106, `grade_toolchain` 64 | Buck2 targets, called by C | the cached grade; `--uncached` is refused until the next pull request |
+| Toolchain check (`--uncached` only) | `toolchain_verify` 106, `grade_toolchain` 64 | Buck2 targets, called by C | `toolchain` |
 | Query, plan | `graph_layout` 166, `graph_plan` 499, `grade_structure` 377, `grade_sanmodes` 166, `grade_checks` 236, `grade_applicability` 45, `grade_decoupling` 73 | BXL | works |
 | Build of evidence | `grade_build` 246, `graph_evidence` 230 | BXL | works |
 | Judge actions | `graph_judges` 265, `grade_judge` 66, `rules/grade_graph.bzl` 124 | BXL and `rigor judge` | works |
@@ -113,19 +113,19 @@ pull request that writes the code, not at the end.
 | 5 | A farm outage | the event log: exit 2 | farm: the farm is away; faults: "the farm fails", "an action failed and ran no command", "an output that cannot be fetched" |
 | 6 | An event log that is missing, cut, of another Buck2, or with an unknown event that could hide a failure | the reader refuses it: exit 2 | faults: every case with a log, a span or an event |
 | 7 | An input left out | the plan names every input and the script fails when the directory holds other files. A judge that needs a missing one reports an internal error, and the driver ends with exit 2 | farm: "an input is not there", "an input nobody planned", and the inputs that are missing, cut or nonsense |
-| 8 | An optional file the judge finds by itself, not declared: `ram-budget.toml`, the third-party lists | the driver declares them. The judge keeps the Python's behaviour, so this is the weak point: a file nobody declares is silently absent. CI traces every golden case and refuses an open outside the manifest's roles, so a new file of this kind fails a test | declared; trace to write |
+| 8 | An optional file the judge finds by itself, not declared: `ram-budget.toml`, the third-party lists | the driver declares them. The judge keeps the Python's behaviour, so this is the weak point: a file nobody declares is silently absent. CI traces every golden case and refuses an open outside the manifest's roles, so a new file of this kind fails a test | `oracle/trace`, in CI |
 | 9 | A stale plan or stale tree | plan `id`, crawler, work directory cleared first | farm: "stale plan"; faults: "an answer to another plan", "earlier work"; runs: "links in the work directory" |
 | 10 | A product package that does not load | it is in `broken`, and `build` fails with `query-failed` | canaries; farm: "package does not load", "select in a package"; faults: "a package does not load, and everything else passes", "a target does not load" |
 | 11 | A generated package that is broken, empty, or for other modules | it does not load: exit 2. The `mutants` judge plans again and refuses a difference | farm: "mutants package empty", "mutants package does not load" |
 | 12 | An unknown gate in the plan | the script fails | farm: "unknown gate"; faults: "unknown gate" |
-| 13 | A product target named like a generated one (`x_structure`) | `buckfiles` reserves the name, which the Python does not. The package does not load either: `build` fails with `query-failed` | `tests/differences.py` |
+| 13 | A product target named like a generated one (`x_structure`) | `buckfiles` reserves the name, which the Python does not. The package does not load either: `build` fails with `query-failed` | `tests/differences.py`; farm: "a target named core_structure" |
 | 14 | A product file changed after assembly | hash, inode and ctime are compared at the end, before the verdict is written: exit 2 and no verdict | faults: "a product file changed", "a product file written again with its bytes", "a file added to the product", "a directory added to the product", "a directory of the product is a link now", "a product file removed", "not signed" |
 | 15 | A verdict or result of an earlier run | removed before anything starts | faults: "earlier verdict", "earlier verdict without a grade", "earlier work" |
 | 16 | A baseline or approval that is not signed | the C commands verify signatures over the snapshot the judges read | in #29, #30 |
 | 17 | A PASS with an input not bound | the verdict command refuses: exit 2 | #33; faults: "worker images" |
-| 18 | A dirty gate, or a daemon left running | a dirty gate never signs; with a daemon left there is exit 2 and no verdict | faults: "dirty gate", "a process that stays" |
-| 19 | A forged entry in the action cache | nothing in a cached grade, as today. `--uncached` runs every action and verifies the toolchain trees by manifest, and refuses a verification that came from the cache | to write |
-| 20 | A judge or host binary that is not the gate's | built from the gate commit and copied by the driver. An earlier build is used only under the rules of decision 3 below | to write |
+| 18 | A dirty gate, or a daemon left running | a dirty gate never signs. The driver compares its copies of the gate's order and signers with the blobs of the commit, so a change that `git status` does not show (`assume-unchanged`, `skip-worktree`, a filter, another git in the PATH) is exit 2. A gate that got another commit after the wrapper looked is exit 2 too. With a daemon left there is exit 2 and no verdict | faults: "dirty gate", "a process that stays", and those of hidden changes and of a gate that moved |
+| 19 | A forged entry in the action cache | nothing in a cached grade, as today. `--uncached` runs every action and verifies the toolchain trees by manifest in each daemon that builds. A verification or any other action that came from the cache is refused, and so is a verification that did not run. The wrapper does the same for the programs | faults: "a toolchain tree that differs", "a verification from the cache", "a verification that did not run", "actions from the cache", and those of the witness's daemon; `gate/test` |
+| 20 | A judge or host binary that is not the gate's | built from the gate commit and copied by the driver. An earlier build is used only under the rules of decision 3 below | `gate/test`; faults: "other programs", "tools of the gate" |
 | 21 | The evidence of one target under the file name of another (products with 1,000 targets and more) | every number has its own name | farm: "numbers of 1,200 targets" |
 | 22 | A file beside `product.toml` that is there but cannot be copied: a link, a directory, no permission, one failed read. Its gate would judge as if the product had no such file | the names that the driver knows are looked up again after the copy, and one that is there but not copied ends the grade with exit 2 | runs: "beside product.toml, link", "beside product.toml, directory", "beside product.toml, unreadable", "beside product.toml, every file" |
 | 23 | The planner in the driver cannot read what the judge reads (a policy, a decoupling map, an oracle, a layout), so it plans without a salt, a soak, a generated package or the modules set apart | the failure is kept and the judge has to fail too: a PASS of that judge is exit 2 | runs: "what the planner of sim cannot read", and the same of `decoupling`, `oracle`, `perf` and `mutants` |
@@ -133,15 +133,36 @@ pull request that writes the code, not at the end.
 | 25 | The grade is interrupted | SIGHUP, SIGINT, SIGQUIT and SIGTERM stop the running command and the daemons, then exit 2. After SIGKILL the next grade in the work directory stops the daemon that was left | runs: "SIGTERM in the command first" and the others, "a grade after one that was killed" |
 | 26 | A full disk, few descriptors, files that may not grow, closed standard descriptors | every failed call ends the grade with exit 2 | runs: "few descriptors", "small files", "descriptors that the caller closed", "odd callers"; faults: "nothing of the caller's environment" |
 | 27 | A tool of the rules crashes, writes nothing, writes empty files, or is missing | its action fails, and a gate says so. A missing output counts as a farm failure (point 3 above), and a judge does not read an empty file: exit 2 | farm: "rigor-scan", "mutate_gen" and "mutate_tool", each "exits 3", "is killed", "writes nothing", "writes empty files", "is gone"; `driver/broken_tools.py`: whole grades with a tool that fails for one file or target; faults: "an action that ended well and left an output out" |
-| 28 | The tools of the rules are not the programs of the gate: one too many, one missing, another name. No rule compares their bytes with the gate's commit | the driver takes exactly the programs of `gate//native:programs`, and copies them and the judge from one directory. That this directory is a build of the gate's commit is the part of the wrapper (#48) | faults: "tools of the gate", "other programs" |
+| 28 | The tools of the rules are not the programs of the gate: one too many, one missing, another name. No rule compares their bytes with the gate's commit | the driver takes exactly the programs of `gate//native:programs`, and copies them and the judge from one directory. The wrapper builds that directory from the gate's clean commit and keeps the hashes: after any change it builds again, so a tool that was swapped is never used. A build gets a directory of its own and is moved into place when it is done, so a build whose wrapper was killed cannot write into the programs of another | faults: "tools of the gate", "other programs"; `gate/test`: "the judge binary and the tools are from one build of the commit", "a tool that was swapped is built again" |
+| 29 | One look at a file or a directory fails, for another reason than that nothing is there. Absence can help a product: a directory that cannot be listed hides its files from `buckfiles`, and a second approval of a baseline is an error | only ENOENT and ENOTDIR count as absent, in the judges, the commands, the driver and `mutate_tool`. Any other failure is exit 2 | `tests/judge_looks.py`: every look of a judge fails once, in turn; `tests/grade_looks.py`: every look of the driver at approvals and baselines |
+
+**What the driver does not protect against:** somebody who can write the gate's checkout. He can change `gate/rigor` itself, which the caller starts, and hide that from git. He can
+forge objects of the repository: the wrapper clones it with `--shared`, so git does not hash them again (the Python did not either). He can also write `gate/programs` between the
+wrapper's check and the start of a program. The same holds for who runs processes as the user of the grade, or chooses its `BUCK2_BIN`. The protection has to come from outside: a
+grade that counts uses a gate that was cloned freshly, over a connection or with `git clone --no-local`, because then git hashes every object (a clone of a local path links
+them), and a user that no product's code runs as.
+
+A wrapper that gets SIGKILL leaves its build: the directory `rigor-programs.*` in TMPDIR, `gate/programs.*` and perhaps a Buck2 daemon. No later command uses them. They can be deleted.
 
 ## Differences from the Python graph engine
 The comparison is `canary/twice` (#39): the pack with two gates. It lists these and hides nothing else:
-- `buckconfig_sha256`: the `file_watcher` and `tools` lines. `toolchain_buck_sha256`, the gate commit and the gate manifest: the gate's own files.
+- `buckconfig_sha256`: the `file_watcher` and `tools` lines. It is in three places.
+- `toolchain_buck_sha256`, the hashes of the six toolchain manifests in an uncached grade, and the digest of the finding that lists them: `package/` changes these files.
+  `canary/accepted` lists all these fields. `canary/compare` computes the value of each side from that side's gate and refuses any other.
+- The gate commit and the gate's own files in the manifest.
 - `seconds`, `executed_actions` and `cached_actions`: the stages are cut differently. They are metadata, outside `core`. The counts of a gate are now those of its
   platform in the command that built its evidence, where the Python counts the build of that mode.
 - `stderr_tail`. Paths inside the text of an internal error can differ too. No canary shows one so far.
-- An outage that gave `build-failed` gives exit 2.
+- A failed look at a file or a directory is exit 2. The Python takes most of them for an absent file (row 29).
+- A gate whose order or signers are not those of its commit, although git says that it is clean, is exit 2, and with `--allow-dirty-gate` it is not clean. The Python uses the
+  changed files and can sign. A gate that gets another commit while the command waits for its programs is exit 2 (row 18).
+- An uncached grade with an action from the cache is exit 2. The Python only counts them.
+- An outage that gave `build-failed` gives exit 2, and so does one while the toolchain is verified, which gave `toolchain-mismatch`.
+- A toolchain archive that is not what its manifest says now fails while it is unpacked (`package/`). The driver finds that action in the event log and writes the finding
+  of the Python: step `verify`, manifest, first path.
+- But `gate/rigor --uncached` compares the toolchain before it compiles the programs. There a toolchain that is not what its manifest says ends with exit 2 and no verdict, and
+  the last line names the manifest and the first path. The Python ended with exit 1 and a FAIL. It is a broken gate and not a failed product, and it never passes. The
+  driver's own check, with its verdict, is for the daemons of the grade.
 - A link, a directory or an unreadable file in the place of a known file beside `product.toml` is exit 2. The Python grades as if it were not there.
 - A fault that is found last (a product file changed, a daemon that stays) leaves no verdict. The Python leaves an unsigned one that can say PASS.
 - Two grades in one work directory are refused, and a signal stops the daemons before the grade ends.
@@ -149,15 +170,44 @@ The comparison is `canary/twice` (#39): the pack with two gates. It lists these 
   no `policy.toml` and no witness (C: `contract`, Python: `semantic-suppressions`), an oracle bundle without `oracle-policy.toml` (C: the first gate after `tests-stub`,
   Python: `oracle`). The text of such an error can also differ in its paths, in the excerpt of Buck2's message, and in the names it lists.
 
+## What the later commands judge, and who proves it
+`first` judges the same gates in every grade. For `later` and `witness` the driver chooses. Each choice below is in the pack, where the result files are compared with the
+Python, or has a run of its own. `tests/grade_choices.py` has all of them in CI with a stand-in for Buck2 (21 cases). The numbers are of 224 grades on 2026-12-02.
+
+| Choice | Canaries (number, examples) |
+|---|---|
+| `later`: all seven gates, no module of the witness | 99: `control`, `alloc-deny` |
+| all seven, the witness is the head | 52: `decoupling-control` (2 modules), `third-party-link` (3), `catalog-ok` |
+| all seven, and no witness tree although a module is due, because `witness-tests` already failed | 4: `foreign-tests-only`, `system-lib-not-declared` |
+| the five gates of the head only, the witness has a tree of its own | 28: `witness-copy-weak-tests`, `external-dir-header` |
+| `perf` and the witness gates, the head did not build or a test failed | 13: `failing-test`, `heap-overflow`, `deleted-target` |
+| `perf` alone: no layout to trust | 20: `case-collision`, `bzl-load` |
+| `perf` alone: the head did not build, and the witness has a tree of its own | 6: `catalog-empty-bg`, `buckconfig-nested` |
+| nothing, no tree | 2: `symlink`, `bad-ref` |
+| `witness`: both gates; nothing of it is the head's | 27: `hollow-module`, `buckconfig-nested` (the head was not judged) |
+| both gates, some modules or all are the head's | 7: `witness-copy-skipped` (1 of 2), `catalog-empty-bg` |
+| only `mutants-witness`: the tests are the head's, its mutants cannot stand in | 2: `test-removal`, `stub-passes-test` |
+| a test author's head | 3: `stub-green`, `stub-passes-test`, `witness-copy-weak-tests` |
+| tests set apart by `decoupling.toml` | 2: `decoupling-control`, `decoupling-library-in-test-package` |
+| `sim` with facts, a salt, profiles | 6: `sim-green`, `ui-profile-dropped` |
+| a tier other than nightly | 1: `tier-forged` |
+| a soak that runs | none. `sim-green` with one day, `--uncached`: 76 files of 3 grades equal to the Python graph engine, together with the next row and `control` |
+| `perf` left out, because there is a cost to measure and a test failed | none. `perf-class-exceeded` with the change of `failing-test` |
+| no table of the pure modules although the product built | none, as `applicability` is judged whenever the build passed. CI only |
+
 ## Rules and the gate tree
 Nothing is pushed to c-rigor-gate before parity. `gate/make_tree.sh CHECKOUT OUT` builds the gate from `64b6e93`: `package/install`, the patches of `gate/patches`, the
 files of `gate/files` and `driver/rules`, and the C sources below `native/`. It reads commits only, of both repositories, so a commit of this one gives one commit of the
 gate. It stops when a patch does not apply at its own lines or a file would be written over, and then there is no tree. `gate/test_tree` tests that. The output is the
 later pull request.
 
-The rules `facts`, `structure`, `third_party`, `catalog`, `embed`, `enum`, `sim` and `mutate` call the C tools. Two rules still name `python3`: `rules/grade_graph.bzl`, the
+Rules that called Python and now call C: `facts`, `structure`, `third_party`, `catalog`, `embed`, `enum`, `sim` and `mutate`. `package/`
+replaces the rest (`android`, `apk`, `toolchains/`, `third_party/extract.py`, `third_party/tls_peer`) with shell and Starlark. The tools are compiled by the pinned toolchain.
+Two rules still name `python3`: `rules/grade_graph.bzl`, the
 judges of the Python graph engine, which `grade.bxl` does not use, and `rules/rigor_py.bzl`, the Python judges themselves. Both go with the Python.
-The host binary is the same source, built once per gate commit. `gate/rigor` becomes a shell wrapper that builds it with the pinned Buck2 and starts it.
+The host binary is the same source, built once per gate commit. `gate/rigor` is a shell wrapper that builds all programs with the pinned Buck2 in a temporary clone of the gate's
+commit, keeps them in `gate/programs` with their hashes, and starts `gate/programs/rigor`. The pinned Buck2 allows no isolation directory of its own (ADR 0039), so the clone is
+what separates this build from others. A command holds a lock on the programs until it ends.
 
 The proof that no Python is left is a run with a `python3` that logs its caller and fails, on the host and in the actions. Event logs do not show the
 command lines of farm actions, so reading them proves nothing. For the rules I did it in the pinned worker image, with every action local and no cache: the recorded

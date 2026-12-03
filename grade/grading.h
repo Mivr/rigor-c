@@ -29,6 +29,7 @@ struct grade_options {
 struct gate_checkout {
     const char *root;
     const char *programs;
+    const char *built_from;
     struct text commit;
     bool clean;
 };

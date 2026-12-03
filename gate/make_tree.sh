@@ -68,6 +68,7 @@ take "$source" "$commit" "$here" --depth 1
 clean "$here/package/install" "$tree"
 run_git -C "$tree" add --force --all .
 each gate/patches apply
+run_git -C "$tree" rm --quiet --pathspec-from-file="$here/gate/removed"
 each driver/rules put_rule
 put rules/c.bzl native/c.bzl
 for directory in "${directories[@]}"; do each "$directory" put_source; done

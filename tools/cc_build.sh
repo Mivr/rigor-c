@@ -76,6 +76,12 @@ done
 "$cc" $link -o "$out/rigor-scan" $scan_objects $library_objects -lm
 # shellcheck disable=SC2086
 "$cc" $flags $sealed $link -I"$here/src" -I"$here/scan" -o "$out/scan-probe" "$here/tests/scan/probe.c" $scan_library_objects $library_objects -lm
+if [ "$mode" = release ]; then
+  # shellcheck disable=SC2086
+  "$cc" $flags $sealed -D_GNU_SOURCE -fPIC -shared -o "$out/opens.so" "$here/tests/trace/opens.c" -ldl
+  # shellcheck disable=SC2086
+  "$cc" $flags $sealed -D_GNU_SOURCE -fPIC -shared -o "$out/failing.so" "$here/tests/trace/failing.c" -ldl
+fi
 helpers=""
 for helper in "$here"/tests/*.c; do
   case "$helper" in *_test.c) continue ;; esac

@@ -1,6 +1,7 @@
 #include "test_run.h"
 
 #include "file_io.h"
+#include "look.h"
 #include "normalise.h"
 #include "process.h"
 #include "pytext.h"
@@ -49,7 +50,7 @@ static bool read_results(struct work work, const char *path, struct test_run *ru
     run->results = json_new(run->kept, JSON_NULL);
     struct text contents;
     if (!file_is_regular(path)) {
-        return true;
+        return look_all_worked(work.arena, work.failure);
     }
     if (!file_read(work.arena, path, &contents, work.failure)) {
         return false;

@@ -4,7 +4,7 @@
 # and j), a block after every if, else, for, while, do and switch, the `{` of a function on its own line, at most 160 characters in a line and
 # 500 lines in a file.
 # The functions are measured as the gate measures those of a product, by the rigor-scan of OUT_DIR (a build of tools/cc_build.sh) on the syntax
-# trees of clang: at most 20 lines, 20 statements, 4 parameters, 3 levels of nesting, cyclomatic complexity 10.
+# trees of clang (the files of tests/trace with -D_GNU_SOURCE, as they are built): at most 20 lines, 20 statements, 4 parameters, 3 levels of nesting, cyclomatic complexity 10.
 # Lines are counted in bytes (LC_ALL=C), whatever the awk. Headers are measured too, each as a file of its own.
 # One line for each problem. Exit 0: there is none. 1: there are some, or a file could not be read, scanned or measured.
 set -Eeuo pipefail
@@ -32,14 +32,16 @@ while IFS= read -r -d '' file; do # the functions after #else are measured in a 
   sed 's/^#if .*/#if 0/' "tree/$file" > "other/$file"
 done < halves
 mapfile -t directories < <(tr '\0' '\n' < files | sed -E 's|/[^/]*$||; t; s|.*|.|' | sort -u)
-measure() { # measure TREE < FILES: rigor-scan writes only to a path like that of an output of Buck2
+measure() { # measure TREE [FLAG...] < FILES: rigor-scan writes only to a path like that of an output of Buck2
   local out=buck-out/v2/gen/root/$1
+  local -a flags=("${@:2}")
   (mkdir -p "$out" && cd "$out" && mkdir -p "${directories[@]}")
   xargs -0 -r -P "${JOBS:-6}" -I '{}' "$scanner" structure_scan unit --label "//:$1" --src "$1/{}" --out "$out/{}.json" --cscan none \
     --product-cell root --product-root . --system-root /usr/include --system-root "$headers" \
-    -- "$compiler" -std=c17 "${directories[@]/#/-Itree/}" 2> errors || { grep -vE '^\.+ ' errors >&2; exit 1; }
+    -- "$compiler" -std=c17 "${flags[@]}" "${directories[@]/#/-Itree/}" 2> errors || { grep -vE '^\.+ ' errors >&2; exit 1; }
 }
-measure tree < files
+{ grep -zv '^tests/trace/' files || true; } | measure tree
+{ grep -z '^tests/trace/' files || true; } | measure tree -D_GNU_SOURCE
 measure other < halves
 expected=$(cat files halves | tr -cd '\0' | wc -c)
 found=$(find buck-out -type f -name '*.json' -print0 | tr -cd '\0' | wc -c)

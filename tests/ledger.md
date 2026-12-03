@@ -1,6 +1,6 @@
 # The Python of rigor-c, and what becomes of it
 
-Point 3 of "Deleting it" in `docs/parity.md`. `main` at cfb77fe6 has 78 Python files with 18,637 lines, and #48 and #50 add about 530. Every program that runs in CI or
+Point 3 of "Deleting it" in `docs/parity.md`. `main` at 8038ebe1 has 81 Python files with 19,208 lines, and #50 adds about 130. Every program that runs in CI or
 by hand today is in one of the tables below.
 
 - **R, a recorder.** It makes cases and has the Python gate say what is right. It stays while that gate exists and is deleted with it. Its recorded cases stay.
@@ -11,14 +11,14 @@ by hand today is in one of the tables below.
 
 | Where | What | Time, with other work on the machine |
 |---|---|---|
-| CI, both jobs | `tools/test.sh`: 6 test programs in C and 9 Python programs | 102 s of `test.sh` |
+| CI, both jobs | `tools/test.sh`: 7 test programs in C, 12 Python programs, and `oracle/trace_test` in a release build | 102 s of `test.sh`, measured before #48 |
 | | the test programs in C | 1.7 s |
 | | `differential.py` 3,582 judge cases; `oracle/run.py` 65 golden cases, twice | 7.5 s; 0.4 s |
 | | `tool_cases.py` 1,959 runs of the generators and the mutation tool | 11.8 s |
 | | `command_cases.py` 2,468 runs of the commands; `differences.py` 10 cases | 22 s |
 | | `grade_faults.py` 82 and `grade_runs.py` 30 grades with a stand-in for Buck2 | 38.5 s |
 | | `scan/replay.py` 625 runs, `scan/probe.py` 3,142 answers of the scanners | 20.7 s |
-| CI, both jobs | `tools/style` (was `tools/style_check.py`) | 10 s (was 1 s) |
+| CI, both jobs | `tools/style` (was `tools/style_check.py`) | 16 s with 3 jobs (was 1 s) |
 | The farm, by hand | `//tests/...` and `//oracle:report`: the same programs as Buck2 actions | |
 | The farm, by hand | `driver/*.py` (`driver/README.md`) | |
 | By hand, with the gate at `64b6e93` | the recorders and the random comparisons | |
@@ -50,7 +50,7 @@ Random comparisons have no recordings. Each group's PR runs them once more and r
 
 | File | Lines | What it protects | | What becomes of it |
 |---|---|---|---|---|
-| `oracle/run.py` | 200 | the golden cases of the gate, also in a hostile environment, and that no gate of `IMPLEMENTED` refuses | N | shell. `oracle/trace_test` (#48) runs the same cases and stays |
+| `oracle/run.py` | 200 | the golden cases of the gate, also in a hostile environment, and that no gate of `IMPLEMENTED` refuses | N | shell. `oracle/trace_test` runs the same cases and stays |
 | `oracle/pack_compare.py` | 212 | a copy of the gate's comparison of two packs | D | With the judges: `canary/compare` does it since #39. `oracle/refresh.sh` no longer copies it |
 | `differential.py` | 427 | exit code, stdout, internal error and result of every case | N, R | `run` becomes the replay. The cases and `record` stay until the deletion |
 | `differential_*.py` (15 files) | 5,837 | the inputs of those cases | R | |
@@ -83,7 +83,7 @@ With the judges it is measured how much of that is needed.
 
 | File | Lines | What it protects | | What becomes of it |
 |---|---|---|---|---|
-| `command_cases.py`, `command_world.py` | 553 | exit code, stdout, stderr, files and their modes, every call of git and ssh-keygen, with a stand-in and with the real ssh-keygen | N, R | the replay, a stand-in for `ssh-keygen` in shell, and a step that signs again with the real one. The recordings hold only what is expected today, so the inputs are recorded too |
+| `command_cases.py`, `command_world.py` | 562 | exit code, stdout, stderr, files and their modes, every call of git and ssh-keygen, with a stand-in and with the real ssh-keygen | N, R | the replay, a stand-in for `ssh-keygen` in shell, and a step that signs again with the real one. The recordings hold only what is expected today, so the inputs are recorded too |
 | `command_approvals.py`, `_baselines`, `_bundles`, `_checks`, `_frozen`, `_gitfacts`, `_judged`, `_mutants`, `_ratchet`, `_verdict`, `_verify` | 2,960 | the worlds and command lines | R | |
 | `command/probe.py` | 82 | the Python side of `tests/command/probe.c` | R | |
 | `command_fuzz.py`, `command_random*.py` | 759 | random worlds, compared with Python | R | recorded once |
@@ -91,14 +91,14 @@ With the judges it is measured how much of that is needed.
 
 ## Grade driver (`tests/grade*`, `driver/`)
 
-These have no recordings: their world is made up, and what they expect is written down in them. They start after #48 and #50 are merged.
+These have no recordings: their world is made up, and what they expect is written down in them. They start after #50 is merged.
 
 | File | Lines | What it protects | | What becomes of it |
 |---|---|---|---|---|
-| `tests/grade/fake_buck2.py` | 221 | the stand-in for Buck2, with its faults | N | shell and `jq`, like `canary/test_rigor` |
-| `tests/grade_faults.py`, `tests/grade_runs.py` | 752 | no fault between the driver and Buck2, and nothing around a grade, ends as a wrong PASS | N | shell and TAP. C only for what shell cannot do (limits, signals at a time, a descriptor that is closed) |
-| `grade_choices.py`, `grade_looks.py`, `judge_looks.py` (#48), `lane_faults.py` (#50) | 528 | what the caller may choose, failed looks at files, the lane | N | the same |
-| `driver/faults.py`, `driver/broken_tools.py` | 358 | faults on the real farm, by hand | N | shell. `faults.py` loses its part that needs a grade of the Python gate |
+| `tests/grade/fake_buck2.py` | 281 | the stand-in for Buck2, with its faults | N | shell and `jq`, like `canary/test_rigor` |
+| `tests/grade_faults.py`, `tests/grade_runs.py` | 883 | no fault between the driver and Buck2, and nothing around a grade, ends as a wrong PASS | N | shell and TAP. C only for what shell cannot do (limits, signals at a time, a descriptor that is closed) |
+| `grade_choices.py`, `grade_looks.py`, `judge_looks.py`, `lane_faults.py` (#50) | 365, and #50's | what the caller may choose, failed looks at files, the lane | N | the same |
+| `driver/faults.py`, `driver/broken_tools.py` | 372 | faults on the real farm, by hand | N | shell. `faults.py` loses its part that needs a grade of the Python gate |
 | `driver/stand_in.py`, `driver/commands.py` | 484 | the BXL script alone, and the words of the actions, against the Python gate | R | |
 
 ## The style check
@@ -112,6 +112,7 @@ These have no recordings: their world is made up, and what they expect is writte
   that exist twice. Statements are the same or more, because an `if` counts too (one function has one less). Levels of nesting are the same or less in all but those two:
   the old check took the braces of an initializer for a level.
 - **What the text has to show** is in `tools/style.awk`: comments, directives, short names, braces, long lines and files. New there: a line that goes on in the next one,
-  `_Pragma` and `#if` are refused, because they could hide something from the other rules.
+  `_Pragma`, digraphs, trigraphs and `#if` are refused, because they could hide something from the other rules. The headers are measured as files of their own,
+  and the check fails when `rigor-scan` writes too few results, an empty one, or finds fewer functions than there are bodies that open with `{` alone on a line.
 - 840 changes of 14 kinds, planted one at a time into the real files: `style_check.py` finds 592 of them, and `tools/style` finds all of those and 21 more.
   `tools/style_test` plants 35 in a small tree. The old check had no test.

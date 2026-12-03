@@ -1,6 +1,7 @@
 """faults.py GRADE_DIR: break one thing at a time in the tree of a good product and see that no command's answer is accepted, or
 that a judgement says so. GRADE_DIR is a kept grade whose verdict is PASS (the control). Environment as for stand_in.py, and FARM
 (host:port of the remote execution service), which the outage test reaches through a proxy of its own."""
+import json
 import os
 import signal
 import socket
@@ -123,6 +124,19 @@ class Faults:
         answer = grade.command("tree", "later", plan, [])
         judged = grade.judged("mutants") if answer else None
         self.check(name, expect(answer, judged), judged or grade.refused)
+
+    def named_like_generated(self):
+        """The product has a target with the name of one that the rules generate for a module."""
+        path = self.path("tree/product/core/BUCK")
+        with open(path, "rb") as file:
+            before = file.read()
+        grade = self.grade()
+        for name in ("core_structure", "core_csrc"):
+            stand_in.write(path, before + b'\nc_library(name = "%s", srcs = ["core.c"], headers = [])\n' % name.encode())
+            answer = grade.command("tree", "first", {}, [])
+            judged = grade.judged("build") if answer else None
+            self.check("a target named " + name, answer is None or (judged[0] == 1 and "core" in json.dumps(answer["broken"])), judged or grade.refused)
+        stand_in.write(path, before)
 
     def break_tool(self, tool, text):
         """Put a shell script in the place of a tool of the rules, or nothing."""
@@ -266,6 +280,7 @@ def main():
     stand_in.write = lambda path, data: None if path.endswith("plan.bzl") else real(path, data)
     faults.refuses("stale plan", grade, "later", {"apart": [], "gates": ["perf"], "soak": None, "witness": {}})
     stand_in.write = real
+    faults.named_like_generated()
     faults.cut_short()
     faults.outage()
     good.stop("tree")

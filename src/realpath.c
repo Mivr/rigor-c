@@ -4,7 +4,9 @@
 
 #include "buffer.h"
 #include "file_io.h"
+#include "look.h"
 
+#include <errno.h>
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -91,7 +93,7 @@ static bool is_link(struct resolver *resolver, struct text path, bool *link)
         return failure_raise(resolver->failure, "ValueError", text_of("lstat: embedded null character in path"));
     }
     const char *zero = arena_copy(resolver->arena, path.bytes, path.length);
-    *link = lstat(zero, &status) == 0 && S_ISLNK(status.st_mode);
+    *link = look_at(zero, &status) && S_ISLNK(status.st_mode);
     return true;
 }
 
@@ -105,6 +107,7 @@ static struct text read_link(struct resolver *resolver, struct text path)
         char *target = buffer_reserve(&out, capacity);
         ssize_t length = readlink(zero, target, capacity);
         if (length < 0) {
+            look_note(zero, errno);
             return text_of("");
         }
         if ((size_t)length < capacity) {

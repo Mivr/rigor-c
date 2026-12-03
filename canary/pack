@@ -3,6 +3,7 @@
 #             [--product-cell NAME] [--hist-repo NAME=PATH]...
 # Grade a canary pack: exit 0 when every canary is what its expect.json says, 1 when one is not, 2 on a wrong call.
 # GATE is the checkout of the gate (default: the directory above this one), RIGOR its command (default: GATE/gate/rigor).
+# A signal (SIGHUP, SIGINT, SIGQUIT, SIGTERM) goes on to every grade, and the pack ends with 2 when they have stopped their daemons and are gone.
 set -euo pipefail
 shopt -s inherit_errexit nullglob dotglob
 
@@ -81,8 +82,24 @@ for named in "${repos[@]}"; do
 done
 export CANARY_GATE CANARY_RIGOR CANARY_RUN CANARY_REPOS CANARY_TIER CANARY_ENGINE CANARY_CELL CANARY_KEEP CANARY_UNCACHED
 
-red=0
-(cd "$here" && exec prove --norc --nocolor --timer -j "$jobs" --exec ./one "${files[@]}" < /dev/null) || red=1
+red=0 graders='' stopped=''
+stop() {
+  local tries=0
+  trap '' HUP INT QUIT TERM
+  kill -TERM -- "-$graders" 2> /dev/null || true
+  wait "$graders" || true
+  while kill -0 -- "-$graders" 2> /dev/null && [ "$((tries += 1))" -lt 3000 ]; do sleep 0.1; done
+  [ "$tries" -lt 3000 ] || echo "pack: grades are still running in the process group $graders" >&2
+  echo 'pack: stopped by a signal' >&2
+  exit 2
+}
+trap 'stopped=yes; [ -z "$graders" ] || stop' HUP INT QUIT TERM
+set -m # prove and the grades are a process group of their own
+(cd "$here" && exec prove --norc --nocolor --timer -j "$jobs" --exec ./one "${files[@]}" < /dev/null) &
+graders=$!
+set +m
+[ -z "$stopped" ] || stop
+wait "$graders" || red=1
 good=0 missed=0 waiting=0
 for id in "${ids[@]}"; do # what prove said is not enough: each canary that was chosen must have said `ok` itself
   said='no outcome: it did not run to its end'

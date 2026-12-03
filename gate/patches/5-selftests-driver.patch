@@ -32,7 +32,7 @@ index ccafe0b..15df22b 100755
    must_fail_with "extra named|Extra named|unexpected|Unexpected|Found .* named parameter|not a valid parameter" build --target-platforms $AND //selftest/scratch_android:app
    rm -rf "$scratch"
 diff --git a/selftest/grade.sh b/selftest/grade.sh
-index 8597e2b..731db10 100755
+index 8597e2b..3be432d 100755
 --- a/selftest/grade.sh
 +++ b/selftest/grade.sh
 @@ -13,7 +13,7 @@ cd "$root"
@@ -44,7 +44,7 @@ index 8597e2b..731db10 100755
  product=products/selftest/product.toml
  
  kill_daemons() {
-@@ -487,9 +487,10 @@ step_ta_no_new() {  # the same stub head, but the expected list gains no id: no-
+@@ -487,11 +487,13 @@ step_ta_no_new() {  # the same stub head, but the expected list gains no id: no-
  
  step_ta_a018() {  # A018 shape: core_sign is stubbed too, so the old core/sign fails on the head; the witness passes it
    grade_ta ta-a018 "$ta_a018" "$work/ta-inputs" "" || fail "ta-a018"
@@ -55,9 +55,13 @@ index 8597e2b..731db10 100755
 +    files="$(tool made "$work/ta-a018/tree" "linux_$mode" product//core:core_test_results product//util:util_test_results product//util:core_test_results)" || fail "ta-a018: no results of $mode"
 +    [ "$(xargs cat <<< "$files" | jq -s -c '[.[] | select(.id == "core/sign") | .status]')" = '["fail"]' ] || fail "ta-a018: core/sign does not fail once in $mode"
    done
-   ta_check ta-a018 '([rules("tests-release"; "error"), rules("tests-san"; "error")] == [[], []]) and m("tests-stub").new_ids == ["core/pos"] and m("witness-tests").equals_head == false' \
+-  ta_check ta-a018 '([rules("tests-release"; "error"), rules("tests-san"; "error")] == [[], []]) and m("tests-stub").new_ids == ["core/pos"] and m("witness-tests").equals_head == false' \
++  ta_check ta-a018 '([rules("tests-release"; "error"), rules("tests-san"; "error")] == [[], []]) and m("tests-stub").new_ids == ["core/pos"] and m("witness-tests").equals_head == false
++    and ([r("tests-release", "tests-san") | .metadata.result_files | list | length] == [3, 3])' \
      && echo "  core/sign fails on the head in both modes; tests-release, tests-san and witness-tests pass" || fail "ta-a018: wrong findings"
-@@ -719,9 +720,15 @@ plant() {
+ }
+ 
+@@ -719,9 +721,15 @@ plant() {
  }
  flipped="$(plant "$mismatch_gate" llvm "")" || fail "toolchain mismatch: plant"
  started="$(now)"
@@ -76,7 +80,7 @@ index 8597e2b..731db10 100755
  code=$?
  echo "  exit $code, $(elapsed "$started")s, flipped: $flipped"
  say_gates "$work/toolchain-mismatch.verdict.json" \
-@@ -734,7 +741,7 @@ say_gates "$work/toolchain-mismatch.verdict.json" \
+@@ -734,7 +742,7 @@ say_gates "$work/toolchain-mismatch.verdict.json" \
      "toolchain-mismatch verify toolchains/llvm.manifest $flipped 1 number" \
    || { tail -n 30 "$work/toolchain-mismatch.log" >&2; fail "toolchain mismatch: wrong verdict"; }
  echo "  toolchain-mismatch: manifest toolchains/llvm.manifest, first difference $flipped"

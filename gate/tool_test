@@ -170,32 +170,76 @@ check 'no image' 1 'does not pin one image' pin buckconfig
 config '[rbe]' "# worker_image_digest = $image"
 check 'a comment' 1 'does not pin one image' pin buckconfig
 check 'no .buckconfig' 1 'cannot open' pin absent
-mkdir -p graded/buck-out/v2/log graded/gate/tools
-check 'a grading tree without a log' 1 'has no log of a build' ran graded
+# a grade: two commands, whose logs Buck2 has once more below buck-out. In the place of Buck2 is a script that prints a log as it is
+mkdir -p grade/commands grade/tree/buck-out/v2/log grade/tree/gate/tools
+logs=grade/tree/buck-out/v2/log
+action() { printf '{"identity":"%s","reproducer":{"executor":"%s","details":{"digest":"%s"}}}\n' "$@"; }
+end='{"Result":{"result":{"bxl_response":{"errors":[]}}}}'
+grade() { # the first command ran x, the later one y and z
+  rm -rf "${logs:?}"/*
+  action x Re d:1 | tee "$logs/1_bxl_a_events.pb.zst" > grade/commands/first.json-lines
+  { action x Cache d:1; action y Re e:1; action z Cache f:1; } | tee "$logs/2_bxl_b_events.pb.zst" > grade/commands/later.json-lines
+  action x Local n:1 > "$logs/3_build_c_events.pb.zst"
+  echo "$end" | tee -a grade/commands/first.json-lines >> grade/commands/later.json-lines
+}
+cat > grade/tree/gate/tools/buck2 <<'BUCK2'
+case "$1 ${!#}" in
+  'log json') cat now ;;
+  log*) grep -v Result "${!#}"; exit "${PIPESTATUS[0]}" ;;
+  build*) echo noise >&2; cat says; exit "$(cat code)" ;;
+  *) touch stopped ;;
+esac
+BUCK2
+broken() { # broken NAME TEXT FILE CONTENT: `ran` fails when FILE has only the CONTENT, and `made` as well
+  grade
+  if [ "$4" = gone ]; then rm "$3"; else printf %s "$4" > "$3"; fi
+  check "$1" 1 "$2" ran grade/tree
+  check "$1, for a file" 1 "$2" made grade/tree linux_san //a
+}
+grade
+check 'what ran in a grading tree' 0 '"x":["Cache","d:1"],"y":["Re","e:1"],"z":["Cache","f:1"]' ran grade/tree
+action x Re g:1 > "$logs/2_bxl_0_events.pb.zst"
+check 'a command that was started again' 0 '"x":["Cache","d:1"]' ran grade/tree
 check 'no grading tree' 1 'No such file' ran absent
-touch graded/buck-out/v2/log/1_build_a_events.pb.zst graded/buck-out/v2/log/2_bxl_b_events.pb.zst graded/buck-out/v2/log/3_kill_c_events.pb.zst
-printf '%s\n' 'case $* in' '*/1_build_*) echo '\''{"identity":"x","reproducer":{"executor":"Re","details":{"digest":"d:1"}}}'\'' ;;' \
-  '*/2_bxl_*) echo '\''{"identity":"y","reproducer":{"executor":"Cache","details":{"digest":"e:1"}}}'\'' ;;' '*) exit 1 ;; esac' > graded/gate/tools/buck2
-check 'what ran in a grading tree' 0 '' ran graded
-echo 'echo '\''{"identity":"x","reproducer":{"executor":"Re","details":{}}}'\' > graded/gate/tools/buck2
-check 'an action without a digest' 1 'not a string' ran graded
-echo 'exit 1' > graded/gate/tools/buck2
-check 'a log that Buck2 cannot read' 1 '' ran graded
-made() { printf 'case $1 in build) %s ;; *) touch stopped ;; esac\n' "$1" > graded/gate/tools/buck2; }
-touch graded/buck-out/a graded/buck-out/b
-made 'echo noise >&2; echo buck-out/a; echo buck-out/b'
-check 'two files of a grading tree' 0 $'/graded/buck-out/a\n' made graded linux_san //a //b
-check 'one file for two targets' 1 '3 targets of graded made 2 files' made graded linux_san //a //b //c
-check 'no target' 1 'made what?' made graded linux_san
-made 'echo BUILD SUCCEEDED'
-check 'a target without a file' 1 '1 targets of graded made 0 files' made graded linux_san //a
-made 'echo buck-out/gone'
-check 'a file that Buck2 did not write' 1 'has no buck-out/gone' made graded linux_san //a
-rm graded/stopped
-made 'echo buck-out/a; echo it broke >&2; exit 3'
-check 'a target that does not build' 1 'it broke' made graded linux_san //a
+broken 'an empty log of the driver' 'has no end' grade/commands/later.json-lines ''
+broken 'a log of the driver without its end' 'has no end' grade/commands/first.json-lines "$(action x Re d:1)"
+broken 'a log of the driver that is gone' 'has no end' grade/commands/later.json-lines gone
+broken 'a command that failed' 'has no end' grade/commands/later.json-lines "${end/\[\]/[\"x\"]}"
+broken 'an empty log of Buck2' '' "$logs/2_bxl_b_events.pb.zst" ''
+broken 'a log of Buck2 without its end' 'is not whole' "$logs/2_bxl_b_events.pb.zst" "$(action x Cache d:1; action y Re e:1)"
+broken 'a log of Buck2 that is gone' 'is not whole' "$logs/2_bxl_b_events.pb.zst" gone
+broken 'an action without a digest' 'not a string' "$logs/2_bxl_b_events.pb.zst" '{"identity":"x","reproducer":{"executor":"Re","details":{}}}'
+grade
+rm -r "$logs"
+check 'a grade without a log of Buck2' 1 '' ran grade/tree
+mkdir "$logs"
+grade
+
+touch grade/tree/buck-out/{a,b}
+echo 0 > grade/tree/code
+printf '%s\n' buck-out/a buck-out/b > grade/tree/says
+{ action y Cache e:1; action x Cache d:1; } > grade/tree/now
+check 'two files of a grading tree' 0 $'/grade/tree/buck-out/a\n' made grade/tree linux_san //a //b
+check 'two files for three targets' 1 '3 targets of grade/tree made 2 files' made grade/tree linux_san //a //b //c
+check 'no target' 1 'made what?' made grade/tree linux_san
+action y Re e:1 > grade/tree/now
+check 'a file that had to be made' 1 'not from the actions of its grade' made grade/tree linux_san //a //b
+action y Cache e:2 > grade/tree/now
+check 'a file of another grade' 1 'not from the actions of its grade' made grade/tree linux_san //a //b
+action w Cache e:1 > grade/tree/now
+check 'a file that the grade did not make' 1 'not from the actions of its grade' made grade/tree linux_san //a //b
+: > grade/tree/now
+check 'a file that no action made' 1 'not from the actions of its grade' made grade/tree linux_san //a //b
+action y Cache e:1 > grade/tree/now
+echo BUILD SUCCEEDED > grade/tree/says
+check 'a target without a file' 1 '1 targets of grade/tree made 0 files' made grade/tree linux_san //a
+echo buck-out/gone > grade/tree/says
+check 'a file that Buck2 did not write' 1 'has no buck-out/gone' made grade/tree linux_san //a
+rm grade/tree/stopped
+echo 3 > grade/tree/code
+check 'a target that does not build' 1 'cannot build //a' made grade/tree linux_san //a
 number=$((number + 1))
-if [ -e graded/stopped ]; then echo "ok $number - its daemon is stopped"; else echo "not ok $number - its daemon is stopped"; failed=$((failed + 1)); fi
+if [ -e grade/tree/stopped ]; then echo "ok $number - its daemon is stopped"; else echo "not ok $number - its daemon is stopped"; failed=$((failed + 1)); fi
 check 'a word that is no command' 1 'what is nonsense?' nonsense
 check 'no command' 1 'what is nothing?'
 

@@ -6,6 +6,11 @@
 | Collection | What it runs | Recorded by |
 |---|---|---|
 | `judge` | `rigor judge` | `tests/differential.py` |
+| `command` | the other commands of `rigor`, and `command-probe` | `tests/command_cases.py` |
+
+A command case keeps its world in `case`: the inputs, keys, and repositories as `.git-saved`, which its `run` moves into place first. The `run`
+reads `steps` (a copy of `tests/command/steps`), starts each program with `r N`, which writes `work/N.exit`, `N.out` and `N.err`, and ends with
+`end`. The stand-ins of `ssh-keygen` and `git` in its `bin/` are copies of those in `tests/command`, and `calls.log` is what they were asked.
 
 A case is a directory:
 

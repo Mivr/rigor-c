@@ -3,6 +3,8 @@ random changes of suppressed lines, for `tests/command_fuzz.py`."""
 
 import json
 import os
+import subprocess
+import tempfile
 
 import command_approvals as approvals
 import command_bundles as bundles
@@ -11,15 +13,31 @@ import command_mutants as mutants
 import command_random as common
 import differential_suppressions as lines
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def first_exits(group):
+    """{case: the exit code of its first run} of the recorded cases of a group: checks, mutants or bundles."""
+    exits = {}
+    with tempfile.TemporaryDirectory() as scratch:
+        for name in sorted(os.listdir(os.path.join(HERE, "cases", "command"))):
+            if name == group + ".cases" or name.startswith(group + "-"):
+                opened = os.path.join(scratch, name)
+                subprocess.run([os.path.join(HERE, "replay"), "open", os.path.join(HERE, "cases", "command", name), opened], check=True)
+                for case in os.listdir(os.path.join(opened, "after")):
+                    with open(os.path.join(opened, "after", case, "work", "1.exit"), encoding="utf-8") as handle:
+                        exits[case] = int(handle.read())
+    return exits
+
+
 # {group: ([a case whose inputs are good], [every case])}
 CASES = {}
 for group, found in (("checks", checks.of_the_judges()), ("mutants", mutants.of_the_judge()), ("bundles", bundles.of_the_judges())):
-    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "command_cases", group + ".json"), encoding="utf-8") as handle:
-        recorded = json.load(handle)
+    exits = first_exits(group)
     for name, made in found.items():
         good, every = CASES.setdefault(made.case["gate"] if group == "checks" else group, ([], []))
         every.append(made)
-        if name in recorded and recorded[name]["runs"][0]["exit"] != 2:
+        if exits.get(name, 2) != 2:
             good.append(made)
 LABELS = ("//core:core", "//app:app", "//lib:lib", "gate//ctest:ctest", "gate//third_party/lvgl:lvgl", "//core:core_test", "core/a.c", "a.c", "c_binary", "c_test", "c_library",
           "read", "malloc", "pure", "adapter", "L2", "L3")

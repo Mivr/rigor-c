@@ -178,7 +178,7 @@ ANSWERS = {"ls-tree a": listed([("a.c", "2")]), "ls-tree c": listed(sorted(FILES
 def answered(answers):
     def case(world):
         given = {key: value if isinstance(value, list) else [0, value, ""] for key, value in {**gitfacts.ANSWERS, **ANSWERS, **answers}.items()}
-        world.program("git", gitfacts.SCRIPT % {"python": world.python(), "answers": world.write("answers.json", json.dumps(given))})
+        world.answers(given)
         return [gitfacts.gitfacts(world, "base", "a", repo="", product=product(world, FREEZES))]
     return gitfacts.stand_in(case)
 

@@ -50,14 +50,15 @@ file (a stale one is removed): judge it with the Python gate.
   Python one: `approve`, `countersign`, `approvals resolve`, `baseline seed`, `baseline digest`, `ratchet`, `verdict`,
   `verify`, `gitfacts`, and the checks that run alone: `facts`, `buckfiles`, `structure`, `suppressions`, `policy-check`,
   `guards`, `fuzz`, `mutants`, `sim`, `oracle`. They start `git` and `ssh-keygen` with the same arguments, environment and input,
-  apart from the differences below; nothing here implements cryptography. `tests/command_cases/` holds cases recorded from the
-  Python gate in scratch worlds (throwaway keys, a small git repository: `tests/command_world.py`), replayed by
-  `tests/command_cases.py` with a stand-in `ssh-keygen` that writes down its calls and, where it runs, with the real one
-  (`buck2 build //tests:command_approvals`, and so on). Functions for the grade driver that have no command line yet (the
+  apart from the differences below; nothing here implements cryptography. `tests/cases/command/` holds cases recorded from the
+  Python gate in scratch worlds (throwaway keys, small git repositories, inputs: `tests/command_cases.py`), replayed by
+  `tests/replay` (`buck2 build //tests:cases_command_approvals`, and so on). Each case runs the programs through
+  `tests/command/steps`, with stand-ins in shell for `ssh-keygen` and `git` that write down their calls, and `tests/command/real_signer`
+  replays those that sign once more with the real `ssh-keygen` where it can make a key. Functions for the grade driver that have no command line yet (the
   snapshots of the baselines, of the grade's inputs and of its witness, perf and oracle bundles, the baseline step over a gate
   result, the grade's verdict and its signature) are called by `tests/command/probe.c`. The commands that repeat a judge's check
   replay some of the judge's own cases, enough to reach every branch, message and finding that all of them reach
-  (`tests/command_judged.py`). `tests/command_fuzz.py` compares the two programs in random worlds.
+  (`tests/command_judged.py`). `tests/command_fuzz.py` compared the two programs in random worlds; the chosen ones are recorded.
 - Grade driver (`grade/`, `driver/rules/`, `gate/`): `rigor grade` without Python. The C program runs git and at most three `buck2 bxl` commands and
   writes the verdict (docs/driver.md). `tests/grade_faults.py` grades a small product with a stand-in for Buck2 that plays one fault at a time
   (a judge that did not run, a cut event log, a lost farm): none may end as PASS. `tests/grade_runs.py` does the same for what is around a grade:

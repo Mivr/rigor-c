@@ -27,14 +27,22 @@ rigor_c_library(
 
 [
     script_check(
-        name = "cases_" + cases.removeprefix("cases/").removesuffix(".cases").replace("/", "_"),
+        name = "cases_" + cases.removeprefix("cases/").removesuffix(".cases").replace("/", "_").replace("-", "_"),
         script = "replay",
-        programs = {"rigor": "//src:rigor"},
+        programs = {"command-probe": "//tests/command:command-probe", "rigor": "//src:rigor"},
         args = [cases],
         data = ["cases/counts"] + glob(["cases/*/*.cases"]),
     )
-    for cases in glob(["cases/judge/*.cases"])
+    for cases in glob(["cases/*/*.cases"])
 ]
+
+script_check(
+    name = "command_real_signer",
+    script = "command/real_signer",
+    programs = {"command-probe": "//tests/command:command-probe", "rigor": "//src:rigor"},
+    args = glob(["cases/command/*.cases"]),
+    data = ["replay", "command/ssh-keygen"],
+)
 
 [
     python_check(
@@ -45,14 +53,4 @@ rigor_c_library(
     )
     for package, tools in {"generate": ["bin2c", "enum2c", "po2c", "sim_merge"], "mutate": ["mutate_gen", "mutate_tool"]}.items()
     for tool in tools
-]
-
-[
-    python_check(
-        name = "command_" + group,
-        script = "command_cases.py",
-        args = ["run", "--rigor", "$(location //src:rigor)", "--probe", "$(location //tests/command:command-probe)", group],
-        data = ["command_judged.json", "command_world.py", "command_cases/{}.json".format(group)] + glob(["command_*.py", "differential_*.py"], exclude = ["command_world.py", "command_fuzz.py"]),
-    )
-    for group in ["approvals", "baselines", "ratchet", "verdict", "verify", "gitfacts", "frozen", "checks", "bundles", "mutants"]
 ]

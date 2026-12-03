@@ -11,13 +11,13 @@ Every program that ran in CI or by hand then is in one of the tables below, and 
 
 | Where | What | Time, with other work on the machine |
 |---|---|---|
-| CI, both jobs | `tools/test.sh`: 9 test programs in C, the three shell programs below, 10 Python programs, and `oracle/trace_test` in a release build | 102 s of `test.sh`, measured before #48 and #50 |
+| CI, both jobs | `tools/test.sh`: 9 test programs in C, the four shell programs below, 9 Python programs, and `oracle/trace_test` in a release build | 102 s of `test.sh`, measured before #48 and #50 |
 | | the test programs in C | 1.7 s |
 | | `tests/replay` 3,607 judge cases (was `differential.py run`) | 5 s with 3 jobs (was 7.5 s with one) |
 | | `oracle/run` 65 golden cases, twice, beside the 67 tests of the replay (was `oracle/run.py`) | beside the replay (was 0.4 s, without red tests) |
 | | `tests/judge_looks` 17,526 failed looks (was `judge_looks.py`) | 8 s with 6 jobs, 10 s with 4 (was 10 s with 4) |
 | | `tool_cases.py` 1,959 runs of the generators and the mutation tool | 11.8 s |
-| | `command_cases.py` 2,468 runs of the commands; `differences.py` 10 cases | 22 s |
+| | `tests/cases/command` 2,422 command cases in the judges' replay (was `command_cases.py`, 2,468 runs), and `tests/command/real_signer` 215 of them with the real ssh-keygen beside it; `differences.py` 10 cases | 20 s with 3 jobs, and 22 s with 2 jobs beside it: the replays with them take 30 s with 3 jobs, as long as the replays and `command_cases.py` did (was 22 s) |
 | | `grade_faults.py` 82 and `grade_runs.py` 30 grades with a stand-in for Buck2 | 38.5 s |
 | | `scan/replay.py` 625 runs, `scan/probe.py` 3,142 answers of the scanners | 20.7 s |
 | CI, both jobs | `tools/style` (was `tools/style_check.py`) | 16 s with 3 jobs (was 1 s) |
@@ -83,14 +83,14 @@ notice (of 200 that were tried), and would save 0.2 MB in git. So all of them st
 | `actions.py` | 285 | captured actions of the farm, run again with the real tools | R | its chosen cases are among the recordings |
 | `fuzz.py`, `fuzz_objects.py`, `fuzz_trees.py` | 666 | random inputs, compared with Python | R | recorded once |
 
-## Commands (`tests/command_cases`)
+## Commands (`tests/cases/command`)
 
 | File | Lines | What it protects | | What becomes of it |
 |---|---|---|---|---|
-| `command_cases.py`, `command_world.py` | 554 | exit code, stdout, stderr, files and their modes, every call of git and ssh-keygen, with a stand-in and with the real ssh-keygen | N, R | the replay, a stand-in for `ssh-keygen` in shell, and a step that signs again with the real one. The recordings hold only what is expected today, so the inputs are recorded too |
-| `command_approvals.py`, `_baselines`, `_bundles`, `_checks`, `_frozen`, `_gitfacts`, `_judged`, `_mutants`, `_ratchet`, `_verdict`, `_verify` | 2,960 | the worlds and command lines | R | |
-| `command/probe.py` | 82 | the Python side of `tests/command/probe.c` | R | |
-| `command_fuzz.py`, `command_random*.py` | 759 | random worlds, compared with Python | R | recorded once |
+| `command_cases.py`, `command_world.py` | 554 | exit code, stdout, stderr, files and their modes, every call of git and ssh-keygen, with a stand-in and with the real ssh-keygen | N, R | done: `run` is `tests/replay` with `tests/cases/command`, whose cases hold the inputs too. `tests/command/steps` runs the programs, `ssh-keygen`, `git-calls` and `git-answers` there are the stand-ins in shell, and `tests/command/real_signer` signs again with the real ssh-keygen. `record` stays |
+| `command_approvals.py`, `_baselines`, `_bundles`, `_checks`, `_frozen`, `_gitfacts`, `_judged`, `_mutants`, `_ratchet`, `_verdict`, `_verify` | 2,960 | the worlds and command lines | R | recorded |
+| `command/probe.py` | 82 | the Python side of `tests/command/probe.c` | R | recorded |
+| `command_fuzz.py`, `command_random*.py` | 759 | random worlds, compared with Python | R | recorded once: `RANDOM` in `command_cases.py` |
 | `differences.py` | 67 | the rules that only the C has | N | cases of the replay, with an expectation that no Python wrote |
 
 ## Grade driver (`tests/grade*`, `driver/`)

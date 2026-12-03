@@ -1,6 +1,6 @@
 # The Python of rigor-c, and what becomes of it
 
-Point 3 of "Deleting it" in `docs/parity.md`. `main` at 8038ebe1 has 81 Python files with 19,208 lines, and #50 adds about 130. Every program that runs in CI or
+Point 3 of "Deleting it" in `docs/parity.md`. `main` at 24dd6c20 has 82 Python files with 19,586 lines. Every program that runs in CI or
 by hand today is in one of the tables below.
 
 - **R, a recorder.** It makes cases and has the Python gate say what is right. It stays while that gate exists and is deleted with it. Its recorded cases stay.
@@ -11,7 +11,7 @@ by hand today is in one of the tables below.
 
 | Where | What | Time, with other work on the machine |
 |---|---|---|
-| CI, both jobs | `tools/test.sh`: 7 test programs in C, 12 Python programs, and `oracle/trace_test` in a release build | 102 s of `test.sh`, measured before #48 |
+| CI, both jobs | `tools/test.sh`: 7 test programs in C, 13 Python programs, and `oracle/trace_test` in a release build | 102 s of `test.sh`, measured before #48 and #50 |
 | | the test programs in C | 1.7 s |
 | | `differential.py` 3,582 judge cases; `oracle/run.py` 65 golden cases, twice | 7.5 s; 0.4 s |
 | | `tool_cases.py` 1,959 runs of the generators and the mutation tool | 11.8 s |
@@ -83,7 +83,7 @@ With the judges it is measured how much of that is needed.
 
 | File | Lines | What it protects | | What becomes of it |
 |---|---|---|---|---|
-| `command_cases.py`, `command_world.py` | 562 | exit code, stdout, stderr, files and their modes, every call of git and ssh-keygen, with a stand-in and with the real ssh-keygen | N, R | the replay, a stand-in for `ssh-keygen` in shell, and a step that signs again with the real one. The recordings hold only what is expected today, so the inputs are recorded too |
+| `command_cases.py`, `command_world.py` | 554 | exit code, stdout, stderr, files and their modes, every call of git and ssh-keygen, with a stand-in and with the real ssh-keygen | N, R | the replay, a stand-in for `ssh-keygen` in shell, and a step that signs again with the real one. The recordings hold only what is expected today, so the inputs are recorded too |
 | `command_approvals.py`, `_baselines`, `_bundles`, `_checks`, `_frozen`, `_gitfacts`, `_judged`, `_mutants`, `_ratchet`, `_verdict`, `_verify` | 2,960 | the worlds and command lines | R | |
 | `command/probe.py` | 82 | the Python side of `tests/command/probe.c` | R | |
 | `command_fuzz.py`, `command_random*.py` | 759 | random worlds, compared with Python | R | recorded once |
@@ -91,13 +91,13 @@ With the judges it is measured how much of that is needed.
 
 ## Grade driver (`tests/grade*`, `driver/`)
 
-These have no recordings: their world is made up, and what they expect is written down in them. They start after #50 is merged.
+These have no recordings: their world is made up, and what they expect is written down in them. They start now that #48 and #50 are merged.
 
 | File | Lines | What it protects | | What becomes of it |
 |---|---|---|---|---|
-| `tests/grade/fake_buck2.py` | 281 | the stand-in for Buck2, with its faults | N | shell and `jq`, like `canary/test_rigor` |
-| `tests/grade_faults.py`, `tests/grade_runs.py` | 883 | no fault between the driver and Buck2, and nothing around a grade, ends as a wrong PASS | N | shell and TAP. C only for what shell cannot do (limits, signals at a time, a descriptor that is closed) |
-| `grade_choices.py`, `grade_looks.py`, `judge_looks.py`, `lane_faults.py` (#50) | 365, and #50's | what the caller may choose, failed looks at files, the lane | N | the same |
+| `tests/grade/fake_buck2.py` | 312 | the stand-in for Buck2, with its faults | N | shell and `jq`, like `canary/test_rigor` |
+| `tests/grade_faults.py`, `tests/grade_runs.py` | 908 | no fault between the driver and Buck2, and nothing around a grade, ends as a wrong PASS | N | shell and TAP. C only for what shell cannot do (limits, signals at a time, a descriptor that is closed) |
+| `grade_choices.py`, `grade_looks.py`, `judge_looks.py`, `lane_faults.py` | 687 | what the caller may choose, failed looks at files, the lane | N | the same |
 | `driver/faults.py`, `driver/broken_tools.py` | 372 | faults on the real farm, by hand | N | shell. `faults.py` loses its part that needs a grade of the Python gate |
 | `driver/stand_in.py`, `driver/commands.py` | 484 | the BXL script alone, and the words of the actions, against the Python gate | R | |
 

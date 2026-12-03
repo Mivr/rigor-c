@@ -140,3 +140,10 @@ bool inputs_write(const struct grading *grading, const struct assembled_tree *tr
     return add_to(&writer, "BUCK", text_of("")) && copy_files(&writer) && pack_directories(&writer) &&
            add_to(&writer, "product.tar", tree->archive) && add_paths(&writer, tree->product) && add_programs(&writer, tree->name);
 }
+
+bool inputs_write_programs(const struct grading *grading, const char *tree)
+{
+    const struct tree_writer writer = writer_of(grading, tree, "grade/inputs");
+    return add_to(&writer, "BUCK", text_of("")) && copy_file(&writer, "policy.toml", grading_beside_product(grading, "policy.toml")) &&
+           add_programs(&writer, tree);
+}

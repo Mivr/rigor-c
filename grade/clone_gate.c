@@ -68,6 +68,13 @@ static bool check_out(const struct grading *grading, const struct git *git)
     return git_output(git, (struct git_words){words, sizeof words / sizeof words[0]}, &nothing);
 }
 
+bool clone_gate_take_head(struct grading *grading)
+{
+    struct git git = grading_git(grading, grading_path(grading, "src"));
+    return clone_repository(grading) && git_resolve_commit(&git, grading->options.head, &grading->head) && resolve_approvals(grading) &&
+           check_out(grading, &git);
+}
+
 bool clone_gate_run(struct grading *grading, struct gate_result *result)
 {
     struct git git = grading_git(grading, grading_path(grading, "src"));

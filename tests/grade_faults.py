@@ -111,6 +111,7 @@ WITNESS = {
     "witness.toml": 'product = "fake"\n\n[module."//core:core"]\norigin = "t"\nwritten_against = "%s"\n' % ("0" * 40),
     "files/core/core.c": "int core = 2;\n",
 }
+AGENT, HUMAN = "c-rigor-gate", "c-rigor-gate-human"
 
 
 class World:
@@ -178,6 +179,30 @@ class World:
     def key(self):
         subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-C", "t", "-f", self.at("key")], check=True)
         return self.at("key")
+
+
+def add_key(world, name, signers, options=""):
+    subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-C", "t", "-f", world.at(name)], check=True)
+    with open(world.at(name + ".pub"), encoding="utf-8") as file:
+        world.write("gate/gate/" + signers, "%s %s%s" % (name, options, file.read()))
+
+
+def add_signers(world):
+    """A key for the agents and one for the owner, which the gate knows."""
+    add_key(world, "agent", "allowed_signers")
+    add_key(world, "owner", "human_signers", 'namespaces="%s" ' % HUMAN)
+    world.commit("gate")
+    os.mkdir(world.at("approvals"))
+
+
+def sign(world, kind, scope):
+    """An approval with both signatures, in the directory `approvals`."""
+    text = json.dumps({"kind": kind, "reason": "t", "repo_sha": world.head, "scope": scope}, sort_keys=True, separators=(",", ":")) + "\n"
+    path = world.at("approvals/%s.json" % hashlib.sha256(text.encode()).hexdigest())
+    world.write(path, text)
+    for key, space, suffix in (("agent", AGENT, ".sig"), ("owner", HUMAN, ".human.sig")):
+        done = subprocess.run(["ssh-keygen", "-Y", "sign", "-f", world.at(key), "-n", space], input=text, text=True, check=True, capture_output=True)
+        world.write(path + suffix, done.stdout)
 
 
 def expect(world, outcome, code, overall, text=""):

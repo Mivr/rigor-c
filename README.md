@@ -60,6 +60,7 @@ file (a stale one is removed): judge it with the Python gate.
   (a judge that did not run, a cut event log, a lost farm): none may end as PASS. `tests/grade_runs.py` does the same for what is around a grade:
   signals, a grade that was killed, two in one work directory, files that cannot be read, few descriptors. In
   `tests/grade_looks.py` each look at an approval or a baseline fails once, and in `tests/judge_looks.py` each look of a judge.
+  `rigor lane-mutants` measures chosen modules with the same actions (`tests/lane_faults.py`).
 - Style: `tools/style OUT_DIR` (no comments, no macros, functions of at most 20 lines, ...). Our own `rigor-scan` measures the functions.
 - `tests/ledger.md` says what each Python file here protects, and what becomes of it.
 - Oracle: `oracle/judges` are the golden judge cases of c-rigor-gate at `oracle/GATE_COMMIT` (refresh with

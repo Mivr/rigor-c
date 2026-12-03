@@ -4,6 +4,7 @@
 #include "cli.h"
 #include "file_io.h"
 #include "judge.h"
+#include "look.h"
 #include "pyrepr.h"
 #include "text_set.h"
 #include "utf8.h"
@@ -243,7 +244,8 @@ static bool judge_and_write(struct run *run, int *exit_code)
     context.failure = run->failure;
     context.manifest = &run->manifest;
     context.result = &run->result;
-    if (!read_manifest(run) || !check_named_outputs(run) || !check_roles(run) || !run->gate->judge(&context)) {
+    if (!read_manifest(run) || !check_named_outputs(run) || !check_roles(run) || !run->gate->judge(&context) ||
+        !look_all_worked(run->arena, run->failure)) {
         return false;
     }
     if (!context.not_run) {

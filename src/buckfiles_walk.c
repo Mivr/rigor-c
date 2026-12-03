@@ -5,10 +5,7 @@
 #include "layout_text.h"
 #include "utf8.h"
 
-#include <dirent.h>
 #include <stdlib.h>
-#include <string.h>
-#include <sys/stat.h>
 
 struct walk_entry {
     struct text raw;
@@ -144,26 +141,18 @@ static int compare_entries(const void *left, const void *right)
     return text_compare(first->name, second->name);
 }
 
-static struct walk_entries list_entries(struct buck_walk *walk, const char *directory, DIR *stream)
+static struct walk_entries entries_of(struct arena *arena, const char *directory, const struct directory_listing *listing)
 {
-    struct arena *arena = walk->context->arena;
-    struct buffer entries;
-    buffer_start(&entries, arena);
-    for (struct dirent *found = readdir(stream); found != NULL; found = readdir(stream)) {
-        if (strcmp(found->d_name, ".") == 0 || strcmp(found->d_name, "..") == 0) {
-            continue;
-        }
-        struct text raw = text_of(arena_copy(arena, found->d_name, strlen(found->d_name)));
-        struct walk_entry entry = {raw, layout_escaped(arena, raw), directory_join(arena, directory, raw), false};
-        struct stat status;
-        entry.directory = stat(entry.full, &status) == 0 && S_ISDIR(status.st_mode);
-        buffer_add(&entries, (const char *)&entry, sizeof entry);
+    struct walk_entries entries = {arena_allocate(arena, (listing->count + 1) * sizeof *entries.items), listing->count};
+    for (size_t i = 0; i < listing->count; i++) {
+        struct text raw = listing->names[i];
+        const char *full = directory_join(arena, directory, raw);
+        entries.items[i] = (struct walk_entry){raw, layout_escaped(arena, raw), full, directory_exists(full)};
     }
-    struct walk_entries listed = {(struct walk_entry *)(void *)entries.bytes, entries.length / sizeof(struct walk_entry)};
-    if (listed.count > 0) {
-        qsort(listed.items, listed.count, sizeof *listed.items, compare_entries);
+    if (entries.count > 0) {
+        qsort(entries.items, entries.count, sizeof *entries.items, compare_entries);
     }
-    return listed;
+    return entries;
 }
 
 static bool walk_directory(struct buck_walk *walk, const char *directory, struct text prefix);
@@ -188,12 +177,11 @@ static bool walk_subdirectories(struct buck_walk *walk, const struct walk_entrie
 
 static bool walk_directory(struct buck_walk *walk, const char *directory, struct text prefix)
 {
-    DIR *stream = opendir(directory);
-    if (stream == NULL) {
-        return true;
+    struct directory_listing listing;
+    if (!directory_list(walk->context->arena, directory, &listing, walk->context->failure)) {
+        return false;
     }
-    struct walk_entries entries = list_entries(walk, directory, stream);
-    closedir(stream);
+    struct walk_entries entries = entries_of(walk->context->arena, directory, &listing);
     for (size_t i = 0; i < entries.count; i++) {
         const struct walk_entry *entry = &entries.items[i];
         if (!entry->directory && !walk_file(walk, entry, shown_path(walk->context->arena, prefix, entry->name))) {
@@ -205,7 +193,7 @@ static bool walk_directory(struct buck_walk *walk, const char *directory, struct
 
 bool buck_walk_root(struct buck_walk *walk, const char *root)
 {
-    if (!walk_directory(walk, root, text_of(""))) {
+    if (directory_exists(root) && !walk_directory(walk, root, text_of(""))) {
         return false;
     }
     buck_target_findings(walk);

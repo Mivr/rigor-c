@@ -28,7 +28,8 @@ def span(number, name, data):
 
 
 def action(status, failed):
-    command = {"details": {"command_kind": {"command": {"RemoteCommand": {"cache_hit": True}}}}, "status": status}
+    hit = "--no-remote-cache" not in sys.argv or "cached-anyway" in TWIST
+    command = {"details": {"command_kind": {"command": {"RemoteCommand": {"cache_hit": hit}}}}, "status": status}
     return span(2, "ActionExecution", {"name": {"category": "judge"}, "failed": failed, "commands": [command]})
 
 
@@ -166,6 +167,10 @@ def build():
         if prefix + "differs:" + target in TWIST:
             lines += verification(target, "Failure", False, "the tree is not the one of x.manifest:\nchanged: lib/a\nextra: lib/a b.so\n")
             code = 3
+        elif "differs-and-says-nothing:" + target in TWIST:
+            lines += verification(target, "Failure", False)
+        elif "odd-verification:" + target in TWIST:
+            lines += verification(target, "Success", False, None)
         elif "lost-farm:" + target in TWIST:
             lines += verification(target, "Error", False)
             code = 3
@@ -173,6 +178,8 @@ def build():
             lines += verification(target, "Success", prefix + "from-cache:" + target in TWIST)
         if "twice:" + target in TWIST:
             lines += verification(target, "Success", False)
+        if "often:" + target in TWIST:
+            lines += 50 * verification(target, "Success", False)
     lines.append({"Result": {"result": {"build_response": {"errors": [{"message": "x"}] if code else []}}}})
     with open(sys.argv[sys.argv.index("--event-log") + 1], "w") as log:
         log.write("".join(json.dumps(line) + "\n" for line in lines)[:-9 if "cut-%s-log" % step in TWIST else None])

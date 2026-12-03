@@ -18,22 +18,10 @@ read. They are third-party files under their own licences, kept unchanged as tes
 - Mbed TLS 3.6.7 headers. Copyright The Mbed TLS Contributors. Apache License 2.0 or GPL-2.0-or-later
   (Apache-2.0 OR GPL-2.0-or-later). Source: https://github.com/Mbed-TLS/mbedtls
 
-- LVGL 9.6.0 headers. MIT licence, whose text follows. lv_indev_gesture.h is also Copyright (c) 2024 EDGEMTech Ltd.,
-  under the same licence. Source: https://github.com/lvgl/lvgl
+- LVGL 9.6.0 headers. Copyright (c) 2025 LVGL Kft; lv_indev_gesture.h also Copyright (c) 2024 EDGEMTech Ltd. MIT licence:
+  LICENSES/LVGL.txt, LVGL's LICENCE.txt at the tag v9.6.0. Source: https://github.com/lvgl/lvgl
 
-  MIT licence
-  Copyright (c) 2025 LVGL Kft
-
-  Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
-  documentation files (the “Software”), to deal in the Software without restriction, including without limitation
-  the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and
-  to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-
-  The above copyright notice and this permission notice shall be included in all copies or substantial portions of
-  the Software.
-
-  THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
-  THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF
-  CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
-  IN THE SOFTWARE.
+The Unicode tables are data of the Unicode Character Database 15.0.0, as CPython 3.12 holds it: src/unicode_table_*.c,
+src/unicode_printable.c, src/pyname_table.c (the names of the characters), scan/unicode_classes.c and
+tests/unicode_vectors.txt. Copyright Unicode, Inc. Unicode License V3: LICENSES/Unicode-3.0.txt, as
+https://www.unicode.org/license.txt has it. Source: https://www.unicode.org/ucd/

@@ -172,4 +172,4 @@ file (a stale one is removed): judge it with the Python gate.
     order of the document.
 
 License: MIT OR Apache-2.0 (`LICENSE-MIT`, `LICENSE-APACHE`), as for c-rigor-gate. The recorded cases of the scanners hold copies of third-party
-headers under their own licences: `NOTICE` names each.
+headers, and the Unicode tables are data of the Unicode Character Database, under their own licences: `NOTICE` names each.

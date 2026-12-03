@@ -47,5 +47,7 @@ jobs:
         run: grep -rlE '^#!/bin/(ba)?sh' canary gate oracle tools | xargs shellcheck
       - name: The red tests of the canary pack
         run: canary/test
+      - name: What the shared tool of the selftests must refuse
+        run: gate/tool_test
       - name: The fault tests of gate/rigor
         run: gate/test

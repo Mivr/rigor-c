@@ -66,7 +66,6 @@ run_git -C "$tree" rm --quiet --pathspec-from-file="$making/gone"
 each gate/delete/files put_file
 run_git -C "$tree" add --force --all .
 
-(cd "$tree" && clean selftest/files.sh) > "$making/log" 2>&1 || { grep -v '^\[' "$making/log" >&2; refuse "the files do not fit together"; }
 grep -vE '(^|/)BUCK$' "$making/gone" > "$making/names"
 found -nFf "$making/names" -- . "${records[@]}" ':!native' ':!selftest/files.txt' ':!products/business-apps/decoupling-baseline.toml' > "$making/found"
 none "a text names a file that went"
@@ -84,4 +83,5 @@ run_git -C "$tree" grep -E '^(def|class) [A-Za-z_]|^[A-Za-z_][A-Za-z_0-9]*(: [^=
 [ -s "$making/names" ] || refuse "no module of $1 has a function"
 found -nwFf "$making/names" -- . "${records[@]}" > "$making/found"
 none "a text names a function or a constant that went"
+(cd "$tree" && clean selftest/files.sh) > "$making/log" 2>&1 || { grep -v '^\[' "$making/log" >&2; refuse "the files do not fit together"; }
 finish "The gate without Python"

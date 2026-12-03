@@ -88,10 +88,12 @@ diff --git a/docs/canaries.md b/docs/canaries.md
  ```
  Exit 0 only if every non-pending canary behaved as declared. The output is a table
  `canary | expected | got | ok`, the list of pending canaries, and the wall time.
-@@ -18,87 +18,19 @@ A missed canary explains itself (#379): after the `MISS` lines, the first three
+@@ -16,89 +16,21 @@ Exit 0 only if every non-pending canary behaved as declared. The output is a tab
+ A missed canary explains itself (#379): after the `MISS` lines, the first three misses each print `why <id>:` with the
+ `error` of each `internal-error` result of the grade (at most two, 500 characters each) and the last non-blank lines of
  its `grade.log` (at most 14 lines and 1,500 characters in all), read before the canary's scratch is removed. It is
- printed just before the pending list and `SUMMARY:`, inside the tail of `canaries.log` that a `farm:` comment quotes.
- 
+-printed just before the pending list and `SUMMARY:`, inside the tail of `canaries.log` that a `farm:` comment quotes.
+-
 -## Which canaries a farm run grades (#351)
 -Every farm run grades the whole pack (`tools/validate.sh`, docs/validation.md).
 -
@@ -173,6 +175,8 @@ diff --git a/docs/canaries.md b/docs/canaries.md
 -design's estimate (30 to 45 commands, up to 7 daemons) was low on commands. Once the gate copy is one process, about
 -85% of a cached grade's wall is inside `buck2` commands, which steps 2 (one daemon per tree) and later address. The
 -sampling can miss a command shorter than 0.05 s (two of the 16 grades showed 57).
++printed just before the pending list and `SUMMARY:`.
++
 +`--only` and `--select` change only which canaries run: each is graded and judged as in a full run, and the coverage check still
 +covers the whole pack. With `--select` a file that leaves out a control or names an unknown id is exit 2. The runner prints
 +`SELECTION: grading N of M canaries (...)` before grading and again before `SUMMARY:`.
@@ -500,6 +504,18 @@ diff --git a/docs/conv.md b/docs/conv.md
  `CONV_RANGE` or a `false` from a decoder well; that is the tests' and the mutants' job. The helpers are tested by
 -these unit tests and the selftest, not by the product's tests.
 +the gate's own tests and the selftest, not by the product's tests.
+diff --git a/docs/ctest.md b/docs/ctest.md
+--- a/docs/ctest.md
++++ b/docs/ctest.md
+@@ -62,7 +62,7 @@ buffer (overflow is a framework error, exit 2) and written once with `O_CLOEXEC`
+ {"summary":{"total":N,"passed":M}}
+ ```
+ `reason` is empty exactly when `status` is `pass`. Strings are JSON-escaped; bytes < 0x20 and >= 0x7f
+-become `\u00XX`. This is the format `gate/rigor tests` parses.
++become `\u00XX`. This is the format the gates `tests-*` parse.
+ 
+ ## Sanitizer reports
+ With `--san-log PREFIX` the parent expects sanitizer logs in `PREFIX.<pid>` (the sanitizers' `log_path`). After each
 diff --git a/docs/decoupling.md b/docs/decoupling.md
 --- a/docs/decoupling.md
 +++ b/docs/decoupling.md
@@ -696,18 +712,29 @@ diff --git a/docs/gate.md b/docs/gate.md
  gate's own test PKI already carries (`third_party/tls_peer/pki/*.key.pem`, see `docs/third-party.md`), so a test
  fixture is a key with the marker comment on the line above its BEGIN line. The diff scan reads that line from the
  file at head when the line itself was not added. The marker accepts only the four secret patterns, never a
-@@ -91,8 +90,8 @@ alphabet smaller than 62 symbols other than hex (base32, lower-case base36) may
+@@ -91,15 +90,16 @@ alphabet smaller than 62 symbols other than hex (base32, lower-case base36) may
  than one in ten million; a real key under the marker passes by design (the marker is a declaration, and a reviewer
  reads it); secrets in deployed configuration outside the repository are not seen.
  
 -### `tests --results DIR --expected E.json [--previous P.json] [--approvals DIR --repo R --head H]`
 -Results are `*.jsonl` files in DIR (not recursive): one `{"id","status","asserts"}` object (plus an optional `reason` string of at most 1024
+-characters) per test and one final `{"summary":{"total","passed"}}` per file. `E.json` and `P.json` are
 +### The gates `tests-release`, `tests-san`, `tests-msan`, `tests-tsan` and `witness-tests`
-+They are judged in `rigor grade` and by `rigor judge`. Results are `*.jsonl` files in DIR (not recursive): one `{"id","status","asserts"}` object (plus an optional `reason` string of at most 1024
- characters) per test and one final `{"summary":{"total","passed"}}` per file. `E.json` and `P.json` are
++They are judged in `rigor grade` and by `rigor judge`. Test results are a directory of `*.jsonl` files (not recursive):
++one `{"id","status","asserts"}` object (plus an optional `reason` string of at most 1024 characters) per test and one
++final `{"summary":{"total","passed"}}` per file. The roles `expected` and `previous` are
  `{"ids": ["suite/name", ...]}` (gate-owned input; a defect is exit 2). Ids match
  `[A-Za-z0-9_.+:-]+/[A-Za-z0-9_.+:-]+`.
-@@ -150,7 +149,7 @@ What a grade learns from the product's history, read once into the new directory
+ Rules: `missing-test`, `duplicate-test`, `test-not-pass`, `no-assertions`,
+ `unexpected-failing-test`, `malformed-line` (with `reason`), `missing-summary`,
+-`summary-mismatch`, `no-results`, `expected-empty`, `test-removed` (id in `--previous` but not in
+-`--expected`; covered by a `test-removal` approval whose scope is the test id), and the
++`summary-mismatch`, `no-results`, `expected-empty`, `test-removed` (id in `previous` but not in
++`expected`; covered by a `test-removal` approval whose scope is the test id), and the
+ informational `unexpected-test`.
+ 
+ ### `ratchet --old O.toml --new N.toml --spec S.toml [--approvals DIR --repo R --head H]`
+@@ -150,16 +150,15 @@ What a grade learns from the product's history, read once into the new directory
  `docs/grade.md`, "Git facts and resolved approvals"). With `--product`, also the blobs of every file its layout copies
  and the merge-base files of its frozen interfaces. Exit 0, or 2 on any git error.
  
@@ -716,6 +743,19 @@ diff --git a/docs/gate.md b/docs/gate.md
  Verifies the approvals for head H once and writes `approvals.resolved.json` (`valid`, the `forged-approval`
  `problems`, `error`). Exit 0; exit 2 when verifying raised an internal error, which the written document then holds.
  
+ ### `judge GATE --inputs MANIFEST --out RESULT [--root DIR] [--output NAME=PATH]`
+-One gate's judge over a manifest of its input files (#359, [judges.md](judges.md)): `contract`, `suppressions`,
+-`buckfiles`, `semantic-suppressions`, `symbols`, `layering`, `decoupling`, `build`, `structure`, `mode-divergence`,
+-`applicability`, `tests-*` and `tests-stub`. The manifest names a path (or null) for each role of the judge; relative
+-paths are taken from `--root`. `--output table=PATH` writes the applicability table. Exit 0 PASS, 1 FAIL (and 1 with no
+-result file for NOT_RUN), 2 internal error (an `internal-error` result for the gate). `rigor grade` writes every
++One gate's judge over a manifest of its input files ([judges.md](judges.md)), for every gate but `clone`,
++`assemble` and `toolchain`. The manifest names a path (or null) for each role of the judge; relative paths are taken
++from `--root`. `--output table=PATH` writes the applicability table. Exit 0 PASS, 1 FAIL (and 1 with no result file for
++NOT_RUN), 2 internal error (an `internal-error` result for the gate). `rigor grade` writes every
+ manifest it judged under `<work>/judges/`, so a gate can be judged again from them.
+ 
+ ### `approve --kind K --scope S --reason TEXT --repo-sha SHA --key KEYFILE --out DIR`
 @@ -197,8 +196,7 @@ without them. Existence of ssh-keygen is only required when the approvals direct
  An approval of a kind that loosens a check needs, besides its signature, a **human countersignature**
  `<sha256>.json.human.sig`: an SSH signature over the same bytes in the namespace `c-rigor-gate-human` by a principal of

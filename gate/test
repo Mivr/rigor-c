@@ -222,6 +222,8 @@ for words in "--product-repo $scratch/product" "--product-repo=$scratch/product"
   check "a build inside the tree of ${words//$scratch/}" "*is inside $scratch*, which the command names
 exit 2, 0 builds, 0 files" inside "$scratch/product/deep" grade "${split[@]}"
 done
+check 'a build inside the work directory of a lane' "*is inside $scratch*, which the command names
+exit 2, 0 builds, 0 files" inside "$scratch/product/deep" lane-mutants //core --work "$scratch/product"
 check 'a build beside the product' 'two two grade --product-repo *exit 0, 1 builds, 0 files' inside "$TMPDIR" grade --product-repo "$scratch/product" --work "$scratch/work"
 check 'a gate inside the product' "gate/rigor: $gate/gate is inside $gate, which the command names
 exit 2, 0 builds" run grade --product-repo "$gate"

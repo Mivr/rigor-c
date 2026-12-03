@@ -180,6 +180,26 @@ def build():
     return code
 
 
+def lane(stage, plan):
+    """The two commands of `rigor lane-mutants`. The report of a module is REPORT-<its name>, beside this file."""
+    if stage == "lane_layout":
+        layout = "odd" if "odd-layout" in TWIST else None if "no-layout" in TWIST else MODULE
+        broken = None if "no-broken" in TWIST else {"product//core": "no rule"} if "broken" in TWIST else {}
+        return {"broken": broken, "layout": layout, "plan": plan["id"]}
+    made = {}
+    for name in ["core"]:
+        place = "buck-out/%s.json" % name
+        os.makedirs(os.path.join(TREE, "buck-out"), exist_ok=True)
+        with open(os.path.join(HERE, "REPORT-" + name)) as report, open(os.path.join(TREE, place), "w") as out:
+            out.write(report.read())
+        made["//core:" + name] = {"perf": None, "report": None if "not-built" in TWIST else place}
+    if "elsewhere" in TWIST:
+        made["//core:core"]["report"] = "gate/../REPORT"
+    if "no-module" in TWIST:
+        del made["//core:core"]
+    return {"errors": ["core.c:1: no"] if "not-built" in TWIST else [], "modules": made, "plan": plan["id"]}
+
+
 def daemon(command):
     """What Buck2 leaves behind: a process in the tree, which only `kill` with the same HOME finds."""
     info = os.path.join(os.environ["HOME"], "daemon-" + os.path.basename(TREE))
@@ -234,8 +254,8 @@ def main():
     with open(counter, "a") as file:
         file.write("x")
     write_log(sys.argv[sys.argv.index("--event-log") + 1], tries)
-    touch_product(stage)
-    if "daemon-stays" in TWIST and stage == "first":
+    touch_product("first" if stage == "lane_layout" else stage)
+    if "daemon-stays" in TWIST and stage in ("first", "lane_layout"):
         subprocess.Popen(["sleep", "90"], cwd=TREE, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     if "log-of-first-try" in TWIST and stage == "later" and tries == 1:
         return 2
@@ -243,6 +263,9 @@ def main():
         if twist.startswith("exit-%s:" % stage):
             print("the farm is away", file=sys.stderr)
             return int(twist.partition(":")[2])
+    if stage.startswith("lane_"):
+        print(json.dumps(lane(stage, plan) | ({"plan": "0" * 64} if "stale-plan-lane" in TWIST else {})))
+        return 0
     gates = [gate for gate in (FIRST if stage == "first" else plan["gates"]) if "not-judged:" + gate not in TWIST]
     answer = {"broken": {}, "driver": {"structure": {"exit_code": 0}}, "judged": {gate: judged(gate) for gate in gates}, "plan": plan["id"]}
     if "odd-driver" in TWIST:

@@ -42,10 +42,10 @@ static const struct command_group groups[] = {
 static const struct command_group top = {NULL, "command",
                                          "usage: rigor [-h]\n"
                                          "             {suppressions,ratchet,verdict,verify,approve,countersign,grade,facts,buckfiles,mutants,structure,"
-                                         "policy-check,fuzz,guards,sim,baseline,gitfacts,approvals,judge}\n"
+                                         "lane-mutants,policy-check,fuzz,guards,sim,baseline,gitfacts,approvals,judge}\n"
                                          "             ...\n",
                                          "suppressions, ratchet, verdict, verify, approve, countersign, grade, facts, buckfiles, mutants, structure, "
-                                         "policy-check, fuzz, guards, sim, baseline, gitfacts, approvals, judge"};
+                                         "lane-mutants, policy-check, fuzz, guards, sim, baseline, gitfacts, approvals, judge"};
 
 static int refuse_choice(const struct command_group *group, const char *given)
 {
@@ -100,12 +100,14 @@ static bool is_chosen(const struct command_entry *entry, const char *name, const
     return strcmp(entry->name, name) == 0 && (entry->action == NULL || (action != NULL && strcmp(entry->action, action) == 0));
 }
 
-static int run_command(struct arguments arguments, const struct command_entry *grade)
+static int run_command(struct arguments arguments, const struct command_list *graders)
 {
     const struct options_parent parent = {"rigor", top.usage, NULL};
     const char *action = arguments.count > 1 ? arguments.items[1] : NULL;
-    if (strcmp(arguments.items[0], grade->name) == 0) {
-        return command_execute(grade, &parent, (struct arguments){arguments.items + 1, arguments.count - 1});
+    for (size_t i = 0; i < graders->count; i++) {
+        if (is_chosen(graders->items[i], arguments.items[0], NULL)) {
+            return command_execute(graders->items[i], &parent, (struct arguments){arguments.items + 1, arguments.count - 1});
+        }
     }
     for (size_t i = 0; i < sizeof entries / sizeof entries[0]; i++) {
         if (is_chosen(entries[i], arguments.items[0], action)) {
@@ -116,7 +118,7 @@ static int run_command(struct arguments arguments, const struct command_entry *g
     return refuse_command(arguments.items[0], action);
 }
 
-int commands_main(int argument_count, char **arguments, const struct command_entry *grade)
+int commands_main(int argument_count, char **arguments, const struct command_list *graders)
 {
     if (argument_count < 2) {
         return refuse_choice(&top, NULL);
@@ -125,5 +127,5 @@ int commands_main(int argument_count, char **arguments, const struct command_ent
         return cli_main(argument_count, arguments);
     }
     child_seal_descriptors();
-    return run_command((struct arguments){arguments + 1, (size_t)argument_count - 1}, grade);
+    return run_command((struct arguments){arguments + 1, (size_t)argument_count - 1}, graders);
 }

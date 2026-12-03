@@ -62,6 +62,14 @@ void buffer_add_byte(struct buffer *buffer, char byte)
     buffer->bytes[buffer->length] = '\0';
 }
 
+void buffer_add_padded(struct buffer *buffer, struct text value, size_t width)
+{
+    buffer_add_text(buffer, value);
+    for (size_t i = value.length; i < width; i++) {
+        buffer_add_byte(buffer, ' ');
+    }
+}
+
 void buffer_add_unsigned(struct buffer *buffer, unsigned long long number)
 {
     char digits[DECIMAL_DIGITS_CAPACITY];

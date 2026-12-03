@@ -104,7 +104,7 @@ run() { # the chosen cases. The names of this run are taken out of what they wri
   place
   while IFS= read -r name; do
     code=0
-    play "$name" 5 > "tree/$name/stdout" 2> "tree/$name/stderr" < /dev/null || code=$?
+    play "$name" 2 > "tree/$name/stdout" 2> "tree/$name/stderr" < /dev/null || code=$?
     echo "$code" > "tree/$name/exit"
   done < chosen
   find tree -mindepth 2 -maxdepth 2 \( -name stdout -o -name stderr \) -empty -delete

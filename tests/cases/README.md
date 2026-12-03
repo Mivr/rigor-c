@@ -10,7 +10,7 @@
 A case is a directory:
 
 - `run`: the commands, in shell. They start in `case`. `$CASE` and `$WORK` are the full names of `case` and `work`, `$BIN` is the directory of the programs.
-  One of them has to be `"$BIN/..."`. All of them together get 5 seconds of the processor.
+  One of them has to be `"$BIN/..."`. All of them together get 2 seconds of the processor.
 - `case`, `work`: what it finds. An empty directory is made in `run`.
 - `exit`, `stdout`, `stderr`: only in `after`. The last two are there when something was written.
 - `unseen`: only in `after`, what is there and git does not keep: empty directories (`d`), what is no file, link or directory (`p` for a pipe, ...), a `.git`,

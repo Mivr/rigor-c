@@ -211,15 +211,15 @@ later pull request. `gate/delete_python.sh TREE OUT` makes the next one out of i
 
 Rules that called Python and now call C: `facts`, `structure`, `third_party`, `catalog`, `embed`, `enum`, `sim` and `mutate`. `package/`
 replaces the rest (`android`, `apk`, `toolchains/`, `third_party/extract.py`, `third_party/tls_peer`) with shell and Starlark. The tools are compiled by the pinned toolchain.
-Two rules still name `python3`: `rules/grade_graph.bzl`, the
+Two rules still call Python: `rules/grade_graph.bzl`, the
 judges of the Python graph engine, which `grade.bxl` does not use, and `rules/rigor_py.bzl`, the Python judges themselves. `gate/delete_python.sh` takes both out.
 The host binary is the same source, built once per gate commit. `gate/rigor` is a shell wrapper that builds all programs with the pinned Buck2 in a temporary clone of the gate's
 commit, keeps them in `gate/programs` with their hashes, and starts `gate/programs/rigor`. The pinned Buck2 allows no isolation directory of its own (ADR 0039), so the clone is
 what separates this build from others. A command holds a lock on the programs until it ends.
 
-The proof that no Python is left is a run with a `python3` that logs its caller and fails, on the host and in the actions. Event logs do not show the
+The proof that no Python is left is a run with a Python interpreter that logs its caller and fails, on the host and in the actions. Event logs do not show the
 command lines of farm actions, so reading them proves nothing. For the rules I did it in the pinned worker image, with every action local and no cache: the recorded
-judgements came out, and no action called `python3`.
+judgements came out, and no action called Python.
 
 ## Order of the pull requests
 1. All 23 judges through BXL, with a Python stand-in for the driver that takes its decisions from a recorded grade. The stand-in goes with the Python.
@@ -230,7 +230,7 @@ judgements came out, and no action called `python3`.
 
 ## Measured
 On 2026-12-02, against `64b6e93`, on a busy machine, on the gate tree that `gate/make_tree.sh` builds: the pack (223 canaries, 5,640 files) and the 5 tripwires (130 files) are
-equal, apart from the fields in `canary/accepted`. No grade called `python3`: every one of the machine logged its caller and failed. The pack of Python is that of its in-process engine. Before `package/` came in, both engines of the Python were compared
+equal, apart from the fields in `canary/accepted`. No grade called Python: every one of the machine logged its caller and failed. The pack of Python is that of its in-process engine. Before `package/` came in, both engines of the Python were compared
 with both packs and were equal.
 
 Seconds for the Python graph engine and C, before `package/`: control from the cache 5.4 and 4.2, control with a new comment in two files 14.5 and 12.1, pack with 2 jobs and

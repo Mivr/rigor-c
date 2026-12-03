@@ -211,9 +211,7 @@ check 'jq does not find the text it looks for' 1 'it failed for another reason' 
 interrupted() { # interrupted SIGNAL COMMAND...: what is left of it
   local code=0 running
   rm -f "$GRADES.hangs"
-  set -m # otherwise the shell lets a command in the background ignore SIGINT and SIGQUIT
-  FAULTY=weak-test FAULT=hang "${@:2}" > /dev/null 2>&1 &
-  set +m
+  FAULTY=weak-test FAULT=hang env --default-signal "${@:2}" > /dev/null 2>&1 & # a command in the background ignores SIGINT and SIGQUIT otherwise
   until [ -s "$GRADES.hangs" ]; do sleep 0.02; done
   kill "-$1" "$!"
   wait "$!" || code=$?

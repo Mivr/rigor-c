@@ -438,6 +438,7 @@ TOOLCHAIN = {
     "a verification that did not run": toolchain("unverified:sysroot_verified", STOP, "did not say that it verified the toolchain tree sysroot"),
     "a verification that is there twice": toolchain("twice:sysroot_verified", STOP, "did not say that it verified the toolchain tree sysroot"),
     "the farm fails while the toolchain is verified": toolchain("lost-farm:llvm_verified", STOP, "the farm failed while the toolchain was verified"),
+    "actions from the cache": toolchain("cached-anyway", STOP, "`first` of an uncached grade took actions from the cache"),
     "a cut log of the fetch": toolchain("cut-fetch-log", STOP, "cannot trust the Buck2 event log"),
     "a witness tree": witness_tree("", PASS, ""),
     "a toolchain tree that differs in the daemon of the witness": witness_tree("witness-differs:jdk_verified", STOP, "re-check failed after the toolchain gate"),

@@ -28,7 +28,8 @@ def span(number, name, data):
 
 
 def action(status, failed):
-    command = {"details": {"command_kind": {"command": {"RemoteCommand": {"cache_hit": True}}}}, "status": status}
+    hit = "--no-remote-cache" not in sys.argv or "cached-anyway" in TWIST
+    command = {"details": {"command_kind": {"command": {"RemoteCommand": {"cache_hit": hit}}}}, "status": status}
     return span(2, "ActionExecution", {"name": {"category": "judge"}, "failed": failed, "commands": [command]})
 
 

@@ -81,6 +81,12 @@ verify() { # the toolchain trees may come from the cache, for this daemon, when 
   done
 }
 
+compiled() { # the programs of an uncached grade were compiled for it, all of them
+  : > "$scratch/ran"
+  buck2 log what-ran || failed "cannot say what compiled the programs"
+  awk -F '\t' '$3 == "" || $3 == "cache" { cached = 1 } END { exit cached || NR == 0 }' "$scratch/ran" || refuse "the programs came from the cache"
+}
+
 build() { # build OUT [FLAG...]
   local out=$1
   shift
@@ -92,6 +98,7 @@ build() { # build OUT [FLAG...]
   [ "$(git_here -C "$scratch/gate" rev-parse --verify HEAD)" = "$commit" ] || refuse "the clone is not at $commit"
   [ "$#" = 0 ] || verify
   buck2 build "$@" gate//native:programs --out "$out" || failed "cannot build the programs"
+  [ "$#" = 0 ] || compiled
   [ -x "$out/rigor" ] || refuse "the build made no programs"
   close
 }
@@ -103,12 +110,17 @@ is_current() {
   [ ! -L "$kept" ] && [ -x "$kept/rigor" ] && [ -f "$record" ] && found=$(sums "$kept" 2> /dev/null) && [ "$(cat "$record")" = "$commit"$'\n'"$found" ]
 }
 
-renew() {
+name_own() { own=$here/programs.$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n'); }
+
+renew() { # in a directory of its own first: the build of a command that was killed may still run, and it must not write into this one
   local made
+  name_own
+  build "$own"
+  made=$(sums "$own")
   rm -f -- "$record"
   remove "$kept"
-  build "$kept"
-  made=$(sums "$kept")
+  mv -T -- "$own" "$kept"
+  own=''
   printf '%s\n%s\n' "$commit" "$made" > "$record.new"
   mv -- "$record.new" "$record"
 }
@@ -130,7 +142,7 @@ commit=$(git_here -C "$root" rev-parse --verify HEAD)
 
 if [ -n "$changes" ] || [ "${#flags[@]}" != 0 ]; then
   [ -z "$changes" ] || echo "gate/rigor: the gate has changes that are not committed; the programs are those of $commit" >&2
-  own=$here/programs.$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n')
+  name_own
   build "$own" "${flags[@]}"
   trap 'stopped=yes; [ -z "$running" ] || kill -TERM "$running" 2> /dev/null || true' HUP INT QUIT TERM # a grade stops its daemons first
   start "$own/rigor" "$@" <&0 &

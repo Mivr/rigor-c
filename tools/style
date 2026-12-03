@@ -49,6 +49,7 @@ found=$(find buck-out -type f -name '*.json' -print0 | tr -cd '\0' | wc -c)
 find buck-out -type f -name '*.json' -print0 | xargs -0 -n 1 jq -e '(.functions | type) == "array"' > /dev/null ||
   { echo "tools/style: a result of rigor-scan is empty or has no list of functions" >&2; exit 1; }
 find buck-out -type f -name '*.json' -print0 | xargs -0 jq -r '.functions[] | "\(.file):\(.line)"' | sed -E 's/^(tree|other)\///' | sort -u > scanned
+# shellcheck disable=SC2016 # the variables are awk's
 written=$(cd tree && sed -z 's|^|./|' "$box/files" | xargs -0 awk '$0 == "{" { count++ } END { print count + 0 }' | awk '{ sum += $1 } END { print sum + 0 }')
 [ "$(wc -l < scanned)" -ge "$written" ] || { echo "tools/style: rigor-scan found $(wc -l < scanned) functions where $written bodies open" >&2; exit 1; }
 # shellcheck disable=SC2016 # the variables are jq's

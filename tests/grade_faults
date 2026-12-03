@@ -90,7 +90,7 @@ a cut log of the fetch|cut-fetch-log|STOP|cannot trust the Buck2 event log|
 a cut log of the verification|cut-verify-log|STOP|cannot trust the Buck2 event log|'
 
 # A grade that builds the witness tree, in a daemon of its own, uncached: TWIST|END|TEXT
-witness_table='a witness tree||PASS|
+witness_table='a witness tree|daemon|PASS|
 a toolchain tree that differs in the daemon of the witness|witness-differs:jdk_verified|STOP|re-check failed after the toolchain gate
 an archive that is not what its manifest says, in the daemon of the witness|witness-unpacked-differently:jdk|STOP|re-check failed
 a verification from the cache in the daemon of the witness|witness-from-cache:jdk_verified|STOP|re-check failed after the toolchain gate
@@ -122,6 +122,7 @@ witness_case() { # witness_case NAME: a line of $witness_table
   grade --uncached --witness "$w/given/witness"
   expect "$end" "$text"
   [ -d "$w/work/tree-witness" ] || fail "no witness tree was assembled"
+  no_process_left
 }
 
 case_retried_once() {

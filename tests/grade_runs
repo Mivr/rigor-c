@@ -79,7 +79,8 @@ case_two_at_once() {
   start
   await_stage
   local first=$pid
-  grade
+  start # a second grade that waits for the first is killed by finish, and is red
+  finish
   { [ "$code" = 2 ] && [[ $said = *"another grade uses the work directory"* ]]; } || fail "the second grade went on"
   rm "$w/waits"
   pid=$first

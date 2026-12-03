@@ -6,6 +6,7 @@ command/checks-oracle.cases 134 9a4845689df037aef60916b10ea4da92c0130ac0
 command/checks-policy.cases 213 1f9b5eacc02909fe6f4b9fec59d98abb6f7c6d24
 command/checks-sim.cases 196 f85208f91400d97e543f1ee033066cce3150baaa
 command/checks.cases 145 21653cd128a3db0925c67508ee3222f0a50a8a97
+command/differences.cases 10 28befea199d15838604729d761c93ba94df26123
 command/frozen.cases 92 012eb0f3725f4eb84115ca53b7ee81122c62c4ae
 command/gitfacts.cases 101 eebd45674f926a19d9e7e00ff8f698458dd394bc
 command/mutants.cases 164 071a9b498346f30219b4e3730733f1db0cc787a5

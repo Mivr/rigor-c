@@ -3,17 +3,19 @@
 `COLLECTION/NAME.cases` is a stream for `git fast-import` with the commits `before` and `after`. `counts` has the number of cases of each file, and its id as
 `git ls-files -s` shows it, so a file that was cut, merged by hand or swapped with another one is red. `tests/replay` runs them. What is right comes from the Python gate at `64b6e93`, not from the C programs.
 
-| Collection | What it runs | Recorded by |
-|---|---|---|
-| `judge` | `rigor judge` | `tests/differential.py` |
-| `tool` | the generators `bin2c`, `enum2c`, `po2c`, `sim_merge` and the mutation tools `mutate_gen`, `mutate_tool` | `tests/case_form.py tools`, `tests/case_actions.py`, `tests/case_edges.py random` |
-| `scan` | `rigor-scan`, and single functions of it through `tests/scan/probe.c` | `tests/case_form.py scans` and `probes`, `tests/case_edges.py random` |
-| `command` | the other commands of `rigor`, and `command-probe` | `tests/command_cases.py` |
+| Collection | What it runs |
+|---|---|
+| `judge` | `rigor judge` |
+| `tool` | the generators `bin2c`, `enum2c`, `po2c`, `sim_merge` and the mutation tools `mutate_gen`, `mutate_tool` |
+| `scan` | `rigor-scan`, and single functions of it through `tests/scan/probe.c` |
+| `command` | the other commands of `rigor`, and `command-probe` |
+
+The programs that recorded them ran the Python gate, and went with it (docs/parity.md, "Deleting it").
 
 In `tool` and `scan`, a stream `action*` holds build actions of the farm as a worker starts them: the same words, the argument files, the environment
 (only `BUCK_SCRATCH_PATH`, and `TMPDIR` for the check that nothing is left), the directory and the ignored `SIGXFSZ`. Their outputs were those of the farm. A
-stream `random-*` holds random inputs, each of which took an edge of the C programs or gave a message that no case before it did. `tests/case_edges.py` says how
-they were chosen; the seed is in the name of the case.
+stream `random-*` holds random inputs, each of which took an edge of the C programs or gave a message that no smaller case did; the seed is in the name
+of the case.
 
 A command case keeps its world in `case`: the inputs, keys, and repositories as `.git-saved`, which its `run` moves into place first. The `run`
 reads `steps` (a copy of `tests/command/steps`), starts each program with `r N`, which writes `work/N.exit`, `N.out` and `N.err`, and ends with
@@ -54,7 +56,7 @@ tests/replay try OUT_DIR tests/cases/judge/build.cases build-nan gdb --args     
 
 ## A new case, or a changed one
 
-There is no recorder after the Python gate. A person says what is right.
+There is no recorder any more. A person says what is right, and the case has a `note` when that is not what the Python gate would say.
 
 ```
 tests/replay open tests/cases/judge/build.cases DIR                                   # DIR must not exist

@@ -1,0 +1,47 @@
+#!/bin/bash
+# tools/no_python [ROOT]: no Python comes back into ROOT (by default this repository), among the files that git tracks. The rules are those of the gate's
+# selftest/files.sh (gate/delete/files/selftest/files.sh): no file is Python by its name, every program starts with an interpreter of the shell or of perl,
+# and no text calls Python by any name (python3, pypy, pip install, uv run, py_binary, ...). The recordings (tests/cases, oracle/judges, the vectors) and
+# the patches, whose lines that start with `-` say what went, are left out. tools/no_python.txt has the exceptions: the beginning of a FILE's name, a TEXT
+# (an extended regular expression) and the REASON, with tabs between them. Each must still be needed.
+# One line for each problem. Exit 0: there is none. 1: there are some.
+set -uo pipefail
+export LC_ALL=C
+here=$(dirname "$(realpath "$0")")
+root=$(realpath -e -- "${1:-$here/..}") || exit 1
+exceptions="$root/tools/no_python.txt"
+box=$(mktemp -d)
+trap 'rm -rf -- "${box:?}"' EXIT
+cd "$root" || exit 1
+names='(^|/)[^/]*python[^/]*$|\.(py[a-z]?|ipynb|whl)$|(^|/)(requirements[^/]*\.txt|pyproject\.toml|pipfile[^/]*|(uv|poetry)\.lock|tox\.ini)$'
+calls='(^|[^A-Za-z0-9_.-])((python|pypy|pytest|conda|py_binary|py_library|py_test)([0-9][0-9.]*)?|(pip[0-9.]*|pipx|uv) +(add|download|install|lock|pip|run|sync|tool|venv|wheel)|uvx)([^A-Za-z0-9_-]|$)'
+shells='#!/bin/sh|#!/bin/bash|#!/bin/bash -p|#!/usr/bin/env bash|#!/usr/bin/perl'
+recordings=(':!tests/cases' ':!oracle/judges' ':!tests/*_vectors.txt' ':!*.patch')
+
+excepted() { # the lines FILE:LINE:TEXT of the standard input that still match PATTERN when what tools/no_python.txt accepts for FILE is taken out
+  PATTERN="$1" awk -F '\t' '
+    FILENAME == ARGV[1] { if ($0 !~ /^(#|$)/) { if (NF != 3 || $3 == "") { print "tools/no_python.txt:" FNR ": FILE, TEXT and REASON, with tabs"; next } n++; file[n] = $1; text[n] = $2 }; next }
+    { line = $0; name = $0; sub(/:.*/, "", name); sub(/^[^:]*:[^:]*:/, "", line)
+      for (i = 1; i <= n; i++) if (index(name, file[i]) == 1 && gsub(text[i], "", line)) used[i] = 1
+      if (line ~ ENVIRON["PATTERN"]) print $0 }
+    END { for (i = 1; i <= n; i++) if (used[i]) print file[i] "\t" text[i] >> ENVIRON["USED"] }' "$exceptions" -
+}
+export USED="$box/used"
+: > "$USED"
+
+git ls-files > "$box/tracked" || exit 1
+[ -s "$box/tracked" ] || { echo "tools/no_python: git names no file in $root"; exit 1; }
+grep -iE "$names" "$box/tracked" | awk '{ print $0 ":0:" $0 }' | excepted . | sed 's/:0:.*/: a Python file/' > "$box/found"
+git grep -nIE "$calls" -- . "${recordings[@]}" > "$box/calls"
+[ "$?" -le 1 ] || { echo "tools/no_python: git grep failed"; exit 1; }
+excepted "$calls" < "$box/calls" | cut -c1-240 | sed 's/$/: calls Python/' >> "$box/found"
+{ git ls-files -s | awk '$1 == "100755" { print substr($0, index($0, "\t") + 1) }'; git grep -nI '^#!' -- . "${recordings[@]}" | sed -n 's/:1:#!.*//p'; } |
+  sort -u > "$box/programs"
+while IFS= read -r file; do
+  IFS= read -r line < "$file"
+  printf '%s\n' "$line" | grep -qxE "$shells" || printf '%s:1:%s\n' "$file" "$line"
+done < "$box/programs" | excepted . | sed 's/:1:/: a program of /' >> "$box/found"
+grep -vE '^(#|$)' "$exceptions" | cut -f1,2 | sort > "$box/exceptions"
+sort -u "$USED" | comm -23 "$box/exceptions" - | sed 's/^/tools\/no_python.txt: not needed: /' >> "$box/found"
+cat "$box/found"
+[ ! -s "$box/found" ]

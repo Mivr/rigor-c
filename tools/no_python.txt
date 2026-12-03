@@ -1,0 +1,28 @@
+# What tools/no_python accepts: the beginning of a FILE's name, the TEXT (an extended regular expression) and the REASON, with tabs between them.
+# The tests of the grade driver, which another pull request replaces (tests/ledger.md). Each line goes with its file.
+driver/broken_tools.py	.*	a test of the grade driver
+driver/commands.py	.*	the same
+driver/faults.py	.*	the same
+driver/stand_in.py	.*	the same
+driver/README.md	python3 (-I )?-B driver/[a-z_]+\.py	how those are run
+tests/grade/fake_buck2.py	.*	a test of the grade driver
+tests/grade_choices.py	.*	the same
+tests/grade_faults.py	.*	the same
+tests/grade_looks.py	.*	the same
+tests/grade_runs.py	.*	the same
+tests/lane_faults.py	.*	the same
+tests/differential_oracle.py	.*	tests/grade_runs.py takes a trace from it
+tests/differential_fuzz.py	.*	tests/differential_oracle.py imports it
+tests/differential_facts.py	.*	tests/differential_fuzz.py imports it
+tools/test.sh	python3 -I "\$here/tests/(grade_[a-z]+|lane_faults)\.py"	runs the tests of the grade driver
+ci/Dockerfile	python3	the image of CI has Python for them
+# What stays.
+toolchains/BUCK	prelude//toolchains:python\.bzl	the prelude's C++ toolchain has a dependency of this name; it is `false` here and no action runs it
+canary/test	"\$python_gate" python|gate in python c|side in python c	the name of the side of the Python gate in a comparison of two grades
+gate/delete_python.sh	.*	removes Python from the gate, so it names it
+gate/test_delete	.*	its test, which plants Python
+gate/delete/files/selftest/files.	.*	the gate's own rules against Python, which this script repeats
+tools/no_python	.*	this check, its exceptions and its test
+canary/ledger.md	`python3[^`]*`	a record of what the gate's scripts called
+docs/driver.md	`python3`	a record of how the grades were shown to run without Python
+docs/parity.md	`python3`|`python` in their names	the plan that removed it

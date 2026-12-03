@@ -1,0 +1,62 @@
+#!/bin/bash
+# tools/no_python_test: what tools/no_python refuses, one change at a time to a small tree that it passes. Prints TAP.
+# shellcheck disable=SC2016 # the planted texts have their own variables
+set -euo pipefail
+here=$(dirname "$(realpath "$0")")
+box=$(mktemp -d)
+trap 'rm -rf -- "${box:?}"' EXIT
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+number=0 failed=0
+
+good() { # a tree that passes: Python only where an exception or a recording allows it
+  rm -rf -- "${box:?}/tree"
+  mkdir -p "$box/tree/tools" "$box/tree/tests/cases" "$box/tree/gate"
+  cd "$box/tree"
+  git init -q .
+  cp "$here/no_python" tools/no_python
+  printf '%s\t%s\t%s\n' '# FILE' 'TEXT' 'REASON' 'tools/no_python' '.*' 'the check' 'gate/old' 'python3 -c' 'a record' > tools/no_python.txt
+  printf '#!/bin/sh\necho "the Python gate"\n' > tools/run.sh
+  printf '#!/usr/bin/perl\nprint "float_format_python\\n";\n' > tools/run.pl
+  printf 'python3 -c 1\n' > tests/cases/data.cases
+  printf 'it ran python3 -c 1\n' > gate/old
+  printf -- '-python3 -c 1\n' > gate/x.patch
+  chmod +x tools/run.sh tools/run.pl
+  git add -A
+}
+
+check() { # check NAME TEXT CHANGE: after the change, tools/no_python fails and says TEXT
+  local said code=0
+  good
+  eval "$3"
+  git add -A
+  said=$(tools/no_python 2>&1) || code=$?
+  number=$((number + 1))
+  if [ "$code" = 1 ] && [[ $said = *"$2"* ]]; then echo "ok $number - $1"; return; fi
+  failed=$((failed + 1))
+  echo "not ok $number - $1"
+  printf 'exit %s, expected 1 with: %s\n%s\n' "$code" "$2" "$said" | sed 's/^/# /' >&2
+}
+
+good
+if tools/no_python > "$box/said" 2>&1; then number=1; echo "ok 1 - the tree passes"; else number=1 failed=1; echo "not ok 1 - the tree passes"; sed 's/^/# /' "$box/said" >&2; fi
+check 'a Python file' 'tools/x.py: a Python file' 'echo 1 > tools/x.py'
+check 'a file named after the interpreter' 'tools/python3: a Python file' 'printf "#!/bin/sh\n" > tools/python3'
+check 'a requirements file' 'requirements.txt: a Python file' 'echo x > requirements.txt'
+check 'a program of Python' 'tools/a: a program of #!/usr/bin/env python3' 'printf "#!/usr/bin/env python3\n" > tools/a'
+check 'a program of another interpreter' 'tools/b: a program of #!/usr/bin/env -S uv run' 'printf "#!/usr/bin/env -S uv run\n" > tools/b'
+check 'an executable without an interpreter' 'tools/c: a program of' 'echo x > tools/c; chmod +x tools/c'
+check 'a script that calls Python' 'tools/run.sh:3:exec python3 -c 1: calls Python' 'echo "exec python3 -c 1" >> tools/run.sh'
+check 'a call by its full name' 'calls Python' 'echo "/usr/bin/python3.12 -c 1" >> tools/run.sh'
+check 'a call of pypy' 'calls Python' 'echo "pypy3 x" >> tools/run.sh'
+check 'a script that calls uv' 'calls Python' 'echo "uv run x" >> tools/run.sh'
+check 'a document that calls pip' 'docs.md:1:Run pip install x.: calls Python' 'echo "Run pip install x." > docs.md'
+check 'a rule for Python' 'BUCK:1:py_binary(name = "x"): calls Python' 'echo "py_binary(name = \"x\")" > BUCK'
+check 'a rule that calls Python' 'rules.bzl:1:CMD = ["python", "-c"]: calls Python' 'echo "CMD = [\"python\", \"-c\"]" > rules.bzl'
+check 'a C program that starts Python' 'calls Python' 'echo "char *word = \"python3\";" > tools/x.c'
+check 'perl that starts Python' 'calls Python' 'echo "exec \"python3\";" >> tools/run.pl'
+check 'an exception covers only its own words' 'gate/old:2:python3 x: calls Python' 'echo "python3 x" >> gate/old'
+check 'an exception covers only its own file' 'gate/new:1:python3 -c 1: calls Python' 'echo "python3 -c 1" > gate/new'
+check 'an exception that is not needed' 'not needed: gate/old' 'echo "nothing" > gate/old'
+check 'an exception without a reason' 'FILE, TEXT and REASON, with tabs' 'printf "x\tpython\n" >> tools/no_python.txt'
+echo "1..$number"
+[ "$failed" = 0 ]

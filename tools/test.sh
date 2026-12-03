@@ -28,7 +28,6 @@ python3 -I "$here/tests/grade_faults.py" run --rigor "$out/rigor"
 python3 -I "$here/tests/lane_faults.py" run --rigor "$out/rigor"
 python3 -I "$here/tests/grade_choices.py" run --rigor "$out/rigor"
 python3 -I "$here/tests/grade_runs.py" run --rigor "$out/rigor"
-python3 -I "$here/tests/differences.py" run --rigor "$out/rigor"
 wait "$beside" || code=1
 cat "$tools"
 [ "$code" = 0 ]

@@ -15,7 +15,7 @@ box=$(mktemp -d)
 trap 'rm -rf -- "${box:?}"' EXIT
 cd "$root" || exit 1
 names='(^|/)[^/]*python[^/]*$|\.(py[a-z]?|ipynb|whl)$|(^|/)(requirements[^/]*\.txt|pyproject\.toml|setup\.cfg|pytest\.ini|mypy\.ini|pipfile[^/]*|(uv|poetry)\.lock|tox\.ini)$'
-calls='(^|[^A-Za-z0-9_.-])((i?python|pypy|pytest|conda|jupyter|py_binary|py_library|py_test)([0-9][0-9.]*)?|python_(binary|library|test|bootstrap_binary|bootstrap_library)|setup-python|(pip[0-9.]*|pipx|uv) +(add|download|install|lock|pip|run|sync|tool|venv|wheel)|uvx)([^A-Za-z0-9_]|$)'
+calls='(^|[^A-Za-z0-9_.-]|-l|lib)((i?python|pypy|pytest|conda|jupyter|py_binary|py_library|py_test)([0-9][0-9.]*)?|python_(binary|library|test|bootstrap_binary|bootstrap_library)|setup-python|(pip[0-9.]*|pipx|uv|poetry|pdm|hatch|pipenv) +(add|download|install|lock|pip|run|shell|sync|tool|venv|wheel)|uvx|setup-uv)([^A-Za-z0-9_]|$)'
 shells='#!/bin/sh|#!/bin/bash|#!/bin/bash -p|#!/usr/bin/env bash|#!/usr/bin/perl'
 recordings=(':!tests/cases/*.cases' ':!oracle/judges' ':!tests/*_vectors.txt' ':!gate/*.patch' ':!package/patches/*.patch')
 

@@ -81,6 +81,8 @@ if [ "$mode" = release ]; then
   "$cc" $flags $sealed -D_GNU_SOURCE -fPIC -shared -o "$out/opens.so" "$here/tests/trace/opens.c" -ldl
   # shellcheck disable=SC2086
   "$cc" $flags $sealed -D_GNU_SOURCE -fPIC -shared -o "$out/failing.so" "$here/tests/trace/failing.c" -ldl
+  # shellcheck disable=SC2086
+  "$cc" $flags $sealed -D_GNU_SOURCE -I"$here/src" -o "$out/sweep" "$here/tests/trace/sweep.c" $library_objects -lm
 fi
 helpers=""
 for helper in "$here"/tests/*.c; do
@@ -94,6 +96,6 @@ for test_source in "$here"/tests/*_test.c; do
   [ -e "$test_source" ] || continue
   name="$(basename "$test_source" .c)"
   # shellcheck disable=SC2086
-  "$cc" $flags $sealed $link -I"$here/src" -I"$here/tests" -o "$out/$name" "$test_source" $helpers $library_objects -lm
+  "$cc" $flags $sealed $link -I"$here/src" -I"$here/scan" -I"$here/tests" -o "$out/$name" "$test_source" $helpers $scan_library_objects $library_objects -lm
 done
 echo "$out/rigor"

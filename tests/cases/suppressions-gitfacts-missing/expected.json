@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: FileNotFoundError: [Errno 2] No such file or directory: '@CASE@/gitfacts/gitfacts.json'",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"suppressions\",\"metadata\":{\"error\":\"FileNotFoundError: [Errno 2] No such file or directory: '@CASE@/gitfacts/gitfacts.json'\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

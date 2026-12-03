@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: oracle: trace one line 1: keys must be ['k', 'v', 'id', 'src', 'seed', 'start_ms', 'lang', 'inventory', 'codes', 'pulse_units', 'min_free_mb', 'offline_age_ms'], got ['k', 'v', 'id', 'src', 'seed', 'start_ms', 'lang', 'inventory', 'codes', 'pulse_units', 'min_free_mb', 'offline_age_ms', 'x']",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 1: keys must be ['k', 'v', 'id', 'src', 'seed', 'start_ms', 'lang', 'inventory', 'codes', 'pulse_units', 'min_free_mb', 'offline_age_ms'], got ['k', 'v', 'id', 'src', 'seed', 'start_ms', 'lang', 'inventory', 'codes', 'pulse_units', 'min_free_mb', 'offline_age_ms', 'x']\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

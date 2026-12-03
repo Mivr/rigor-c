@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"dep\":\"//app:lib\",\"from_layer\":\"low\",\"rule\":\"upward-edge\",\"severity\":\"error\",\"target\":\"//core:core\",\"to_layer\":\"high\"}],\"gate\":\"layering\",\"metadata\":{\"edges\":1,\"modules\":2},\"status\":\"FAIL\"}\n",
- "stdout": "layering FAIL (1 findings)\n"
-}

@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: sim: index.json: must map distinct ids to target labels (label -> id)",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"sim\",\"metadata\":{\"error\":\"InternalError: sim: index.json: must map distinct ids to target labels (label -> id)\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

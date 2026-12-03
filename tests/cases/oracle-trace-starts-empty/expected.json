@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: oracle: trace one: an empty line",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one: an empty line\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: sim: stats: unexercised must be a list of module labels",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"sim\",\"metadata\":{\"error\":\"InternalError: sim: stats: unexercised must be a list of module labels\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

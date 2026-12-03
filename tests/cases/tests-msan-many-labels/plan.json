@@ -1,1 +1,0 @@
-{"attributes": {"l00": ["m", false], "l01": ["m", false], "l02": ["m", false], "l03": ["m", false], "l04": ["m", false], "l05": ["m", false], "l06": ["m", false], "l07": ["m", false], "l08": ["m", false], "l09": ["m", false], "l10": ["m", false], "l11": ["m", false]}, "blockers": {}, "build": {"exit_code": 0, "outcomes": [["root//a:a_results", "built"]], "startup": false}}

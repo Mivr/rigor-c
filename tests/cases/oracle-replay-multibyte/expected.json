@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"byte\":29,\"line\":3,\"rule\":\"oracle-divergence\",\"severity\":\"error\",\"step\":0,\"trace\":\"one\",\"what\":\"vw\"}],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"1321775d5195284e4ff1dd86492a46c4ca26d6994d79fa1325902a91872dabf8\",\"replayed\":1,\"steps\":1,\"traces\":1},\"status\":\"FAIL\"}\n",
- "stdout": "oracle FAIL (1 findings)\n"
-}

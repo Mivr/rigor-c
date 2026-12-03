@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: KeyError: 'headers'",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"structure\",\"metadata\":{\"error\":\"KeyError: 'headers'\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

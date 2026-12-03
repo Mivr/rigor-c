@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: sim: //p:sim: distinct_hashes says 12, the hashes file has 11",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"sim\",\"metadata\":{\"error\":\"InternalError: sim: //p:sim: distinct_hashes says 12, the hashes file has 11\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

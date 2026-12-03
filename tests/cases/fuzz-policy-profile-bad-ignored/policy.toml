@@ -1,3 +1,0 @@
-[module."//p:parse"]
-fuzz = true
-profile = 3

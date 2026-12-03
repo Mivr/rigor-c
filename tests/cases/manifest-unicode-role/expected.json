@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: build: roles ['status', '\u043a\u043b\u044e\u0447'], the judge takes ['status']",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"build\",\"metadata\":{\"error\":\"InternalError: build: roles ['status', '\\u043a\\u043b\\u044e\\u0447'], the judge takes ['status']\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

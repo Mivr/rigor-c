@@ -1,6 +1,0 @@
-{
- "exit": 0,
- "internal_error": null,
- "result": "{\"findings\":[{\"role\":\"implementer\",\"rule\":\"not-applicable\",\"severity\":\"info\"}],\"gate\":\"tests-stub\",\"metadata\":{\"role\":\"implementer\"},\"status\":\"PASS\"}\n",
- "stdout": "tests-stub PASS (1 findings)\n"
-}

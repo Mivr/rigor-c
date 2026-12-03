@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: TOMLDecodeError: Invalid value (at end of document)",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"TOMLDecodeError: Invalid value (at end of document)\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

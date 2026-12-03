@@ -1,1 +1,0 @@
-{"deps": [], "kind": "c_library", "label": "//contracts/clock:fake", "schema": 1, "system_libs": [], "units": [{"attributes": [], "data": [], "defined": ["clock_now"], "guards": [], "identifiers": [], "line_directives": [], "mutable": [], "name": "fake.c.o", "pragmas": [], "system_includes": [], "undefined": [], "weak": []}]}

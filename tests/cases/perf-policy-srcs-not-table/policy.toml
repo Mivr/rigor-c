@@ -1,5 +1,0 @@
-[module."//core:core".perf.walk]
-class = "O(n)"
-sizes = [200, 800]
-seed = 1
-srcs = 1

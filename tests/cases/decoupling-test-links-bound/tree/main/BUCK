@@ -1,3 +1,0 @@
-load("@gate//rules:c.bzl", "c_library", "c_binary", "c_test", "c_enum")
-c_binary(name = "shop", srcs = ["main.c"], deps = ["//parts/cart:cart", "//lib/base:color"])
-c_test(name = "main_test", srcs = ["t.c"], deps = ["//parts/cart:cart", "//parts/other:other"])

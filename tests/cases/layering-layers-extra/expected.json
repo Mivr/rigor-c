@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: architecture: [layers] may only contain ['order']",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"layering\",\"metadata\":{\"error\":\"InternalError: architecture: [layers] may only contain ['order']\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: //gate-perf:walk_perf:1: not JSON: non-finite JSON number: NaN",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"perf\",\"metadata\":{\"error\":\"InternalError: //gate-perf:walk_perf:1: not JSON: non-finite JSON number: NaN\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

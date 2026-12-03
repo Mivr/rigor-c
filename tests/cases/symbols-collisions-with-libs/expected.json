@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"list\":\"allow\",\"reason\":\"not referenced\",\"rule\":\"unused-allow\",\"severity\":\"info\",\"symbol\":\"memcpy\",\"target\":\"//core:core\"},{\"rule\":\"symbol-collision\",\"severity\":\"error\",\"symbol\":\"lv_obj_create\",\"target\":\"//core:core\",\"unit\":\"core.c.o\"},{\"rule\":\"symbol-collision\",\"severity\":\"error\",\"symbol\":\"main\",\"target\":\"//core:core\",\"unit\":\"core.c.o\"},{\"rule\":\"symbol-collision\",\"severity\":\"error\",\"symbol\":\"peer_x\",\"target\":\"//core:core\",\"unit\":\"core.c.o\"},{\"rule\":\"unexpected-export\",\"severity\":\"error\",\"symbol\":\"lv_obj_create\",\"target\":\"//core:core\",\"unit\":\"core.c.o\"},{\"rule\":\"unexpected-export\",\"severity\":\"error\",\"symbol\":\"main\",\"target\":\"//core:core\",\"unit\":\"core.c.o\"},{\"rule\":\"unexpected-export\",\"severity\":\"error\",\"symbol\":\"peer_x\",\"target\":\"//core:core\",\"unit\":\"core.c.o\"}],\"gate\":\"symbols\",\"metadata\":{\"libraries\":2,\"ram\":{},\"targets\":3,\"units\":2},\"status\":\"FAIL\"}\n",
- "stdout": "symbols FAIL (7 findings)\n"
-}

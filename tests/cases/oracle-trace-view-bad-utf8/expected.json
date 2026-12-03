@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: oracle: trace one line 3 s: not valid JSON: 'utf-8' codec can't decode byte 0xc3 in position 6: invalid continuation byte",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 3 s: not valid JSON: 'utf-8' codec can't decode byte 0xc3 in position 6: invalid continuation byte\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

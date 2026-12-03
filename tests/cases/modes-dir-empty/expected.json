@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: no facts in @CASE@/modes/san",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"mode-divergence\",\"metadata\":{\"error\":\"InternalError: no facts in @CASE@/modes/san\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

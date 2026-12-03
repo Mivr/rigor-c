@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: KeyError: 'gate//ctest:ctest'",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"mutants\",\"metadata\":{\"error\":\"KeyError: 'gate//ctest:ctest'\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

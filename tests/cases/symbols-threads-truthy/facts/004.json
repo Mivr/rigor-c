@@ -1,1 +1,0 @@
-{"deps": [], "kind": "c_test", "label": "//core:t3", "schema": 1, "system_libs": [], "units": [{"attributes": [], "data": [], "defined": [], "guards": [], "identifiers": [], "line_directives": [], "mutable": [], "name": "t3.o", "pragmas": [], "system_includes": [], "undefined": [], "weak": []}]}

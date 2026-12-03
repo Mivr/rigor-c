@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: fuzz: @CASE@/policy.toml: results path is not a directory",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"fuzz\",\"metadata\":{\"error\":\"InternalError: fuzz: @CASE@/policy.toml: results path is not a directory\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

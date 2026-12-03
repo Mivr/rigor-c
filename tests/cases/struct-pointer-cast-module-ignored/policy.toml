@@ -1,3 +1,0 @@
-[global]
-cast_module = "//core:core"
-[module."//core:core"]

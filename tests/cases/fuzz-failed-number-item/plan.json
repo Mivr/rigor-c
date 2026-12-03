@@ -1,1 +1,0 @@
-{"query": "ok", "targets": ["root//p:fz"], "failed": ["root//p:fz", 3], "product_cell": "product"}

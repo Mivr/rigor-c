@@ -1,5 +1,0 @@
-load("@gate//rules:c.bzl", "c_library", "c_binary", "c_test", "c_enum")
-c_library(name = "cart", srcs = glob(["src/*.c"]), headers = ["cart.h", "src/inner.h"], exported_deps = ["//contracts/clock:clock"], deps = ["//lib/base:base"])
-c_test(name = "cart_test", srcs = ["cart_test.c"], deps = [":cart", "//contracts/clock:fake"])
-x = 1
-c_test(name = "cart")

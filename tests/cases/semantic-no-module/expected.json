@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"file\":\"core/core.c\",\"line\":3,\"name\":\"__builtin_setjmp\",\"rule\":\"forbidden-builtin\",\"severity\":\"error\",\"target\":\"//x:y\",\"unit\":\"core.c.o\"},{\"file\":\"core/core.c\",\"line\":3,\"name\":\"__builtin_trap\",\"rule\":\"forbidden-builtin\",\"severity\":\"error\",\"target\":\"//x:y\",\"unit\":\"core.c.o\"},{\"file\":\"core/core.c\",\"line\":3,\"name\":\"register\",\"rule\":\"guarded-feature\",\"severity\":\"error\",\"target\":\"//x:y\",\"unit\":\"core.c.o\"}],\"gate\":\"semantic-suppressions\",\"metadata\":{\"targets\":3,\"units\":3},\"status\":\"FAIL\"}\n",
- "stdout": "semantic-suppressions FAIL (3 findings)\n"
-}

@@ -1,8 +1,0 @@
-[module."//core:core".perf.walk]
-class = "O(n^2)"
-sizes = [200, 800]
-seed = 1
-[module."//core:core".perf.walk.srcs]
-"walk.c" = '''
-int main(void) { return 0; }
-'''

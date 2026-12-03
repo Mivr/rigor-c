@@ -1,1 +1,0 @@
-{"gate": "semantic-suppressions", "inputs": {"facts": "facts", "policy": "policy/policy.toml", "third_party": "nowhere"}, "schema": 1}

@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: <structure policy> is not valid TOML: Escaped character is not a Unicode scalar value (at line 1, column 20)",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"structure\",\"metadata\":{\"error\":\"InternalError: <structure policy> is not valid TOML: Escaped character is not a Unicode scalar value (at line 1, column 20)\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

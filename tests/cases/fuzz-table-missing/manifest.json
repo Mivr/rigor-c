@@ -1,1 +1,0 @@
-{"gate": "fuzz", "inputs": {"applicability": "nowhere.json", "facts": "facts", "plan": "plan.json", "policy": "policy.toml", "regressions": null, "results": "results", "task": "TASK.toml"}, "schema": 1}

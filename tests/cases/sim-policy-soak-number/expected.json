@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: sim: [soak]: may only contain ['capacity']",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"sim\",\"metadata\":{\"error\":\"InternalError: sim: [soak]: may only contain ['capacity']\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

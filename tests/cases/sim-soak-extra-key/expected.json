@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: sim: @CASE@/results/t0.soak.json: must be an object with exactly the keys ['checked', 'days', 'failures', 'salt_sha256', 'schema', 'seed', 'state_hash', 'trace_hash', 'uploads', 'world_sha256'] and schema sim-soak/1",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"sim\",\"metadata\":{\"error\":\"InternalError: sim: @CASE@/results/t0.soak.json: must be an object with exactly the keys ['checked', 'days', 'failures', 'salt_sha256', 'schema', 'seed', 'state_hash', 'trace_hash', 'uploads', 'world_sha256'] and schema sim-soak/1\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

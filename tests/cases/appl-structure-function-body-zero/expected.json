@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: @CASE@/structure/000.json: body_lines must be null exactly when the body is split",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"applicability\",\"metadata\":{\"error\":\"InternalError: @CASE@/structure/000.json: body_lines must be null exactly when the body is split\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

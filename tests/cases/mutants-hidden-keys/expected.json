@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: @CASE@/reports/000.json: hidden code entry must be an object with exactly the keys ['defined_in', 'function', 'line', 'macro']",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"mutants\",\"metadata\":{\"error\":\"InternalError: @CASE@/reports/000.json: hidden code entry must be an object with exactly the keys ['defined_in', 'function', 'line', 'macro']\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

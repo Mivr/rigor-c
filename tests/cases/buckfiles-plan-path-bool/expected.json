@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: TypeError: normalize() argument 2 must be str, not bool",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"buckfiles\",\"metadata\":{\"error\":\"TypeError: normalize() argument 2 must be str, not bool\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

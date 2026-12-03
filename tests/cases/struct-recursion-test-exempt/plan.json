@@ -1,1 +1,0 @@
-{"every": ["//core:core", "//core:core_test", "//core:fuzz"], "header_only": [], "modules": ["//core:core", "//core:core_test", "//core:fuzz"], "built": ["//core:core", "//core:core_test", "//core:fuzz"]}

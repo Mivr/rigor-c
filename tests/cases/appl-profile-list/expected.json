@@ -1,6 +1,0 @@
-{
- "exit": 0,
- "internal_error": null,
- "result": "{\"findings\":[{\"declared\":[\"pure\",\"safety\"],\"facts\":[],\"kind\":\"c_library\",\"module\":\"//core:core\",\"profiles\":[\"pure\",\"safety\"],\"rule\":\"applies\",\"severity\":\"info\",\"techniques\":[\"cproof_no_ub\",\"cproof_safety_properties\",\"fault_injection_sweep\",\"mcdc\",\"model_or_property\",\"msan\",\"mutation_zero_survivors\",\"perf_class\",\"pseudo_tested_zero\",\"structure_caps\",\"tests_release_san\",\"whole_app_simulation\"]},{\"modules\":1,\"rule\":\"applicability-table\",\"severity\":\"info\",\"sha256\":\"f24ec6dbd76215ac1048219fd6a631f95ca9252ce5fe6ce3568d55c5641539a1\"}],\"gate\":\"applicability\",\"metadata\":{\"modules\":1},\"status\":\"PASS\"}\n",
- "stdout": "applicability PASS (2 findings)\n"
-}

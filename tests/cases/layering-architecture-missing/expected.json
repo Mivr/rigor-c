@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: FileNotFoundError: [Errno 2] No such file or directory: '@CASE@/nowhere.toml'",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"layering\",\"metadata\":{\"error\":\"FileNotFoundError: [Errno 2] No such file or directory: '@CASE@/nowhere.toml'\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

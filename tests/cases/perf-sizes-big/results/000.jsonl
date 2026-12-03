@@ -1,2 +1,0 @@
-{"name": "walk", "seed": 1, "n": 100000000000000000000, "status": "ok", "counter": "perf_event_open", "errno": 0, "input_len": 100000000000000000000, "instructions": 1000, "libc_bytes": 0, "cpu": "Model X"}
-{"name": "walk", "seed": 1, "n": 400000000000000000000, "status": "ok", "counter": "perf_event_open", "errno": 0, "input_len": 400000000000000000000, "instructions": 9000, "libc_bytes": 0, "cpu": "Model X"}

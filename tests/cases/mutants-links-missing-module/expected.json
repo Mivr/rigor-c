@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: KeyError: '//core:core'",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"mutants\",\"metadata\":{\"error\":\"KeyError: '//core:core'\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

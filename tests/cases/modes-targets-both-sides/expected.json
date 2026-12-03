@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: targets in one mode only: ['//app:app', '//x:x']",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"mode-divergence\",\"metadata\":{\"error\":\"InternalError: targets in one mode only: ['//app:app', '//x:x']\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

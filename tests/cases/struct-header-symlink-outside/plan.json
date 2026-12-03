@@ -1,1 +1,0 @@
-{"every": ["//core:core"], "header_only": [{"label": "//k:k", "headers": [["t", "kit/link.h"]]}], "modules": ["//core:core"], "built": ["//core:core"]}

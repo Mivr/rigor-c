@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: odd build outcome for //a:t: 'weird'",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"build\",\"metadata\":{\"error\":\"InternalError: odd build outcome for //a:t: 'weird'\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

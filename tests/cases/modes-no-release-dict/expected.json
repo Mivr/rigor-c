@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"mode\":\"msan\",\"rule\":\"missing-release-twin\",\"severity\":\"error\",\"target\":\"a_msan\"},{\"mode\":\"tsan\",\"rule\":\"missing-release-twin\",\"severity\":\"error\",\"target\":\"b_tsan\"},{\"mode\":\"tsan\",\"rule\":\"missing-release-twin\",\"severity\":\"error\",\"target\":\"c\"},{\"rule\":\"no-mode-targets\",\"severity\":\"error\"}],\"gate\":\"mode-divergence\",\"metadata\":{},\"status\":\"FAIL\"}\n",
- "stdout": "mode-divergence FAIL (4 findings)\n"
-}

@@ -1,6 +1,0 @@
-{
- "exit": 0,
- "internal_error": null,
- "result": "{\"findings\":[{\"role\":\"test-author\",\"rule\":\"not-applicable\",\"severity\":\"info\"}],\"gate\":\"perf\",\"metadata\":{\"role\":\"test-author\",\"targets\":{}},\"status\":\"PASS\"}\n",
- "stdout": "perf PASS (1 findings)\n"
-}

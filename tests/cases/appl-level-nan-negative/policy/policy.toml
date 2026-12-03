@@ -1,6 +1,0 @@
-[module."//a:a"]
-level = -nan
-[module."//b:b"]
-level = -0.0
-[module."//c:c"]
-level = 1e300

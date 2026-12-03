@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: @CASE@/structure/000.json: structure file must be an object with exactly the keys ['deps', 'kind', 'label', 'schema', 'srcs', 'units']",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"structure\",\"metadata\":{\"error\":\"InternalError: @CASE@/structure/000.json: structure file must be an object with exactly the keys ['deps', 'kind', 'label', 'schema', 'srcs', 'units']\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

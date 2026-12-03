@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: @CASE@/policy/policy.toml is not valid TOML: Expected ']' at the end of a table declaration (at line 1, column 8)",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"semantic-suppressions\",\"metadata\":{\"error\":\"InternalError: @CASE@/policy/policy.toml is not valid TOML: Expected ']' at the end of a table declaration (at line 1, column 8)\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

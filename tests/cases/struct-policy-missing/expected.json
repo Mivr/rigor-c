@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: missing @CASE@/policy.toml",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"structure\",\"metadata\":{\"error\":\"InternalError: missing @CASE@/policy.toml\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

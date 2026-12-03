@@ -1,4 +1,0 @@
-[soak.capacity.pool]
-event = "x"
-bound = 1
-rate_per_day = 1

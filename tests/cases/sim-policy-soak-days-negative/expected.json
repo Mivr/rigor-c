@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: sim: [sim.soak_days].nightly: must be an integer in [0, 1099511627776]",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"sim\",\"metadata\":{\"error\":\"InternalError: sim: [sim.soak_days].nightly: must be an integer in [0, 1099511627776]\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

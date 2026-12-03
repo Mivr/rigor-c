@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"judged\":[],\"modules\":[],\"role\":\"implementer\",\"rule\":\"witness-scope\",\"severity\":\"info\"},{\"module\":\"//core:core\",\"rule\":\"impl-missing\",\"severity\":\"error\"},{\"module\":\"//util:util\",\"rule\":\"impl-missing\",\"severity\":\"error\"}],\"gate\":\"witness-tests\",\"metadata\":{\"judged\":[],\"role\":\"implementer\",\"scope\":[]},\"status\":\"FAIL\"}\n",
- "stdout": "witness-tests FAIL (3 findings)\n"
-}

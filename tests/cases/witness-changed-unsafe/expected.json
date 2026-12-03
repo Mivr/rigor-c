@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: bad path in changed paths 'core//a.c': empty path segment",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"witness-tests\",\"metadata\":{\"error\":\"InternalError: bad path in changed paths 'core//a.c': empty path segment\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

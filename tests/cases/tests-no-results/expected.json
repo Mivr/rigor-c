@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"id\":\"a/x\",\"rule\":\"missing-test\",\"severity\":\"error\"},{\"id\":\"a/y\",\"rule\":\"missing-test\",\"severity\":\"error\"},{\"rule\":\"no-results\",\"severity\":\"error\"}],\"gate\":\"tests-release\",\"metadata\":{\"approvals_used\":[],\"expected_count\":2,\"result_files\":[]},\"status\":\"FAIL\"}\n",
- "stdout": "tests-release FAIL (3 findings)\n"
-}

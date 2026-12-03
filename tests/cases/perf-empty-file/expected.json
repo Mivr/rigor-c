@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: IndexError: list index out of range",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"perf\",\"metadata\":{\"error\":\"IndexError: list index out of range\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

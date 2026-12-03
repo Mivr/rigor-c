@@ -1,6 +1,0 @@
-{
- "exit": 0,
- "internal_error": null,
- "result": "{\"findings\":[{\"role\":\"test-author\",\"rule\":\"not-applicable\",\"severity\":\"info\"}],\"gate\":\"mutants\",\"metadata\":{\"modules\":{},\"role\":\"test-author\"},\"status\":\"PASS\"}\n",
- "stdout": "mutants PASS (1 findings)\n"
-}

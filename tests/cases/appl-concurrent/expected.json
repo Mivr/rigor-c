@@ -1,6 +1,0 @@
-{
- "exit": 0,
- "internal_error": null,
- "result": "{\"findings\":[{\"declared\":[\"concurrent\"],\"facts\":[[\"concurrent\",\"F-concurrent\",\"__atomic_load_n\"],[\"concurrent\",\"F-concurrent\",\"__c11_atomic_init\"],[\"concurrent\",\"F-concurrent\",\"__sync_fetch_and_add\"],[\"concurrent\",\"F-concurrent\",\"cnd_wait\"],[\"concurrent\",\"F-concurrent\",\"mtx_lock\"],[\"concurrent\",\"F-concurrent\",\"pthread_create\"],[\"concurrent\",\"F-concurrent\",\"thrd_join\"]],\"kind\":\"c_library\",\"module\":\"//core:core\",\"profiles\":[\"concurrent\"],\"rule\":\"applies\",\"severity\":\"info\",\"techniques\":[\"msan\",\"mutation_zero_survivors\",\"pseudo_tested_zero\",\"real_os_tests\",\"structure_caps\",\"tests_release_san\",\"tsan\"]},{\"modules\":1,\"rule\":\"applicability-table\",\"severity\":\"info\",\"sha256\":\"f891d41292dd228719ac9107426578d8a0f59284a12ea614ebea5f5741fa5843\"}],\"gate\":\"applicability\",\"metadata\":{\"modules\":1},\"status\":\"PASS\"}\n",
- "stdout": "applicability PASS (2 findings)\n"
-}

@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"file\":\"core/core.c\",\"line\":4,\"name\":\"_Noreturn\",\"rule\":\"guarded-feature\",\"severity\":\"error\",\"target\":\"//core:core\",\"unit\":\"core.c.o\"},{\"file\":\"core/core.c\",\"line\":4,\"name\":\"_Noreturn\",\"rule\":\"guarded-feature\",\"severity\":\"error\",\"target\":\"//core:core\",\"unit\":\"core.c.o\"}],\"gate\":\"semantic-suppressions\",\"metadata\":{\"targets\":3,\"units\":3},\"status\":\"FAIL\"}\n",
- "stdout": "semantic-suppressions FAIL (2 findings)\n"
-}

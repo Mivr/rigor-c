@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"dep\":\"gate//third_party/peer:peer\",\"rule\":\"test-only-dep\",\"severity\":\"error\",\"target\":\"//core:core\"},{\"dep\":\"gate//third_party/peer:peer\",\"rule\":\"test-only-dep\",\"severity\":\"error\",\"target\":\"//core:mid\"},{\"dep\":\"gate//third_party/peer:peer\",\"rule\":\"third-party-not-permitted\",\"severity\":\"error\",\"target\":\"//core:core_test\"},{\"dep\":\"gate//third_party/peer:peer\",\"rule\":\"third-party-not-permitted\",\"severity\":\"error\",\"target\":\"//core:mid\"},{\"list\":\"allow\",\"reason\":\"not referenced\",\"rule\":\"unused-allow\",\"severity\":\"info\",\"symbol\":\"memcpy\",\"target\":\"//core:core\"}],\"gate\":\"symbols\",\"metadata\":{\"libraries\":1,\"ram\":{},\"targets\":4,\"units\":3},\"status\":\"FAIL\"}\n",
- "stdout": "symbols FAIL (5 findings)\n"
-}

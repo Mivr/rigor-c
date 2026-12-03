@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: fuzz: policy: module //p:gone has no facts",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"fuzz\",\"metadata\":{\"error\":\"InternalError: fuzz: policy: module //p:gone has no facts\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

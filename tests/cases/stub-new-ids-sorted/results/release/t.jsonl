@@ -1,4 +1,0 @@
-{"id": "z/z", "status": "fail", "asserts": 2, "reason": "1 of 2 checks failed"}
-{"id": "a/b", "status": "fail", "asserts": 2, "reason": "no checks executed"}
-{"id": "m:n/x.y+z-w", "status": "fail", "asserts": 2}
-{"summary": {"total": 3, "passed": 0}}

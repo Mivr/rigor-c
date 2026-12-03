@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"dep\":\"//missing:x\",\"rule\":\"missing-dep-facts\",\"severity\":\"error\",\"target\":\"//core:core\"},{\"dep\":\"//rt:require\",\"rule\":\"missing-dep-facts\",\"severity\":\"error\",\"target\":\"//core:core\"},{\"dep\":\"gate//third_party/other:other\",\"rule\":\"missing-dep-facts\",\"severity\":\"error\",\"target\":\"//core:core\"},{\"dep\":\"gate//third_party/peer:peer\",\"rule\":\"test-only-dep\",\"severity\":\"error\",\"target\":\"//core:core\"},{\"dep\":\"gate//third_party/peer:peer\",\"rule\":\"third-party-not-permitted\",\"severity\":\"error\",\"target\":\"//core:core\"},{\"rule\":\"undeclared-symbol\",\"severity\":\"error\",\"symbol\":\"peer_x\",\"target\":\"//core:core\",\"unit\":\"core.c.o\"}],\"gate\":\"symbols\",\"metadata\":{\"libraries\":2,\"ram\":{},\"targets\":3,\"units\":2},\"status\":\"FAIL\"}\n",
- "stdout": "symbols FAIL (6 findings)\n"
-}

@@ -1,1 +1,0 @@
-{"extra": ["--output", "tables=@WORK@/t"], "gate": "applicability", "inputs_path": null, "out": null, "root": "@CASE@"}

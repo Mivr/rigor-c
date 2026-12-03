@@ -43,7 +43,7 @@ static bool refuse_number(struct suppressions *state, const struct json_value *n
     bool numeric = number->kind == JSON_INTEGER || number->kind == JSON_FLOAT || number->kind == JSON_TRUE ||
                    number->kind == JSON_FALSE;
     if (numeric) {
-        return judge_internal_error(state->context, text_of("suppressions: rigor-c reads only small integer line numbers"));
+        return judge_internal_error(state->context, text_of("suppressions: a line number is a small integer"));
     }
     return failure_raise(state->context->failure, "TypeError", buffer_text(&message));
 }

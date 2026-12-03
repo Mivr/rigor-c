@@ -1,3 +1,0 @@
-load("@gate//rules:c.bzl", "c_library", "c_binary", "c_test", "c_enum")
-c_library(name = "z", srcs = ["z.c"])
-c_library(name = "a", srcs = ["a.c"])

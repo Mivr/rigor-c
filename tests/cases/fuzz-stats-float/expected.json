@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: fuzz: @CASE@/results/t0.stats.json: replayed must be a non-negative integer",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"fuzz\",\"metadata\":{\"error\":\"InternalError: fuzz: @CASE@/results/t0.stats.json: replayed must be a non-negative integer\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

@@ -1,1 +1,0 @@
-{"every": ["//app:a", "//app:b", "//app:c", "//app:sim", "//app:so", "//core:core", "//core:core_test", "//util:util"], "header_only": [], "modules": ["//app:a", "//app:b", "//app:c", "//app:sim", "//app:so", "//core:core", "//util:util", "//core:core_test"], "built": ["//app:a", "//app:b", "//app:c", "//app:sim", "//app:so", "//core:core", "//util:util", "//core:core_test"]}

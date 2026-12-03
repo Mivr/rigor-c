@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: oracle: normalise row 0 reason: must be a non-empty string",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: normalise row 0 reason: must be a non-empty string\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

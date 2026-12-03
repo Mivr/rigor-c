@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: oracle: the manifest leaves 'plan' null",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: the manifest leaves 'plan' null\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"lib\":\"X11\",\"rule\":\"system-lib-not-declared\",\"severity\":\"error\",\"target\":\"//core:core\"},{\"lib\":\"pthread\",\"rule\":\"system-lib-not-allowed\",\"severity\":\"error\",\"target\":\"//core:core\"}],\"gate\":\"symbols\",\"metadata\":{\"libraries\":0,\"ram\":{},\"targets\":3,\"units\":2},\"status\":\"FAIL\"}\n",
- "stdout": "symbols FAIL (2 findings)\n"
-}

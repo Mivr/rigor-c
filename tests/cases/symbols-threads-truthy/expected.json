@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"list\":\"allow\",\"reason\":\"not referenced\",\"rule\":\"unused-allow\",\"severity\":\"info\",\"symbol\":\"memcpy\",\"target\":\"//core:core\"},{\"rule\":\"module-not-in-policy\",\"severity\":\"error\",\"target\":\"//core:t2\"},{\"rule\":\"module-not-in-policy\",\"severity\":\"error\",\"target\":\"//core:t3\"},{\"rule\":\"module-not-in-policy\",\"severity\":\"error\",\"target\":\"//core:t4\"},{\"rule\":\"threads-vacuous\",\"severity\":\"error\",\"target\":\"//core:core_test\"},{\"rule\":\"threads-vacuous\",\"severity\":\"error\",\"target\":\"//core:t3\"}],\"gate\":\"symbols\",\"metadata\":{\"libraries\":0,\"ram\":{},\"targets\":6,\"units\":5},\"status\":\"FAIL\"}\n",
- "stdout": "symbols FAIL (6 findings)\n"
-}

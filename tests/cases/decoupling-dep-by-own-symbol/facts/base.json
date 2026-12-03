@@ -1,1 +1,0 @@
-{"deps": [], "kind": "c_library", "label": "//lib/base:base", "schema": 1, "system_libs": [], "units": [{"attributes": [], "data": [], "defined": ["base_add", "tick"], "guards": [], "identifiers": [], "line_directives": [], "mutable": [], "name": "base.c.o", "pragmas": [], "system_includes": [], "undefined": ["tick"], "weak": []}]}

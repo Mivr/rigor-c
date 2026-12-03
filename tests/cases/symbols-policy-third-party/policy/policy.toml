@@ -1,5 +1,0 @@
-[global]
-deny = ["kill", "setjmp"]
-trusted = ["gate//ctest:ctest"]
-[module."//core:core"]
-third_party = ["gate//third_party/zz:zz", "gate//third_party/aa:aa"]

@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"mode\":\"release\",\"rule\":\"build-failed\",\"severity\":\"error\",\"target\":\"//a:t\"},{\"mode\":\"release\",\"rule\":\"missing-output\",\"severity\":\"error\",\"target\":\"//b:u\"}],\"gate\":\"build\",\"metadata\":{\"release\":{\"exit_code\":3},\"san\":{\"exit_code\":0},\"targets\":[\"//a:t\"]},\"status\":\"FAIL\"}\n",
- "stdout": "build FAIL (2 findings)\n"
-}

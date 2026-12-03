@@ -1,6 +1,0 @@
-{
- "exit": 0,
- "internal_error": null,
- "result": "{\"findings\":[{\"judged\":[\"//core:core\"],\"modules\":[\"//core:core\"],\"role\":\"implementer\",\"rule\":\"witness-scope\",\"severity\":\"info\"},{\"rule\":\"witness-manifest\",\"severity\":\"info\",\"sha256\":-1208925819614629174706176}],\"gate\":\"witness-tests\",\"metadata\":{\"build\":{\"release\":{\"exit_code\":0},\"san\":{\"exit_code\":0},\"targets\":[\"root//core:core_test_results\",\"root//util:util_test_results\"]},\"equals_head\":false,\"judged\":[\"//core:core\"],\"manifest_sha256\":-1208925819614629174706176,\"role\":\"implementer\",\"scope\":[\"//core:core\"]},\"status\":\"PASS\"}\n",
- "stdout": "witness-tests PASS (2 findings)\n"
-}

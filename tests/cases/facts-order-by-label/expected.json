@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"file\":\"f\",\"line\":1,\"rule\":\"pragma\",\"severity\":\"error\",\"target\":\"//a:a\",\"text\":\"a\",\"unit\":\"core.c.o\"},{\"file\":\"f\",\"line\":1,\"rule\":\"pragma\",\"severity\":\"error\",\"target\":\"//z:z\",\"text\":\"z\",\"unit\":\"core.c.o\"}],\"gate\":\"semantic-suppressions\",\"metadata\":{\"targets\":2,\"units\":2},\"status\":\"FAIL\"}\n",
- "stdout": "semantic-suppressions FAIL (2 findings)\n"
-}

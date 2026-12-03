@@ -206,12 +206,12 @@ Python, or has a run of its own. `tests/grade_choices.py` has all of them in CI 
 Nothing is pushed to c-rigor-gate before parity. `gate/make_tree.sh CHECKOUT OUT` builds the gate from `64b6e93`: `package/install`, the patches of `gate/patches`, the
 files of `gate/files` and `driver/rules`, and the C sources below `native/`. It reads commits only, of both repositories, so a commit of this one gives one commit of the
 gate. It stops when a patch does not apply at its own lines or a file would be written over, and then there is no tree. `gate/test_tree` tests that. The output is the
-later pull request.
+later pull request. `gate/delete_python.sh TREE OUT` makes the next one out of it: one more commit, without any Python (docs/parity.md, "The deletion").
 
 Rules that called Python and now call C: `facts`, `structure`, `third_party`, `catalog`, `embed`, `enum`, `sim` and `mutate`. `package/`
 replaces the rest (`android`, `apk`, `toolchains/`, `third_party/extract.py`, `third_party/tls_peer`) with shell and Starlark. The tools are compiled by the pinned toolchain.
 Two rules still name `python3`: `rules/grade_graph.bzl`, the
-judges of the Python graph engine, which `grade.bxl` does not use, and `rules/rigor_py.bzl`, the Python judges themselves. Both go with the Python.
+judges of the Python graph engine, which `grade.bxl` does not use, and `rules/rigor_py.bzl`, the Python judges themselves. `gate/delete_python.sh` takes both out.
 The host binary is the same source, built once per gate commit. `gate/rigor` is a shell wrapper that builds all programs with the pinned Buck2 in a temporary clone of the gate's
 commit, keeps them in `gate/programs` with their hashes, and starts `gate/programs/rigor`. The pinned Buck2 allows no isolation directory of its own (ADR 0039), so the clone is
 what separates this build from others. A command holds a lock on the programs until it ends.

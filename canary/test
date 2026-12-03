@@ -566,15 +566,17 @@ jq -cSan '{gate: "build", inputs: {facts: "/etc/hostname"}}' > "$kept/judges/bui
 check 'an input outside the grade' 5 'is outside the grade' golden '' outside
 
 # the baseline of `decoupling`
-baseline() { echo "$1" | jq -j -f "$here/decoupling_baseline.jq"; }
+baseline() { echo "{\"findings\": $1, \"metadata\": {\"rules\": $2}}" | jq -j -f "$here/decoupling_baseline.jq"; }
 check 'a baseline lists the violations sorted and once' 0 'unused-dep = [
     "//a:a -> //b:b",
     "//c:c -> //b:b",
 ]
 
-missing-export = []' baseline '{"findings": [{"rule": "unused-dep", "entry": "//c:c -> //b:b"}, {"rule": "unused-dep", "entry": "//a:a -> //b:b"}, {"rule": "unused-dep", "entry": "//a:a -> //b:b"}, {"rule": "interface-changed"}]}'
-check 'a result of a grade with a baseline is refused' 5 'this grade had a baseline' baseline '{"findings": [{"rule": "stale-baseline", "entry": "//a:a"}]}'
-check 'a rule nobody knows is refused' 5 'unknown rules' baseline '{"findings": [{"rule": "new-rule", "entry": "//a:a"}]}'
+missing-export = []' baseline '[{"rule": "unused-dep", "entry": "//c:c -> //b:b"}, {"rule": "unused-dep", "entry": "//a:a -> //b:b"}, {"rule": "unused-dep", "entry": "//a:a -> //b:b"}, {"rule": "interface-changed"}]' '{"unused-dep": {"violations": 2, "new": 2, "stale": 0}}'
+check 'a result of a grade with a stale baseline is refused' 5 'this grade had a baseline' baseline '[{"rule": "stale-baseline", "entry": "//a:a"}]' '{"unused-dep": {"violations": 0, "new": 0, "stale": 1}}'
+check 'a result of a grade with a baseline that still fits is refused' 5 'this grade had a baseline' baseline '[]' '{"unused-dep": {"violations": 1, "new": 0, "stale": 0}}'
+check 'a result of a product without decoupling.toml is refused' 5 'Cannot iterate over null' baseline '[]' 'null'
+check 'a rule nobody knows is refused' 5 'unknown rules' baseline '[{"rule": "new-rule", "entry": "//a:a"}]' '{"unused-dep": {"violations": 0, "new": 0, "stale": 0}}'
 
 echo "1..$number"
 [ "$failed" = 0 ]

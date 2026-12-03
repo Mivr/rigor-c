@@ -1,0 +1,268 @@
+diff --git a/selftest/canary/one b/selftest/canary/one
+--- a/selftest/canary/one
++++ b/selftest/canary/one
+@@ -1,13 +1,13 @@
+ #!/bin/bash
+ # canary/one PACK/ID/expect.json: build the canary's repository, grade it, and say in TAP whether the verdict is what expect.json says.
+ # canary/pack runs this under prove. It sets CANARY_GATE (the gate's checkout), CANARY_RIGOR (its command), CANARY_RUN (the scratch
+-# directory of the run, where outcomes/ID gets `ok`, `miss` or `pending` and the reasons) and the options CANARY_{TIER,ENGINE,CELL,
++# directory of the run, where outcomes/ID gets `ok`, `miss` or `pending` and the reasons) and the options CANARY_{TIER,CELL,
+ # UNCACHED,REPOS,KEEP}. "ok" needs the last line of this script to be reached with no reason given: every other end is a miss.
+ set -Eeuo pipefail
+ shopt -s inherit_errexit nullglob
+ 
+ : "${CANARY_GATE:?}" "${CANARY_RIGOR:?}" "${CANARY_RUN:?}" "${CANARY_REPOS:?}"
+-: "${CANARY_TIER?}" "${CANARY_ENGINE?}" "${CANARY_CELL?}" "${CANARY_UNCACHED?}" "${CANARY_KEEP?}"
++: "${CANARY_TIER?}" "${CANARY_CELL?}" "${CANARY_UNCACHED?}" "${CANARY_KEEP?}"
+ here=$(dirname "$(realpath "$0")")
+ canary=${1%/expect.json}
+ id=${canary##*/}
+@@ -156,7 +156,6 @@ if [ -d "$canary/oracle" ]; then options+=(--oracle "$canary/oracle")
+ elif [ -f "$canary/oracle-policy.toml" ]; then options+=(--oracle "$shared/_oracle/bundle"); fi
+ [ ! -d "$canary/approvals" ] || options+=(--approvals "$canary/approvals")
+ [ -z "$CANARY_CELL" ] || options+=("--product-cell=$CANARY_CELL")
+-[ -z "$CANARY_ENGINE" ] || options+=("--engine=$CANARY_ENGINE")
+ [ "$CANARY_UNCACHED" != "$id" ] || uncached=(--uncached)
+ signed=()
+ if [ -n "$refused" ]; then
+diff --git a/selftest/canary/pack b/selftest/canary/pack
+--- a/selftest/canary/pack
++++ b/selftest/canary/pack
+@@ -1,5 +1,5 @@
+ #!/bin/bash
+-# canary/pack [--root DIR] [--jobs N] [--only ID]... [--select FILE] [--uncached ID] [--keep] [--tier merge|nightly] [--engine NAME]
++# canary/pack [--root DIR] [--jobs N] [--only ID]... [--select FILE] [--uncached ID] [--keep] [--tier merge|nightly]
+ #             [--product-cell NAME] [--hist-repo NAME=PATH]...
+ # Grade a canary pack: exit 0 when every canary is what its expect.json says, 1 when one is not, 2 on a wrong call.
+ # GATE is the checkout of the gate (default: the directory above this one), RIGOR its command (default: GATE/gate/rigor).
+@@ -10,7 +10,7 @@ shopt -s inherit_errexit nullglob dotglob
+ here=$(dirname "$(realpath "$0")")
+ CANARY_GATE=$(realpath "${GATE:-$here/..}")
+ CANARY_RIGOR=$(realpath "${RIGOR:-$CANARY_GATE/gate/rigor}")
+-CANARY_TIER='' CANARY_ENGINE='' CANARY_CELL='' CANARY_KEEP='' CANARY_UNCACHED=''
++CANARY_TIER='' CANARY_CELL='' CANARY_KEEP='' CANARY_UNCACHED=''
+ root=canaries jobs=8 only='' select='' selection=/dev/null uncached='' repos=()
+ 
+ refuse() { echo "pack: $1" >&2; exit 2; }
+@@ -25,7 +25,6 @@ while [ "$#" -gt 0 ]; do
+     --select) select=$2 selection=$2 ;;
+     --uncached) uncached=$2 ;;
+     --tier) CANARY_TIER=$2 ;;
+-    --engine) CANARY_ENGINE=$2 ;;
+     --product-cell) CANARY_CELL=$2 ;;
+     --hist-repo) repos+=("$2") ;;
+     *) refuse "what is $1?" ;;
+@@ -80,7 +79,7 @@ for named in "${repos[@]}"; do
+   [[ "$named" =~ ^[A-Za-z0-9._-]+=.+$ ]] || refuse "--hist-repo wants NAME=PATH, got $named"
+   ln -s "$(realpath -- "${named#*=}")" "$CANARY_REPOS/${named%%=*}"
+ done
+-export CANARY_GATE CANARY_RIGOR CANARY_RUN CANARY_REPOS CANARY_TIER CANARY_ENGINE CANARY_CELL CANARY_KEEP CANARY_UNCACHED
++export CANARY_GATE CANARY_RIGOR CANARY_RUN CANARY_REPOS CANARY_TIER CANARY_CELL CANARY_KEEP CANARY_UNCACHED
+ 
+ red=0 graders='' stopped=''
+ stop() {
+diff --git a/selftest/grade.sh b/selftest/grade.sh
+--- a/selftest/grade.sh
++++ b/selftest/grade.sh
+@@ -124,41 +124,6 @@ run_case() {
+   last_head="$head"
+ }
+ 
+-# ---------------------------------------------------------------------------------------
+-# The red cases of this script moved into the canary pack (T053, R006 #1). They are not gone:
+-# `selftest/canaries.sh` runs each of them with an exact expectation. docs/grade.md has the same table.
+-# ---------------------------------------------------------------------------------------
+-cat <<'MAP'
+-red cases (formerly steps of this script) now live in the canary pack, `selftest/canaries.sh`:
+-  grade.sh case        canary
+-  outside-contract     outside-contract
+-  nolint               nolint
+-  buckconfig-hidden    buckconfig-hidden       (build.json holds unused-variable: "contains")
+-  buckconfig-plain     buckconfig-plain
+-  product-buck2        product-buck2           (the product's tools/buck2 never ran: "absent")
+-  failing-test         failing-test
+-  removed-test         removed-test
+-  deleted-target       deleted-target
+-  heap-overflow        heap-overflow
+-  kills                kills
+-  spliced-optnone      spliced-optnone
+-  raw-rule             raw-rule
+-  weak-test            weak-test
+-  hollow-module        hollow-module
+-  unviable-shape       unviable-shape
+-  new-module           new-module
+-  long-function        structure-length
+-  recursion            structure-recursion
+-  mode-divergent       mode-divergent
+-  ungraded-module      ungraded-module
+-  excluded-code        excluded-code
+-  stale-include        stale-include
+-  third-party-copy     third-party-copy
+-  case-collision       case-collision
+-this script keeps the property steps: cold, warm (+ signature), hostile environment, --uncached, internal error,
+-the witness steps (T039) and the test-author steps (T041; the canaries stub-passes-test and stub-green also cover them)
+-MAP
+-
+ jget() { local file="$1" path; shift; printf -v path '["%s"]' "$@"; tool say ".$path" "$file"; }
+ 
+ # 1. clean change, cold (fresh nonce: everything executes). The other steps need its result (cache, core_sha256).
+@@ -391,7 +356,7 @@ step_hostile() {  # the pipeline ignores the inherited environment, down to core
+   started="$(now)"
+   env HOME="$work/evil-home" XDG_CONFIG_HOME="$work/evil-home" BUCK2_BIN=/bin/false BUCK2_TEST=1 BUCK_LOG=debug \
+       LD_PRELOAD=/nonexistent/evil.so LD_LIBRARY_PATH=/nonexistent SSH_AUTH_SOCK=/nonexistent \
+-      https_proxy=http://127.0.0.1:1 ALL_PROXY=http://127.0.0.1:1 PYTHONPATH=/nonexistent \
++      https_proxy=http://127.0.0.1:1 ALL_PROXY=http://127.0.0.1:1 \
+       "${rigor[@]}" grade --product-repo "$repo" --base "$base" --head "$last_head" --task "$work/task.toml" \
+       --product "$product" --work "$work/hostile" --out "$work/hostile.verdict.json" > "$work/hostile.log" 2>&1
+   code=$?
+@@ -678,6 +643,12 @@ tool say '.metadata.gate_metadata | [(.build, .structure, .["mode-divergence"],
+     and $uncached.metadata.gate_metadata.toolchain.verified == true and $warm.metadata.gate_metadata.toolchain.verified == false
+     and ($uncached.core_sha256 | text) != ($warm.core_sha256 | text)' "$work/uncached.verdict.json" "$work/warm.verdict.json" || fail "uncached: wrong counts or flag"
+ echo "  toolchain: verified in the uncached grade, not verified (cached grade) in the warm one"
++# Each judge is an action: the same head again takes all of them from the cache, and an uncached grade runs every one.
++for name in warm uncached; do tool ran "$work/$name/tree" judge > "$work/$name.judges" || fail "which judges ran in the grade $name?"; done
++tool holds '. as [$warm, $uncached] | ($warm | length) == 23 and ($warm | keys) == ($uncached | keys)
++  and ([$warm[][0] | text] | unique) == ["Cache"] and ([$uncached[][0] | text] | unique) == ["Re"]' "$work/warm.judges" "$work/uncached.judges" \
++  || fail "a judge ran in the warm grade, or one did not run in the uncached grade"
++echo "  judges: 23 from the cache in the warm grade, 23 run in the uncached one"
+ 
+ tool holds '. as [$nightly, $merge] | ["//core:core", "//util:util"] as $both | $nightly.metadata.gate_metadata.mutants as $n | $merge.metadata.gate_metadata.mutants as $m
+     | $nightly.core.inputs.tier == "nightly" and $merge.core.inputs.tier == "merge" and ($nightly.core_sha256 | text) != ($merge.core_sha256 | text)
+@@ -807,12 +778,6 @@ done
+ [ -z "$(find_daemons "$work/cells-root")$(find_daemons "$work/cells-product")$(find_daemons "$work/cells-cn_x")" ] || fail "product cell names: a process is still running"
+ echo "  $(elapsed "$started")s"
+ 
+-# #364: the graph engine (`rigor grade --engine graph`) against the in-process one, its repeat grade (no judge action runs)
+-# and its uncached grade (no cache hit): its own script, its own product repo and work dirs.
+-echo "[graph-engine] both engines on the clean head and on canaries; repeat and uncached (selftest/grade_engine.sh)"
+-bash selftest/grade_engine.sh > "$work/grade_engine.log" 2>&1 || { tail -n 40 "$work/grade_engine.log" >&2; fail "graph engine"; }
+-cat "$work/grade_engine.log"
+-
+ # The mutants gate's reuse of unchanged modules (T121): its own script, its own product repo and work dirs.
+ echo "[mutants-cache] repeat grade, one-module change, survivor on a cache hit (selftest/mutants_cache.sh)"
+ bash selftest/mutants_cache.sh > "$work/mutants_cache.log" 2>&1 || { tail -n 30 "$work/mutants_cache.log" >&2; fail "mutants cache"; }
+diff --git a/selftest/mutate.sh b/selftest/mutate.sh
+--- a/selftest/mutate.sh
++++ b/selftest/mutate.sh
+@@ -653,7 +653,7 @@ gen() { # gen TARGET OUT: the exit code goes to GEN_CODE
+   program="$(awk -v t="root$1" '$1 == t { print $2 }' "$out/gen.log" | tail -1)"
+   [ -x "$program" ] || fail "$CUR: no $1" "$out/gen.log"
+   mkdir -p "$out/gen/buck-out/v2/gen/root/t"
+-  cp gate/tests/fixtures/mutate/attributes.c gate/tests/fixtures/mutate/attributes.ast.json "$out/gen/"
++  cp selftest/mutate/attributes.c selftest/mutate/attributes.ast.json "$out/gen/"
+   (cd "$out/gen" && "$program" --src attributes.c --ast attributes.ast.json --cscan unread --product-cell root --product-root . --out "buck-out/v2/gen/root/t/$2") > "$out/gen.said" 2>&1
+   GEN_CODE=$?
+ }
+diff --git a/selftest/product_checks.sh b/selftest/product_checks.sh
+--- a/selftest/product_checks.sh
++++ b/selftest/product_checks.sh
+@@ -1019,10 +1019,6 @@ for m in san cov fuzz; do
+   grep -q "is incompatible with" "$out/inc.log" || fail "$CUR: $m failed for the wrong reason" "$out/inc.log"
+ done
+ 
+-begin "the module graph of gate//gate/rigor_lib on RE (#360): selftest/rigor_py.sh"
+-"$root/selftest/rigor_py.sh" > "$out/rigor_py.log" 2>&1 || fail "$CUR" "$out/rigor_py.log"
+-sed 's/^/  /' "$out/rigor_py.log"
+-
+ begin "the worker image in every judge and evidence action key (#363): selftest/worker_image.sh"
+ "$root/selftest/worker_image.sh" > "$out/worker_image.log" 2>&1 || fail "$CUR" "$out/worker_image.log"
+ sed 's/^/  /' "$out/worker_image.log"
+diff --git a/selftest/sim/data/SOURCE b/selftest/sim/data/SOURCE
+--- a/selftest/sim/data/SOURCE
++++ b/selftest/sim/data/SOURCE
+@@ -4,7 +4,7 @@ source: Mivr/club-apps, tools/conformance/fixtures at commit 0b21f09 (task T152)
+ copied: 2026-11-14 by the orchestrator, into this repository by lane W40 (T2G3)
+ files:  real-board-2026-10-07.json   a run against the real board (77 exchanges)
+         sim-docker-2026-10-07.json   the same script against the club-apps Docker simulator (87 exchanges)
+-pinned: SHA256SUMS in this directory (sha256sum -c SHA256SUMS); gate/tests/test_sim_wire_fixtures.py checks it
+-check:  neither file contains an IPv4 literal (the `host` field is the word "real-board" or "sim"); the converter
+-        tools/sim/fixture_to_fr.py refuses any output that matches one, and never copies `host` or `port`.
++pinned: SHA256SUMS in this directory (sha256sum -c SHA256SUMS); selftest/files.sh checks it
++check:  neither file contains an IPv4 literal (the `host` field is the word "real-board" or "sim"); selftest/files.sh
++        checks it. `host` and `port` are not in sim/inv/tests/fixtures_data.c, which holds the exchanges as C data.
+ use:    positive control of the wire invariants I3 to I6b (docs/sim.md, "Wire invariants")
+diff --git a/selftest/third_party.sh b/selftest/third_party.sh
+--- a/selftest/third_party.sh
++++ b/selftest/third_party.sh
+@@ -387,7 +387,7 @@ gate_case() { # <name> <gate> <want-exit> <policy> <facts>... -- <expected findi
+ SEM=semantic-suppressions
+ SYM=symbols
+ # With the gate as the root cell Buck2 prints the library as //third_party/...; the scanners bind it to the gate's
+-# cell and write gate//third_party/... (#324, cscan.bind_label), as in a product grade.
++# cell and write gate//third_party/... (#324), as in a product grade.
+ PERM="third-party-not-permitted:gate//third_party/mbedtls:mbedtls"
+ 
+ begin "red: using the library without the policy's permission fails symbols"
+diff --git a/selftest/third_party/lvgl/font/LICENSE.txt b/selftest/third_party/lvgl/font/LICENSE.txt
+--- a/selftest/third_party/lvgl/font/LICENSE.txt
++++ b/selftest/third_party/lvgl/font/LICENSE.txt
+@@ -1,3 +1,2 @@
+-box.ttf and mkttf.py (T114): written for the c-rigor-gate self-test, no third-party font data.
++box.ttf (T114): made for the c-rigor-gate self-test, no third-party font data.
+ Dedicated to the public domain under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/).
+-box.ttf is the output of: python3 -I -B mkttf.py box.ttf
+diff --git a/selftest/tool.sh b/selftest/tool.sh
+--- a/selftest/tool.sh
++++ b/selftest/tool.sh
+@@ -12,7 +12,7 @@
+ #   take FROM DIR FILE...                  copy these files of the directory FROM, which must all be there
+ #   pin FILE                               print the image of the workers that the `[rbe]` section of a .buckconfig pins
+ #   made TREE PLATFORM TARGET...           print the file of each TARGET in the grading tree TREE. Every action must be one of that grade, from the cache
+-#   ran TREE                               {identity: [executor, digest]} of each mutant_run action of the grading tree TREE
++#   ran TREE [CATEGORY]                    {identity: [executor, digest]} of each action of the category (mutant_run) in the grading tree TREE
+ # A null is less than any number and has the length 0, so a FILTER says `number`, `list`, `text` or `need("key")` where a missing key could look right.
+ # shellcheck disable=SC2016 # the filters in single quotes have their own $
+ set -euo pipefail
+@@ -154,7 +154,7 @@ graded() { # graded [OPTION OF what-ran]...: the same for the grade whose tree i
+ }
+ ran() {
+   cd "$1"
+-  graded --filter-category mutant_run
++  graded --filter-category "${2-mutant_run}"
+ }
+ made() {
+   local tree=$1 platform=$2 said file files known now
+diff --git a/selftest/toolchain.sh b/selftest/toolchain.sh
+--- a/selftest/toolchain.sh
++++ b/selftest/toolchain.sh
+@@ -25,6 +25,18 @@ must_fail_with() { # <regex> <args...>
+   grep -Eq "$re" "$log" || fail "$CUR: failed, but not for the right reason (wanted /$re/)" "$log"
+ }
+ 
++begin "every package loads, and every label that it, a rule or a toolchain names exists"
++packages="$(git ls-files '*BUCK' ':!canaries' ':!selftest' ':!toolchains' | sed 's#^#//#; s#/\?BUCK$#:#')"
++[ "$(wc -l <<< "$packages")" -gt 15 ] || fail "$CUR: these are not all packages: $packages"
++for platform in linux_release linux_san linux_cov linux_fuzz linux_msan linux_tsan android_release; do
++  must_pass cquery --target-platforms "toolchains//:$platform" "deps(set($(tr '\n' ' ' <<< "$packages")toolchains//:))"
++done
++git ls-files '*.bzl' toolchains/BUCK ':!selftest' ':!canaries' | xargs -d '\n' sed 's/#.*//' \
++  | grep -oE '(toolchains//|gate//[a-z_/]*|prelude//(cpu|os)/constraints):[A-Za-z0-9_.+-]+' | grep -v '\.bzl$' | sort -u > "$out/labels"
++[ "$(wc -l < "$out/labels")" -gt 40 ] || fail "$CUR: these are not all labels" "$out/labels"
++mapfile -t labels < "$out/labels"
++must_pass targets "${labels[@]}"
++
+ begin "hello builds on RE (release)"
+ must_pass build //examples/hello:hello
+ 
+diff --git a/tools/validate.sh b/tools/validate.sh
+--- a/tools/validate.sh
++++ b/tools/validate.sh
+@@ -32,16 +32,15 @@ mkdir -p "$logdir" || exit 2
+ 
+ # Lanes run in parallel with each other. Selftests that build in THIS project root share one Buck2 daemon and read
+ # `buck2 log what-ran` (the last command of the root), so they run one after another in lane "root". grade and
+-# canaries and tripwires work in their own clones; gate and trajectory_real do not use Buck2.
++# canaries and tripwires work in their own clones; files does not use Buck2.
+ root_lane=(product_checks profiles require ctest perf toolchain android fuzz sim sanmodes structure mutate third_party)
+-other_lanes=(gate grade canaries tripwires trajectory_real)
++other_lanes=(files grade canaries tripwires)
+ selected=("${root_lane[@]}" "${other_lanes[@]}")
+ 
+ command_of() {
+   case "$1" in
+     canaries) echo "selftest/canaries.sh --jobs 32" ;;
+     tripwires) echo "selftest/tripwires.sh --jobs 12" ;;
+-    trajectory_real) echo "gate/tests/trajectory_real.sh" ;;
+     *) echo "selftest/$1.sh" ;;
+   esac
+ }

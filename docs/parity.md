@@ -25,7 +25,8 @@ A difference from Python that is accepted on purpose is written down in the READ
 ## Deleting it
 1. The C sources move into c-rigor-gate, and its Buck2 rules call the C binaries, built from source by the pinned
    toolchain.
-2. One PR deletes every Python file of the gate, its unit tests included. The commit before it is tagged.
+2. One PR deletes every Python file of the gate, its unit tests included. The commit before it is tagged. `gate/delete_python.sh` makes
+   its commit out of the tree of `gate/make_tree.sh`. "The deletion" below says what goes and what stays.
 3. The test harness here (`tests/*.py`, `tools/*.py`, `driver/*.py`) is Python too. The recorders go with the
    gate they record from. What replays the cases becomes C or shell (`tests/ledger.md`).
 4. Products pin a gate commit, so they keep working and move when they bump the pin.
@@ -40,13 +41,13 @@ Lines are code lines at the frozen commit, unit tests excluded. "Own directory" 
 | Fact scanners, run as build actions | `cscan`, `structure_scan`, `facts_modes`, `facts_inert`, `third_party/tp_facts` | about 4,100 | `scan/` | merged (#24 to #28) |
 | Generators and mutation, run as build actions | `bin2c`, `enum2c`, `po2c`, `sim_merge`, `mutate/gen`, `mutate/tool` | about 2,400 | `generate/`, `mutate/` | merged (#18 to #20, #23) |
 | Verdict and signing commands | `verdict`, `verdict_inputs`, `baselines`, `approve`, `ratchet`, `ledger`, `verify`, `gitfacts`, ... | about 3,500 | `command/` | merged (#29, #30, #33, #34, #36, #40, #42): `approve`, `countersign`, `approvals resolve`, `baseline`, `ratchet`, `verdict`, `verify`, `gitfacts`, the standalone checks `facts`, `buckfiles`, `structure`, `suppressions`, `policy-check`, `guards`, `fuzz`, `mutants`, `sim`, `oracle`, and the snapshots of the grade's inputs and bundles. What is dropped is listed below |
-| Grade driver, graph engine only | `grade*`, `graph_*`, `cells`, `product_layout`, `profiles`, `toolchain_verify`, ... | about 6,000 | `driver/`, `grade/`, `gate/` | the judges run through one BXL script (#45), on a gate tree whose rules call the C tools (#46). In review: `rigor grade` (#47, #48) and `rigor lane-mutants` (#50) |
+| Grade driver, graph engine only | `grade*`, `graph_*`, `cells`, `product_layout`, `profiles`, `toolchain_verify`, ... | about 6,000 | `driver/`, `grade/`, `gate/` | merged (#45 to #48, #50): the judges run through one BXL script, on a gate tree whose rules call the C tools |
 | Agent trajectory check | `trajectory*`, with their fixtures and `trajectory_real.sh` | 6,181 | none | dropped (owner, 2026-12-02): it audits how an agent behaved, by hand, and no grade, canary or farm job runs it |
 | Android, toolchain and third-party helpers | `rules/*.py`, `toolchains/*.py`, `third_party/extract.py`, `third_party/tls_peer/*.py`, `wasm_exports` | about 1,700 | `package/` | merged (#37): shell, Starlark and the pinned tools. `package/install` puts them into an unchanged tree of `64b6e93`, before the patches of `gate/` |
 | Canary runner, witness and perf tools | `canaries/*.py`, `gate/tools/*.py`, `tools/sim`, `tools/lanes` | about 2,500 | `canary/` | merged (#39): `prove`, `jq` and shell. `canary/ledger.md` has each feature and what is left |
 | The edit scripts of the canaries | here-documents in 29 `canaries/*/edit.sh` | about 300 | `gate/patches/3-canaries.patch`, `gate/files/canaries/` | merged (#54): `git apply` behind a check that the text is there once, and coreutils |
-| The selftests | `selftest/*.sh`, `tools/validate.sh` | about 1,800 | `gate/patches/4-selftests.patch`, `5-selftests-driver.patch`, `gate/files/selftest/` | merged (#55, the driver group in #56): `jq` and shell. Left for the Python's end: `gate.sh`, `rigor_py.sh`, `grade_engine.sh` |
-| Development helpers | `tools/pydeps.py`, `tools/agents`, `tools/backlog_fold.py`, `tools/affected*.py`, ... | about 1,500 | none | decide per file: most exist only to manage the Python |
+| The selftests | `selftest/*.sh`, `tools/validate.sh` | about 1,800 | `gate/patches/4-selftests.patch`, `5-selftests-driver.patch`, `gate/files/selftest/` | merged (#55, the driver group in #56): `jq` and shell. `gate.sh`, `rigor_py.sh`, `grade_engine.sh` and `trajectory_real.sh` go with the Python. What they said of the files of the gate, and not of the Python, is in `selftest/files.sh` |
+| Development helpers | `tools/pydeps.py`, `tools/agents`, `tools/backlog_fold.py`, `tools/affected*.py`, `tools/job`, ... | about 1,500 | none | dropped. `pydeps`, `judge_cases` and `engine_compare` serve the Python only. `pack_compare` is `canary/compare`. The selection of selftests and canaries goes, because the whole run is mostly cache hits. `agents/queue`, `job`, `backlog_fold` and `lanes/buck2_stats` are no longer used |
 
 Commands of the frozen gate that are not ported, because neither the graph engine, the canaries, the selftests nor a
 documented step for people uses them:
@@ -63,3 +64,56 @@ with the Python.
 Order: the judges, the scanners and the generators do not depend on each other and run in parallel. The verdict and
 signing commands come next, then the driver, which calls all of them, then the canary runner. The trajectory check is
 not ported.
+
+## The deletion
+`gate/delete_python.sh TREE OUT` makes one commit on top of the tree of `gate/make_tree.sh`. What goes follows from rules, and the script refuses a result that has a Python file, a call of Python, or a text that
+names something that went. `gate/test_delete` tests it.
+
+**It goes:** every `*.py` and every program of a Python interpreter; every script, rule and workflow that calls `python3`; a directory that has only Python, its `BUCK` file and its data, with all of it; a `NAME.toml` beside its
+`NAME.py`; and the five files of `gate/delete/more`, each with its reason.
+
+**It stays, although it looks like Python:**
+
+| What | Why |
+|---|---|
+| `selftest/mutate/attributes.c` and `.ast.json`, the only fixture of the unit tests that stays, at a new place | the input of `selftest/mutate.sh` |
+| names like `cscan.py` in messages and in generated files of `native/`, and C helpers with `python` in their names | recorded outputs compare the messages byte for byte. They can change when the outputs no longer have to be those of the Python |
+| the target `python_bootstrap` of `toolchains/BUCK`, with `false` as its interpreter | the C++ rules of Buck2's prelude depend on that name. No action runs it |
+| the first line of `products/business-apps/decoupling-baseline.toml` | the file belongs to the product and changes with its list |
+| `plan/`, `docs/design/`, `docs/problem-classes/` | records |
+
+**New:** `selftest/files.sh`, a selftest without Buck2 and the farm, which also runs on GitHub for every push (`.github/workflows/files.yml`). It fails when Python comes back, when a text names a file that is not there,
+and when one of the pairs differs that the unit tests compared (a rule and the C, a policy and a header, the gates and the tripwires).
+
+## Where the tests go
+After the deletion the C is developed in c-rigor-gate, so its tests, recordings and CI have to be there. This is a proposal.
+
+| Here | In c-rigor-gate | |
+|---|---|---|
+| `src/`, `scan/`, `command/`, `grade/`, `mutate/`, `generate/`, `rules/c.bzl` | `native/` | there already |
+| `canary/{pack,one,historical,compare,*.jq}` | `selftest/canary/` | there already |
+| `tests/*_test.c`, `tests/command/`, `tests/trace/`, what becomes of `tests/grade*` | `native/tests/` | with `tests/TARGETS` as `BUCK`, by the same replacement of labels as for the sources |
+| the recorded cases and the golden cases of `oracle/judges`, as one stream for each group (`tests/ledger.md`) | `native/tests/cases/` | |
+| `canary/test`, `canary/test_rigor`, `gate/test`, `gate/tool_test` | `selftest/canary/test*`, `selftest/rigor_test`, `selftest/tool_test` | without `canary/twice`, `canary/accepted` and what else compares two gates |
+| `driver/faults`, `driver/broken_tools` | `selftest/driver/` | by hand, with the farm |
+| `tools/cc_build.sh`, `tools/test.sh`, `tools/style*` | `native/tools/` | |
+| `.github/workflows/ci.yml` | `.github/workflows/native.yml` | c-rigor-gate is public, so GitHub runs it. `ci/` stays here |
+| `docs/driver.md` | `docs/driver.md` | without the comparison with the Python |
+| `gate/`, `package/`, `driver/rules`, `docs/parity.md`, `oracle/refresh.sh`, the recorders, `canary/twice` | nowhere | their work is done when both commits are merged. This repository stays as the record |
+
+**The size.** The recordings are 44 MB in 51,000 files here (50,293 of them are `tests/cases`). Two things cost something, and they are not the same:
+- *The repository.* All of it together is 5.5 MB compressed. That is paid once, and again for the parts that change, so a stream should have its cases in a fixed order and no compression of its own: then git stores only what changes.
+- *Every grade.* A grading tree gets every file of the gate's commit, and Buck2's file watcher hashes them. After the deletion that is 8.8 MB in 3,100 files (before it: 5,100 files). The recordings as they are would make it
+  54,000 files for each canary. As about ten streams they are 25 MB in ten files, which is still three times the rest.
+
+So: streams, and the driver leaves `native/tests/` out of the grading tree. No target that a grade builds depends on it, and `gate_sha` binds the commit anyway. The same holds for `canaries/`, `tripwires/`, `selftest/`, `plan/`, `docs/` and
+`products/`: without them a tree has 1,100 files instead of 3,100. That is a change of `grade/assemble.c` and of one line in `docs/grade.md`, with a canary pack before and after it, and it should come before the recordings.
+
+Git LFS, a second repository or an archive that Buck2 fetches by its hash would keep the recordings out of the clone. Each makes a review of a changed expectation harder, for 5.5 MB. I would not do it.
+
+**What I need from the tests that replace the Python ones** (`tests/ledger.md`):
+1. Programs that find their files by their own place, and not by the root of the repository: `tests/` becomes `native/tests/`, and the sources are in `native/src` and so on.
+2. In `TARGETS` only labels of the six source directories and of `tests`, and `load("//rules:c.bzl", ...)`. Then `make_tree.sh` can write the `BUCK` file as it does for the others.
+3. Only `bash`, `git`, `jq`, `prove` and the GNU tools, so that `selftest/files.sh` passes. Recorded messages that say "Python" need one line in `selftest/files.txt`, for `native/tests/cases/`.
+4. One command that runs all of it on a machine without the farm, and one target for the farm that no product target depends on.
+5. The streams and the replay before the deletion lands, or right after it. In between the C in c-rigor-gate has the canary pack and the selftests, but not the recorded edge cases, and nobody should change a judge there.

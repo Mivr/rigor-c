@@ -62,12 +62,23 @@ CASES = {
         {"later": (BUILT, scope([CORE, LIB], [LIB])), "witness": (WITNESSES, scope([CORE, LIB], [LIB], layout=True))}),
 }
 
+# what the verdict says did not run, of the gates that Buck2 was asked to judge first
+FIRST = ["semantic-suppressions", "symbols", "layering", "decoupling", "build", "structure", "mode-divergence", "applicability"]
+KINDS = {"decoupling.toml": ""}
+NOT_RUN = {
+    "nothing fails": ({"files": KINDS}, []),
+    "an odd build file": ({"twist": "fails:buckfiles", "files": KINDS}, ["decoupling"]),
+    "an odd build file, and no kinds of modules": ({"twist": "fails:buckfiles"}, []),
+    "a program did not build": ({"twist": "fails:build", "files": KINDS}, ["structure", "mode-divergence", "applicability"]),
+}
+
 
 def graded(root, rigor, given):
     world = World(root, rigor, "with-module " + given.get("twist", ""))
     names = ["core", "lib"] if given.get("lib") else ["core"]
     words = list(given.get("words", []))
     world.write("given/policy.toml", PRODUCT["policy.toml"] + "".join(MODULE % (name, name, name) for name in names) + given.get("policy", ""))
+    world.write_tree("given", given.get("files", {}))
     if "lib" in names:
         world.write("given/product.toml", PRODUCT["product.toml"].replace('"core/**"', '"core/**", "lib/**"'))
         world.write("repo/lib/lib.c", LIB_FILE)
@@ -97,6 +108,12 @@ def plans(world):
     return found
 
 
+def not_run(world):
+    with open(world.at("verdict.json"), encoding="utf-8") as file:
+        gates = json.load(file)["core"]["gates"]
+    return [gate["id"] for gate in gates if gate["id"] in FIRST and gate["status"] == "NOT_RUN"]
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("action", choices=["run"])
@@ -110,7 +127,14 @@ def main():
         if got != wanted:
             failed += 1
             print("%s: exit %d\n  want %s\n  got  %s\n%s" % (name, code, wanted, got, output[-1500:]))
-    print("grade choices: %d cases, %d failed" % (len(CASES), failed))
+    for name, (given, wanted) in NOT_RUN.items():
+        with tempfile.TemporaryDirectory(prefix="choices-") as root:
+            world, (code, output) = graded(root, os.path.abspath(args.rigor), given)
+            got = not_run(world)
+        if got != wanted:
+            failed += 1
+            print("%s: exit %d\n  not run: want %s, got %s\n%s" % (name, code, wanted, got, output[-1500:]))
+    print("grade choices: %d cases, %d failed" % (len(CASES) + len(NOT_RUN), failed))
     sys.exit(bool(failed))
 
 

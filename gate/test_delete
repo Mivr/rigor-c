@@ -77,7 +77,7 @@ tree 'a line that changes is another one' '*1-rules.patch does not apply, exit 2
 tree 'a line that changes is at another place' '*3-documents.patch applies at other lines, exit 2, left ' 'sed -i "1i more" docs/structure.md'
 tree 'a new file is already there' '*tools/decoupling_baseline.jq is already in the gate, exit 2, left ' 'echo . > tools/decoupling_baseline.jq'
 tree 'a fixture that stays is gone' '*, exit 128, left ' 'git rm -q gate/tests/fixtures/mutate/attributes.c'
-tree 'a text names a script that goes' '*docs/ctest.md*the files do not fit together, exit 2, left ' 'echo "see selftest/gate.sh" >> docs/ctest.md'
+tree 'a text names a script that goes' '*docs/ctest.md*a text names a file that went, exit 2, left ' 'echo "see selftest/gate.sh" >> docs/ctest.md'
 tree 'a text names another file that goes' '*docs/ctest.md*a text names a file that went, exit 2, left ' 'echo "run tools/job" >> docs/ctest.md'
 tree 'a text names a directory that goes' '*docs/ctest.md*a text names a directory that went, exit 2, left ' 'echo "see gate/rigor_lib" >> docs/ctest.md'
 tree 'a text names a module that goes' '*docs/ctest.md*a text names a module that went, exit 2, left ' 'echo "see stub_judge.judge" >> docs/ctest.md'
@@ -88,7 +88,8 @@ tree 'a record may name all of it' "$made" 'echo "see gate/rigor_lib, stub_judge
 ours 'a file goes without a reason' '*docs/lanes.md has no reason, exit 2, left ' 'sed -i "s/^\(docs.lanes.md\).*/\1/" gate/delete/more'
 ours 'a file with a reason is not there' '*docs/lane.md is not there, exit 2, left ' 'sed -i "s/lanes.md/lane.md/" gate/delete/more'
 ours 'a file with a reason goes by a rule' '*tools/job goes by a rule, exit 2, left ' 'printf "tools/job\tPython\n" >> gate/delete/more'
-ours 'a file that is needed goes' '*docs/ctest.md*the files do not fit together, exit 2, left ' 'printf "docs/ctest.md\tnot needed\n" >> gate/delete/more'
+ours 'a file that is needed goes' '*ctest/ctest.h*a text names a file that went, exit 2, left ' 'printf "ctest/ctest.h\tnot needed\n" >> gate/delete/more'
+ours 'a file that a patch changes goes' '*docs/ctest.md*a file that goes is changed by a patch, exit 2, left ' 'printf "docs/ctest.md\tnot needed\n" >> gate/delete/more'
 changed "$source" "$(git -C "$source" rev-parse HEAD)" :
 echo >> "$scratch/changed/gate/delete/more"
 check 'a file with changes' '*gate/delete/more*not committed, exit 2, left ' "$(delete "$scratch/changed" "$scratch/tree")"

@@ -62,6 +62,8 @@ while IFS=$'\t' read -r file reason; do
   echo "$file"
 done < "$here/gate/delete/more" > "$making/listed"
 go < "$making/listed"
+run_git -C "$tree" diff --cached --name-only --no-renames | sort | comm -12 - "$making/gone" > "$making/found"
+none "a file that goes is changed by a patch"
 run_git -C "$tree" rm --quiet --pathspec-from-file="$making/gone"
 each gate/delete/files put_file
 run_git -C "$tree" add --force --all .

@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"entry\":\"///**\",\"rule\":\"contract-stale\",\"severity\":\"error\",\"where\":\"layer a\"},{\"entry\":\"//:*\",\"rule\":\"contract-stale\",\"severity\":\"error\",\"where\":\"layer a\"},{\"entry\":\"//a.b/c+d:e-f\",\"rule\":\"contract-stale\",\"severity\":\"error\",\"where\":\"layer a\"},{\"entry\":\"//x/**\",\"rule\":\"contract-stale\",\"severity\":\"error\",\"where\":\"layer a\"},{\"entry\":\"//x:*\",\"rule\":\"contract-stale\",\"severity\":\"error\",\"where\":\"layer a\"},{\"entry\":\"//x:y\",\"rule\":\"contract-stale\",\"severity\":\"error\",\"where\":\"layer a\"},{\"rule\":\"ungoverned-module\",\"severity\":\"error\",\"target\":\"//app:app\"},{\"rule\":\"ungoverned-module\",\"severity\":\"error\",\"target\":\"//core:core\"}],\"gate\":\"layering\",\"metadata\":{\"edges\":0,\"modules\":0},\"status\":\"FAIL\"}\n",
- "stdout": "layering FAIL (8 findings)\n"
-}

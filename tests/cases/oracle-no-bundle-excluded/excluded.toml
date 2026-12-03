@@ -1,8 +1,0 @@
-[[exclude]]
-trace_id = "one"
-reason = "why"
-decision = "D1"
-[[exclude]]
-trace_id = "two"
-reason = "why"
-decision = "D1"

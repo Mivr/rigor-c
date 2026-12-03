@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: fuzz: @CASE@/regressions.json: must be an object of target label -> list of sha256",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"fuzz\",\"metadata\":{\"error\":\"InternalError: fuzz: @CASE@/regressions.json: must be an object of target label -> list of sha256\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

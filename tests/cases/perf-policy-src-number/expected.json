@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: policy: module //core:core perf walk: src 'a.c' must be non-empty text of at most 1048576 bytes",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"perf\",\"metadata\":{\"error\":\"InternalError: policy: module //core:core perf walk: src 'a.c' must be non-empty text of at most 1048576 bytes\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

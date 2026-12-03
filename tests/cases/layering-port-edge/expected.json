@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"dep\":\"//core:core\",\"kind\":\"port\",\"rule\":\"edge-kind-violation\",\"severity\":\"error\",\"symbol\":\"core_sub\",\"target\":\"//app:app\",\"unit\":\"a.o\"}],\"gate\":\"layering\",\"metadata\":{\"edges\":1,\"modules\":2},\"status\":\"FAIL\"}\n",
- "stdout": "layering FAIL (1 findings)\n"
-}

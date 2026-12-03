@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: mutants: the chunks {'a': 1} are not the 2 modules built",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"mutants\",\"metadata\":{\"error\":\"InternalError: mutants: the chunks {'a': 1} are not the 2 modules built\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

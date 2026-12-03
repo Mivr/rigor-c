@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: TypeError: '<' not supported between instances of 'str' and 'NoneType'",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"mutants-witness\",\"metadata\":{\"error\":\"TypeError: '<' not supported between instances of 'str' and 'NoneType'\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

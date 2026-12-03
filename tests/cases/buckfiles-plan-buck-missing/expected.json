@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: FileNotFoundError: [Errno 2] No such file or directory: '@CASE@/view/lib/BUCK'",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"buckfiles\",\"metadata\":{\"error\":\"FileNotFoundError: [Errno 2] No such file or directory: '@CASE@/view/lib/BUCK'\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

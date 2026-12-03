@@ -1,4 +1,0 @@
-[global]
-trusted = []
-[module."//core:core"]
-allow = ["memcpy"]

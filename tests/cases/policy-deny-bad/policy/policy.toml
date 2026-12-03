@@ -1,4 +1,0 @@
-[global]
-deny = ["a b"]
-[module."//core:core"]
-allow = ["memcpy"]

@@ -1,6 +1,0 @@
-{
- "exit": 0,
- "internal_error": null,
- "result": "{\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[],\"normalise_sha256\":null,\"oracle_sha256\":\"989bbbcb923ef1de10d9f16f8a87d96b174e8761ca8e3ce70bde8ddbcb0a282c\",\"replayed\":1,\"steps\":3,\"traces\":1},\"status\":\"PASS\"}\n",
- "stdout": "oracle PASS (0 findings)\n"
-}

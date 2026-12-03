@@ -3,6 +3,7 @@ forged ends as PASS.
 
   lane_faults.py run --rigor RIGOR"""
 import argparse
+import functools
 import glob
 import hashlib
 import json
@@ -22,12 +23,26 @@ POLICY = PRODUCT["policy.toml"] + '\n[module."//core:core"]\nimpl = ["core/core.
 WALK = '\n[module."//core:core".perf.walk]\nclass = "O(n)"\nsizes = [200, 800]\nseed = 1\n[module."//core:core".perf.walk.srcs]\n"walk.c" = "int x;"\n'
 
 
+@functools.lru_cache(maxsize=None)
+def recorded(case):
+    """What a case of the judge `mutants` has as the report and the perf record of its module, or None."""
+    with tempfile.TemporaryDirectory(prefix="lane-") as box:
+        subprocess.run([os.path.join(HERE, "replay"), "open", os.path.join(HERE, "cases", "judge", "mutants.cases"), os.path.join(box, "open"), case], check=True)
+        texts = []
+        for directory in ("reports", "perf"):
+            files = glob.glob(os.path.join(box, "open", "before", case, "case", directory, "*"))
+            texts.append(open(files[-1], "rb").read() if files else None)
+    assert texts[0], "%s has no report" % case
+    return texts
+
+
 class Lane(World):
     def __init__(self, root, rigor, twist="", report="mutants-equivalent-o2-only"):
         super().__init__(root, rigor, twist)
-        for directory, name in (("reports", "REPORT-core"), ("perf", "PERF-core")):
-            for file in glob.glob(os.path.join(HERE, "cases", report, directory, "*")):
-                shutil.copy(file, self.at("gate/tools/" + name))
+        for name, text in zip(("REPORT-core", "PERF-core"), recorded(report)):
+            if text is not None:
+                with open(self.at("gate/tools/" + name), "wb") as file:
+                    file.write(text)
         self.commit("gate")
         self.write("given/policy.toml", POLICY)
 

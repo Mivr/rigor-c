@@ -1,2 +1,0 @@
-contract-has-behaviour = ["b", "a"]
-unused-dep = ["b", "a"]

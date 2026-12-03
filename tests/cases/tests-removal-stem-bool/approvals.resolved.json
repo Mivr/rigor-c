@@ -1,1 +1,0 @@
-{"error": null, "problems": [], "valid": [{"kind": "test-removal", "scope": "a/gone", "reason": "r", "repo_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "stem": true}, {"kind": "test-removal", "scope": "a/also", "reason": "r", "repo_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "stem": 1}]}

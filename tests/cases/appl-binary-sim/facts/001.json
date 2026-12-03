@@ -1,1 +1,0 @@
-{"deps": [], "kind": "c_sim", "label": "//sim:sim", "schema": 1, "system_libs": [], "units": [{"attributes": [], "data": [], "defined": [], "guards": [], "identifiers": [], "line_directives": [], "mutable": [], "name": "s.o", "pragmas": [], "system_includes": [], "undefined": ["thrd_create"], "weak": []}]}

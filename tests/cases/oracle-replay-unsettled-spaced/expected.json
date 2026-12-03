@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: oracle: one.trace line 3: not a vw record at the time of its input",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: one.trace line 3: not a vw record at the time of its input\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

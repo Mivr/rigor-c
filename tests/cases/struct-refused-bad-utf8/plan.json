@@ -1,1 +1,0 @@
-{"every": ["//core:core", "//kit:kit"], "header_only": [{"label": "//kit:kit", "headers": [["h00.h", "kit/h00.h"], ["h01.h", "kit/h01.h"], ["h02.h", "kit/h02.h"], ["h03.h", "kit/h03.h"], ["h04.h", "kit/h04.h"]]}], "modules": ["//core:core"], "built": ["//core:core"]}

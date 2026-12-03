@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: witness bundle is not a directory (or is a symlink): @CASE@/plan.json",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"witness-tests\",\"metadata\":{\"error\":\"InternalError: witness bundle is not a directory (or is a symlink): @CASE@/plan.json\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

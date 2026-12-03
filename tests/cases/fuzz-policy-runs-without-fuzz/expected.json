@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: fuzz: policy: module //p:parse: fuzz_runs without fuzz = true or the parser profile",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"fuzz\",\"metadata\":{\"error\":\"InternalError: fuzz: policy: module //p:parse: fuzz_runs without fuzz = true or the parser profile\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: @CASE@/modes/san/000.calls.json: calls file is for '//app:app', its facts are for '//core:core'",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"mode-divergence\",\"metadata\":{\"error\":\"InternalError: @CASE@/modes/san/000.calls.json: calls file is for '//app:app', its facts are for '//core:core'\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

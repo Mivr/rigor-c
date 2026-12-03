@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: @CASE@/previous-tests.json is not valid JSON: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"tests-release\",\"metadata\":{\"error\":\"InternalError: @CASE@/previous-tests.json is not valid JSON: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

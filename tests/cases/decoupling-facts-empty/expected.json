@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: no facts in @CASE@/facts",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"decoupling\",\"metadata\":{\"error\":\"InternalError: no facts in @CASE@/facts\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

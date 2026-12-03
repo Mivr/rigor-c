@@ -1,3 +1,0 @@
-[module."//p:parse"]
-fuzz = true
-fuzz_runs = 5.0

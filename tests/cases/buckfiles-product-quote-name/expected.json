@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: product.toml: bad name \"it's\"",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"buckfiles\",\"metadata\":{\"error\":\"InternalError: product.toml: bad name \\\"it's\\\"\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

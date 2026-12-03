@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"rule\":\"fuzz-build-failed\",\"severity\":\"error\",\"target\":\"a\"},{\"rule\":\"fuzz-build-failed\",\"severity\":\"error\",\"target\":\"b\"},{\"rule\":\"fuzz-not-run\",\"severity\":\"error\",\"target\":\"//p:fz\"}],\"gate\":\"fuzz\",\"metadata\":{\"required_modules\":[\"//p:parse\"],\"targets\":{}},\"status\":\"FAIL\"}\n",
- "stdout": "fuzz FAIL (3 findings)\n"
-}

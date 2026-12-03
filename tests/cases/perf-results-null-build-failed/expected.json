@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"class\":\"O(n)\",\"module\":\"//core:core\",\"rule\":\"perf-build-failed\",\"severity\":\"error\",\"target\":\"//gate-perf:walk_perf\"}],\"gate\":\"perf\",\"metadata\":{\"targets\":{}},\"status\":\"FAIL\"}\n",
- "stdout": "perf FAIL (1 findings)\n"
-}

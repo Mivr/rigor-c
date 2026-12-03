@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: KeyError: 'modules'",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"structure\",\"metadata\":{\"error\":\"KeyError: 'modules'\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: policy: [global] allow_unions must list listed modules",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"semantic-suppressions\",\"metadata\":{\"error\":\"InternalError: policy: [global] allow_unions must list listed modules\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

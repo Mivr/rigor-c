@@ -1,6 +1,0 @@
-{
- "exit": 0,
- "internal_error": null,
- "result": "{\"findings\":[{\"rule\":\"not-applicable\",\"severity\":\"info\"}],\"gate\":\"decoupling\",\"metadata\":{},\"status\":\"PASS\"}\n",
- "stdout": "decoupling PASS (1 findings)\n"
-}

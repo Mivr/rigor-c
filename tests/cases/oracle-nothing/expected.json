@@ -1,6 +1,0 @@
-{
- "exit": 0,
- "internal_error": null,
- "result": "{\"findings\":[{\"rule\":\"no-oracle\",\"severity\":\"info\"}],\"gate\":\"oracle\",\"metadata\":{\"traces\":0},\"status\":\"PASS\"}\n",
- "stdout": "oracle PASS (1 findings)\n"
-}

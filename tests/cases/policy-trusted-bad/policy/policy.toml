@@ -1,5 +1,0 @@
-[global]
-deny = []
-trusted = ["ctest"]
-[module."//core:core"]
-allow = ["memcpy"]

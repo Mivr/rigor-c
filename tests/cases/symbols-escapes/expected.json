@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"callee\":\"\",\"file\":\"core/core.c\",\"line\":1,\"rule\":\"stack-address-escape\",\"severity\":\"error\",\"site\":\"return\",\"target\":\"//core:core\",\"unit\":\"core.c.o\"},{\"callee\":\"\",\"file\":\"core/core.c\",\"line\":2,\"rule\":\"stack-address-escape\",\"severity\":\"error\",\"site\":\"store\",\"target\":\"//core:core\",\"unit\":\"core.c.o\"},{\"callee\":\"\",\"file\":\"core/core.c\",\"line\":3,\"rule\":\"stack-address-escape\",\"severity\":\"error\",\"site\":\"return\",\"target\":\"//core:core\",\"unit\":\"core.c.o\"},{\"callee\":\"\",\"file\":\"core/core.c\",\"line\":3,\"rule\":\"stack-address-escape\",\"severity\":\"error\",\"site\":\"return\",\"target\":\"//core:core_test\",\"unit\":\"t.o\"},{\"callee\":\"lv_obj_add_event_cb\",\"file\":\"core/core.c\",\"line\":7,\"rule\":\"stack-address-escape\",\"severity\":\"error\",\"site\":\"call\",\"target\":\"//core:core\",\"unit\":\"core.c.o\"},{\"list\":\"allow\",\"reason\":\"not referenced\",\"rule\":\"unused-allow\",\"severity\":\"info\",\"symbol\":\"memcpy\",\"target\":\"//core:core\"}],\"gate\":\"symbols\",\"metadata\":{\"libraries\":0,\"ram\":{},\"targets\":3,\"units\":2},\"status\":\"FAIL\"}\n",
- "stdout": "symbols FAIL (6 findings)\n"
-}

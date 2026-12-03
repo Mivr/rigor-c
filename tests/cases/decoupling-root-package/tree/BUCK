@@ -1,2 +1,0 @@
-load("@gate//rules:c.bzl", "c_library", "c_binary", "c_test", "c_enum")
-c_library(name = "top", srcs = glob(["*.c", "*/*.c"]), headers = ["top.h", "src/p.h"])

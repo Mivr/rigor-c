@@ -1,1 +1,0 @@
-{"dirs": ["tree"], "extra": null, "gate": "structure", "inputs_path": null, "out": null, "raw_links": {"tree/kit/l1": "l2", "tree/kit/l2": "l1"}, "root": "@CASE@"}

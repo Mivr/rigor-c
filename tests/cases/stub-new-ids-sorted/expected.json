@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"id\":\"a/b\",\"mode\":\"san\",\"rule\":\"missing-test\",\"severity\":\"error\"},{\"id\":\"m:n/x.y+z-w\",\"mode\":\"san\",\"rule\":\"missing-test\",\"severity\":\"error\"},{\"id\":\"z/z\",\"mode\":\"san\",\"rule\":\"missing-test\",\"severity\":\"error\"}],\"gate\":\"tests-stub\",\"metadata\":{\"fail_kinds\":{\"release\":{\"check\":1,\"crash\":0,\"no-checks\":1,\"other\":1,\"timeout\":0},\"san\":{\"check\":0,\"crash\":0,\"no-checks\":0,\"other\":0,\"timeout\":0}},\"new_count\":3,\"new_ids\":[\"a/b\",\"m:n/x.y+z-w\",\"z/z\"],\"role\":\"test-author\"},\"status\":\"FAIL\"}\n",
- "stdout": "tests-stub FAIL (3 findings)\n"
-}

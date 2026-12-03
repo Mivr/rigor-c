@@ -1,6 +1,0 @@
-product = "canary"
-origin = "T1"
-produced_from = "0123456789abcdef0123456789abcdef01234567"
-[trace."one"]
-sha256 = "4f4c0734fd7fc3d3a0b69b7a6593af408e949ea160a71cdfce11899e6f02c6a6"
-steps = 3

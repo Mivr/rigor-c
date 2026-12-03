@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"file\":\"core/core.c\",\"item\":\"__builtin_expect\",\"item_kind\":\"identifier\",\"line\":3,\"only_in\":\"release\",\"rule\":\"mode-divergent-code\",\"severity\":\"error\",\"target\":\"//core:core\",\"unit\":\"core.c.o\"},{\"file\":\"f\",\"item\":\"x\",\"item_kind\":\"pragma\",\"line\":1,\"only_in\":\"msan\",\"rule\":\"mode-divergent-code\",\"severity\":\"error\",\"target\":\"//core:core\",\"unit\":\"core.c.o\"}],\"gate\":\"mode-divergence\",\"metadata\":{\"msan_units\":1,\"san_units\":2,\"targets\":2,\"tsan_units\":2,\"units\":2},\"status\":\"FAIL\"}\n",
- "stdout": "mode-divergence FAIL (2 findings)\n"
-}

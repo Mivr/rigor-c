@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: oracle: trace one line 2: must start with the keys ['k', 't', 'op']",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: trace one line 2: must start with the keys ['k', 't', 'op']\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

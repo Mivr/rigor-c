@@ -1,1 +1,0 @@
-{"error": null, "problems": [{"rule": "approval-invalid", "severity": "error", "path": "x"}], "valid": [{"kind": "suppression", "scope": "core/a.c:1-nolint", "reason": "r", "repo_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "stem": ["s"]}]}

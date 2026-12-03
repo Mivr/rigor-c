@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: ValueError: duplicate JSON key: 'query'",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"fuzz\",\"metadata\":{\"error\":\"ValueError: duplicate JSON key: 'query'\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

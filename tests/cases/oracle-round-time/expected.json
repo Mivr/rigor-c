@@ -1,6 +1,0 @@
-{
- "exit": 0,
- "internal_error": null,
- "result": "{\"findings\":[],\"gate\":\"oracle\",\"metadata\":{\"excluded\":0,\"excluded_sha256\":null,\"normalise_rows\":[\"r1\"],\"normalise_sha256\":\"652e2362feb0fd63278a6ddb9f9c079e7c970916c51ba6b85a121c915bcc0703\",\"oracle_sha256\":\"1eb6cb7aa4c0572a7a5d6c7a4134f5b4917bb3f05455618cad3cfe89be0352e3\",\"replayed\":1,\"steps\":1,\"traces\":1},\"status\":\"PASS\"}\n",
- "stdout": "oracle PASS (0 findings)\n"
-}

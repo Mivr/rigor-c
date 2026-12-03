@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: @CASE@/structure/000.json: a call lists ['lib', 'opaque']: lib, passes and opaque come together",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"applicability\",\"metadata\":{\"error\":\"InternalError: @CASE@/structure/000.json: a call lists ['lib', 'opaque']: lib, passes and opaque come together\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

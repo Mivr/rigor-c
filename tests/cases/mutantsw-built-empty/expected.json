@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"module\":\"//core:core\",\"rule\":\"mutants-build-failed\",\"severity\":\"error\"},{\"module\":\"//util:util\",\"rule\":\"mutants-build-failed\",\"severity\":\"error\"},{\"modules\":[\"//core:core\",\"//util:util\"],\"rule\":\"witness-scope\",\"severity\":\"info\"}],\"gate\":\"mutants-witness\",\"metadata\":{\"approvals_used\":[],\"approvals_used_by_kind\":{},\"equal_to_head\":[],\"equals_head\":false,\"head_approvals_accepted\":[],\"modules\":{},\"scope\":[\"//core:core\",\"//util:util\"],\"targets\":{\"//core:core\":\"//gate-mutants:m_core_core_e8c011ea\",\"//util:util\":\"//gate-mutants:m_util_util_9908b1a3\"},\"tier\":\"full\"},\"status\":\"FAIL\"}\n",
- "stdout": "mutants-witness FAIL (3 findings)\n"
-}

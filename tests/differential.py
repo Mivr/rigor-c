@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Edge cases of the implemented gates, recorded from the Python gate and replayed against rigor-c.
+"""The recorder of tests/cases/judge: edge cases of the gates, and what the Python gate says to them. `tests/replay` runs them. Goes with the Python gate.
+The streams have 25 more cases, which were added with `tests/replay` (tests/cases/README.md): do not write them again with `convert`.
 
     python3 -I tests/differential.py record GATE_DIR CASES_DIR [PREFIX...]  # run the Python gate, write CASES_DIR
-    python3 -I tests/differential.py run --rigor BIN [CASES_DIR]  # replay against rigor-c (default tests/cases)
+    python3 -I tests/differential.py convert GATE_DIR CASES_DIR OUT_DIR     # CASES_DIR as the streams of tests/replay
 
 The golden cases hold two judgements per gate. These add what a grade rarely records: malformed manifests, refused
 roles and outputs, odd build statuses, odd contracts and git facts, malformed facts, policies and third-party lists,
@@ -15,6 +16,7 @@ input files and `expected.json`: the exit code, stdout, the stderr line of an in
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -388,37 +390,135 @@ def record(gate_dir, cases_dir, prefixes=()):
     return 0
 
 
-def unrecorded(names, cases_dir):
-    """The cases above that the committed directory lacks, or holds without a definition here."""
-    committed = os.path.realpath(cases_dir) == os.path.realpath(os.path.join(HERE, "cases"))
-    return sorted(set(CASES) ^ set(names)) if committed else []
+def shell_word(text):
+    """TEXT of a case.json as a word of the case's `run`."""
+    if "@CASE@" not in text and "@WORK@" not in text:
+        return shlex.quote(text)
+    if re.search(r'["$`\\\\]', text):
+        raise SystemExit("%r needs quotes of its own" % text)
+    return '"%s"' % text.replace("@CASE@", "$CASE").replace("@WORK@", "$WORK")
 
 
-def replay(rigor, cases_dir):
-    names = sorted(os.listdir(cases_dir))
-    failures = len(unrecorded(names, cases_dir))
-    for name in unrecorded(names, cases_dir):
-        print("FAIL %s is not recorded (or no longer defined)" % name)
-    for name in names:
-        directory = os.path.join(os.path.abspath(cases_dir), name)
-        with open(os.path.join(directory, "expected.json"), encoding="utf-8") as handle:
-            expected = json.load(handle)
-        got = observe(rigor, directory)
-        if got != expected:
-            failures += 1
-            print("FAIL %s" % name)
-            for key in sorted(expected):
-                if got.get(key) != expected[key]:
-                    print("  %s\n    got      %r\n    expected %r" % (key, got.get(key), expected[key]))
-    print("differential: %d cases, %d failed" % (len(names), failures))
-    return 1 if failures else 0
+def empty_directories(directory, spec):
+    return [name for name in spec.get("dirs", []) if not any(files for _, _, files in os.walk(os.path.join(directory, name)))]
+
+
+def unseen_text(case, empty):
+    """The file `unseen`: the directories that are empty when `run` has made EMPTY."""
+    lines = []
+    for name in empty:
+        path = os.path.join(case, name)
+        if not (os.path.isdir(path) and os.listdir(path)) and not any(other.startswith(name + "/") for other in empty):
+            lines.append("d case/%s\n" % name)
+    return "".join(sorted(lines))
+
+
+def run_text(directory, spec):
+    """The shell text that does what `command` does."""
+    lines = []
+    empty = empty_directories(directory, spec)
+    if empty:
+        lines.append(shlex.join(["mkdir", "-p"] + empty))
+    inputs = spec.get("inputs_path") or "manifest.json"
+    if os.path.exists(os.path.join(directory, inputs)) and b"@CASE@" in read(os.path.join(directory, inputs)):
+        lines.append('sed "s|@CASE@|$CASE|g" %s > "$WORK/manifest.json"' % shlex.quote(inputs))
+        inputs = "@WORK@/manifest.json"
+    else:
+        inputs = "@CASE@/" + inputs
+    words = ["judge", spec["gate"], "--inputs", inputs, "--out", spec.get("out") or "@WORK@/out.json"]
+    words += (["--root", spec["root"]] if spec["root"] is not None else []) + (spec.get("extra") or [])
+    lines.append('"$BIN/rigor" ' + " ".join(shell_word(word) for word in words))
+    return "\n".join(lines) + "\n"
+
+
+def read(path):
+    with open(path, "rb") as handle:
+        return handle.read()
+
+
+def put(path, data):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "wb") as handle:
+        handle.write(data.encode() if isinstance(data, str) else data)
+
+
+# Cases that expect something else than the Python gate does, and why.
+NOTES = {"buckfiles-parse-number-keyword": "Python also prints three `SyntaxWarning` lines on stderr. rigor-c does not, on purpose "
+                                           "(README, known divergences of the commands).\n"}
+
+
+def open_form(directory, tree, name):
+    """Write a recorded case as tests/replay takes it: TREE/before/NAME and TREE/after/NAME."""
+    spec, expected = (json.loads(read(os.path.join(directory, kind))) for kind in ("case.json", "expected.json"))
+    before, after = (os.path.join(tree, side, name) for side in ("before", "after"))
+    shutil.copytree(directory, before + "/case", symlinks=True, ignore=lambda at, names: ["case.json", "expected.json"] if at == directory else [])
+    for path, data in raw_paths(before + "/case", spec):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "wb") as handle:
+            handle.write(data)
+    for link, target in spec.get("raw_links", {}).items():
+        os.makedirs(os.path.dirname(os.path.join(before, "case", link)), exist_ok=True)
+        os.symlink(target, os.path.join(before, "case", link))
+    put(before + "/run", run_text(directory, spec))
+    put(before + "/work/out.json", "stale")
+    if name in NOTES:
+        put(before + "/note", NOTES[name])
+    shutil.copytree(before, after, symlinks=True)
+    put(after + "/exit", "%d\n" % expected["exit"])
+    for kind, text in (("stdout", expected["stdout"]), ("stderr", expected["internal_error"])):
+        if text:
+            put(os.path.join(after, kind), text + ("\n" if kind == "stderr" else ""))
+    unseen = unseen_text(before + "/case", empty_directories(directory, spec))
+    if unseen:
+        put(after + "/unseen", unseen)
+    if "$WORK/manifest.json" in run_text(directory, spec):
+        put(after + "/work/manifest.json", read(os.path.join(directory, "manifest.json")))
+    if expected["result"] is None:
+        os.unlink(after + "/work/out.json")
+    else:
+        put(after + "/work/out.json", expected["result"])
+
+
+def add_unrecorded(gate_dir, tree, names):
+    """A recording has neither the file of an `--output` nor what stderr says after the internal error. The Python gate says them now, and
+    everything that was recorded must be what it says again."""
+    with tempfile.TemporaryDirectory(prefix="differential-") as programs:
+        put(os.path.join(programs, "rigor"), "#!/bin/sh\nexec %s -I -B %s \"$@\"\n" % (sys.executable, os.path.join(os.path.abspath(gate_dir), "rigor")))
+        os.chmod(os.path.join(programs, "rigor"), 0o755)
+        recorded = os.path.join(programs, "after")
+        shutil.copytree(os.path.join(tree, "after"), recorded, symlinks=True)
+        done = subprocess.run([os.path.join(HERE, "replay"), "accept", programs, tree] + names, capture_output=True, text=True)
+        if done.returncode:
+            raise SystemExit(done.stdout + done.stderr)
+        for name in names:
+            for directory, _, files in os.walk(os.path.join(recorded, name)):
+                for path in (os.path.join(directory, file) for file in files):
+                    now = os.path.join(tree, "after", os.path.relpath(path, recorded))
+                    if os.path.basename(path) != "stderr" and read(path) != read(now) or not read(now).startswith(read(path)):
+                        raise SystemExit("%s is not as it was recorded" % now)
+
+
+def convert(gate_dir, cases_dir, out):
+    """Write the case directories of CASES_DIR as OUT/<first word of the name>.cases."""
+    groups = {}
+    for name in sorted(os.listdir(cases_dir)):
+        groups.setdefault(name.split("-")[0], []).append(name)
+    os.makedirs(out, exist_ok=True)
+    for group, names in sorted(groups.items()):
+        with tempfile.TemporaryDirectory(prefix="differential-") as tree:
+            for name in names:
+                open_form(os.path.join(os.path.abspath(cases_dir), name), tree, name)
+            if group in ("appl", "out"):
+                add_unrecorded(gate_dir, tree, names)
+            subprocess.run([os.path.join(HERE, "replay"), "close", tree, os.path.join(out, group + ".cases")], check=True)
+    return 0
 
 
 def main(argv):
     if argv[:1] == ["record"]:
         return record(argv[1], argv[2], argv[3:])
-    if argv[:2] == ["run", "--rigor"]:
-        return replay([os.path.abspath(argv[2])], argv[3] if len(argv) > 3 else os.path.join(HERE, "cases"))
+    if argv[:1] == ["convert"]:
+        return convert(*argv[1:])
     print(__doc__)
     return 2
 

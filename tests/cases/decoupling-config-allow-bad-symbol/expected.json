@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: decoupling: [contract] allow must be a list of symbol names",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"decoupling\",\"metadata\":{\"error\":\"InternalError: decoupling: [contract] allow must be a list of symbol names\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

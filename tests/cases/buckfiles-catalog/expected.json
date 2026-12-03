@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"line\":3,\"path\":\"core/BUCK\",\"rule\":\"bad-argument\",\"severity\":\"error\",\"why\":\"value\"},{\"line\":3,\"path\":\"core/BUCK\",\"rule\":\"bad-argument\",\"severity\":\"error\",\"why\":\"value\"},{\"line\":3,\"path\":\"core/BUCK\",\"rule\":\"bad-argument\",\"severity\":\"error\",\"why\":\"value\"},{\"line\":4,\"path\":\"core/BUCK\",\"rule\":\"bad-argument\",\"severity\":\"error\",\"why\":\"dep\"},{\"line\":4,\"path\":\"core/BUCK\",\"rule\":\"bad-argument\",\"severity\":\"error\",\"why\":\"value\"},{\"line\":4,\"path\":\"core/BUCK\",\"rule\":\"bad-argument\",\"severity\":\"error\",\"why\":\"value\"},{\"line\":5,\"path\":\"core/BUCK\",\"rule\":\"bad-argument\",\"severity\":\"error\",\"why\":\"dep\"},{\"line\":5,\"path\":\"core/BUCK\",\"rule\":\"bad-argument\",\"severity\":\"error\",\"why\":\"keyword\"},{\"line\":7,\"path\":\"core/BUCK\",\"rule\":\"bad-argument\",\"severity\":\"error\",\"why\":\"test-only-dep\"},{\"line\":8,\"path\":\"core/BUCK\",\"rule\":\"bad-argument\",\"severity\":\"error\",\"why\":\"test-target\"},{\"path\":\"app/**\",\"reason\":\"no file at the product head matches this include\",\"rule\":\"stale-include\",\"severity\":\"error\"}],\"gate\":\"buckfiles\",\"metadata\":{\"files\":3},\"status\":\"FAIL\"}\n",
- "stdout": "buckfiles FAIL (11 findings)\n"
-}

@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: @CASE@/third_party/ALLOWED_LABELS: missing final newline",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"semantic-suppressions\",\"metadata\":{\"error\":\"InternalError: @CASE@/third_party/ALLOWED_LABELS: missing final newline\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

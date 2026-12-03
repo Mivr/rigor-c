@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: decoupling: [modules] contract: 'low' is neither a module pattern nor a layer of architecture.toml",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"decoupling\",\"metadata\":{\"error\":\"InternalError: decoupling: [modules] contract: 'low' is neither a module pattern nor a layer of architecture.toml\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

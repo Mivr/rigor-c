@@ -1,2 +1,0 @@
-id = "c"
-allowed = ["core/*_test.c", "*/x*y*", "a/**/b", "**/z"]

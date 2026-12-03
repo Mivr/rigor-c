@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: product.toml: layout.include is empty",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"buckfiles\",\"metadata\":{\"error\":\"InternalError: product.toml: layout.include is empty\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

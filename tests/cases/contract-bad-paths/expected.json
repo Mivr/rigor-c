@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"path\":\"\",\"reason\":\"empty path\",\"rule\":\"bad-path\",\"severity\":\"error\"},{\"path\":\"/abs\",\"reason\":\"absolute path\",\"rule\":\"bad-path\",\"severity\":\"error\"},{\"path\":\"a\\u0000b\",\"reason\":\"NUL in path\",\"rule\":\"bad-path\",\"severity\":\"error\"},{\"path\":\"core/../x\",\"reason\":\"dot segment\",\"rule\":\"bad-path\",\"severity\":\"error\"},{\"path\":\"core/./x\",\"reason\":\"dot segment\",\"rule\":\"bad-path\",\"severity\":\"error\"},{\"path\":\"core//x\",\"reason\":\"empty path segment\",\"rule\":\"bad-path\",\"severity\":\"error\"}],\"gate\":\"contract\",\"metadata\":{\"changed_paths\":6,\"contract_id\":\"canary\",\"head\":\"2222222222222222222222222222222222222222\",\"merge_base\":\"3333333333333333333333333333333333333333\"},\"status\":\"FAIL\"}\n",
- "stdout": "contract FAIL (6 findings)\n"
-}

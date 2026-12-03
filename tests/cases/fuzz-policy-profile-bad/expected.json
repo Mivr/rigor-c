@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: policy: module //p:parse: profile must be a name or a list of names",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"fuzz\",\"metadata\":{\"error\":\"InternalError: policy: module //p:parse: profile must be a name or a list of names\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

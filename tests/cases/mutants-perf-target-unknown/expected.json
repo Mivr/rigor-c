@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"module\":\"//core:core\",\"rule\":\"perf-target-unknown\",\"severity\":\"error\",\"target\":\"//gate-perf:aaa_perf\"},{\"module\":\"//core:core\",\"rule\":\"perf-target-unknown\",\"severity\":\"error\",\"target\":\"//gate-perf:zz_perf\"}],\"gate\":\"mutants\",\"metadata\":{\"approvals_used\":[],\"modules\":{\"//core:core\":{\"operators\":{\"arithmetic\":2},\"perf\":{\"candidates\":1,\"killed\":[{\"at\":\"core/core.c:3\",\"class\":\"O(n)\",\"count1\":1000,\"count2\":9000,\"counter\":\"instructions\",\"id\":\"0000000000000003\",\"limit\":4416,\"n1\":200,\"n2\":800,\"ratio\":\"9.000\",\"target\":\"//gate-perf:walk_perf\"}],\"targets\":[\"//gate-perf:walk_perf\"]},\"survivors\":[],\"tce\":{\"equivalent_o0\":0,\"equivalent_o2\":0},\"total\":2,\"verdicts\":{\"duplicate\":0,\"equivalent\":0,\"killed-assert\":1,\"killed-crash\":0,\"killed-perf\":1,\"survived\":0,\"unrun\":0,\"unviable\":0}}},\"targets\":{\"//core:core\":\"//gate-mutants:m_core_core_e8c011ea\"},\"tier\":\"full\"},\"status\":\"FAIL\"}\n",
- "stdout": "mutants FAIL (2 findings)\n"
-}

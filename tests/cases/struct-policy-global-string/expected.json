@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: AttributeError: 'str' object has no attribute 'get'",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"structure\",\"metadata\":{\"error\":\"AttributeError: 'str' object has no attribute 'get'\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

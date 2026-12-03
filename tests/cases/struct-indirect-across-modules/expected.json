@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"caller\":\"run\",\"caller_file\":\"core/core.c\",\"file\":\"core/core.c\",\"function\":\"on_tick\",\"line\":3,\"module\":\"//app:main\",\"path\":[\"on_tick\",\"run\"],\"rule\":\"indirect-cycle-possible\",\"severity\":\"error\",\"sites\":[\"core/core.c:9 pointer\"]},{\"caller\":\"step\",\"caller_file\":\"core/core.c\",\"file\":\"core/core.c\",\"function\":\"on_tick\",\"line\":3,\"module\":\"//app:main\",\"path\":[\"on_tick\",\"run\",\"step\"],\"rule\":\"indirect-cycle-possible\",\"severity\":\"error\",\"sites\":[\"core/core.c:2 pointer\",\"core/core.c:3 pointer\"]}],\"gate\":\"structure\",\"metadata\":{\"address_taken\":[\"//app:main on_tick@//app:main\"],\"calls\":3,\"functions\":4,\"indirect_sites\":{\"run\":[\"core/core.c:9 pointer\"],\"step\":[\"core/core.c:2 pointer\",\"core/core.c:3 pointer\"]},\"library_callbacks\":{},\"limits\":{\"cyclomatic\":10,\"file_lines\":500,\"function_lines\":20,\"line_length\":160,\"nesting\":3,\"params\":4,\"statements\":20},\"modules\":{\"//app:main\":{\"functions\":2},\"//core:core\":{\"functions\":2}},\"typing\":{\"converted\":[],\"enabled\":false,\"untyped\":null}},\"status\":\"FAIL\"}\n",
- "stdout": "structure FAIL (2 findings)\n"
-}

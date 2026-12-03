@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: decoupling: [tests] may only contain ['integration', 'simulation']",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"decoupling\",\"metadata\":{\"error\":\"InternalError: decoupling: [tests] may only contain ['integration', 'simulation']\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

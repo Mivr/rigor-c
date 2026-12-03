@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"class\":\"O(n)\",\"counter\":\"instructions\",\"module\":\"//core:core\",\"n1\":200,\"n2\":800,\"rule\":\"perf-class-exceeded\",\"severity\":\"error\",\"target\":\"//gate-perf:walk_perf\"},{\"class\":\"O(n)\",\"counter\":\"libc_bytes\",\"module\":\"//core:core\",\"n1\":200,\"n2\":800,\"rule\":\"perf-class-exceeded\",\"severity\":\"error\",\"target\":\"//gate-perf:walk_perf\"}],\"gate\":\"perf\",\"metadata\":{\"targets\":{\"//gate-perf:walk_perf\":{\"class\":\"O(n)\",\"cpu\":\"Model X\",\"exceeded\":[{\"count1\":1000,\"count2\":9000,\"counter\":\"instructions\",\"limit\":4416,\"n1\":200,\"n2\":800,\"ratio\":\"9.000\"},{\"count1\":100,\"count2\":1000,\"counter\":\"libc_bytes\",\"limit\":456,\"n1\":200,\"n2\":800,\"ratio\":\"10.000\"}],\"records\":[{\"instructions\":1000,\"libc_bytes\":100,\"n\":200,\"status\":\"ok\"},{\"instructions\":9000,\"libc_bytes\":1000,\"n\":800,\"status\":\"ok\"}]}}},\"status\":\"FAIL\"}\n",
- "stdout": "perf FAIL (2 findings)\n"
-}

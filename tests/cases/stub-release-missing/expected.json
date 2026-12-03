@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: results path is not a directory: @CASE@/nowhere",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"tests-stub\",\"metadata\":{\"error\":\"InternalError: results path is not a directory: @CASE@/nowhere\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

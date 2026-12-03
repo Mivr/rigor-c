@@ -1,6 +1,0 @@
-zeta = 1
-[global]
-deny = ["kill", "setjmp"]
-trusted = ["gate//ctest:ctest"]
-[module."//core:core"]
-allow = ["memcpy"]

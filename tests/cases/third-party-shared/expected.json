@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: ALLOWED_LABELS and ALLOWED_TEST_LABELS share an entry: ['gate//third_party/lvgl:lvgl']",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"semantic-suppressions\",\"metadata\":{\"error\":\"InternalError: ALLOWED_LABELS and ALLOWED_TEST_LABELS share an entry: ['gate//third_party/lvgl:lvgl']\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: oracle: policy: may only contain required, replayer, traces and excluded_max",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: policy: may only contain required, replayer, traces and excluded_max\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: @CASE@/structure/000.json: function must be an object with the keys ['body_lines', 'calls', 'cyclomatic', 'end_line', 'file', 'indirect', 'key', 'line', 'macro', 'name', 'nesting', 'params', 'refs', 'split', 'statements', 'static'] and maybe ['conversions', 'int_casts', 'plain_chars', 'pointer_casts', 'side_effects', 'type', 'unions']",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"applicability\",\"metadata\":{\"error\":\"InternalError: @CASE@/structure/000.json: function must be an object with the keys ['body_lines', 'calls', 'cyclomatic', 'end_line', 'file', 'indirect', 'key', 'line', 'macro', 'name', 'nesting', 'params', 'refs', 'split', 'statements', 'static'] and maybe ['conversions', 'int_casts', 'plain_chars', 'pointer_casts', 'side_effects', 'type', 'unions']\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

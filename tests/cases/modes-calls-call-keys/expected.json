@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: @CASE@/modes/san/000.calls.json: malformed call",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"mode-divergence\",\"metadata\":{\"error\":\"InternalError: @CASE@/modes/san/000.calls.json: malformed call\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

@@ -1,6 +1,0 @@
-{
- "exit": 1,
- "internal_error": null,
- "result": "{\"findings\":[{\"file\":\"core/core.c\",\"function\":\"v\",\"line\":3,\"module\":\"//core:core\",\"rule\":\"variadic-definition\",\"severity\":\"error\",\"type\":\"int\\u3000(\\u3000char\\u3000,\\u3000...\\u3000)\"},{\"file\":\"core/core.c\",\"function\":\"w\",\"line\":3,\"module\":\"//core:core\",\"rule\":\"variadic-definition\",\"severity\":\"error\",\"type\":\"int\\u00a0(\\u00a0...\\u00a0)\"}],\"gate\":\"structure\",\"metadata\":{\"address_taken\":[],\"calls\":0,\"functions\":2,\"indirect_sites\":{},\"library_callbacks\":{},\"limits\":{\"cyclomatic\":10,\"file_lines\":500,\"function_lines\":20,\"line_length\":160,\"nesting\":3,\"params\":4,\"statements\":20},\"modules\":{\"//core:core\":{\"functions\":2}},\"typing\":{\"converted\":[],\"enabled\":false,\"untyped\":null}},\"status\":\"FAIL\"}\n",
- "stdout": "structure FAIL (2 findings)\n"
-}

@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: OverflowError: int too large to convert to float",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"mutants\",\"metadata\":{\"error\":\"OverflowError: int too large to convert to float\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

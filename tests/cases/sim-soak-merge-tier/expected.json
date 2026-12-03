@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: sim: //p:sim: a soak result at the merge tier, which demands no soak",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"sim\",\"metadata\":{\"error\":\"InternalError: sim: //p:sim: a soak result at the merge tier, which demands no soak\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

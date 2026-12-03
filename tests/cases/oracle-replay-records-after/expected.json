@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: oracle: one.trace: records after the ns record at line 3",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"oracle\",\"metadata\":{\"error\":\"InternalError: oracle: one.trace: records after the ns record at line 3\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

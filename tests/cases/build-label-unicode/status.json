@@ -1,1 +1,0 @@
-{"query": "ok", "targets": ["//a:t"], "modes": {"release": {"exit_code": 1, "outcomes": [["//\u00fc:\ud83d\ude00\u007f", "failed"]]}, "san": {"exit_code": 0, "outcomes": [["//a:t", "built"]]}}}

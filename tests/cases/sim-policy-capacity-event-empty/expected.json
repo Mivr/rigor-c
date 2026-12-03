@@ -1,6 +1,0 @@
-{
- "exit": 2,
- "internal_error": "rigor: internal error: InternalError: sim: [soak.capacity.pool]: needs `event` (text), `bound` and `rate_per_day` (positive integers)",
- "result": "{\"findings\":[{\"rule\":\"internal-error\",\"severity\":\"error\"}],\"gate\":\"sim\",\"metadata\":{\"error\":\"InternalError: sim: [soak.capacity.pool]: needs `event` (text), `bound` and `rate_per_day` (positive integers)\"},\"status\":\"FAIL\"}\n",
- "stdout": ""
-}

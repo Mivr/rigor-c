@@ -1,1 +1,0 @@
-{"deps": [], "kind": "c_test", "label": "//lib/base:base_test", "schema": 1, "system_libs": [], "units": [{"attributes": [], "data": [], "defined": [], "guards": [], "identifiers": [], "line_directives": [], "mutable": [], "name": "base_test.c.o", "pragmas": [], "system_includes": [], "undefined": [], "weak": []}]}

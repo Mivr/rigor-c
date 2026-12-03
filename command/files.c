@@ -5,6 +5,7 @@
 #include "buffer.h"
 #include "directory.h"
 #include "layout_text.h"
+#include "look.h"
 #include "native_text.h"
 #include "pyrepr.h"
 
@@ -109,6 +110,24 @@ bool files_failed_as_bytes(struct arena *arena, const char *path, struct failure
         failure->message = buffer_text(&message);
     }
     return false;
+}
+
+static bool take_type(bool is_found, const struct stat *status, mode_t *type)
+{
+    *type = is_found ? status->st_mode & S_IFMT : 0;
+    return is_found || look_means_absent(errno);
+}
+
+bool files_look(struct arena *arena, const char *path, mode_t *type, struct failure *failure)
+{
+    struct stat status;
+    return take_type(lstat(path, &status) == 0, &status, type) || file_os_error(arena, errno, path, failure);
+}
+
+bool files_look_behind(struct arena *arena, const char *path, mode_t *type, struct failure *failure)
+{
+    struct stat status;
+    return take_type(stat(path, &status) == 0, &status, type) || file_os_error(arena, errno, path, failure);
 }
 
 char *files_with_suffix(struct arena *arena, const char *path, const char *suffix)

@@ -2,17 +2,18 @@
 
 #include "tree_daemon.h"
 
-#include "child.h"
 #include "directory.h"
 #include "file_io.h"
+#include "look.h"
 #include "realpath.h"
 
 #include <ctype.h>
+#include <errno.h>
 #include <string.h>
 #include <time.h>
 #include <unistd.h>
 
-enum { STOP_SECONDS = 30, KILL_SECONDS = 120, PAUSE_NANOSECONDS = 20000000, LINK_CAPACITY = 4096 };
+enum { BUCK_SECONDS = 3600, STOP_SECONDS = 30, KILL_SECONDS = 120, PAUSE_NANOSECONDS = 20000000, LINK_CAPACITY = 4096 };
 
 const char *tree_path(const struct grading *grading, const char *tree, const char *name)
 {
@@ -22,6 +23,18 @@ const char *tree_path(const struct grading *grading, const char *tree, const cha
 const char *tree_buck(const struct grading *grading, const char *tree)
 {
     return tree_path(grading, tree, "gate/tools/buck2");
+}
+
+bool tree_buck_run(const struct grading *grading, const struct buck_call *buck, struct child_result *result)
+{
+    const char *product = directory_join(grading->arena, grading_path(grading, buck->tree), grading->options.cell);
+    const struct text before[] = {text_of("env"), text_of("--chdir"), text_of(product), text_of("bash"), text_of(tree_buck(grading, buck->tree))};
+    enum { BEFORE = sizeof before / sizeof before[0] };
+    struct text *words = arena_allocate(grading->arena, (BEFORE + buck->count) * sizeof *words);
+    memcpy(words, before, sizeof before);
+    memcpy(words + BEFORE, buck->words, buck->count * sizeof *words);
+    struct child_call call = {words, BEFORE + buck->count, 0, NULL, NULL, BUCK_SECONDS};
+    return child_run_or_refuse(grading->arena, &call, result, grading->failure);
 }
 
 static bool is_process(struct text name)
@@ -42,6 +55,9 @@ static bool is_inside(struct arena *arena, struct text process, struct text root
     buffer_add_string(&link, "/cwd");
     char *where = arena_allocate(arena, LINK_CAPACITY);
     ssize_t length = readlink(buffer_text(&link).bytes, where, LINK_CAPACITY);
+    if (length < 0 && errno != EACCES && errno != ESRCH) {
+        look_note(buffer_text(&link).bytes, errno);
+    }
     struct text directory = {where, length < 0 ? 0 : (size_t)length};
     return text_starts_with(directory, root) && (directory.length == root.length || directory.bytes[root.length] == '/');
 }

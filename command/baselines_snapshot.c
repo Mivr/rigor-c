@@ -8,6 +8,7 @@
 #include "utf8.h"
 
 #include <string.h>
+#include <sys/stat.h>
 
 struct snapshot {
     struct pyaccess access;
@@ -28,13 +29,15 @@ static bool refuse_path(struct pyaccess access, const char *path, const char *af
 
 static bool require_directory(struct pyaccess access, const char *path)
 {
-    return (!path_is_link(path) && directory_exists(path)) || refuse_path(access, path, " is not a directory");
+    mode_t type = 0;
+    return files_look(access.arena, path, &type, access.failure) && (S_ISDIR(type) || refuse_path(access, path, " is not a directory"));
 }
 
 static bool read_regular(struct pyaccess access, const char *path, struct text *bytes)
 {
-    if (path_is_link(path) || !file_is_regular(path)) {
-        return refuse_path(access, path, " is not a regular file");
+    mode_t type = 0;
+    if (!files_look(access.arena, path, &type, access.failure) || (!S_ISREG(type) && !refuse_path(access, path, " is not a regular file"))) {
+        return false;
     }
     return file_read(access.arena, path, bytes, access.failure);
 }
@@ -178,26 +181,30 @@ static bool bound_digest(const struct snapshot *snapshot, struct text *digest)
     return true;
 }
 
-bool baselines_snapshot(struct pyaccess access, const char *product_directory, const char *destination, struct text *digest)
+static bool take_baselines(const struct snapshot *snapshot, struct text *digest)
 {
-    const char *source = directory_join(access.arena, product_directory, text_of(baselines_directory));
-    struct snapshot snapshot = {access, source, destination, json_new(access.arena, JSON_ARRAY)};
+    struct pyaccess access = snapshot->access;
     struct directory_listing listing;
-    *digest = text_of("");
-    if (!path_lexists(source)) {
-        return true;
-    }
-    if (!require_directory(access, source) ||
-        (destination != NULL && !files_make_directories(access.arena, destination, false, access.failure)) ||
-        !directory_list(access.arena, source, &listing, access.failure)) {
+    if ((snapshot->destination != NULL && !files_make_directories(access.arena, snapshot->destination, false, access.failure)) ||
+        !directory_list(access.arena, snapshot->source, &listing, access.failure)) {
         return false;
     }
     for (size_t i = 0; i < listing.count; i++) {
-        if (!take_name(&snapshot, listing.names[i])) {
+        if (!take_name(snapshot, listing.names[i])) {
             return false;
         }
     }
-    return bound_digest(&snapshot, digest);
+    return bound_digest(snapshot, digest);
+}
+
+bool baselines_snapshot(struct pyaccess access, const char *product_directory, const char *destination, struct text *digest)
+{
+    const char *source = directory_join(access.arena, product_directory, text_of(baselines_directory));
+    const struct snapshot snapshot = {access, source, destination, json_new(access.arena, JSON_ARRAY)};
+    mode_t type = 0;
+    *digest = text_of("");
+    return files_look(access.arena, source, &type, access.failure) &&
+           (type == 0 || (require_directory(access, source) && take_baselines(&snapshot, digest)));
 }
 
 static bool load_version(struct pyaccess access, const char *path, struct text check, struct baseline_version *version)
@@ -250,10 +257,14 @@ bool baselines_load(struct pyaccess access, const char *directory, struct text c
     const char *path = files_with_suffix(access.arena, base, baselines_suffix);
     const char *folder = files_with_suffix(access.arena, base, baselines_versions_suffix);
     *versions = (struct baseline_versions){false, {NULL, 0}, NULL, 0};
-    if (!file_is_regular(path)) {
+    mode_t current = 0;
+    mode_t earlier = 0;
+    if (!files_look_behind(access.arena, path, &current, access.failure) || !files_look_behind(access.arena, folder, &earlier, access.failure)) {
+        return false;
+    }
+    if (!S_ISREG(current)) {
         return true;
     }
     versions->present = true;
-    return load_current(access, path, check, &versions->listed) &&
-           (!directory_exists(folder) || load_versions(access, folder, check, versions));
+    return load_current(access, path, check, &versions->listed) && (!S_ISDIR(earlier) || load_versions(access, folder, check, versions));
 }

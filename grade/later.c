@@ -10,6 +10,7 @@
 #include "planner.h"
 #include "product_files.h"
 #include "tree_daemon.h"
+#include "toolchain.h"
 #include "witness_choice.h"
 
 #include <string.h>
@@ -208,5 +209,6 @@ bool later_run_witness(struct grade *grade, bool with_tests)
     struct json_value *plan = common_plan(grade, gates);
     json_put_literal(grading->arena, plan, "witness", witness);
     const struct stage stage = {"witness", grade->witness.tree.name, plan, NULL, 0};
-    return write_witness_tree(grade, &modules) && stop_head(grading) && stage_run(grading, &stage, &grade->answers[STAGE_WITNESS]);
+    return write_witness_tree(grade, &modules) && stop_head(grading) &&
+           toolchain_require_verified(grading, stage.tree) && stage_run(grading, &stage, &grade->answers[STAGE_WITNESS]);
 }

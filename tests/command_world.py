@@ -139,7 +139,7 @@ class World:
         self.requests = 0
         self.installed = False
         self.logs_git = False
-        self.hidden = ["bin", "keys", "calls.log", "gate/rigor", "gate/rigor_lib"]
+        self.hidden = ["bin", "keys", "calls.log", "gate/rigor", "gate/rigor_lib", "gate/programs"]
         self.path = SYSTEM_PATH
         self.environment = {}
         self.worsen = None   # what only rigor-c meets (a function of its environment): it must answer as Python does without it
@@ -265,10 +265,10 @@ class World:
 
     def install(self, program):
         """Put the program in this world's `gate/`, so its default signers files are the ones beside it."""
-        installed = program[:-1] + [self.at("gate/rigor")]
+        installed = program[:-1] + [self.at("gate/rigor" if len(program) > 1 else "gate/programs/rigor")]
         if os.path.exists(installed[-1]):
             return installed
-        os.makedirs(self.at("gate"), exist_ok=True)
+        os.makedirs(os.path.dirname(installed[-1]), exist_ok=True)
         source = program[-1]
         shutil.copy(source, installed[-1])
         library = os.path.join(os.path.dirname(source), "rigor_lib")
@@ -334,8 +334,9 @@ class World:
         found = {}
         for directory, names, files in os.walk(os.fsencode(self.root)):
             shown = os.path.relpath(directory, os.fsencode(self.root)).decode("utf-8", "backslashreplace")
+            has_programs = b"programs" in names and self.is_hidden(shown, b"programs")
             names[:] = sorted(n for n in names if not self.is_hidden(shown, n) and n != b".git")
-            if not names and not files:
+            if not names and not files and not has_programs:
                 found[shown + "/"] = "empty"
             for name in files + [n for n in names if os.path.islink(os.path.join(directory, n))]:
                 if not self.is_hidden(shown, name):

@@ -1,15 +1,8 @@
 # What tools/no_python accepts: a FILE (or a directory, ending with /), the TEXT (an extended regular expression) and the REASON, with tabs between them.
 # The tests of the grade driver, which another pull request replaces (tests/ledger.md). Each line goes with its file.
-tests/grade/fake_buck2.py	.*	a test of the grade driver
-tests/grade_choices.py	.*	the same
-tests/grade_faults.py	.*	the same
-tests/grade_looks.py	.*	the same
-tests/grade_runs.py	.*	the same
-tests/lane_faults.py	.*	the same
-tests/differential_oracle.py	.*	tests/grade_runs.py takes a trace from it
+tests/differential_oracle.py	.*	a recorder of the judges that tests/grade_runs.py imported, deleted next
 tests/differential_fuzz.py	.*	tests/differential_oracle.py imports it
 tests/differential_facts.py	.*	tests/differential_fuzz.py imports it
-tools/test.sh	python3 -I "\$here/tests/(grade_[a-z]+|lane_faults)\.py"	runs the tests of the grade driver
 # What stays.
 toolchains/BUCK	prelude//toolchains:python\.bzl	the prelude's C++ toolchain has a dependency of this name. Unlike the gate's, it keeps the prelude's interpreter
 canary/test	"\$python_gate" python|gate in python c|side in python c	the name of the side of the Python gate in a comparison of two grades

@@ -29,11 +29,13 @@ kept_once() { # the tree's own grade/, as the driver left it, and the plan of it
 
 fresh() { # a tree whose grade/ is the driver's, as before its first command, with the package of perf when there is one
   stop
-  rm -rf "$tree/grade"
-  cp -a "$kept" "$tree/grade"
-  rm -f "$tree/grade/inputs/applicability.json" "$tree/grade/inputs/witness-tests.plan.json" "$tree/grade/inputs/mutants.json"
-  find "$tree/grade/product" -mindepth 1 -maxdepth 1 ! -name gate-perf -exec rm -rf {} + 2> /dev/null
+  if ! rm -rf "$tree/grade" || ! cp -a "$kept" "$tree/grade" ||
+    ! rm -f "$tree/grade/inputs/applicability.json" "$tree/grade/inputs/witness-tests.plan.json" "$tree/grade/inputs/mutants.json" ||
+    ! { [ ! -d "$tree/grade/product" ] || find "$tree/grade/product" -mindepth 1 -maxdepth 1 ! -name gate-perf -exec rm -rf {} +; }; then
+    bail "cannot make the tree again"
+  fi
 }
+bail() { echo "Bail out! $1"; stop; exit 2; } # bail WHY: the test itself is broken, so no case may count
 
 buck() { # buck WORD...: the pinned Buck2 in the tree's product, with the environment the driver gives it
   (cd "$tree/product" && exec env -i HOME="$work/home" PATH=/usr/bin:/bin LANG=C.UTF-8 TMPDIR="$work/tmp" bash "$tree/gate/tools/buck2" "$@")
@@ -56,11 +58,16 @@ command_of() { # command_of STAGE PLAN [WORD...]: one command of grade.bxl; its 
   buck bxl --target-platforms toolchains//:linux_release --event-log "$log" "$@" "gate//rules:grade.bxl:$stage" > "$work/c-$stage.out" 2> "$work/c-$stage.err" < /dev/null
   code=$?
   refused=''
-  if [ "$code" != 0 ]; then refused="exit $code $(grep -m 1 -o 'grade_judge.sh: .*' "$work/c-$stage.err")"; return 1; fi
+  if [ "$code" != 0 ]; then
+    refused="exit $code $(grep -m 1 -o 'grade_judge.sh: .*' "$work/c-$stage.err" || grep -m 1 -iE 'error|fail' "$work/c-$stage.err" | cut -c 1-150)"
+    return 1
+  fi
   [ "$(jq -r .plan "$work/c-$stage.out")" = "$id" ] || { refused='the command read another plan'; return 1; }
+  [ "$(head -c 1 "$log")" = '{' ] || { refused='no event log'; return 1; }
   refused=$(tail -n +2 "$log" | jq -r '.Event.data.SpanEnd.data.ActionExecution // empty | select(.failed)
     | ([.commands[].status] | last) as $status | select($status == null or ($status | has("Failure") or has("Timeout") | not))
-    | "the farm failed, not the product: \(.name | tojson) \($status | tojson)"' | head -n 1)
+    | "the farm failed, not the product: \(.name | tojson) \($status | tojson)"') || { refused='the event log cannot be read'; return 1; }
+  refused=${refused%%$'\n'*}
   [ -z "$refused" ]
 }
 
@@ -245,18 +252,21 @@ named_like_generated() { # the product has a target with the name of one that th
 }
 
 daemons() { # the process ids of the Buck2 daemon that works in this tree, and of its fork server
-  local process
-  for process in /proc/[0-9]*; do
-    [[ $(readlink "$process/cwd" 2> /dev/null) = "$(realpath "$tree/buck-out")"* ]] || continue
-    [[ $(tr '\0' '\n' < "$process/cmdline" 2> /dev/null | head -n 1) = *buck2* ]] && echo "${process#/proc/}"
+  local cwd process
+  find /proc -mindepth 2 -maxdepth 2 -name cwd -lname "$(realpath "$tree/buck-out")*" 2> /dev/null | while read -r cwd; do # a loop over /proc in bash takes seconds
+    process=${cwd%/cwd}
+    if [[ $(tr '\0' '\n' < "$process/cmdline" 2> /dev/null | head -n 1) = *buck2* ]]; then echo "${process#/proc/}"; fi
   done
+  return 0 # find cannot read the directories of some processes
 }
 
 cut_short() { # the daemon is killed in the middle of the command, which starts cold (`buck2 kill` is no such fault: it lets the command end)
   local delay killer
-  for delay in 0.4 0.7; do
+  for delay in 0.2 0.5; do # after the daemon took the command: one killed while it starts is started again by the client, and the answer is whole
     fresh
-    (sleep "$delay" && daemons > "$work/killed" && xargs -r kill -KILL < "$work/killed") &
+    rm -f "$work/c-first.err" && : > "$work/killed"
+    (for _ in $(seq 1500); do grep -qs 'Build ID' "$work/c-first.err" && break; sleep 0.02; done
+      sleep "$delay" && ! grep -qs '^BXL ' "$work/c-first.err" && { daemons > "$work/killed"; xargs -r kill -KILL < "$work/killed"; }) &
     killer=$!
     if command_of first '{}'; then refused=''; fi
     wait "$killer"
@@ -270,24 +280,33 @@ farm_proxy() { # farm_proxy: socat in front of the farm, in a session of its own
   until nc -z 127.0.0.1 "$proxy_port" 2> /dev/null; do sleep 0.02; done
 }
 
-outage() { # the farm is away for some seconds of a cached grade. Buck2 may end with exit 0 and evidence that failed
-  local start config=$tree/.buckconfig noticed=0 clean
+summary() { # summary: what the answer of the first command says: the modes that built clean, what did not load, and the exit code of each judge
+  local gate codes=''
+  for gate in $(jq -r '.judged | keys[]' "$work/c-first.out"); do codes+=" $gate=$(code_of first "$gate")"; done
+  echo "$(jq -c '[.clean, .broken]' "$work/c-first.out")$codes"
+}
+
+outage() { # the farm is away for some seconds of a cached grade. Buck2 may end with exit 0 and evidence that failed: an answer is the one without it
+  local start config=$tree/.buckconfig noticed=0 seen good
   cp "$config" "$work/kept-config"
+  fresh
+  command_of first '{}' || bail "no answer without an outage: $refused"
+  good=$(summary)
   for start in 0.5 0.7 0.9 1.2 1.6; do # a cached grade is over in about 1.2 s: most of these must hit it
     fresh
     sed "s/$FARM/127.0.0.1:$proxy_port/g" "$work/kept-config" > "$config"
     farm_proxy
     (sleep "$start" && kill -TERM -- "-$proxy" && sleep 4 && farm_proxy && echo "$proxy" > "$work/proxy" && wait) &
     if command_of first '{}'; then
-      clean=$(jq -c .clean "$work/c-first.out")
-      check "farm away $start s after the start" "$(holds '[ "$clean" = "[\"release\",\"san\"]" ]')" "survived, clean $clean"
+      seen=$(summary)
+      check "farm away $start s after the start" "$(holds '[ "$seen" = "$good" ]')" "survived: $seen"
     else
       noticed=$((noticed + 1))
       check "farm away $start s after the start" yes "$refused"
     fi
     until [ -s "$work/proxy" ]; do sleep 0.1; done
-    if command_of first '{}'; then clean=$(jq -c .clean "$work/c-first.out"); else clean=$refused; fi
-    check "the same again" "$(holds '[ "$clean" = "[\"release\",\"san\"]" ]')" "$clean"
+    if command_of first '{}'; then seen=$(summary); else seen=$refused; fi
+    check "the same again" "$(holds '[ "$seen" = "$good" ]')" "$seen"
     stop
     kill -TERM -- "-$(< "$work/proxy")"
     rm "$work/proxy"
@@ -342,7 +361,9 @@ stale_plan() { # the plan of the command before is still there: the answer is to
 : "${FARM:?FARM is host:port of the farm}"
 mkdir -p "$work/home" "$work/tmp"
 kept_once
+for name; do declare -F "$name" > /dev/null || bail "no case $name"; done
 if [ "$#" -gt 0 ]; then for name; do "$name"; done; else all; fi
+[ "$number" -gt 0 ] || bail "no case ran"
 stop
 echo "1..$number"
 echo "# $failures faults not caught"

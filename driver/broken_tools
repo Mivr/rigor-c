@@ -15,8 +15,8 @@ the scanner exits 3 on one target|rigor-scan| cscan --label //util:util |exit 3|
 the scanner leaves out the facts of one target|rigor-scan| cscan --label //util:util |$silent|2|{\"symbols\": \"NOT_RUN\"}
 a scanner is killed on one unit|rigor-scan| facts_inert *util.c|$killed|1|$facts
 a scanner leaves out the file of one unit|rigor-scan| facts_inert *util.c|$silent|2|{\"symbols\": \"NOT_RUN\"}
-the structure scanner is killed on one unit|rigor-scan| structure_scan *util/util.c|$killed|1|{}
-mutate_gen is killed on one unit|mutate_gen|util/util.c|$killed|1|{}
+the structure scanner is killed on one unit|rigor-scan| structure_scan *util/util.c|$killed|1|{\"structure\": \"FAIL\"}
+mutate_gen is killed on one unit|mutate_gen|util/util.c|$killed|1|{\"mutants\": \"FAIL\"}
 mutate_gen leaves out the list of one unit|mutate_gen|util/util.c|$silent|2|{}"
 
 break_tool() { # break_tool PATH WHAT HOW: the tool, behind a script that ends in its own way for the actions whose words match WHAT
@@ -64,4 +64,5 @@ while IFS= read -r line; do
   [[ $result != 'not ok'* ]] || failed=$((failed + 1))
 done <<< "$cases"
 echo "1..$count"
+[ "$count" -gt 0 ] || { echo "Bail out! no case of that name"; exit 2; }
 [ "$failed" = 0 ]

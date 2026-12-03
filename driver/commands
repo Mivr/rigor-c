@@ -1,6 +1,7 @@
 #!/bin/bash
 # driver/commands GRADE...: every action of the product's targets in the tree of a kept grade (`canary/pack --keep`) has the words it had with the frozen
-# gate's tools. driver/commands.expected holds those words, for the canaries that its first line names: they were taken once, with Buck2's `aquery` in
+# gate's tools, and so has every file of arguments that Buck2 writes for them (`*_args`, `*argsfile`: the flags of the compiler and the linker in
+# each mode, which a command names only as `@FILE`). driver/commands.expected holds those words, for the canaries that its first line names: they were taken once, with Buck2's `aquery` in
 # every mode, from the same grades with the gate's rules taken back (gate/patches/2-c-tools.patch, reversed), and each script of the frozen gate was
 # given the name of its C tool (`rigor-scan` before a scanner). `--cscan`, which the C tools do not read, is left out. This asks Buck2 for the actions of each GRADE with the gate that the driver put in its tree
 # and compares. The actions of the mutants are planned while they run, so they are not among them. The pinned Buck2 is /usr/local/bin/buck2.
@@ -24,9 +25,10 @@ actions() { # actions GRADE: "CANARY<TAB>PLATFORM<TAB>OWNER<TAB>CATEGORY<TAB>IDE
   for platform in "${platforms[@]}"; do
     labels=$(buck "$grade" cquery --target-platforms "toolchains//:$platform" "set(${packages[*]})" | sed "s/ (.*//; s/.*/'&'/" | tr '\n' ' ') &&
       buck "$grade" aquery --target-platforms "toolchains//:$platform" --output-format json --output-all-attributes "deps(set($labels))" |
-      jq -r --arg platform "$platform" --arg canary "$canary" 'to_entries[] | select(.value.cmd != null) | (.key | split(", id:")[0]) as $owner
-        | select($owner | contains("gate//native") | not) | [$canary, $platform, $owner, .value.category, (.value.identifier // ""),
-          (.value.cmd | sub("^\\[\\S*/grade/tools/__\\S+__/(?<tool>[a-z0-9_-]+), "; "[\(.tool), ") | gsub("--cscan, [^,\\]]+, "; ""))] | @tsv' && continue
+      jq -r --arg platform "$platform" --arg canary "$canary" 'to_entries[] | (.key | split(", id:")[0]) as $owner | .value
+        | select(.cmd != null or (.kind == "write" and (.identifier // "" | test("(_args|argsfile)$")))) | select($owner | contains("gate//native") | not)
+        | [$canary, $platform, $owner, .category, (.identifier // ""), (.cmd // ("write " + (.contents | gsub("\n"; " ")))
+          | sub("^\\[\\S*/grade/tools/__\\S+__/(?<tool>[a-z0-9_-]+), "; "[\(.tool), ") | gsub("--cscan, [^,\\]]+, "; ""))] | @tsv' && continue
     found=1
     break
   done
@@ -42,8 +44,9 @@ done
 LC_ALL=C sort -u -o "$box/ours" "$box/ours"
 names=$(for grade; do basename "$(dirname "$(realpath -e "$grade")")"; done)
 grep -v '^#' "$expected" | awk -F '\t' -v names="$names" 'BEGIN { split(names, list, "\n"); for (i in list) wanted[list[i]] = 1 } wanted[$1]' > "$box/frozen"
-scripts=$(cut -f 6 "$box/ours" | grep -cE '^\[/usr/bin/env, |\.(py|pl|rb|js), ')
+scripts=$(cut -f 6 "$box/ours" | grep -ciE 'py(thon|py)|\[/usr/bin/env, |\.(py|pl|rb|js)[],]')
 diff "$box/frozen" "$box/ours" > "$box/diff"
+differ=$?
 echo "$(wc -l < "$box/ours") actions, $scripts of them run a script through an interpreter, $(grep -c '^[<>]' "$box/diff") lines differ from the frozen gate's"
 head -n 10 "$box/diff" | cut -c 1-300
-[ "$scripts" = 0 ] && [ -s "$box/frozen" ] && [ ! -s "$box/diff" ]
+[ "$scripts" = 0 ] && [ -s "$box/frozen" ] && [ "$differ" = 0 ]

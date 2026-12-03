@@ -1,6 +1,7 @@
 #include "stage.h"
 
 #include "directory.h"
+#include "file_io.h"
 #include "files.h"
 #include "inputs.h"
 #include "json_read.h"
@@ -51,13 +52,41 @@ static bool names_in(const struct grading *grading, const char *directory, const
     return true;
 }
 
+static bool add_archive(const struct grading *grading, const char *directory, struct text name, struct json_value *archives)
+{
+    struct arena *arena = grading->arena;
+    struct json_value *about = json_new(arena, JSON_OBJECT);
+    struct text data;
+    if (!file_read(arena, directory_join(arena, directory, name), &data, grading->failure)) {
+        return false;
+    }
+    json_put_text(arena, about, "sha256", sha256_text(arena, data));
+    json_put_literal(arena, about, "size", json_integer(arena, (long long)data.length));
+    json_put(arena, archives, name, about);
+    return true;
+}
+
+static bool put_archives(const struct grading *grading, const struct stage *stage, const struct json_value *inputs)
+{
+    const char *directory = tree_path(grading, stage->tree, "grade/inputs");
+    struct json_value *archives = json_new(grading->arena, JSON_OBJECT);
+    for (size_t i = 0; i < inputs->count; i++) {
+        struct text name = inputs->items[i]->string;
+        if (text_ends_with(name, text_of(".tar")) && !add_archive(grading, directory, name, archives)) {
+            return false;
+        }
+    }
+    json_put_literal(grading->arena, stage->plan, "archives", archives);
+    return true;
+}
+
 static bool put_names(const struct grading *grading, const struct stage *stage)
 {
     struct json_value *inputs = NULL;
     struct json_value *packages = NULL;
     const char *generated = directory_join(grading->arena, tree_path(grading, stage->tree, "grade"), grading->options.cell);
     if (!names_in(grading, tree_path(grading, stage->tree, "grade/inputs"), plan_name, &inputs) ||
-        !names_in(grading, generated, NULL, &packages)) {
+        !names_in(grading, generated, NULL, &packages) || !put_archives(grading, stage, inputs)) {
         return false;
     }
     json_put_literal(grading->arena, stage->plan, "inputs", inputs);

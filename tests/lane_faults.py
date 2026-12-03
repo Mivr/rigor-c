@@ -65,6 +65,8 @@ def unknown_module(make):
 
 def uncommitted(make):
     world = make("")
+    world.write("repo/core/new.c", "int untracked;\n")
+    expect(world.measure(), 0)
     world.write("repo/core/core.c", "int changed;\n")
     expect(world.measure(), 2, "has uncommitted changes to tracked files")
     expect(world.measure("--head", "HEAD"), 0)
@@ -259,6 +261,7 @@ CASES = {
     "a module that does not build": twisted("not-built", 1, "not built: core.c:1: no", "'mutants-build-failed'", "modules built 0 of 1"),
     "a module of which Buck2 says nothing": twisted("no-module", 2, "Buck2 says nothing of //core:core"),
     "a report outside the outputs": twisted("elsewhere", 2, "not in an output of Buck2"),
+    "a report above the outputs": twisted("above", 2, "not in an output of Buck2"),
     "a product that does not load": twisted("broken", 2, "the product does not load: product//core: no rule"),
     "no word on what does not load": twisted("no-broken", 2, "Buck2 does not say what of the product does not load"),
     "no layout": twisted("no-layout", 2, "Buck2 answered without a layout"),

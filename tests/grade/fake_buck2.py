@@ -207,8 +207,9 @@ def lane(stage, plan):
             if os.path.exists(given) and not (kind == "report" and "not-built" in TWIST):
                 shutil.copy(given, os.path.join(TREE, place))
                 made[label][kind] = place
-    if "elsewhere" in TWIST:
-        made["//core:core"]["report"] = "gate/../REPORT"
+    for twist, place in (("elsewhere", "gate/tools/REPORT-core"), ("above", "buck-out/../gate/tools/REPORT-core")):
+        if twist in TWIST:
+            made["//core:core"]["report"] = place
     if "no-module" in TWIST:
         del made["//core:core"]
     return {"errors": ["core.c:1: no"] if "not-built" in TWIST else [], "modules": made, "plan": plan["id"]}

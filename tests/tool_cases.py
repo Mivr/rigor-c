@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Cases of the generators and mutation tools, recorded from the Python programs and replayed against the C ones.
+"""Cases of the generators and mutation tools, recorded from the Python programs. Goes with the Python gate.
 
-    python3 -I tests/tool_cases.py record GATE_DIR [TOOL...]        # run the Python programs, write tests/tool_cases/
-    python3 -I tests/tool_cases.py run --bin DIR [TOOL...]          # replay against DIR/<tool> (tools/cc_build.sh)
-    python3 -I tests/tool_cases.py run TOOL=PATH...                 # the same, each program named (Buck2)
+    python3 -I tests/tool_cases.py record GATE_DIR DIR [TOOL...]    # run the Python programs, write DIR/TOOL.json
+
+DIR holds the cases of before, as `git archive 33ffa655 tests/tool_cases` has them: the cases named `real-...` are taken from there.
+`case_form.py tools` makes streams of tests/cases/tool of them, which `tests/replay` runs.
 
 GATE_DIR is a checkout of c-rigor-gate at the frozen commit of docs/parity.md. `record` takes the cases of
 `tool_written.py` (written here) and of `tool_harvest.py` (every call the gate's own unit tests make). A case holds the
@@ -26,7 +27,6 @@ import zlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.dont_write_bytecode = True
 sys.path.insert(0, HERE)
-CASES = os.path.join(HERE, "tool_cases")
 SCRIPTS = {"bin2c": "gate/rigor_lib/bin2c.py", "enum2c": "gate/rigor_lib/enum2c.py",
            "mutate_gen": "mutate/gen.py",
            "mutate_tool": "mutate/tool.py", "po2c": "gate/rigor_lib/po2c.py", "sim_merge": "gate/rigor_lib/sim_merge.py"}
@@ -121,30 +121,23 @@ def observe(command, case, cscan="no-such-cscan.py"):
         shutil.rmtree(scratch)
 
 
-def stored(tool):
-    path = os.path.join(CASES, tool + ".json")
+def stored(cases, tool):
+    path = os.path.join(cases, tool + ".json")
     if not os.path.exists(path):
         return []
     with open(path, encoding="ascii") as handle:
         return json.load(handle)
 
 
-def real_cases(tool):
+def real_cases(cases, tool):
     """The cases that are inputs of real build actions of the gate: they stay, with what Python does recorded again."""
-    return [{key: case[key] for key in ("args", "files", "name")} for case in stored(tool) if case["name"].startswith("real-")]
+    return [{key: case[key] for key in ("args", "files", "name")} for case in stored(cases, tool) if case["name"].startswith("real-")]
 
 
 def key_of(case):
     """What makes two cases the same: not their packed text, which depends on the version of zlib."""
     files = {name: value if isinstance(value, dict) and "link" in value else unpack(value) for name, value in case["files"].items()}
     return repr((case["args"], sorted(files.items())))
-
-
-def unrecorded(tool, cases):
-    """The names of the cases of `tool_written.py` that the case file of TOOL does not hold."""
-    import tool_written
-    recorded = {key_of(case) for case in cases}
-    return [case["name"] for case in tool_written.cases(tool) if key_of(case) not in recorded]
 
 
 def original(gate, tool, case):
@@ -156,54 +149,28 @@ def original(gate, tool, case):
     return [sys.executable, "-I", "-B", "-c", "import sys\nsys.argv = ['', sys.argv[3], sys.argv[5]]\n" + text]
 
 
-def record(gate, tools):
+def record(gate, cases, tools):
     import tool_harvest
     import tool_written
     if platform.python_version() != PYTHON:
         raise SystemExit("record with CPython %s, not %s" % (PYTHON, platform.python_version()))
     gate = os.path.abspath(gate)
-    os.makedirs(CASES, exist_ok=True)
     for tool in tools:
         kept, seen = [], set()
-        for case in real_cases(tool) + tool_written.cases(tool) + tool_harvest.cases(tool, gate):
+        for case in real_cases(cases, tool) + tool_written.cases(tool) + tool_harvest.cases(tool, gate):
             if key_of(case) in seen:
                 continue
             seen.add(key_of(case))
             kept.append(dict(case, expected=observe(original(gate, tool, case), case, os.path.join(gate, "gate/rigor_lib/cscan.py"))))
-        with open(os.path.join(CASES, tool + ".json"), "w", encoding="ascii") as handle:
+        with open(os.path.join(cases, tool + ".json"), "w", encoding="ascii") as handle:
             handle.write("[\n" + ",\n".join(json.dumps(case, sort_keys=True) for case in kept) + "\n]\n")
         print("%s: %d cases" % (tool, len(kept)))
     return 0
 
 
-def differences(expected, got):
-    return ["%s: expected %.300r, got %.300r" % (key, expected[key], got[key]) for key in sorted(expected) if expected[key] != got[key]]
-
-
-def run(programs):
-    failed = 0
-    for tool, program in programs:
-        cases, missed = stored(tool), 0
-        for case in cases:
-            problems = differences(case["expected"], observe([os.path.abspath(program)], case))
-            missed += bool(problems)
-            for problem in problems:
-                print("%s %s: %s" % (tool, case["name"], problem))
-        for name in unrecorded(tool, cases):
-            missed += 1
-            print("%s %s: not recorded" % (tool, name))
-        print("%s: %d cases, %d differ" % (tool, len(cases), missed))
-        failed += missed
-    return 1 if failed else 0
-
-
 def main(argv):
-    if len(argv) >= 2 and argv[0] == "record":
-        return record(argv[1], argv[2:] or sorted(SCRIPTS))
-    if len(argv) >= 3 and argv[:2] == ["run", "--bin"]:
-        return run([(tool, os.path.join(argv[2], tool)) for tool in argv[3:] or sorted(SCRIPTS)])
-    if len(argv) >= 2 and argv[0] == "run" and all("=" in word for word in argv[1:]):
-        return run([tuple(word.split("=", 1)) for word in argv[1:]])
+    if len(argv) >= 3 and argv[0] == "record":
+        return record(argv[1], argv[2], argv[3:] or sorted(SCRIPTS))
     print(__doc__, file=sys.stderr)
     return 2
 

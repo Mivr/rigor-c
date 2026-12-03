@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 """Ask single modules of rigor-scan (tests/scan/probe.c) what the same functions of the Python scanners answer.
 
-    python3 -I tests/scan/probe.py run --probe BIN [--expected FILE.json.xz]
     python3 -I tests/scan/probe.py record --gate CHECKOUT --expected FILE.json.xz
     python3 -I tests/scan/probe.py fuzz --gate CHECKOUT --probe BIN [--count N] [--seed N]
 
-`record` writes the answers of Python for the texts of `SOURCES` and for generated ones; `run` compares the C modules
-with them. `fuzz` generates more requests and asks both. The functions: the lexer (`lex`), the rules over source text
+`record` writes the answers of Python for the texts of `SOURCES` and for generated ones, which `case_form.py probes` makes into
+tests/cases/scan/probe.cases. `fuzz` generates more requests and asks both. Goes with the Python gate. The functions: the lexer (`lex`), the rules over source text
 (`source_refusals`), the names of a header, the macro shape, the label binding, the output layout and `ProductRoot`.
 """
 
@@ -24,8 +23,6 @@ sys.path.insert(0, HERE)
 
 import probe_requests  # noqa: E402
 import store  # noqa: E402
-
-EXPECTED = os.path.join(HERE, "probes", "probe.json.xz")
 
 
 def load_cscan(gate):
@@ -93,18 +90,13 @@ def differences(requests, expected, got):
 
 def main(argv):
     parser = argparse.ArgumentParser()
-    parser.add_argument("action", choices=("run", "record", "fuzz"))
+    parser.add_argument("action", choices=("record", "fuzz"))
     parser.add_argument("--gate")
     parser.add_argument("--probe")
-    parser.add_argument("--expected", default=EXPECTED)
+    parser.add_argument("--expected")
     parser.add_argument("--count", type=int, default=20000)
     parser.add_argument("--seed", type=int, default=1)
     options = parser.parse_args(argv)
-    if options.action == "run":
-        requests, expected = store.read(options.expected)
-        bad = differences(requests, expected, probe_answers(options.probe, requests))
-        print("scan probes: %d, differing: %d" % (len(requests), bad))
-        return 1 if bad or not requests else 0
     cscan = load_cscan(options.gate)
     requests = list(probe_requests.generated(random.Random(options.seed), options.count))
     if options.action == "record":

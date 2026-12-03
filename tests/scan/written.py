@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Cases written by hand, recorded from the Python gate into tests/scan/data/written-TOOL.json.xz.
+"""Cases written by hand, recorded from the Python gate into tests/scan/data/written-TOOL.json.xz, which `case_form.py scans` makes into
+tests/cases/scan/written-TOOL.cases.
 
     python3 -I tests/scan/written.py record --gate CHECKOUT [TOOL ...]
 
 They are what the unit tests and the captured actions do not reach: two wrong things at once, and names that are charged in
-an unusual way. tests/scan/replay.py runs them like the others.
+an unusual way. tests/replay runs them like the others.
 """
 
 import argparse

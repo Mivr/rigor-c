@@ -1,7 +1,6 @@
 #include "stage.h"
 
 #include "directory.h"
-#include "file_io.h"
 #include "files.h"
 #include "inputs.h"
 #include "json_read.h"
@@ -52,17 +51,13 @@ static bool names_in(const struct grading *grading, const char *directory, const
     return true;
 }
 
-static bool add_archive(const struct grading *grading, const char *directory, struct text name, struct json_value *archives)
+static bool put_archive(const struct grading *grading, const char *directory, struct text name, struct json_value *archives)
 {
-    struct arena *arena = grading->arena;
-    struct json_value *about = json_new(arena, JSON_OBJECT);
-    struct text data;
-    if (!file_read(arena, directory_join(arena, directory, name), &data, grading->failure)) {
-        return false;
+    struct json_value *about = json_get(grading->archives, text_of(directory_join(grading->arena, directory, name)));
+    if (about == NULL) {
+        return grading_refuse(grading, "an input archive that the driver did not pack: ", name);
     }
-    json_put_text(arena, about, "sha256", sha256_text(arena, data));
-    json_put_literal(arena, about, "size", json_integer(arena, (long long)data.length));
-    json_put(arena, archives, name, about);
+    json_put(grading->arena, archives, name, about);
     return true;
 }
 
@@ -72,7 +67,7 @@ static bool put_archives(const struct grading *grading, const struct stage *stag
     struct json_value *archives = json_new(grading->arena, JSON_OBJECT);
     for (size_t i = 0; i < inputs->count; i++) {
         struct text name = inputs->items[i]->string;
-        if (text_ends_with(name, text_of(".tar")) && !add_archive(grading, directory, name, archives)) {
+        if (text_ends_with(name, text_of(".tar")) && !put_archive(grading, directory, name, archives)) {
             return false;
         }
     }

@@ -97,6 +97,7 @@ CASES = {
     "an action failed and ran no command": ("no-command", STOP, "lost the farm"),
     "an action that ended well and left an output out": ("no-output", STOP, "lost the farm"),
     "an output that cannot be fetched": ("not-fetched", STOP, "lost the farm: cannot fetch buck-out/x"),
+    "an input archive changed after the driver wrote it": ("archive-changed", STOP, "the plan's archives are not the files"),
     "a product file changed": ("product-changed", LATE, "wrote into the product's directory"),
     "a product file written again with its bytes": ("product-rewritten", LATE, "wrote into the product's directory"),
     "a file added to the product": ("product-grew", LATE, "wrote into the product's directory"),

@@ -81,7 +81,7 @@ shared: a load of 16 to 30 on 32 cores. Every grade of a series had the same ver
 ## The tests here without Python
 What was right came from the Python gate at `64b6e93`. It was recorded once, and the programs that recorded it went: they ran that gate, and nobody
 records from it again. A new or changed case is written by a person, with a `note` when it expects something else than Python would
-(`tests/cases/README.md`). Each program went in the pull request that replaced it, and the recorders, 65 files with 15,580 lines, all in the last one;
+(`tests/cases/README.md`). Each program went in the pull request that replaced it, and the recorders, 65 files with 15,585 lines, all in the last one;
 the commit before it has them.
 
 | What | Python | What it is now | Replaced in |
@@ -92,8 +92,8 @@ the commit before it has them.
 | The golden cases | `oracle/run.py`, `oracle/pack_compare.py` | `oracle/run` with `oracle/counts`; `canary/compare` | #59 |
 | The judges' edge cases | `tests/differential*.py` | `tests/cases/judge/` (3,607 cases), replayed by `tests/replay` | #59 |
 | A failed look of a judge | `tests/judge_looks.py` | `tests/judge_looks` with `tests/trace/sweep.c` | #59 |
-| The generators and the mutation tool | `tests/tool_*.py` | `tests/cases/tool/` (2,279 cases), with `tests/cases/stand_in` for the compiler, the linker and the linked tests | #64 |
-| The fact scanners | `tests/scan/*.py`, `tests/case_*.py`, `tests/python_bin.py` | `tests/cases/scan/` (1,141 cases), and `tests/scan/probe.c` for single functions | #64 |
+| The generators and the mutation tool | `tests/tool_*.py` | `tests/cases/tool/` (2,285 cases), with `tests/cases/stand_in` for the compiler, the linker and the linked tests | #64 |
+| The fact scanners | `tests/scan/*.py`, `tests/case_*.py`, `tests/python_bin.py` | `tests/cases/scan/` (1,147 cases), and `tests/scan/probe.c` for single functions | #64 |
 | Random inputs against Python | `tool_fuzz*.py`, `scan/fuzz*.py`, `command_fuzz.py`, `command_random*.py` | the inputs that reached an edge or a message no other case reached, recorded; `tests/changed` for inputs nobody recorded | #62, #64 |
 | The commands | `tests/command_*.py`, `tests/command/probe.py` | `tests/cases/command/` (2,429 cases), `tests/command/steps`, the stand-ins of `git` and `ssh-keygen` in shell, `tests/command/real_signer` | #62 |
 | What only rigor-c refuses | `tests/differences.py` | `tests/cases/command/differences.cases`, with a `note` on each case that Python would pass | this one |

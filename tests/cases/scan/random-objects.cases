@@ -56,8 +56,7 @@ bin/llvm-nm
 9.o
 
 M 100644 inline 10-9-cscan/programs/fdf4de171c7e9ba6/stderr
-data 1327
-llvm-nm: error: 9.o: No such file or directory
+data 1280
 llvm-nm: error: 9.o: section [index 1] has a sh_offset (0x10000) + sh_size (0x1f7) that is greater than the file size (0x14f8)
 
 llvm-nm: error: 9.o: section [index 1] has a sh_offset (0x10000) + sh_size (0x1f7) that is greater than the file size (0x14f8)
@@ -80,9 +79,7 @@ llvm-nm: error: 9.o: section [index 1] has a sh_offset (0x10000) + sh_size (0x1f
 
 
 M 100644 inline 10-9-cscan/programs/fdf4de171c7e9ba6/stdout
-data 72
-
-9.o:
+data 66
  U 0 0
  U 0 0
  U 0 0
@@ -124,8 +121,7 @@ bin/llvm-nm
 17.o
 
 M 100644 inline 100-17-cscan/programs/a6148b31f644a330/stderr
-data 2088
-llvm-nm: error: 17.o: No such file or directory
+data 2040
 llvm-nm: error: 17.o: section [index 1] has a sh_offset (0x6c3) + sh_size (0x100000000010f) that is greater than the file size (0xb18)
 
 llvm-nm: error: 17.o: section [index 1] has a sh_offset (0x6c3) + sh_size (0x100000000010f) that is greater than the file size (0xb18)
@@ -158,9 +154,7 @@ llvm-nm: error: 17.o: section [index 1] has a sh_offset (0x6c3) + sh_size (0x100
 
 
 M 100644 inline 100-17-cscan/programs/a6148b31f644a330/stdout
-data 43
-
-17.o:
+data 36
  U 0 0
  U 0 0
  U 0 0
@@ -198,8 +192,7 @@ bin/llvm-nm
 30.o
 
 M 100644 inline 100-30-cscan/programs/4a104377055a0eaf/stderr
-data 6675
-llvm-nm: error: 30.o: No such file or directory
+data 6627
 llvm-nm: error: 30.o: section [index 1] has a sh_offset (0x12d3) + sh_size (0xffffffff00000405) that is greater than the file size (0x1a58)
 
 llvm-nm: error: 30.o: section [index 1] has a sh_offset (0x12d3) + sh_size (0xffffffff00000405) that is greater than the file size (0x1a58)
@@ -296,9 +289,7 @@ llvm-nm: error: 30.o: section [index 1] has a sh_offset (0x12d3) + sh_size (0xff
 
 
 M 100644 inline 100-30-cscan/programs/4a104377055a0eaf/stdout
-data 152
-
-30.o:
+data 145
  U 0 0
  U 0 0
  U 0 0
@@ -351,8 +342,7 @@ bin/llvm-nm
 31.o
 
 M 100644 inline 100-31-cscan/programs/aef0919e8bf7d07d/stderr
-data 172
-llvm-nm: error: 31.o: No such file or directory
+data 124
 llvm-nm: error: 31.o: section [index 6] has an invalid sh_size (8589934640) which is not a multiple of its sh_entsize (24)
 
 
@@ -377,36 +367,6 @@ code=$?
 ls -A "$WORK/tmp" >&2
 exit "$code"
 
-M 100644 inline 12-4-tp_facts/programs/ffbe0ac9612e2585/exit
-data 2
-1
-
-M 100644 inline 12-4-tp_facts/programs/ffbe0ac9612e2585/question
-data 82
-bin/llvm-nm
-# the last line of a linked test names its link
--g
---format=posix
-4.o
-
-M 100644 inline 12-4-tp_facts/programs/ffbe0ac9612e2585/stderr
-data 47
-llvm-nm: error: 4.o: No such file or directory
-
-M 100644 inline 12-4-tp_facts/programs/ffbe0ac9612e2585/stdout
-data 6
-
-4.o:
-
-M 100644 inline 12-4-tp_facts/run
-data 352
-mkdir "$WORK/tmp"
-mkdir -p buck-out/v2/gen/root/0123456789abcdef/p/__facts__
-env -i PATH=/usr/bin:/bin LC_ALL=C.UTF-8 TMPDIR="$WORK"/tmp "$BIN/rigor-scan" tp_facts --cscan unread --gate-cell gate --out buck-out/v2/gen/root/0123456789abcdef/p/__facts__/facts.json --label //p:p --nm bin/llvm-nm --unit 004 4.o
-code=$?
-ls -A "$WORK/tmp" >&2
-exit "$code"
-
 M 100644 inline 14-35-cscan/programs/e37c86d4660e03c7/exit
 data 2
 1
@@ -420,8 +380,7 @@ bin/llvm-nm
 35.o
 
 M 100644 inline 14-35-cscan/programs/e37c86d4660e03c7/stderr
-data 3480
-llvm-nm: error: 35.o: No such file or directory
+data 3432
 llvm-nm: error: 35.o: section [index 1] has a sh_offset (0x9f4) + sh_size (0x100000293) that is greater than the file size (0xf48)
 
 llvm-nm: error: 35.o: section [index 1] has a sh_offset (0x9f4) + sh_size (0x100000293) that is greater than the file size (0xf48)
@@ -476,9 +435,7 @@ llvm-nm: error: 35.o: section [index 1] has a sh_offset (0x9f4) + sh_size (0x100
 
 
 M 100644 inline 14-35-cscan/programs/e37c86d4660e03c7/stdout
-data 179
-
-35.o:
+data 172
  U 0 0
  U 0 0
  U 0 0
@@ -533,8 +490,7 @@ bin/llvm-nm
 7.o
 
 M 100644 inline 14-7-cscan/programs/540aaf7b380f72e1/stderr
-data 120
-llvm-nm: error: 7.o: No such file or directory
+data 73
 llvm-nm: error: 7.o: The file was not recognized as a valid object file
 
 
@@ -572,8 +528,7 @@ bin/llvm-nm
 13.o
 
 M 100644 inline 15-13-tp_facts/programs/204de7b1b6759bcd/stderr
-data 1218
-llvm-nm: error: 13.o: No such file or directory
+data 1170
 llvm-nm: error: 13.o: invalid sh_type for string table section [index 8]: expected SHT_STRTAB, but got SHT_PROGBITS
 
 llvm-nm: error: 13.o: invalid sh_type for string table section [index 8]: expected SHT_STRTAB, but got SHT_PROGBITS
@@ -596,9 +551,7 @@ llvm-nm: error: 13.o: invalid sh_type for string table section [index 8]: expect
 
 
 M 100644 inline 15-13-tp_facts/programs/204de7b1b6759bcd/stdout
-data 72
-
-13.o:
+data 65
  U 0 0
  U 0 0
  U 0 0
@@ -631,8 +584,7 @@ bin/llvm-nm
 6.o
 
 M 100644 inline 15-6-tp_facts/programs/30e7c632fe478f96/stderr
-data 2933
-llvm-nm: error: 6.o: No such file or directory
+data 2886
 llvm-nm: error: 6.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got Unknown
 
 llvm-nm: error: 6.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got Unknown
@@ -687,9 +639,7 @@ llvm-nm: error: 6.o: invalid sh_type for string table section [index 1]: expecte
 
 
 M 100644 inline 15-6-tp_facts/programs/30e7c632fe478f96/stdout
-data 176
-
-6.o:
+data 170
  U 0 0
  U 0 0
  U 0 0
@@ -727,8 +677,7 @@ data 2
 1
 
 M 100644 inline 16-30-cscan/programs/4a104377055a0eaf/stderr
-data 2326
-llvm-nm: error: 30.o: No such file or directory
+data 2278
 llvm-nm: error: 30.o: section [index 1] has a sh_offset (0x16ee) + sh_size (0x2000001e2) that is greater than the file size (0x2010)
 
 llvm-nm: error: 30.o: section [index 1] has a sh_offset (0x16ee) + sh_size (0x2000001e2) that is greater than the file size (0x2010)
@@ -765,9 +714,7 @@ llvm-nm: error: 30.o: section [index 1] has a sh_offset (0x16ee) + sh_size (0x20
 
 
 M 100644 inline 16-30-cscan/programs/4a104377055a0eaf/stdout
-data 57
-
-30.o:
+data 50
  U 0 0
  U 0 0
  U 0 0
@@ -789,8 +736,7 @@ bin/llvm-nm
 26.o
 
 M 100644 inline 18-26-tp_facts/programs/72640b629337c10b/stderr
-data 1131
-llvm-nm: error: 26.o: No such file or directory
+data 1083
 llvm-nm: error: 26.o: invalid section index: 4294967295
 
 llvm-nm: error: 26.o: invalid section index: 4294967295
@@ -831,9 +777,7 @@ llvm-nm: error: 26.o: invalid section index: 4294967295
 
 
 M 100644 inline 18-26-tp_facts/programs/72640b629337c10b/stdout
-data 174
-
-26.o:
+data 167
  U 0 0
  U 0 0
  U 0 0
@@ -876,8 +820,7 @@ bin/llvm-nm
 19.o
 
 M 100644 inline 19-19-tp_facts/programs/29c1b933fad26a24/stderr
-data 139
-llvm-nm: error: 19.o: No such file or directory
+data 91
 llvm-nm: error: 19.o: section header table goes past the end of the file: e_shoff = 0x138
 
 
@@ -906,8 +849,7 @@ bin/llvm-nm
 18.o
 
 M 100644 inline 20-18-tp_facts/programs/2f3e44b27395670e/stderr
-data 1504
-llvm-nm: error: 18.o: No such file or directory
+data 1456
 llvm-nm: error: 18.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got Unknown
 
 llvm-nm: error: 18.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got Unknown
@@ -936,9 +878,7 @@ llvm-nm: error: 18.o: invalid sh_type for string table section [index 1]: expect
 
 
 M 100644 inline 20-18-tp_facts/programs/2f3e44b27395670e/stdout
-data 50
-
-18.o:
+data 43
  U 0 0
  U 0 0
  U 0 0
@@ -968,8 +908,7 @@ bin/llvm-nm
 2.o
 
 M 100644 inline 20-2-tp_facts/programs/6e56418a64631104/stderr
-data 1178
-llvm-nm: error: 2.o: No such file or directory
+data 1131
 llvm-nm: error: 2.o: SHT_STRTAB string table section [index 1] is non-null terminated
 
 llvm-nm: error: 2.o: SHT_STRTAB string table section [index 1] is non-null terminated
@@ -998,9 +937,7 @@ llvm-nm: error: 2.o: SHT_STRTAB string table section [index 1] is non-null termi
 
 
 M 100644 inline 20-2-tp_facts/programs/6e56418a64631104/stdout
-data 110
-
-2.o:
+data 104
  U 0 0
  U 0 0
  U 0 0
@@ -1037,17 +974,14 @@ bin/llvm-nm
 11.o
 
 M 100644 inline 24-11-tp_facts/programs/ede69481ad2f01fe/stderr
-data 224
-llvm-nm: error: 11.o: No such file or directory
+data 176
 llvm-nm: error: 11.o: SHT_STRTAB string table section [index 1] is non-null terminated
 
 llvm-nm: error: 11.o: SHT_STRTAB string table section [index 1] is non-null terminated
 
 
 M 100644 inline 24-11-tp_facts/programs/ede69481ad2f01fe/stdout
-data 21
-
-11.o:
+data 14
  U 0 0
  ? 0 7
 
@@ -1073,8 +1007,7 @@ bin/llvm-nm
 10.o
 
 M 100644 inline 25-10-tp_facts/programs/88ea52a445d7e226/stderr
-data 1065
-llvm-nm: error: 10.o: No such file or directory
+data 1017
 llvm-nm: error: 10.o: invalid sh_type for string table section [index 7]: expected SHT_STRTAB, but got SHT_NOTE
 
 llvm-nm: error: 10.o: invalid sh_type for string table section [index 7]: expected SHT_STRTAB, but got SHT_NOTE
@@ -1095,9 +1028,7 @@ llvm-nm: error: 10.o: invalid sh_type for string table section [index 7]: expect
 
 
 M 100644 inline 25-10-tp_facts/programs/88ea52a445d7e226/stdout
-data 53
-
-10.o:
+data 46
  U 0 0
  U 0 0
  U 0 0
@@ -1127,8 +1058,7 @@ bin/llvm-nm
 29.o
 
 M 100644 inline 25-29-tp_facts/programs/f5231578edcd2455/stderr
-data 1084
-llvm-nm: error: 29.o: No such file or directory
+data 1036
 llvm-nm: error: 29.o: st_name (0x18a) is past the end of the string table of size 0x1
 
 llvm-nm: error: 29.o: st_name (0xa5) is past the end of the string table of size 0x1
@@ -1155,9 +1085,7 @@ llvm-nm: error: 29.o: st_name (0xc6) is past the end of the string table of size
 
 
 M 100644 inline 25-29-tp_facts/programs/f5231578edcd2455/stdout
-data 80
-
-29.o:
+data 73
  U 0 0
  U 0 0
  U 0 0
@@ -1183,8 +1111,7 @@ data 2
 1
 
 M 100644 inline 27-10-tp_facts/programs/88ea52a445d7e226/stderr
-data 512
-llvm-nm: error: 10.o: No such file or directory
+data 464
 llvm-nm: error: 10.o: invalid sh_type for string table section [index 29]: expected SHT_STRTAB, but got SHT_SYMTAB
 
 llvm-nm: error: 10.o: invalid sh_type for string table section [index 29]: expected SHT_STRTAB, but got SHT_SYMTAB
@@ -1195,9 +1122,7 @@ llvm-nm: error: 10.o: invalid sh_type for string table section [index 29]: expec
 
 
 M 100644 inline 27-10-tp_facts/programs/88ea52a445d7e226/stdout
-data 7
-
-10.o:
+data 0
 
 M 100644 inline 29-32-tp_facts/programs/dfa60c2a3836616c/exit
 data 2
@@ -1212,8 +1137,7 @@ bin/llvm-nm
 32.o
 
 M 100644 inline 29-32-tp_facts/programs/dfa60c2a3836616c/stderr
-data 2986
-llvm-nm: error: 32.o: No such file or directory
+data 2938
 llvm-nm: error: 32.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got SHT_NOTE
 
 llvm-nm: error: 32.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got SHT_NOTE
@@ -1266,33 +1190,6 @@ llvm-nm: error: 32.o: invalid sh_type for string table section [index 1]: expect
 
 llvm-nm: error: 32.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got SHT_NOTE
 
-
-M 100644 inline 29-32-tp_facts/programs/dfa60c2a3836616c/stdout
-data 177
-
-32.o:
- U 0 0
- U 0 0
- U 0 0
- U 0 0
- U 0 0
- U 0 0
- U 0 0
- U 0 0
- U 0 0
- U 0 0
- U 0 0
- U 0 0
- U 0 0
- U 0 0
- U 0 0
- U 0 0
- ? 1a0 13
- ? 1c0 13
- ? 1e0 36
- ? 100 3c
- ? 140 5b
- ? 0 86
 
 M 100644 inline 29-32-tp_facts/run
 data 353
@@ -1316,8 +1213,7 @@ bin/llvm-nm
 16.o
 
 M 100644 inline 3-16-tp_facts/programs/7e92934da836f3ff/stderr
-data 111
-llvm-nm: error: 16.o: No such file or directory
+data 63
 llvm-nm: error: 16.o: section table goes past the end of file
 
 
@@ -1346,8 +1242,7 @@ bin/llvm-nm
 39.o
 
 M 100644 inline 31-39-tp_facts/programs/2b255dc3b0f819a9/stderr
-data 396
-llvm-nm: error: 39.o: No such file or directory
+data 348
 llvm-nm: error: 39.o: invalid sh_type for string table section [index 25]: expected SHT_STRTAB, but got SHT_SYMTAB
 
 llvm-nm: error: 39.o: invalid sh_type for string table section [index 25]: expected SHT_STRTAB, but got SHT_SYMTAB
@@ -1356,9 +1251,7 @@ llvm-nm: error: 39.o: invalid sh_type for string table section [index 25]: expec
 
 
 M 100644 inline 31-39-tp_facts/programs/2b255dc3b0f819a9/stdout
-data 7
-
-39.o:
+data 0
 
 M 100644 inline 31-39-tp_facts/run
 data 353
@@ -1374,8 +1267,7 @@ data 2
 1
 
 M 100644 inline 32-26-cscan/programs/72640b629337c10b/stderr
-data 2160
-llvm-nm: error: 26.o: No such file or directory
+data 2112
 llvm-nm: error: 26.o: section [index 1] has a sh_offset (0x7fffffff) + sh_size (0x1ea) that is greater than the file size (0x1f98)
 
 llvm-nm: error: 26.o: section [index 1] has a sh_offset (0x7fffffff) + sh_size (0x1ea) that is greater than the file size (0x1f98)
@@ -1410,9 +1302,7 @@ llvm-nm: error: 26.o: section [index 1] has a sh_offset (0x7fffffff) + sh_size (
 
 
 M 100644 inline 32-26-cscan/programs/72640b629337c10b/stdout
-data 71
-
-26.o:
+data 64
  U 0 0
  U 0 0
  U 0 0
@@ -1437,8 +1327,7 @@ data 2
 1
 
 M 100644 inline 33-13-cscan/programs/204de7b1b6759bcd/stderr
-data 3264
-llvm-nm: error: 13.o: No such file or directory
+data 3216
 llvm-nm: error: 13.o: section [index 1] has a sh_offset (0x1d75) + sh_size (0x200000226) that is greater than the file size (0x2720)
 
 llvm-nm: error: 13.o: section [index 1] has a sh_offset (0x1d75) + sh_size (0x200000226) that is greater than the file size (0x2720)
@@ -1489,9 +1378,7 @@ llvm-nm: error: 13.o: section [index 1] has a sh_offset (0x1d75) + sh_size (0x20
 
 
 M 100644 inline 33-13-cscan/programs/204de7b1b6759bcd/stdout
-data 57
-
-13.o:
+data 50
  U 0 0
  U 0 0
  U 0 0
@@ -1514,8 +1401,7 @@ data 2
 1
 
 M 100644 inline 33-35-tp_facts/programs/e37c86d4660e03c7/stderr
-data 1335
-llvm-nm: error: 35.o: No such file or directory
+data 1287
 llvm-nm: error: 35.o: invalid sh_type for string table section [index 8]: expected SHT_STRTAB, but got SHT_PROGBITS
 
 llvm-nm: error: 35.o: invalid sh_type for string table section [index 8]: expected SHT_STRTAB, but got SHT_PROGBITS
@@ -1540,9 +1426,7 @@ llvm-nm: error: 35.o: invalid sh_type for string table section [index 8]: expect
 
 
 M 100644 inline 33-35-tp_facts/programs/e37c86d4660e03c7/stdout
-data 81
-
-35.o:
+data 74
  U 0 0
  U 0 0
  U 0 0
@@ -1567,8 +1451,7 @@ bin/llvm-nm
 24.o
 
 M 100644 inline 34-24-tp_facts/programs/1734c18d670d5623/stderr
-data 89
-llvm-nm: error: 24.o: No such file or directory
+data 41
 llvm-nm: error: 24.o: Invalid ELF class
 
 
@@ -1589,8 +1472,7 @@ data 2
 1
 
 M 100644 inline 34-31-tp_facts/programs/aef0919e8bf7d07d/stderr
-data 108
-llvm-nm: error: 31.o: No such file or directory
+data 60
 llvm-nm: error: 31.o: invalid e_shentsize in ELF header: 0
 
 
@@ -1602,8 +1484,7 @@ data 2
 1
 
 M 100644 inline 36-29-cscan/programs/f5231578edcd2455/stderr
-data 1644
-llvm-nm: error: 29.o: No such file or directory
+data 1596
 llvm-nm: error: 29.o: section [index 1] has a sh_offset (0x138e) + sh_size (0x7fffffff) that is greater than the file size (0x1ba0)
 
 llvm-nm: error: 29.o: section [index 1] has a sh_offset (0x138e) + sh_size (0x7fffffff) that is greater than the file size (0x1ba0)
@@ -1630,9 +1511,7 @@ llvm-nm: error: 29.o: section [index 1] has a sh_offset (0x138e) + sh_size (0x7f
 
 
 M 100644 inline 36-29-cscan/programs/f5231578edcd2455/stdout
-data 91
-
-29.o:
+data 84
  U 0 0
  U 0 0
  U 0 0
@@ -1667,8 +1546,7 @@ bin/llvm-nm
 3.o
 
 M 100644 inline 36-3-cscan/programs/15951a80b95d7581/stderr
-data 4799
-llvm-nm: error: 3.o: No such file or directory
+data 4752
 llvm-nm: error: 3.o: section [index 1] has a sh_offset (0x700002579) + sh_size (0x3b7) that is greater than the file size (0x2bb0)
 
 llvm-nm: error: 3.o: section [index 1] has a sh_offset (0x700002579) + sh_size (0x3b7) that is greater than the file size (0x2bb0)
@@ -1743,9 +1621,7 @@ llvm-nm: error: 3.o: section [index 1] has a sh_offset (0x700002579) + sh_size (
 
 
 M 100644 inline 36-3-cscan/programs/15951a80b95d7581/stdout
-data 339
-
-3.o:
+data 333
  U 0 0
  U 0 0
  U 0 0
@@ -1802,8 +1678,7 @@ data 2
 1
 
 M 100644 inline 37-2-tp_facts/programs/6e56418a64631104/stderr
-data 118
-llvm-nm: error: 2.o: No such file or directory
+data 71
 llvm-nm: error: 2.o: The end of the file was unexpectedly encountered
 
 
@@ -1823,8 +1698,7 @@ bin/llvm-nm
 34.o
 
 M 100644 inline 37-34-tp_facts/programs/36b09f9ee1ef1357/stderr
-data 1948
-llvm-nm: error: 34.o: No such file or directory
+data 1900
 llvm-nm: error: 34.o: invalid section index: 127
 
 llvm-nm: error: 34.o: invalid section index: 127
@@ -1903,9 +1777,7 @@ llvm-nm: error: 34.o: invalid section index: 127
 
 
 M 100644 inline 37-34-tp_facts/programs/36b09f9ee1ef1357/stdout
-data 259
-
-34.o:
+data 252
  U 0 0
  U 0 0
  U 0 0
@@ -1963,8 +1835,7 @@ bin/llvm-nm
 28.o
 
 M 100644 inline 38-28-tp_facts/programs/357d356646ad2121/stderr
-data 1168
-llvm-nm: error: 28.o: No such file or directory
+data 1120
 llvm-nm: error: 28.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got Unknown
 
 llvm-nm: error: 28.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got Unknown
@@ -1987,9 +1858,7 @@ llvm-nm: error: 28.o: invalid sh_type for string table section [index 1]: expect
 
 
 M 100644 inline 38-28-tp_facts/programs/357d356646ad2121/stdout
-data 36
-
-28.o:
+data 29
  U 0 0
  U 0 0
  U 0 0
@@ -2017,8 +1886,7 @@ bin/llvm-nm
 33.o
 
 M 100644 inline 41-33-tp_facts/programs/1291ed95d880f7f4/stderr
-data 136
-llvm-nm: error: 33.o: No such file or directory
+data 88
 llvm-nm: error: 33.o: section [index 6] has invalid sh_entsize: expected 24, but got 2
 
 
@@ -2039,8 +1907,7 @@ data 2
 1
 
 M 100644 inline 42-35-cscan/programs/e37c86d4660e03c7/stderr
-data 852
-llvm-nm: error: 35.o: No such file or directory
+data 804
 llvm-nm: error: 35.o: section [index 1] has a sh_offset (0x800000094a) + sh_size (0x13d) that is greater than the file size (0x10c8)
 
 llvm-nm: error: 35.o: section [index 1] has a sh_offset (0x800000094a) + sh_size (0x13d) that is greater than the file size (0x10c8)
@@ -2055,9 +1922,7 @@ llvm-nm: error: 35.o: section [index 1] has a sh_offset (0x800000094a) + sh_size
 
 
 M 100644 inline 42-35-cscan/programs/e37c86d4660e03c7/stdout
-data 45
-
-35.o:
+data 38
  U 0 0
  ? 0 4
  ? 0 9
@@ -2077,8 +1942,7 @@ bin/llvm-nm
 20.o
 
 M 100644 inline 43-20-cscan/programs/170d0f9f23c7f013/stderr
-data 5102
-llvm-nm: error: 20.o: No such file or directory
+data 5054
 llvm-nm: error: 20.o: section [index 1] has a sh_offset (0x700002498) + sh_size (0x3c4) that is greater than the file size (0x2ae0)
 
 llvm-nm: error: 20.o: section [index 1] has a sh_offset (0x700002498) + sh_size (0x3c4) that is greater than the file size (0x2ae0)
@@ -2157,9 +2021,7 @@ llvm-nm: error: 20.o: section [index 1] has a sh_offset (0x700002498) + sh_size 
 
 
 M 100644 inline 43-20-cscan/programs/170d0f9f23c7f013/stdout
-data 262
-
-20.o:
+data 255
  U 0 0
  U 0 0
  U 0 0
@@ -2226,8 +2088,7 @@ bin/llvm-nm
 5.o
 
 M 100644 inline 44-5-tp_facts/programs/d6933fd3629cce83/stderr
-data 1091
-llvm-nm: error: 5.o: No such file or directory
+data 1044
 llvm-nm: error: 5.o: SHT_STRTAB string table section [index 1] is non-null terminated
 
 llvm-nm: error: 5.o: SHT_STRTAB string table section [index 1] is non-null terminated
@@ -2254,9 +2115,7 @@ llvm-nm: error: 5.o: SHT_STRTAB string table section [index 1] is non-null termi
 
 
 M 100644 inline 44-5-tp_facts/programs/d6933fd3629cce83/stdout
-data 88
-
-5.o:
+data 82
  U 0 0
  U 0 0
  U 0 0
@@ -2283,17 +2142,14 @@ data 2
 1
 
 M 100644 inline 44-6-tp_facts/programs/30e7c632fe478f96/stderr
-data 217
-llvm-nm: error: 6.o: No such file or directory
+data 170
 llvm-nm: error: 6.o: st_name (0x38) is past the end of the string table of size 0x1
 
 llvm-nm: error: 6.o: st_name (0x15) is past the end of the string table of size 0x1
 
 
 M 100644 inline 44-6-tp_facts/programs/30e7c632fe478f96/stdout
-data 20
-
-6.o:
+data 14
  U 0 0
  ? 0 7
 
@@ -2310,8 +2166,7 @@ bin/llvm-nm
 0.o
 
 M 100644 inline 46-0-cscan/programs/3a2655b237731396/stderr
-data 1815
-llvm-nm: error: 0.o: No such file or directory
+data 1768
 llvm-nm: error: 0.o: section [index 1] has a sh_offset (0x10000000012bc) + sh_size (0x1b9) that is greater than the file size (0x1bf8)
 
 llvm-nm: error: 0.o: section [index 1] has a sh_offset (0x10000000012bc) + sh_size (0x1b9) that is greater than the file size (0x1bf8)
@@ -2340,9 +2195,7 @@ llvm-nm: error: 0.o: section [index 1] has a sh_offset (0x10000000012bc) + sh_si
 
 
 M 100644 inline 46-0-cscan/programs/3a2655b237731396/stdout
-data 49
-
-0.o:
+data 43
  U 0 0
  U 0 0
  U 0 0
@@ -2381,8 +2234,7 @@ bin/llvm-nm
 14.o
 
 M 100644 inline 46-14-tp_facts/programs/bb24fb457bb35539/stderr
-data 774
-llvm-nm: error: 14.o: No such file or directory
+data 726
 llvm-nm: error: 14.o: invalid sh_type for string table section [index 8]: expected SHT_STRTAB, but got SHT_LLVM_ADDRSIG
 
 llvm-nm: error: 14.o: invalid sh_type for string table section [index 8]: expected SHT_STRTAB, but got SHT_LLVM_ADDRSIG
@@ -2397,9 +2249,7 @@ llvm-nm: error: 14.o: invalid sh_type for string table section [index 8]: expect
 
 
 M 100644 inline 46-14-tp_facts/programs/bb24fb457bb35539/stdout
-data 53
-
-14.o:
+data 46
  U 0 0
  T 0 1
  T 10 1
@@ -2421,8 +2271,7 @@ data 2
 1
 
 M 100644 inline 46-17-cscan/programs/a6148b31f644a330/stderr
-data 2848
-llvm-nm: error: 17.o: No such file or directory
+data 2800
 llvm-nm: error: 17.o: section [index 1] has a sh_offset (0xffffffff000013d8) + sh_size (0x1f5) that is greater than the file size (0x1910)
 
 llvm-nm: error: 17.o: section [index 1] has a sh_offset (0xffffffff000013d8) + sh_size (0x1f5) that is greater than the file size (0x1910)
@@ -2465,9 +2314,7 @@ llvm-nm: error: 17.o: section [index 1] has a sh_offset (0xffffffff000013d8) + s
 
 
 M 100644 inline 46-17-cscan/programs/a6148b31f644a330/stdout
-data 134
-
-17.o:
+data 127
  U 0 0
  U 0 0
  U 0 0
@@ -2490,8 +2337,7 @@ data 2
 1
 
 M 100644 inline 46-18-cscan/programs/2f3e44b27395670e/stderr
-data 1511
-llvm-nm: error: 18.o: No such file or directory
+data 1463
 llvm-nm: error: 18.o: section [index 1] has a sh_offset (0xc17) + sh_size (0x800000200) that is greater than the file size (0x15d8)
 
 llvm-nm: error: 18.o: section [index 1] has a sh_offset (0xc17) + sh_size (0x800000200) that is greater than the file size (0x15d8)
@@ -2516,9 +2362,7 @@ llvm-nm: error: 18.o: section [index 1] has a sh_offset (0xc17) + sh_size (0x800
 
 
 M 100644 inline 46-18-cscan/programs/2f3e44b27395670e/stdout
-data 80
-
-18.o:
+data 73
  U 0 0
  U 0 0
  U 0 0
@@ -2544,8 +2388,7 @@ data 2
 1
 
 M 100644 inline 46-3-cscan/programs/15951a80b95d7581/stderr
-data 3267
-llvm-nm: error: 3.o: No such file or directory
+data 3220
 llvm-nm: error: 3.o: section [index 1] has a sh_offset (0x13a0) + sh_size (0xffffffff00000278) that is greater than the file size (0x18d8)
 
 llvm-nm: error: 3.o: section [index 1] has a sh_offset (0x13a0) + sh_size (0xffffffff00000278) that is greater than the file size (0x18d8)
@@ -2594,9 +2437,7 @@ llvm-nm: error: 3.o: section [index 1] has a sh_offset (0x13a0) + sh_size (0xfff
 
 
 M 100644 inline 46-3-cscan/programs/15951a80b95d7581/stdout
-data 153
-
-3.o:
+data 147
  U 0 0
  U 0 0
  U 0 0
@@ -2621,8 +2462,7 @@ data 2
 1
 
 M 100644 inline 46-33-tp_facts/programs/1291ed95d880f7f4/stderr
-data 1840
-llvm-nm: error: 33.o: No such file or directory
+data 1792
 llvm-nm: error: 33.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got Unknown
 
 llvm-nm: error: 33.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got Unknown
@@ -2657,9 +2497,7 @@ llvm-nm: error: 33.o: invalid sh_type for string table section [index 1]: expect
 
 
 M 100644 inline 46-33-tp_facts/programs/1291ed95d880f7f4/stdout
-data 115
-
-33.o:
+data 108
  U 0 0
  U 0 0
  U 0 0
@@ -2681,8 +2519,7 @@ data 2
 1
 
 M 100644 inline 46-6-cscan/programs/30e7c632fe478f96/stderr
-data 3715
-llvm-nm: error: 6.o: No such file or directory
+data 3668
 llvm-nm: error: 6.o: section [index 1] has a sh_offset (0xffffffff) + sh_size (0x265) that is greater than the file size (0x2e90)
 
 llvm-nm: error: 6.o: section [index 1] has a sh_offset (0xffffffff) + sh_size (0x265) that is greater than the file size (0x2e90)
@@ -2741,9 +2578,7 @@ llvm-nm: error: 6.o: section [index 1] has a sh_offset (0xffffffff) + sh_size (0
 
 
 M 100644 inline 46-6-cscan/programs/30e7c632fe478f96/stdout
-data 88
-
-6.o:
+data 82
  U 0 0
  U 0 0
  U 0 0
@@ -2770,8 +2605,7 @@ data 2
 1
 
 M 100644 inline 46-7-tp_facts/programs/540aaf7b380f72e1/stderr
-data 2511
-llvm-nm: error: 7.o: No such file or directory
+data 2464
 llvm-nm: error: 7.o: invalid sh_type for string table section [index 0]: expected SHT_STRTAB, but got SHT_NULL
 
 llvm-nm: error: 7.o: invalid sh_type for string table section [index 0]: expected SHT_STRTAB, but got SHT_NULL
@@ -2818,9 +2652,7 @@ llvm-nm: error: 7.o: invalid sh_type for string table section [index 0]: expecte
 
 
 M 100644 inline 46-7-tp_facts/programs/540aaf7b380f72e1/stdout
-data 133
-
-7.o:
+data 127
  U 0 0
  U 0 0
  U 0 0
@@ -2843,8 +2675,7 @@ data 2
 1
 
 M 100644 inline 47-3-cscan/programs/15951a80b95d7581/stderr
-data 184
-llvm-nm: error: 3.o: No such file or directory
+data 137
 llvm-nm: error: 3.o: section [index 6] has a sh_offset (0xffffffff000000b8) + sh_size (0x30) that is greater than the file size (0x2f0)
 
 
@@ -2856,8 +2687,7 @@ data 2
 1
 
 M 100644 inline 47-6-cscan/programs/30e7c632fe478f96/stderr
-data 697
-llvm-nm: error: 6.o: No such file or directory
+data 650
 llvm-nm: error: 6.o: section [index 1] has a sh_offset (0x882) + sh_size (0xffffffff) that is greater than the file size (0xff8)
 
 llvm-nm: error: 6.o: section [index 1] has a sh_offset (0x882) + sh_size (0xffffffff) that is greater than the file size (0xff8)
@@ -2870,9 +2700,7 @@ llvm-nm: error: 6.o: section [index 1] has a sh_offset (0x882) + sh_size (0xffff
 
 
 M 100644 inline 47-6-cscan/programs/30e7c632fe478f96/stdout
-data 49
-
-6.o:
+data 43
  U 0 0
  ? 0 4
  ? 7fffffff 9
@@ -2891,8 +2719,7 @@ bin/llvm-nm
 12.o
 
 M 100644 inline 48-12-tp_facts/programs/3670b6183b051960/stderr
-data 1952
-llvm-nm: error: 12.o: No such file or directory
+data 1904
 llvm-nm: error: 12.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got Unknown
 
 llvm-nm: error: 12.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got Unknown
@@ -2929,9 +2756,7 @@ llvm-nm: error: 12.o: invalid sh_type for string table section [index 1]: expect
 
 
 M 100644 inline 48-12-tp_facts/programs/3670b6183b051960/stdout
-data 125
-
-12.o:
+data 118
  U 0 0
  U 0 0
  w 0 0
@@ -2963,8 +2788,7 @@ data 2
 1
 
 M 100644 inline 48-13-tp_facts/programs/204de7b1b6759bcd/stderr
-data 840
-llvm-nm: error: 13.o: No such file or directory
+data 792
 llvm-nm: error: 13.o: SHT_STRTAB string table section [index 1] is non-null terminated
 
 llvm-nm: error: 13.o: SHT_STRTAB string table section [index 1] is non-null terminated
@@ -2985,9 +2809,7 @@ llvm-nm: error: 13.o: SHT_STRTAB string table section [index 1] is non-null term
 
 
 M 100644 inline 48-13-tp_facts/programs/204de7b1b6759bcd/stdout
-data 81
-
-13.o:
+data 74
  ? f0 5
  ? 220 a
  ? 230 14
@@ -3002,8 +2824,7 @@ data 2
 1
 
 M 100644 inline 50-18-tp_facts/programs/2f3e44b27395670e/stderr
-data 848
-llvm-nm: error: 18.o: No such file or directory
+data 800
 llvm-nm: error: 18.o: invalid section index: 255
 
 llvm-nm: error: 18.o: invalid section index: 255
@@ -3038,9 +2859,7 @@ llvm-nm: error: 18.o: invalid section index: 255
 
 
 M 100644 inline 50-18-tp_facts/programs/2f3e44b27395670e/stdout
-data 75
-
-18.o:
+data 68
  U 0 0
  U 0 0
  U 0 0
@@ -3056,8 +2875,7 @@ data 2
 1
 
 M 100644 inline 50-3-tp_facts/programs/15951a80b95d7581/stderr
-data 713
-llvm-nm: error: 3.o: No such file or directory
+data 666
 llvm-nm: error: 3.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got Unknown
 
 llvm-nm: error: 3.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got Unknown
@@ -3072,9 +2890,7 @@ llvm-nm: error: 3.o: invalid sh_type for string table section [index 1]: expecte
 
 
 M 100644 inline 50-3-tp_facts/programs/15951a80b95d7581/stdout
-data 45
-
-3.o:
+data 39
  U 0 0
  ? 0 4
  ? 7 9
@@ -3086,8 +2902,7 @@ data 2
 1
 
 M 100644 inline 52-17-tp_facts/programs/a6148b31f644a330/stderr
-data 732
-llvm-nm: error: 17.o: No such file or directory
+data 684
 llvm-nm: error: 17.o: invalid section index: 4294967295
 
 llvm-nm: error: 17.o: invalid section index: 4294967295
@@ -3114,9 +2929,7 @@ llvm-nm: error: 17.o: invalid section index: 4294967295
 
 
 M 100644 inline 52-17-tp_facts/programs/a6148b31f644a330/stdout
-data 86
-
-17.o:
+data 79
  U 0 0
  U 0 0
  U 0 0
@@ -3142,8 +2955,7 @@ bin/llvm-nm
 8.o
 
 M 100644 inline 54-8-tp_facts/programs/bd2c3898c0400a10/stderr
-data 3295
-llvm-nm: error: 8.o: No such file or directory
+data 3248
 llvm-nm: error: 8.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got SHT_NULL
 
 llvm-nm: error: 8.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got SHT_NULL
@@ -3204,9 +3016,7 @@ llvm-nm: error: 8.o: invalid sh_type for string table section [index 1]: expecte
 
 
 M 100644 inline 54-8-tp_facts/programs/bd2c3898c0400a10/stdout
-data 260
-
-8.o:
+data 254
  U 0 0
  U 0 0
  U 0 0
@@ -3251,15 +3061,12 @@ data 2
 1
 
 M 100644 inline 57-30-tp_facts/programs/4a104377055a0eaf/stderr
-data 135
-llvm-nm: error: 30.o: No such file or directory
+data 87
 llvm-nm: error: 30.o: st_name (0x7f) is past the end of the string table of size 0x5b
 
 
 M 100644 inline 57-30-tp_facts/programs/4a104377055a0eaf/stdout
-data 14
-
-30.o:
+data 7
  ? 0 4
 
 M 100644 inline 58-8-tp_facts/programs/bd2c3898c0400a10/exit
@@ -3267,8 +3074,7 @@ data 2
 1
 
 M 100644 inline 58-8-tp_facts/programs/bd2c3898c0400a10/stderr
-data 86
-llvm-nm: error: 8.o: No such file or directory
+data 39
 llvm-nm: error: 8.o: Invalid ELF data
 
 
@@ -3280,8 +3086,7 @@ data 2
 1
 
 M 100644 inline 59-2-tp_facts/programs/6e56418a64631104/stderr
-data 395
-llvm-nm: error: 2.o: No such file or directory
+data 348
 llvm-nm: error: 2.o: SHT_STRTAB string table section [index 1] is non-null terminated
 
 llvm-nm: error: 2.o: SHT_STRTAB string table section [index 1] is non-null terminated
@@ -3292,9 +3097,7 @@ llvm-nm: error: 2.o: SHT_STRTAB string table section [index 1] is non-null termi
 
 
 M 100644 inline 59-2-tp_facts/programs/6e56418a64631104/stdout
-data 28
-
-2.o:
+data 22
  U 0 0
  U 0 0
  ? 0 4f
@@ -3304,8 +3107,7 @@ data 2
 1
 
 M 100644 inline 60-2-cscan/programs/6e56418a64631104/stderr
-data 1087
-llvm-nm: error: 2.o: No such file or directory
+data 1040
 llvm-nm: error: 2.o: section [index 1] has a sh_offset (0x200000408) + sh_size (0xb7) that is greater than the file size (0x780)
 
 llvm-nm: error: 2.o: section [index 1] has a sh_offset (0x200000408) + sh_size (0xb7) that is greater than the file size (0x780)
@@ -3324,9 +3126,7 @@ llvm-nm: error: 2.o: section [index 1] has a sh_offset (0x200000408) + sh_size (
 
 
 M 100644 inline 60-2-cscan/programs/6e56418a64631104/stdout
-data 45
-
-2.o:
+data 39
  U 0 0
  U 0 0
  ? d0 7
@@ -3347,8 +3147,7 @@ data 2
 1
 
 M 100644 inline 60-34-tp_facts/programs/36b09f9ee1ef1357/stderr
-data 136
-llvm-nm: error: 34.o: No such file or directory
+data 88
 llvm-nm: error: 34.o: invalid buffer: the size (49) is smaller than an ELF header (64)
 
 
@@ -3360,8 +3159,7 @@ data 2
 1
 
 M 100644 inline 62-14-tp_facts/programs/bb24fb457bb35539/stderr
-data 2484
-llvm-nm: error: 14.o: No such file or directory
+data 2436
 llvm-nm: error: 14.o: invalid sh_type for string table section [index 32]: expected SHT_STRTAB, but got SHT_SYMTAB
 
 llvm-nm: error: 14.o: invalid sh_type for string table section [index 32]: expected SHT_STRTAB, but got SHT_SYMTAB
@@ -3406,17 +3204,14 @@ llvm-nm: error: 14.o: invalid sh_type for string table section [index 32]: expec
 
 
 M 100644 inline 62-14-tp_facts/programs/bb24fb457bb35539/stdout
-data 7
-
-14.o:
+data 0
 
 M 100644 inline 64-6-tp_facts/programs/30e7c632fe478f96/exit
 data 2
 1
 
 M 100644 inline 64-6-tp_facts/programs/30e7c632fe478f96/stderr
-data 551
-llvm-nm: error: 6.o: No such file or directory
+data 504
 llvm-nm: error: 6.o: invalid section index: 2147483647
 
 llvm-nm: error: 6.o: invalid section index: 2147483647
@@ -3437,9 +3232,7 @@ llvm-nm: error: 6.o: invalid section index: 2147483647
 
 
 M 100644 inline 64-6-tp_facts/programs/30e7c632fe478f96/stdout
-data 66
-
-6.o:
+data 60
  U 0 0
  U 0 0
  U 0 0
@@ -3454,8 +3247,7 @@ data 2
 1
 
 M 100644 inline 66-11-tp_facts/programs/ede69481ad2f01fe/stderr
-data 1056
-llvm-nm: error: 11.o: No such file or directory
+data 1008
 llvm-nm: error: 11.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got Unknown
 
 llvm-nm: error: 11.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got Unknown
@@ -3476,9 +3268,7 @@ llvm-nm: error: 11.o: invalid sh_type for string table section [index 1]: expect
 
 
 M 100644 inline 66-11-tp_facts/programs/ede69481ad2f01fe/stdout
-data 80
-
-11.o:
+data 73
  ? f0 5
  ? 220 a
  ? 230 14
@@ -3500,15 +3290,12 @@ bin/llvm-nm
 23.o
 
 M 100644 inline 66-23-tp_facts/programs/79cbe692f8b95a76/stderr
-data 163
-llvm-nm: error: 23.o: No such file or directory
+data 115
 llvm-nm: error: 23.o: invalid sh_type for string table section [index 8]: expected SHT_STRTAB, but got SHT_SYMTAB
 
 
 M 100644 inline 66-23-tp_facts/programs/79cbe692f8b95a76/stdout
-data 16
-
-23.o:
+data 9
  T 0 12b
 
 M 100644 inline 66-23-tp_facts/run
@@ -3525,8 +3312,7 @@ data 2
 1
 
 M 100644 inline 67-12-tp_facts/programs/3670b6183b051960/stderr
-data 204
-llvm-nm: error: 12.o: No such file or directory
+data 156
 llvm-nm: error: 12.o: invalid section index: 65536
 
 llvm-nm: error: 12.o: invalid section index: 65536
@@ -3535,40 +3321,21 @@ llvm-nm: error: 12.o: invalid section index: 65536
 
 
 M 100644 inline 67-12-tp_facts/programs/3670b6183b051960/stdout
-data 21
-
-12.o:
+data 14
  U 0 0
  T 0 c
-
-M 100644 inline 67-29-tp_facts/programs/f5231578edcd2455/exit
-data 2
-1
-
-M 100644 inline 67-29-tp_facts/programs/f5231578edcd2455/stderr
-data 65
-llvm-nm: error: 29.o: No such file or directory
-29.o: no symbols
-
-M 100644 inline 67-29-tp_facts/programs/f5231578edcd2455/stdout
-data 7
-
-29.o:
 
 M 100644 inline 7-31-tp_facts/programs/aef0919e8bf7d07d/exit
 data 2
 1
 
 M 100644 inline 7-31-tp_facts/programs/aef0919e8bf7d07d/stderr
-data 122
-llvm-nm: error: 31.o: No such file or directory
+data 74
 llvm-nm: error: 31.o: SHT_STRTAB string table section [index 1] is empty
 
 
 M 100644 inline 7-31-tp_facts/programs/aef0919e8bf7d07d/stdout
-data 14
-
-31.o:
+data 7
  ? 0 4
 
 M 100644 inline 7-8-tp_facts/programs/bd2c3898c0400a10/exit
@@ -3576,15 +3343,12 @@ data 2
 1
 
 M 100644 inline 7-8-tp_facts/programs/bd2c3898c0400a10/stderr
-data 158
-llvm-nm: error: 8.o: No such file or directory
+data 111
 llvm-nm: error: 8.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got Unknown
 
 
 M 100644 inline 7-8-tp_facts/programs/bd2c3898c0400a10/stdout
-data 13
-
-8.o:
+data 7
  ? 0 4
 
 M 100644 inline 70-5-tp_facts/programs/d6933fd3629cce83/exit
@@ -3592,15 +3356,12 @@ data 2
 1
 
 M 100644 inline 70-5-tp_facts/programs/d6933fd3629cce83/stderr
-data 134
-llvm-nm: error: 5.o: No such file or directory
+data 87
 llvm-nm: error: 5.o: SHT_STRTAB string table section [index 1] is non-null terminated
 
 
 M 100644 inline 70-5-tp_facts/programs/d6933fd3629cce83/stdout
-data 13
-
-5.o:
+data 7
  ? 0 4
 
 M 100644 inline 74-5-cscan/programs/d6933fd3629cce83/exit
@@ -3608,8 +3369,7 @@ data 2
 1
 
 M 100644 inline 74-5-cscan/programs/d6933fd3629cce83/stderr
-data 978
-llvm-nm: error: 5.o: No such file or directory
+data 931
 llvm-nm: error: 5.o: section [index 1] has a sh_offset (0xe79) + sh_size (0x80000000fc) that is greater than the file size (0x1278)
 
 llvm-nm: error: 5.o: section [index 1] has a sh_offset (0xe79) + sh_size (0x80000000fc) that is greater than the file size (0x1278)
@@ -3626,9 +3386,7 @@ llvm-nm: error: 5.o: section [index 1] has a sh_offset (0xe79) + sh_size (0x8000
 
 
 M 100644 inline 74-5-cscan/programs/d6933fd3629cce83/stdout
-data 73
-
-5.o:
+data 67
  ? 8000000000 8
  ? 0 ac
  ? b0 171
@@ -3650,8 +3408,7 @@ data 2
 1
 
 M 100644 inline 75-10-tp_facts/programs/88ea52a445d7e226/stderr
-data 488
-llvm-nm: error: 10.o: No such file or directory
+data 440
 llvm-nm: error: 10.o: SHT_STRTAB string table section [index 1] is non-null terminated
 
 llvm-nm: error: 10.o: SHT_STRTAB string table section [index 1] is non-null terminated
@@ -3664,9 +3421,7 @@ llvm-nm: error: 10.o: SHT_STRTAB string table section [index 1] is non-null term
 
 
 M 100644 inline 75-10-tp_facts/programs/88ea52a445d7e226/stdout
-data 28
-
-10.o:
+data 21
  U 0 0
  ? 0 4
  ? 0 9
@@ -3676,8 +3431,7 @@ data 2
 1
 
 M 100644 inline 75-32-tp_facts/programs/dfa60c2a3836616c/stderr
-data 1972
-llvm-nm: error: 32.o: No such file or directory
+data 1924
 llvm-nm: error: 32.o: invalid section index: 65536
 
 llvm-nm: error: 32.o: invalid section index: 65536
@@ -3754,9 +3508,7 @@ llvm-nm: error: 32.o: invalid section index: 65536
 
 
 M 100644 inline 75-32-tp_facts/programs/dfa60c2a3836616c/stdout
-data 232
-
-32.o:
+data 225
  U 0 0
  U 0 0
  U 0 0
@@ -3793,8 +3545,7 @@ data 2
 1
 
 M 100644 inline 76-13-tp_facts/programs/204de7b1b6759bcd/stderr
-data 1808
-llvm-nm: error: 13.o: No such file or directory
+data 1760
 llvm-nm: error: 13.o: SHT_STRTAB string table section [index 1] is non-null terminated
 
 llvm-nm: error: 13.o: SHT_STRTAB string table section [index 1] is non-null terminated
@@ -3837,9 +3588,7 @@ llvm-nm: error: 13.o: SHT_STRTAB string table section [index 1] is non-null term
 
 
 M 100644 inline 76-13-tp_facts/programs/204de7b1b6759bcd/stdout
-data 43
-
-13.o:
+data 36
  U 0 0
  U 0 0
  U 0 0
@@ -3851,8 +3600,7 @@ data 2
 1
 
 M 100644 inline 76-19-cscan/programs/29c1b933fad26a24/stderr
-data 3150
-llvm-nm: error: 19.o: No such file or directory
+data 3102
 llvm-nm: error: 19.o: section [index 1] has a sh_offset (0x1dfc) + sh_size (0x7fffffff0000021a) that is greater than the file size (0x2798)
 
 llvm-nm: error: 19.o: section [index 1] has a sh_offset (0x1dfc) + sh_size (0x7fffffff0000021a) that is greater than the file size (0x2798)
@@ -3899,9 +3647,7 @@ llvm-nm: error: 19.o: section [index 1] has a sh_offset (0x1dfc) + sh_size (0x7f
 
 
 M 100644 inline 76-19-cscan/programs/29c1b933fad26a24/stdout
-data 50
-
-19.o:
+data 43
  U 0 0
  U 0 0
  U 0 0
@@ -3923,8 +3669,7 @@ data 2
 1
 
 M 100644 inline 76-31-tp_facts/programs/aef0919e8bf7d07d/stderr
-data 928
-llvm-nm: error: 31.o: No such file or directory
+data 880
 llvm-nm: error: 31.o: SHT_STRTAB string table section [index 1] is non-null terminated
 
 llvm-nm: error: 31.o: SHT_STRTAB string table section [index 1] is non-null terminated
@@ -3947,9 +3692,7 @@ llvm-nm: error: 31.o: SHT_STRTAB string table section [index 1] is non-null term
 
 
 M 100644 inline 76-31-tp_facts/programs/aef0919e8bf7d07d/stdout
-data 71
-
-31.o:
+data 64
  U 0 0
  U 0 0
  U 0 0
@@ -3965,8 +3708,7 @@ data 2
 1
 
 M 100644 inline 78-13-cscan/programs/204de7b1b6759bcd/stderr
-data 6111
-llvm-nm: error: 13.o: No such file or directory
+data 6063
 llvm-nm: error: 13.o: section [index 1] has a sh_offset (0x1757) + sh_size (0xffffffff0000030a) that is greater than the file size (0x1d68)
 
 llvm-nm: error: 13.o: section [index 1] has a sh_offset (0x1757) + sh_size (0xffffffff0000030a) that is greater than the file size (0x1d68)
@@ -4055,9 +3797,7 @@ llvm-nm: error: 13.o: section [index 1] has a sh_offset (0x1757) + sh_size (0xff
 
 
 M 100644 inline 78-13-cscan/programs/204de7b1b6759bcd/stdout
-data 209
-
-13.o:
+data 202
  U 0 0
  U 0 0
  U 0 0
@@ -4092,8 +3832,7 @@ data 2
 1
 
 M 100644 inline 79-7-tp_facts/programs/540aaf7b380f72e1/stderr
-data 5405
-llvm-nm: error: 7.o: No such file or directory
+data 5358
 llvm-nm: error: 7.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got SHT_NOBITS
 
 llvm-nm: error: 7.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got SHT_NOBITS
@@ -4190,9 +3929,7 @@ llvm-nm: error: 7.o: invalid sh_type for string table section [index 1]: expecte
 
 
 M 100644 inline 79-7-tp_facts/programs/540aaf7b380f72e1/stdout
-data 391
-
-7.o:
+data 385
  U 0 0
  U 0 0
  U 0 0
@@ -4236,29 +3973,6 @@ data 391
  ? f0 222
  ? 4e0 2ef
 
-M 100644 inline 82-28-cscan/programs/357d356646ad2121/exit
-data 2
-1
-
-M 100644 inline 82-28-cscan/programs/357d356646ad2121/stderr
-data 48
-llvm-nm: error: 28.o: No such file or directory
-
-M 100644 inline 82-28-cscan/programs/357d356646ad2121/stdout
-data 28
-
-28.o:
-block_cÃpher.c U 0 0
-
-M 100644 inline 82-28-cscan/run
-data 393
-mkdir "$WORK/tmp"
-mkdir -p buck-out/v2/gen/root/0123456789abcdef/p/__facts__
-env -i PATH=/usr/bin:/bin LC_ALL=C.UTF-8 TMPDIR="$WORK"/tmp "$BIN/rigor-scan" cscan --kind c_library --product-cell root --product-root . --gate-cell gate --out buck-out/v2/gen/root/0123456789abcdef/p/__facts__/facts.json --label //p:p --nm bin/llvm-nm --unit 028 a.i 28.o
-code=$?
-ls -A "$WORK/tmp" >&2
-exit "$code"
-
 M 100644 inline 85-1-tp_facts/programs/b023febf9cba52bf/exit
 data 2
 1
@@ -4272,8 +3986,7 @@ bin/llvm-nm
 1.o
 
 M 100644 inline 85-1-tp_facts/programs/b023febf9cba52bf/stderr
-data 607
-llvm-nm: error: 1.o: No such file or directory
+data 560
 llvm-nm: error: 1.o: invalid section index: 4294967295
 
 llvm-nm: error: 1.o: invalid section index: 4294967295
@@ -4296,9 +4009,7 @@ llvm-nm: error: 1.o: invalid section index: 4294967295
 
 
 M 100644 inline 85-1-tp_facts/programs/b023febf9cba52bf/stdout
-data 72
-
-1.o:
+data 66
  U 0 0
  U 0 0
  U 0 0
@@ -4323,8 +4034,7 @@ data 2
 1
 
 M 100644 inline 85-3-tp_facts/programs/15951a80b95d7581/stderr
-data 251
-llvm-nm: error: 3.o: No such file or directory
+data 204
 llvm-nm: error: 3.o: invalid section index: 65535
 
 llvm-nm: error: 3.o: invalid section index: 65535
@@ -4335,9 +4045,7 @@ llvm-nm: error: 3.o: invalid section index: 65535
 
 
 M 100644 inline 85-3-tp_facts/programs/15951a80b95d7581/stdout
-data 28
-
-3.o:
+data 22
  U 0 0
  T 0 9
  T 10 e
@@ -4347,8 +4055,7 @@ data 2
 1
 
 M 100644 inline 85-8-cscan/programs/bd2c3898c0400a10/stderr
-data 5227
-llvm-nm: error: 8.o: No such file or directory
+data 5180
 llvm-nm: error: 8.o: section [index 1] has a sh_offset (0x222d) + sh_size (0xffffffff00000332) that is greater than the file size (0x28a0)
 
 llvm-nm: error: 8.o: section [index 1] has a sh_offset (0x222d) + sh_size (0xffffffff00000332) that is greater than the file size (0x28a0)
@@ -4425,9 +4132,7 @@ llvm-nm: error: 8.o: section [index 1] has a sh_offset (0x222d) + sh_size (0xfff
 
 
 M 100644 inline 85-8-cscan/programs/bd2c3898c0400a10/stdout
-data 238
-
-8.o:
+data 232
  U 0 0
  U 0 0
  U 0 0
@@ -4473,9 +4178,16 @@ M 100644 inline 87-4-tp_facts/programs/ffbe0ac9612e2585/exit
 data 2
 1
 
+M 100644 inline 87-4-tp_facts/programs/ffbe0ac9612e2585/question
+data 82
+bin/llvm-nm
+# the last line of a linked test names its link
+-g
+--format=posix
+4.o
+
 M 100644 inline 87-4-tp_facts/programs/ffbe0ac9612e2585/stderr
-data 2396
-llvm-nm: error: 4.o: No such file or directory
+data 2349
 llvm-nm: error: 4.o: SHT_STRTAB string table section [index 1] is non-null terminated
 
 llvm-nm: error: 4.o: SHT_STRTAB string table section [index 1] is non-null terminated
@@ -4532,9 +4244,7 @@ llvm-nm: error: 4.o: SHT_STRTAB string table section [index 1] is non-null termi
 
 
 M 100644 inline 87-4-tp_facts/programs/ffbe0ac9612e2585/stdout
-data 91
-
-4.o:
+data 85
  U 0 0
  U 0 0
  U 0 0
@@ -4548,13 +4258,21 @@ data 91
  ? 0 4
  ? 0 1e
 
+M 100644 inline 87-4-tp_facts/run
+data 352
+mkdir "$WORK/tmp"
+mkdir -p buck-out/v2/gen/root/0123456789abcdef/p/__facts__
+env -i PATH=/usr/bin:/bin LC_ALL=C.UTF-8 TMPDIR="$WORK"/tmp "$BIN/rigor-scan" tp_facts --cscan unread --gate-cell gate --out buck-out/v2/gen/root/0123456789abcdef/p/__facts__/facts.json --label //p:p --nm bin/llvm-nm --unit 004 4.o
+code=$?
+ls -A "$WORK/tmp" >&2
+exit "$code"
+
 M 100644 inline 88-1-tp_facts/programs/b023febf9cba52bf/exit
 data 2
 1
 
 M 100644 inline 88-1-tp_facts/programs/b023febf9cba52bf/stderr
-data 569
-llvm-nm: error: 1.o: No such file or directory
+data 522
 llvm-nm: error: 1.o: SHT_STRTAB string table section [index 1] is non-null terminated
 
 llvm-nm: error: 1.o: SHT_STRTAB string table section [index 1] is non-null terminated
@@ -4569,9 +4287,7 @@ llvm-nm: error: 1.o: SHT_STRTAB string table section [index 1] is non-null termi
 
 
 M 100644 inline 88-1-tp_facts/programs/b023febf9cba52bf/stdout
-data 52
-
-1.o:
+data 46
  U 0 0
  ? 0 1
  ? 10 1
@@ -4592,8 +4308,7 @@ bin/llvm-nm
 22.o
 
 M 100644 inline 89-22-tp_facts/programs/8a691114c6acb26d/stderr
-data 496
-llvm-nm: error: 22.o: No such file or directory
+data 448
 llvm-nm: error: 22.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got Unknown
 
 llvm-nm: error: 22.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got Unknown
@@ -4604,9 +4319,7 @@ llvm-nm: error: 22.o: invalid sh_type for string table section [index 1]: expect
 
 
 M 100644 inline 89-22-tp_facts/programs/8a691114c6acb26d/stdout
-data 28
-
-22.o:
+data 21
  U 0 0
  ? 0 4
  ? 0 9
@@ -4625,8 +4338,7 @@ data 2
 1
 
 M 100644 inline 89-34-tp_facts/programs/36b09f9ee1ef1357/stderr
-data 2923
-llvm-nm: error: 34.o: No such file or directory
+data 2875
 llvm-nm: error: 34.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got SHT_NOBITS
 
 llvm-nm: error: 34.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got SHT_NOBITS
@@ -4679,9 +4391,7 @@ llvm-nm: error: 34.o: invalid sh_type for string table section [index 1]: expect
 
 
 M 100644 inline 89-34-tp_facts/programs/36b09f9ee1ef1357/stdout
-data 64
-
-34.o:
+data 57
  U 0 0
  U 0 0
  U 0 0
@@ -4696,8 +4406,7 @@ data 2
 1
 
 M 100644 inline 9-9-cscan/programs/fdf4de171c7e9ba6/stderr
-data 452
-llvm-nm: error: 9.o: No such file or directory
+data 405
 llvm-nm: error: 9.o: section [index 1] has a sh_offset (0x208) + sh_size (0x1000000000068) that is greater than the file size (0x4b0)
 
 llvm-nm: error: 9.o: section [index 1] has a sh_offset (0x208) + sh_size (0x1000000000068) that is greater than the file size (0x4b0)
@@ -4706,9 +4415,7 @@ llvm-nm: error: 9.o: section [index 1] has a sh_offset (0x208) + sh_size (0x1000
 
 
 M 100644 inline 9-9-cscan/programs/fdf4de171c7e9ba6/stdout
-data 21
-
-9.o:
+data 15
  ? 0 6
  ? 10 6
 
@@ -4717,8 +4424,7 @@ data 2
 1
 
 M 100644 inline 91-22-tp_facts/programs/8a691114c6acb26d/stderr
-data 628
-llvm-nm: error: 22.o: No such file or directory
+data 580
 llvm-nm: error: 22.o: invalid sh_type for string table section [index 24]: expected SHT_STRTAB, but got SHT_SYMTAB
 
 llvm-nm: error: 22.o: invalid sh_type for string table section [index 24]: expected SHT_STRTAB, but got SHT_SYMTAB
@@ -4731,17 +4437,14 @@ llvm-nm: error: 22.o: invalid sh_type for string table section [index 24]: expec
 
 
 M 100644 inline 91-22-tp_facts/programs/8a691114c6acb26d/stdout
-data 7
-
-22.o:
+data 0
 
 M 100644 inline 91-9-cscan/programs/fdf4de171c7e9ba6/exit
 data 2
 1
 
 M 100644 inline 91-9-cscan/programs/fdf4de171c7e9ba6/stderr
-data 595
-llvm-nm: error: 9.o: No such file or directory
+data 548
 llvm-nm: error: 9.o: section [index 1] has a sh_offset (0xffffffff00000261) + sh_size (0x88) that is greater than the file size (0x570)
 
 llvm-nm: error: 9.o: section [index 1] has a sh_offset (0xffffffff00000261) + sh_size (0x88) that is greater than the file size (0x570)
@@ -4752,9 +4455,7 @@ llvm-nm: error: 9.o: section [index 1] has a sh_offset (0xffffffff00000261) + sh
 
 
 M 100644 inline 91-9-cscan/programs/fdf4de171c7e9ba6/stdout
-data 28
-
-9.o:
+data 22
  U 0 0
  U 0 0
  ? 0 4f
@@ -4764,8 +4465,7 @@ data 2
 1
 
 M 100644 inline 92-10-tp_facts/programs/88ea52a445d7e226/stderr
-data 447
-llvm-nm: error: 10.o: No such file or directory
+data 399
 llvm-nm: error: 10.o: invalid section index: 2147483647
 
 llvm-nm: error: 10.o: invalid section index: 2147483647
@@ -4782,9 +4482,7 @@ llvm-nm: error: 10.o: invalid section index: 2147483647
 
 
 M 100644 inline 92-10-tp_facts/programs/88ea52a445d7e226/stdout
-data 43
-
-10.o:
+data 36
  U 0 0
  U 0 0
  U 0 0
@@ -4796,8 +4494,7 @@ data 2
 1
 
 M 100644 inline 92-6-tp_facts/programs/30e7c632fe478f96/stderr
-data 1903
-llvm-nm: error: 6.o: No such file or directory
+data 1856
 llvm-nm: error: 6.o: invalid sh_type for string table section [index 2]: expected SHT_STRTAB, but got SHT_PROGBITS
 
 llvm-nm: error: 6.o: invalid sh_type for string table section [index 2]: expected SHT_STRTAB, but got SHT_PROGBITS
@@ -4832,9 +4529,7 @@ llvm-nm: error: 6.o: invalid sh_type for string table section [index 2]: expecte
 
 
 M 100644 inline 92-6-tp_facts/programs/30e7c632fe478f96/stdout
-data 70
-
-6.o:
+data 64
  U 0 0
  U 0 0
  U 0 0
@@ -4845,13 +4540,30 @@ data 70
  V c 4
  T 0 1e
 
+M 100644 inline 95-14-tp_facts/programs/bb24fb457bb35539/exit
+data 2
+0
+
+M 100644 inline 95-14-tp_facts/programs/bb24fb457bb35539/stderr
+data 0
+
+M 100644 inline 95-14-tp_facts/programs/bb24fb457bb35539/stdout
+data 104
+ U 0 0
+ V 0 4
+ T 0 9
+ T 40 a
+@z%:;'? T 30 a
+ U 0 0
+@z%:;'I? T 10 15
+<? U 0 0
+
 M 100644 inline 95-26-tp_facts/programs/72640b629337c10b/exit
 data 2
 1
 
 M 100644 inline 95-26-tp_facts/programs/72640b629337c10b/stderr
-data 3526
-llvm-nm: error: 26.o: No such file or directory
+data 3478
 llvm-nm: error: 26.o: SHT_STRTAB string table section [index 1] is empty
 
 llvm-nm: error: 26.o: SHT_STRTAB string table section [index 1] is empty
@@ -4948,9 +4660,7 @@ llvm-nm: error: 26.o: SHT_STRTAB string table section [index 1] is empty
 
 
 M 100644 inline 95-26-tp_facts/programs/72640b629337c10b/stdout
-data 390
-
-26.o:
+data 383
  U 0 0
  U 0 0
  U 0 0
@@ -4999,17 +4709,14 @@ data 2
 1
 
 M 100644 inline 96-17-cscan/programs/a6148b31f644a330/stderr
-data 316
-llvm-nm: error: 17.o: No such file or directory
+data 268
 llvm-nm: error: 17.o: section [index 1] has a sh_offset (0xffff00000178) + sh_size (0x5e) that is greater than the file size (0x418)
 
 llvm-nm: error: 17.o: section [index 1] has a sh_offset (0xffff00000178) + sh_size (0x5e) that is greater than the file size (0x418)
 
 
 M 100644 inline 96-17-cscan/programs/a6148b31f644a330/stdout
-data 15
-
-17.o:
+data 8
  ? 0 16
 
 M 100644 inline 96-7-cscan/programs/540aaf7b380f72e1/exit
@@ -5017,8 +4724,7 @@ data 2
 1
 
 M 100644 inline 96-7-cscan/programs/540aaf7b380f72e1/stderr
-data 1298
-llvm-nm: error: 7.o: No such file or directory
+data 1251
 llvm-nm: error: 7.o: section [index 1] has a sh_offset (0xffff00000679) + sh_size (0x7fffffff) that is greater than the file size (0xa18)
 
 llvm-nm: error: 7.o: section [index 1] has a sh_offset (0xffff00000679) + sh_size (0x7fffffff) that is greater than the file size (0xa18)
@@ -5039,9 +4745,7 @@ llvm-nm: error: 7.o: section [index 1] has a sh_offset (0xffff00000679) + sh_siz
 
 
 M 100644 inline 96-7-cscan/programs/540aaf7b380f72e1/stdout
-data 80
-
-7.o:
+data 74
  ? f2 5
  ? 222 a
  ? 232 14
@@ -5050,46 +4754,6 @@ data 80
  ? 102 61
  ? 82 6b
  ? 2 75
-
-M 100644 inline 97-36-cscan/programs/3ed43de4172c4c67/exit
-data 2
-1
-
-M 100644 inline 97-36-cscan/programs/3ed43de4172c4c67/question
-data 83
-bin/llvm-nm
-# the last line of a linked test names its link
--g
---format=posix
-36.o
-
-M 100644 inline 97-36-cscan/programs/3ed43de4172c4c67/stderr
-data 48
-llvm-nm: error: 36.o: No such file or directory
-
-M 100644 inline 97-36-cscan/programs/3ed43de4172c4c67/stdout
-data 39
-
-36.o:
-ext_attr_f©.rela.eh_frame T 0 3
-
-M 100644 inline 97-36-cscan/run
-data 393
-mkdir "$WORK/tmp"
-mkdir -p buck-out/v2/gen/root/0123456789abcdef/p/__facts__
-env -i PATH=/usr/bin:/bin LC_ALL=C.UTF-8 TMPDIR="$WORK"/tmp "$BIN/rigor-scan" cscan --kind c_library --product-cell root --product-root . --gate-cell gate --out buck-out/v2/gen/root/0123456789abcdef/p/__facts__/facts.json --label //p:p --nm bin/llvm-nm --unit 036 a.i 36.o
-code=$?
-ls -A "$WORK/tmp" >&2
-exit "$code"
-
-M 100644 inline 97-36-tp_facts/run
-data 353
-mkdir "$WORK/tmp"
-mkdir -p buck-out/v2/gen/root/0123456789abcdef/p/__facts__
-env -i PATH=/usr/bin:/bin LC_ALL=C.UTF-8 TMPDIR="$WORK"/tmp "$BIN/rigor-scan" tp_facts --cscan unread --gate-cell gate --out buck-out/v2/gen/root/0123456789abcdef/p/__facts__/facts.json --label //p:p --nm bin/llvm-nm --unit 036 36.o
-code=$?
-ls -A "$WORK/tmp" >&2
-exit "$code"
 
 C "10-9-cscan/case" 10-9-tp_facts/case
 C "10-9-cscan/programs" 10-9-tp_facts/programs
@@ -5102,7 +4766,6 @@ C "100-30-cscan/programs" 100-30-tp_facts/programs
 C "10-9-cscan/case" 100-31-cscan/case
 C "10-9-cscan/case" 100-31-tp_facts/case
 C "100-31-cscan/programs" 100-31-tp_facts/programs
-C "10-9-cscan/case" 12-4-tp_facts/case
 C "10-9-cscan/case" 14-35-cscan/case
 C "10-9-cscan/case" 14-35-tp_facts/case
 C "14-35-cscan/programs" 14-35-tp_facts/programs
@@ -5128,6 +4791,7 @@ C "10-9-cscan/case" 27-10-tp_facts/case
 C "25-10-tp_facts/programs/88ea52a445d7e226/question" 27-10-tp_facts/programs/88ea52a445d7e226/question
 C "25-10-tp_facts/run" 27-10-tp_facts/run
 C "10-9-cscan/case" 29-32-tp_facts/case
+C "15-6-tp_facts/programs/30e7c632fe478f96/stdout" 29-32-tp_facts/programs/dfa60c2a3836616c/stdout
 C "10-9-cscan/case" 3-16-tp_facts/case
 C "10-9-cscan/case" 31-39-tp_facts/case
 C "10-9-cscan/case" 32-26-cscan/case
@@ -5262,9 +4926,6 @@ C "10-9-cscan/case" 66-23-tp_facts/case
 C "10-9-cscan/case" 67-12-tp_facts/case
 C "48-12-tp_facts/programs/3670b6183b051960/question" 67-12-tp_facts/programs/3670b6183b051960/question
 C "48-12-tp_facts/run" 67-12-tp_facts/run
-C "10-9-cscan/case" 67-29-tp_facts/case
-C "25-29-tp_facts/programs/f5231578edcd2455/question" 67-29-tp_facts/programs/f5231578edcd2455/question
-C "25-29-tp_facts/run" 67-29-tp_facts/run
 C "10-9-cscan/case" 7-31-tp_facts/case
 C "100-31-cscan/programs/aef0919e8bf7d07d/question" 7-31-tp_facts/programs/aef0919e8bf7d07d/question
 C "100-31-tp_facts/run" 7-31-tp_facts/run
@@ -5305,11 +4966,6 @@ C "15-13-tp_facts/run" 78-13-tp_facts/run
 C "10-9-cscan/case" 79-7-tp_facts/case
 C "14-7-cscan/programs/540aaf7b380f72e1/question" 79-7-tp_facts/programs/540aaf7b380f72e1/question
 C "14-7-tp_facts/run" 79-7-tp_facts/run
-C "10-9-cscan/case" 82-28-cscan/case
-C "38-28-tp_facts/programs/357d356646ad2121/question" 82-28-cscan/programs/357d356646ad2121/question
-C "10-9-cscan/case" 82-28-tp_facts/case
-C "82-28-cscan/programs" 82-28-tp_facts/programs
-C "38-28-tp_facts/run" 82-28-tp_facts/run
 C "10-9-cscan/case" 85-1-tp_facts/case
 C "10-9-cscan/case" 85-3-tp_facts/case
 C "36-3-cscan/programs/15951a80b95d7581/question" 85-3-tp_facts/programs/15951a80b95d7581/question
@@ -5320,8 +4976,6 @@ C "10-9-cscan/case" 85-8-tp_facts/case
 C "85-8-cscan/programs" 85-8-tp_facts/programs
 C "54-8-tp_facts/run" 85-8-tp_facts/run
 C "10-9-cscan/case" 87-4-tp_facts/case
-C "12-4-tp_facts/programs/ffbe0ac9612e2585/question" 87-4-tp_facts/programs/ffbe0ac9612e2585/question
-C "12-4-tp_facts/run" 87-4-tp_facts/run
 C "10-9-cscan/case" 88-1-tp_facts/case
 C "85-1-tp_facts/programs/b023febf9cba52bf/question" 88-1-tp_facts/programs/b023febf9cba52bf/question
 C "85-1-tp_facts/run" 88-1-tp_facts/run
@@ -5350,6 +5004,9 @@ C "25-10-tp_facts/run" 92-10-tp_facts/run
 C "10-9-cscan/case" 92-6-tp_facts/case
 C "15-6-tp_facts/programs/30e7c632fe478f96/question" 92-6-tp_facts/programs/30e7c632fe478f96/question
 C "15-6-tp_facts/run" 92-6-tp_facts/run
+C "10-9-cscan/case" 95-14-tp_facts/case
+C "46-14-tp_facts/programs/bb24fb457bb35539/question" 95-14-tp_facts/programs/bb24fb457bb35539/question
+C "46-14-tp_facts/run" 95-14-tp_facts/run
 C "10-9-cscan/case" 95-26-tp_facts/case
 C "18-26-tp_facts/programs/72640b629337c10b/question" 95-26-tp_facts/programs/72640b629337c10b/question
 C "18-26-tp_facts/run" 95-26-tp_facts/run
@@ -5365,9 +5022,6 @@ C "14-7-cscan/run" 96-7-cscan/run
 C "10-9-cscan/case" 96-7-tp_facts/case
 C "96-7-cscan/programs" 96-7-tp_facts/programs
 C "14-7-tp_facts/run" 96-7-tp_facts/run
-C "10-9-cscan/case" 97-36-cscan/case
-C "10-9-cscan/case" 97-36-tp_facts/case
-C "97-36-cscan/programs" 97-36-tp_facts/programs
 commit refs/heads/after
 committer cases <cases@localhost> 0 +0000
 data 0
@@ -5377,9 +5031,8 @@ data 2
 1
 
 M 100644 inline 10-9-cscan/stderr
-data 1353
-cscan: nm failed on 9.o: llvm-nm: error: 9.o: No such file or directory
-llvm-nm: error: 9.o: section [index 1] has a sh_offset (0x10000) + sh_size (0x1f7) that is greater than the file size (0x14f8)
+data 1306
+cscan: nm failed on 9.o: llvm-nm: error: 9.o: section [index 1] has a sh_offset (0x10000) + sh_size (0x1f7) that is greater than the file size (0x14f8)
 
 llvm-nm: error: 9.o: section [index 1] has a sh_offset (0x10000) + sh_size (0x1f7) that is greater than the file size (0x14f8)
 
@@ -5411,9 +5064,8 @@ data 2
 1
 
 M 100644 inline 10-9-tp_facts/stderr
-data 1356
-tp_facts: nm failed on 9.o: llvm-nm: error: 9.o: No such file or directory
-llvm-nm: error: 9.o: section [index 1] has a sh_offset (0x10000) + sh_size (0x1f7) that is greater than the file size (0x14f8)
+data 1309
+tp_facts: nm failed on 9.o: llvm-nm: error: 9.o: section [index 1] has a sh_offset (0x10000) + sh_size (0x1f7) that is greater than the file size (0x14f8)
 
 llvm-nm: error: 9.o: section [index 1] has a sh_offset (0x10000) + sh_size (0x1f7) that is greater than the file size (0x14f8)
 
@@ -5445,9 +5097,8 @@ data 2
 1
 
 M 100644 inline 100-17-cscan/stderr
-data 2115
-cscan: nm failed on 17.o: llvm-nm: error: 17.o: No such file or directory
-llvm-nm: error: 17.o: section [index 1] has a sh_offset (0x6c3) + sh_size (0x100000000010f) that is greater than the file size (0xb18)
+data 2067
+cscan: nm failed on 17.o: llvm-nm: error: 17.o: section [index 1] has a sh_offset (0x6c3) + sh_size (0x100000000010f) that is greater than the file size (0xb18)
 
 llvm-nm: error: 17.o: section [index 1] has a sh_offset (0x6c3) + sh_size (0x100000000010f) that is greater than the file size (0xb18)
 
@@ -5489,9 +5140,8 @@ data 2
 1
 
 M 100644 inline 100-17-tp_facts/stderr
-data 2118
-tp_facts: nm failed on 17.o: llvm-nm: error: 17.o: No such file or directory
-llvm-nm: error: 17.o: section [index 1] has a sh_offset (0x6c3) + sh_size (0x100000000010f) that is greater than the file size (0xb18)
+data 2070
+tp_facts: nm failed on 17.o: llvm-nm: error: 17.o: section [index 1] has a sh_offset (0x6c3) + sh_size (0x100000000010f) that is greater than the file size (0xb18)
 
 llvm-nm: error: 17.o: section [index 1] has a sh_offset (0x6c3) + sh_size (0x100000000010f) that is greater than the file size (0xb18)
 
@@ -5533,9 +5183,8 @@ data 2
 1
 
 M 100644 inline 100-30-cscan/stderr
-data 6702
-cscan: nm failed on 30.o: llvm-nm: error: 30.o: No such file or directory
-llvm-nm: error: 30.o: section [index 1] has a sh_offset (0x12d3) + sh_size (0xffffffff00000405) that is greater than the file size (0x1a58)
+data 6654
+cscan: nm failed on 30.o: llvm-nm: error: 30.o: section [index 1] has a sh_offset (0x12d3) + sh_size (0xffffffff00000405) that is greater than the file size (0x1a58)
 
 llvm-nm: error: 30.o: section [index 1] has a sh_offset (0x12d3) + sh_size (0xffffffff00000405) that is greater than the file size (0x1a58)
 
@@ -5641,9 +5290,8 @@ data 2
 1
 
 M 100644 inline 100-30-tp_facts/stderr
-data 6705
-tp_facts: nm failed on 30.o: llvm-nm: error: 30.o: No such file or directory
-llvm-nm: error: 30.o: section [index 1] has a sh_offset (0x12d3) + sh_size (0xffffffff00000405) that is greater than the file size (0x1a58)
+data 6657
+tp_facts: nm failed on 30.o: llvm-nm: error: 30.o: section [index 1] has a sh_offset (0x12d3) + sh_size (0xffffffff00000405) that is greater than the file size (0x1a58)
 
 llvm-nm: error: 30.o: section [index 1] has a sh_offset (0x12d3) + sh_size (0xffffffff00000405) that is greater than the file size (0x1a58)
 
@@ -5749,9 +5397,8 @@ data 2
 1
 
 M 100644 inline 100-31-cscan/stderr
-data 199
-cscan: nm failed on 31.o: llvm-nm: error: 31.o: No such file or directory
-llvm-nm: error: 31.o: section [index 6] has an invalid sh_size (8589934640) which is not a multiple of its sh_entsize (24)
+data 151
+cscan: nm failed on 31.o: llvm-nm: error: 31.o: section [index 6] has an invalid sh_size (8589934640) which is not a multiple of its sh_entsize (24)
 
 
 
@@ -5765,27 +5412,12 @@ data 2
 1
 
 M 100644 inline 100-31-tp_facts/stderr
-data 202
-tp_facts: nm failed on 31.o: llvm-nm: error: 31.o: No such file or directory
-llvm-nm: error: 31.o: section [index 6] has an invalid sh_size (8589934640) which is not a multiple of its sh_entsize (24)
+data 154
+tp_facts: nm failed on 31.o: llvm-nm: error: 31.o: section [index 6] has an invalid sh_size (8589934640) which is not a multiple of its sh_entsize (24)
 
 
 
 M 100644 inline 100-31-tp_facts/unseen
-data 68
-d case/buck-out/v2/gen/root/0123456789abcdef/p/__facts__
-d work/tmp
-
-M 100644 inline 12-4-tp_facts/exit
-data 2
-1
-
-M 100644 inline 12-4-tp_facts/stderr
-data 76
-tp_facts: nm failed on 4.o: llvm-nm: error: 4.o: No such file or directory
-
-
-M 100644 inline 12-4-tp_facts/unseen
 data 68
 d case/buck-out/v2/gen/root/0123456789abcdef/p/__facts__
 d work/tmp
@@ -5795,9 +5427,8 @@ data 2
 1
 
 M 100644 inline 14-35-cscan/stderr
-data 3507
-cscan: nm failed on 35.o: llvm-nm: error: 35.o: No such file or directory
-llvm-nm: error: 35.o: section [index 1] has a sh_offset (0x9f4) + sh_size (0x100000293) that is greater than the file size (0xf48)
+data 3459
+cscan: nm failed on 35.o: llvm-nm: error: 35.o: section [index 1] has a sh_offset (0x9f4) + sh_size (0x100000293) that is greater than the file size (0xf48)
 
 llvm-nm: error: 35.o: section [index 1] has a sh_offset (0x9f4) + sh_size (0x100000293) that is greater than the file size (0xf48)
 
@@ -5861,9 +5492,8 @@ data 2
 1
 
 M 100644 inline 14-35-tp_facts/stderr
-data 3510
-tp_facts: nm failed on 35.o: llvm-nm: error: 35.o: No such file or directory
-llvm-nm: error: 35.o: section [index 1] has a sh_offset (0x9f4) + sh_size (0x100000293) that is greater than the file size (0xf48)
+data 3462
+tp_facts: nm failed on 35.o: llvm-nm: error: 35.o: section [index 1] has a sh_offset (0x9f4) + sh_size (0x100000293) that is greater than the file size (0xf48)
 
 llvm-nm: error: 35.o: section [index 1] has a sh_offset (0x9f4) + sh_size (0x100000293) that is greater than the file size (0xf48)
 
@@ -5927,9 +5557,8 @@ data 2
 1
 
 M 100644 inline 14-7-cscan/stderr
-data 146
-cscan: nm failed on 7.o: llvm-nm: error: 7.o: No such file or directory
-llvm-nm: error: 7.o: The file was not recognized as a valid object file
+data 99
+cscan: nm failed on 7.o: llvm-nm: error: 7.o: The file was not recognized as a valid object file
 
 
 
@@ -5943,9 +5572,8 @@ data 2
 1
 
 M 100644 inline 14-7-tp_facts/stderr
-data 149
-tp_facts: nm failed on 7.o: llvm-nm: error: 7.o: No such file or directory
-llvm-nm: error: 7.o: The file was not recognized as a valid object file
+data 102
+tp_facts: nm failed on 7.o: llvm-nm: error: 7.o: The file was not recognized as a valid object file
 
 
 
@@ -5959,9 +5587,8 @@ data 2
 1
 
 M 100644 inline 15-13-tp_facts/stderr
-data 1248
-tp_facts: nm failed on 13.o: llvm-nm: error: 13.o: No such file or directory
-llvm-nm: error: 13.o: invalid sh_type for string table section [index 8]: expected SHT_STRTAB, but got SHT_PROGBITS
+data 1200
+tp_facts: nm failed on 13.o: llvm-nm: error: 13.o: invalid sh_type for string table section [index 8]: expected SHT_STRTAB, but got SHT_PROGBITS
 
 llvm-nm: error: 13.o: invalid sh_type for string table section [index 8]: expected SHT_STRTAB, but got SHT_PROGBITS
 
@@ -5993,9 +5620,8 @@ data 2
 1
 
 M 100644 inline 15-6-tp_facts/stderr
-data 2962
-tp_facts: nm failed on 6.o: llvm-nm: error: 6.o: No such file or directory
-llvm-nm: error: 6.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got Unknown
+data 2915
+tp_facts: nm failed on 6.o: llvm-nm: error: 6.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got Unknown
 
 llvm-nm: error: 6.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got Unknown
 
@@ -6059,9 +5685,8 @@ data 2
 1
 
 M 100644 inline 16-30-cscan/stderr
-data 2353
-cscan: nm failed on 30.o: llvm-nm: error: 30.o: No such file or directory
-llvm-nm: error: 30.o: section [index 1] has a sh_offset (0x16ee) + sh_size (0x2000001e2) that is greater than the file size (0x2010)
+data 2305
+cscan: nm failed on 30.o: llvm-nm: error: 30.o: section [index 1] has a sh_offset (0x16ee) + sh_size (0x2000001e2) that is greater than the file size (0x2010)
 
 llvm-nm: error: 30.o: section [index 1] has a sh_offset (0x16ee) + sh_size (0x2000001e2) that is greater than the file size (0x2010)
 
@@ -6107,9 +5732,8 @@ data 2
 1
 
 M 100644 inline 16-30-tp_facts/stderr
-data 2356
-tp_facts: nm failed on 30.o: llvm-nm: error: 30.o: No such file or directory
-llvm-nm: error: 30.o: section [index 1] has a sh_offset (0x16ee) + sh_size (0x2000001e2) that is greater than the file size (0x2010)
+data 2308
+tp_facts: nm failed on 30.o: llvm-nm: error: 30.o: section [index 1] has a sh_offset (0x16ee) + sh_size (0x2000001e2) that is greater than the file size (0x2010)
 
 llvm-nm: error: 30.o: section [index 1] has a sh_offset (0x16ee) + sh_size (0x2000001e2) that is greater than the file size (0x2010)
 
@@ -6155,9 +5779,8 @@ data 2
 1
 
 M 100644 inline 18-26-tp_facts/stderr
-data 1161
-tp_facts: nm failed on 26.o: llvm-nm: error: 26.o: No such file or directory
-llvm-nm: error: 26.o: invalid section index: 4294967295
+data 1113
+tp_facts: nm failed on 26.o: llvm-nm: error: 26.o: invalid section index: 4294967295
 
 llvm-nm: error: 26.o: invalid section index: 4294967295
 
@@ -6207,9 +5830,8 @@ data 2
 1
 
 M 100644 inline 19-19-tp_facts/stderr
-data 169
-tp_facts: nm failed on 19.o: llvm-nm: error: 19.o: No such file or directory
-llvm-nm: error: 19.o: section header table goes past the end of the file: e_shoff = 0x138
+data 121
+tp_facts: nm failed on 19.o: llvm-nm: error: 19.o: section header table goes past the end of the file: e_shoff = 0x138
 
 
 
@@ -6223,9 +5845,8 @@ data 2
 1
 
 M 100644 inline 20-18-tp_facts/stderr
-data 1534
-tp_facts: nm failed on 18.o: llvm-nm: error: 18.o: No such file or directory
-llvm-nm: error: 18.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got Unknown
+data 1486
+tp_facts: nm failed on 18.o: llvm-nm: error: 18.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got Unknown
 
 llvm-nm: error: 18.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got Unknown
 
@@ -6263,9 +5884,8 @@ data 2
 1
 
 M 100644 inline 20-2-tp_facts/stderr
-data 1207
-tp_facts: nm failed on 2.o: llvm-nm: error: 2.o: No such file or directory
-llvm-nm: error: 2.o: SHT_STRTAB string table section [index 1] is non-null terminated
+data 1160
+tp_facts: nm failed on 2.o: llvm-nm: error: 2.o: SHT_STRTAB string table section [index 1] is non-null terminated
 
 llvm-nm: error: 2.o: SHT_STRTAB string table section [index 1] is non-null terminated
 
@@ -6303,9 +5923,8 @@ data 2
 1
 
 M 100644 inline 24-11-tp_facts/stderr
-data 254
-tp_facts: nm failed on 11.o: llvm-nm: error: 11.o: No such file or directory
-llvm-nm: error: 11.o: SHT_STRTAB string table section [index 1] is non-null terminated
+data 206
+tp_facts: nm failed on 11.o: llvm-nm: error: 11.o: SHT_STRTAB string table section [index 1] is non-null terminated
 
 llvm-nm: error: 11.o: SHT_STRTAB string table section [index 1] is non-null terminated
 
@@ -6321,9 +5940,8 @@ data 2
 1
 
 M 100644 inline 25-10-tp_facts/stderr
-data 1095
-tp_facts: nm failed on 10.o: llvm-nm: error: 10.o: No such file or directory
-llvm-nm: error: 10.o: invalid sh_type for string table section [index 7]: expected SHT_STRTAB, but got SHT_NOTE
+data 1047
+tp_facts: nm failed on 10.o: llvm-nm: error: 10.o: invalid sh_type for string table section [index 7]: expected SHT_STRTAB, but got SHT_NOTE
 
 llvm-nm: error: 10.o: invalid sh_type for string table section [index 7]: expected SHT_STRTAB, but got SHT_NOTE
 
@@ -6353,9 +5971,8 @@ data 2
 1
 
 M 100644 inline 25-29-tp_facts/stderr
-data 1114
-tp_facts: nm failed on 29.o: llvm-nm: error: 29.o: No such file or directory
-llvm-nm: error: 29.o: st_name (0x18a) is past the end of the string table of size 0x1
+data 1066
+tp_facts: nm failed on 29.o: llvm-nm: error: 29.o: st_name (0x18a) is past the end of the string table of size 0x1
 
 llvm-nm: error: 29.o: st_name (0xa5) is past the end of the string table of size 0x1
 
@@ -6391,9 +6008,8 @@ data 2
 1
 
 M 100644 inline 27-10-tp_facts/stderr
-data 542
-tp_facts: nm failed on 10.o: llvm-nm: error: 10.o: No such file or directory
-llvm-nm: error: 10.o: invalid sh_type for string table section [index 29]: expected SHT_STRTAB, but got SHT_SYMTAB
+data 494
+tp_facts: nm failed on 10.o: llvm-nm: error: 10.o: invalid sh_type for string table section [index 29]: expected SHT_STRTAB, but got SHT_SYMTAB
 
 llvm-nm: error: 10.o: invalid sh_type for string table section [index 29]: expected SHT_STRTAB, but got SHT_SYMTAB
 
@@ -6413,9 +6029,8 @@ data 2
 1
 
 M 100644 inline 29-32-tp_facts/stderr
-data 3016
-tp_facts: nm failed on 32.o: llvm-nm: error: 32.o: No such file or directory
-llvm-nm: error: 32.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got SHT_NOTE
+data 2968
+tp_facts: nm failed on 32.o: llvm-nm: error: 32.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got SHT_NOTE
 
 llvm-nm: error: 32.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got SHT_NOTE
 
@@ -6479,9 +6094,8 @@ data 2
 1
 
 M 100644 inline 3-16-tp_facts/stderr
-data 141
-tp_facts: nm failed on 16.o: llvm-nm: error: 16.o: No such file or directory
-llvm-nm: error: 16.o: section table goes past the end of file
+data 93
+tp_facts: nm failed on 16.o: llvm-nm: error: 16.o: section table goes past the end of file
 
 
 
@@ -6495,9 +6109,8 @@ data 2
 1
 
 M 100644 inline 31-39-tp_facts/stderr
-data 426
-tp_facts: nm failed on 39.o: llvm-nm: error: 39.o: No such file or directory
-llvm-nm: error: 39.o: invalid sh_type for string table section [index 25]: expected SHT_STRTAB, but got SHT_SYMTAB
+data 378
+tp_facts: nm failed on 39.o: llvm-nm: error: 39.o: invalid sh_type for string table section [index 25]: expected SHT_STRTAB, but got SHT_SYMTAB
 
 llvm-nm: error: 39.o: invalid sh_type for string table section [index 25]: expected SHT_STRTAB, but got SHT_SYMTAB
 
@@ -6515,9 +6128,8 @@ data 2
 1
 
 M 100644 inline 32-26-cscan/stderr
-data 2187
-cscan: nm failed on 26.o: llvm-nm: error: 26.o: No such file or directory
-llvm-nm: error: 26.o: section [index 1] has a sh_offset (0x7fffffff) + sh_size (0x1ea) that is greater than the file size (0x1f98)
+data 2139
+cscan: nm failed on 26.o: llvm-nm: error: 26.o: section [index 1] has a sh_offset (0x7fffffff) + sh_size (0x1ea) that is greater than the file size (0x1f98)
 
 llvm-nm: error: 26.o: section [index 1] has a sh_offset (0x7fffffff) + sh_size (0x1ea) that is greater than the file size (0x1f98)
 
@@ -6561,9 +6173,8 @@ data 2
 1
 
 M 100644 inline 32-26-tp_facts/stderr
-data 2190
-tp_facts: nm failed on 26.o: llvm-nm: error: 26.o: No such file or directory
-llvm-nm: error: 26.o: section [index 1] has a sh_offset (0x7fffffff) + sh_size (0x1ea) that is greater than the file size (0x1f98)
+data 2142
+tp_facts: nm failed on 26.o: llvm-nm: error: 26.o: section [index 1] has a sh_offset (0x7fffffff) + sh_size (0x1ea) that is greater than the file size (0x1f98)
 
 llvm-nm: error: 26.o: section [index 1] has a sh_offset (0x7fffffff) + sh_size (0x1ea) that is greater than the file size (0x1f98)
 
@@ -6607,9 +6218,8 @@ data 2
 1
 
 M 100644 inline 33-13-cscan/stderr
-data 3291
-cscan: nm failed on 13.o: llvm-nm: error: 13.o: No such file or directory
-llvm-nm: error: 13.o: section [index 1] has a sh_offset (0x1d75) + sh_size (0x200000226) that is greater than the file size (0x2720)
+data 3243
+cscan: nm failed on 13.o: llvm-nm: error: 13.o: section [index 1] has a sh_offset (0x1d75) + sh_size (0x200000226) that is greater than the file size (0x2720)
 
 llvm-nm: error: 13.o: section [index 1] has a sh_offset (0x1d75) + sh_size (0x200000226) that is greater than the file size (0x2720)
 
@@ -6669,9 +6279,8 @@ data 2
 1
 
 M 100644 inline 33-13-tp_facts/stderr
-data 3294
-tp_facts: nm failed on 13.o: llvm-nm: error: 13.o: No such file or directory
-llvm-nm: error: 13.o: section [index 1] has a sh_offset (0x1d75) + sh_size (0x200000226) that is greater than the file size (0x2720)
+data 3246
+tp_facts: nm failed on 13.o: llvm-nm: error: 13.o: section [index 1] has a sh_offset (0x1d75) + sh_size (0x200000226) that is greater than the file size (0x2720)
 
 llvm-nm: error: 13.o: section [index 1] has a sh_offset (0x1d75) + sh_size (0x200000226) that is greater than the file size (0x2720)
 
@@ -6731,9 +6340,8 @@ data 2
 1
 
 M 100644 inline 33-35-tp_facts/stderr
-data 1365
-tp_facts: nm failed on 35.o: llvm-nm: error: 35.o: No such file or directory
-llvm-nm: error: 35.o: invalid sh_type for string table section [index 8]: expected SHT_STRTAB, but got SHT_PROGBITS
+data 1317
+tp_facts: nm failed on 35.o: llvm-nm: error: 35.o: invalid sh_type for string table section [index 8]: expected SHT_STRTAB, but got SHT_PROGBITS
 
 llvm-nm: error: 35.o: invalid sh_type for string table section [index 8]: expected SHT_STRTAB, but got SHT_PROGBITS
 
@@ -6767,9 +6375,8 @@ data 2
 1
 
 M 100644 inline 34-24-tp_facts/stderr
-data 119
-tp_facts: nm failed on 24.o: llvm-nm: error: 24.o: No such file or directory
-llvm-nm: error: 24.o: Invalid ELF class
+data 71
+tp_facts: nm failed on 24.o: llvm-nm: error: 24.o: Invalid ELF class
 
 
 
@@ -6783,9 +6390,8 @@ data 2
 1
 
 M 100644 inline 34-31-tp_facts/stderr
-data 138
-tp_facts: nm failed on 31.o: llvm-nm: error: 31.o: No such file or directory
-llvm-nm: error: 31.o: invalid e_shentsize in ELF header: 0
+data 90
+tp_facts: nm failed on 31.o: llvm-nm: error: 31.o: invalid e_shentsize in ELF header: 0
 
 
 
@@ -6799,9 +6405,8 @@ data 2
 1
 
 M 100644 inline 36-29-cscan/stderr
-data 1671
-cscan: nm failed on 29.o: llvm-nm: error: 29.o: No such file or directory
-llvm-nm: error: 29.o: section [index 1] has a sh_offset (0x138e) + sh_size (0x7fffffff) that is greater than the file size (0x1ba0)
+data 1623
+cscan: nm failed on 29.o: llvm-nm: error: 29.o: section [index 1] has a sh_offset (0x138e) + sh_size (0x7fffffff) that is greater than the file size (0x1ba0)
 
 llvm-nm: error: 29.o: section [index 1] has a sh_offset (0x138e) + sh_size (0x7fffffff) that is greater than the file size (0x1ba0)
 
@@ -6837,9 +6442,8 @@ data 2
 1
 
 M 100644 inline 36-29-tp_facts/stderr
-data 1674
-tp_facts: nm failed on 29.o: llvm-nm: error: 29.o: No such file or directory
-llvm-nm: error: 29.o: section [index 1] has a sh_offset (0x138e) + sh_size (0x7fffffff) that is greater than the file size (0x1ba0)
+data 1626
+tp_facts: nm failed on 29.o: llvm-nm: error: 29.o: section [index 1] has a sh_offset (0x138e) + sh_size (0x7fffffff) that is greater than the file size (0x1ba0)
 
 llvm-nm: error: 29.o: section [index 1] has a sh_offset (0x138e) + sh_size (0x7fffffff) that is greater than the file size (0x1ba0)
 
@@ -6875,9 +6479,8 @@ data 2
 1
 
 M 100644 inline 36-3-cscan/stderr
-data 4825
-cscan: nm failed on 3.o: llvm-nm: error: 3.o: No such file or directory
-llvm-nm: error: 3.o: section [index 1] has a sh_offset (0x700002579) + sh_size (0x3b7) that is greater than the file size (0x2bb0)
+data 4778
+cscan: nm failed on 3.o: llvm-nm: error: 3.o: section [index 1] has a sh_offset (0x700002579) + sh_size (0x3b7) that is greater than the file size (0x2bb0)
 
 llvm-nm: error: 3.o: section [index 1] has a sh_offset (0x700002579) + sh_size (0x3b7) that is greater than the file size (0x2bb0)
 
@@ -6961,9 +6564,8 @@ data 2
 1
 
 M 100644 inline 36-3-tp_facts/stderr
-data 4828
-tp_facts: nm failed on 3.o: llvm-nm: error: 3.o: No such file or directory
-llvm-nm: error: 3.o: section [index 1] has a sh_offset (0x700002579) + sh_size (0x3b7) that is greater than the file size (0x2bb0)
+data 4781
+tp_facts: nm failed on 3.o: llvm-nm: error: 3.o: section [index 1] has a sh_offset (0x700002579) + sh_size (0x3b7) that is greater than the file size (0x2bb0)
 
 llvm-nm: error: 3.o: section [index 1] has a sh_offset (0x700002579) + sh_size (0x3b7) that is greater than the file size (0x2bb0)
 
@@ -7047,9 +6649,8 @@ data 2
 1
 
 M 100644 inline 37-2-tp_facts/stderr
-data 147
-tp_facts: nm failed on 2.o: llvm-nm: error: 2.o: No such file or directory
-llvm-nm: error: 2.o: The end of the file was unexpectedly encountered
+data 100
+tp_facts: nm failed on 2.o: llvm-nm: error: 2.o: The end of the file was unexpectedly encountered
 
 
 
@@ -7063,9 +6664,8 @@ data 2
 1
 
 M 100644 inline 37-34-tp_facts/stderr
-data 1978
-tp_facts: nm failed on 34.o: llvm-nm: error: 34.o: No such file or directory
-llvm-nm: error: 34.o: invalid section index: 127
+data 1930
+tp_facts: nm failed on 34.o: llvm-nm: error: 34.o: invalid section index: 127
 
 llvm-nm: error: 34.o: invalid section index: 127
 
@@ -7153,9 +6753,8 @@ data 2
 1
 
 M 100644 inline 38-28-tp_facts/stderr
-data 1198
-tp_facts: nm failed on 28.o: llvm-nm: error: 28.o: No such file or directory
-llvm-nm: error: 28.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got Unknown
+data 1150
+tp_facts: nm failed on 28.o: llvm-nm: error: 28.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got Unknown
 
 llvm-nm: error: 28.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got Unknown
 
@@ -7187,9 +6786,8 @@ data 2
 1
 
 M 100644 inline 41-33-tp_facts/stderr
-data 166
-tp_facts: nm failed on 33.o: llvm-nm: error: 33.o: No such file or directory
-llvm-nm: error: 33.o: section [index 6] has invalid sh_entsize: expected 24, but got 2
+data 118
+tp_facts: nm failed on 33.o: llvm-nm: error: 33.o: section [index 6] has invalid sh_entsize: expected 24, but got 2
 
 
 
@@ -7203,9 +6801,8 @@ data 2
 1
 
 M 100644 inline 42-35-cscan/stderr
-data 879
-cscan: nm failed on 35.o: llvm-nm: error: 35.o: No such file or directory
-llvm-nm: error: 35.o: section [index 1] has a sh_offset (0x800000094a) + sh_size (0x13d) that is greater than the file size (0x10c8)
+data 831
+cscan: nm failed on 35.o: llvm-nm: error: 35.o: section [index 1] has a sh_offset (0x800000094a) + sh_size (0x13d) that is greater than the file size (0x10c8)
 
 llvm-nm: error: 35.o: section [index 1] has a sh_offset (0x800000094a) + sh_size (0x13d) that is greater than the file size (0x10c8)
 
@@ -7229,9 +6826,8 @@ data 2
 1
 
 M 100644 inline 42-35-tp_facts/stderr
-data 882
-tp_facts: nm failed on 35.o: llvm-nm: error: 35.o: No such file or directory
-llvm-nm: error: 35.o: section [index 1] has a sh_offset (0x800000094a) + sh_size (0x13d) that is greater than the file size (0x10c8)
+data 834
+tp_facts: nm failed on 35.o: llvm-nm: error: 35.o: section [index 1] has a sh_offset (0x800000094a) + sh_size (0x13d) that is greater than the file size (0x10c8)
 
 llvm-nm: error: 35.o: section [index 1] has a sh_offset (0x800000094a) + sh_size (0x13d) that is greater than the file size (0x10c8)
 
@@ -7255,9 +6851,8 @@ data 2
 1
 
 M 100644 inline 43-20-cscan/stderr
-data 5129
-cscan: nm failed on 20.o: llvm-nm: error: 20.o: No such file or directory
-llvm-nm: error: 20.o: section [index 1] has a sh_offset (0x700002498) + sh_size (0x3c4) that is greater than the file size (0x2ae0)
+data 5081
+cscan: nm failed on 20.o: llvm-nm: error: 20.o: section [index 1] has a sh_offset (0x700002498) + sh_size (0x3c4) that is greater than the file size (0x2ae0)
 
 llvm-nm: error: 20.o: section [index 1] has a sh_offset (0x700002498) + sh_size (0x3c4) that is greater than the file size (0x2ae0)
 
@@ -7345,9 +6940,8 @@ data 2
 1
 
 M 100644 inline 43-20-tp_facts/stderr
-data 5132
-tp_facts: nm failed on 20.o: llvm-nm: error: 20.o: No such file or directory
-llvm-nm: error: 20.o: section [index 1] has a sh_offset (0x700002498) + sh_size (0x3c4) that is greater than the file size (0x2ae0)
+data 5084
+tp_facts: nm failed on 20.o: llvm-nm: error: 20.o: section [index 1] has a sh_offset (0x700002498) + sh_size (0x3c4) that is greater than the file size (0x2ae0)
 
 llvm-nm: error: 20.o: section [index 1] has a sh_offset (0x700002498) + sh_size (0x3c4) that is greater than the file size (0x2ae0)
 
@@ -7435,9 +7029,8 @@ data 2
 1
 
 M 100644 inline 44-5-tp_facts/stderr
-data 1120
-tp_facts: nm failed on 5.o: llvm-nm: error: 5.o: No such file or directory
-llvm-nm: error: 5.o: SHT_STRTAB string table section [index 1] is non-null terminated
+data 1073
+tp_facts: nm failed on 5.o: llvm-nm: error: 5.o: SHT_STRTAB string table section [index 1] is non-null terminated
 
 llvm-nm: error: 5.o: SHT_STRTAB string table section [index 1] is non-null terminated
 
@@ -7473,9 +7066,8 @@ data 2
 1
 
 M 100644 inline 44-6-tp_facts/stderr
-data 246
-tp_facts: nm failed on 6.o: llvm-nm: error: 6.o: No such file or directory
-llvm-nm: error: 6.o: st_name (0x38) is past the end of the string table of size 0x1
+data 199
+tp_facts: nm failed on 6.o: llvm-nm: error: 6.o: st_name (0x38) is past the end of the string table of size 0x1
 
 llvm-nm: error: 6.o: st_name (0x15) is past the end of the string table of size 0x1
 
@@ -7491,9 +7083,8 @@ data 2
 1
 
 M 100644 inline 46-0-cscan/stderr
-data 1841
-cscan: nm failed on 0.o: llvm-nm: error: 0.o: No such file or directory
-llvm-nm: error: 0.o: section [index 1] has a sh_offset (0x10000000012bc) + sh_size (0x1b9) that is greater than the file size (0x1bf8)
+data 1794
+cscan: nm failed on 0.o: llvm-nm: error: 0.o: section [index 1] has a sh_offset (0x10000000012bc) + sh_size (0x1b9) that is greater than the file size (0x1bf8)
 
 llvm-nm: error: 0.o: section [index 1] has a sh_offset (0x10000000012bc) + sh_size (0x1b9) that is greater than the file size (0x1bf8)
 
@@ -7531,9 +7122,8 @@ data 2
 1
 
 M 100644 inline 46-0-tp_facts/stderr
-data 1844
-tp_facts: nm failed on 0.o: llvm-nm: error: 0.o: No such file or directory
-llvm-nm: error: 0.o: section [index 1] has a sh_offset (0x10000000012bc) + sh_size (0x1b9) that is greater than the file size (0x1bf8)
+data 1797
+tp_facts: nm failed on 0.o: llvm-nm: error: 0.o: section [index 1] has a sh_offset (0x10000000012bc) + sh_size (0x1b9) that is greater than the file size (0x1bf8)
 
 llvm-nm: error: 0.o: section [index 1] has a sh_offset (0x10000000012bc) + sh_size (0x1b9) that is greater than the file size (0x1bf8)
 
@@ -7571,9 +7161,8 @@ data 2
 1
 
 M 100644 inline 46-14-tp_facts/stderr
-data 804
-tp_facts: nm failed on 14.o: llvm-nm: error: 14.o: No such file or directory
-llvm-nm: error: 14.o: invalid sh_type for string table section [index 8]: expected SHT_STRTAB, but got SHT_LLVM_ADDRSIG
+data 756
+tp_facts: nm failed on 14.o: llvm-nm: error: 14.o: invalid sh_type for string table section [index 8]: expected SHT_STRTAB, but got SHT_LLVM_ADDRSIG
 
 llvm-nm: error: 14.o: invalid sh_type for string table section [index 8]: expected SHT_STRTAB, but got SHT_LLVM_ADDRSIG
 
@@ -7597,9 +7186,8 @@ data 2
 1
 
 M 100644 inline 46-17-cscan/stderr
-data 2875
-cscan: nm failed on 17.o: llvm-nm: error: 17.o: No such file or directory
-llvm-nm: error: 17.o: section [index 1] has a sh_offset (0xffffffff000013d8) + sh_size (0x1f5) that is greater than the file size (0x1910)
+data 2827
+cscan: nm failed on 17.o: llvm-nm: error: 17.o: section [index 1] has a sh_offset (0xffffffff000013d8) + sh_size (0x1f5) that is greater than the file size (0x1910)
 
 llvm-nm: error: 17.o: section [index 1] has a sh_offset (0xffffffff000013d8) + sh_size (0x1f5) that is greater than the file size (0x1910)
 
@@ -7651,9 +7239,8 @@ data 2
 1
 
 M 100644 inline 46-17-tp_facts/stderr
-data 2878
-tp_facts: nm failed on 17.o: llvm-nm: error: 17.o: No such file or directory
-llvm-nm: error: 17.o: section [index 1] has a sh_offset (0xffffffff000013d8) + sh_size (0x1f5) that is greater than the file size (0x1910)
+data 2830
+tp_facts: nm failed on 17.o: llvm-nm: error: 17.o: section [index 1] has a sh_offset (0xffffffff000013d8) + sh_size (0x1f5) that is greater than the file size (0x1910)
 
 llvm-nm: error: 17.o: section [index 1] has a sh_offset (0xffffffff000013d8) + sh_size (0x1f5) that is greater than the file size (0x1910)
 
@@ -7705,9 +7292,8 @@ data 2
 1
 
 M 100644 inline 46-18-cscan/stderr
-data 1538
-cscan: nm failed on 18.o: llvm-nm: error: 18.o: No such file or directory
-llvm-nm: error: 18.o: section [index 1] has a sh_offset (0xc17) + sh_size (0x800000200) that is greater than the file size (0x15d8)
+data 1490
+cscan: nm failed on 18.o: llvm-nm: error: 18.o: section [index 1] has a sh_offset (0xc17) + sh_size (0x800000200) that is greater than the file size (0x15d8)
 
 llvm-nm: error: 18.o: section [index 1] has a sh_offset (0xc17) + sh_size (0x800000200) that is greater than the file size (0x15d8)
 
@@ -7741,9 +7327,8 @@ data 2
 1
 
 M 100644 inline 46-18-tp_facts/stderr
-data 1541
-tp_facts: nm failed on 18.o: llvm-nm: error: 18.o: No such file or directory
-llvm-nm: error: 18.o: section [index 1] has a sh_offset (0xc17) + sh_size (0x800000200) that is greater than the file size (0x15d8)
+data 1493
+tp_facts: nm failed on 18.o: llvm-nm: error: 18.o: section [index 1] has a sh_offset (0xc17) + sh_size (0x800000200) that is greater than the file size (0x15d8)
 
 llvm-nm: error: 18.o: section [index 1] has a sh_offset (0xc17) + sh_size (0x800000200) that is greater than the file size (0x15d8)
 
@@ -7777,9 +7362,8 @@ data 2
 1
 
 M 100644 inline 46-3-cscan/stderr
-data 3293
-cscan: nm failed on 3.o: llvm-nm: error: 3.o: No such file or directory
-llvm-nm: error: 3.o: section [index 1] has a sh_offset (0x13a0) + sh_size (0xffffffff00000278) that is greater than the file size (0x18d8)
+data 3246
+cscan: nm failed on 3.o: llvm-nm: error: 3.o: section [index 1] has a sh_offset (0x13a0) + sh_size (0xffffffff00000278) that is greater than the file size (0x18d8)
 
 llvm-nm: error: 3.o: section [index 1] has a sh_offset (0x13a0) + sh_size (0xffffffff00000278) that is greater than the file size (0x18d8)
 
@@ -7837,9 +7421,8 @@ data 2
 1
 
 M 100644 inline 46-3-tp_facts/stderr
-data 3296
-tp_facts: nm failed on 3.o: llvm-nm: error: 3.o: No such file or directory
-llvm-nm: error: 3.o: section [index 1] has a sh_offset (0x13a0) + sh_size (0xffffffff00000278) that is greater than the file size (0x18d8)
+data 3249
+tp_facts: nm failed on 3.o: llvm-nm: error: 3.o: section [index 1] has a sh_offset (0x13a0) + sh_size (0xffffffff00000278) that is greater than the file size (0x18d8)
 
 llvm-nm: error: 3.o: section [index 1] has a sh_offset (0x13a0) + sh_size (0xffffffff00000278) that is greater than the file size (0x18d8)
 
@@ -7897,9 +7480,8 @@ data 2
 1
 
 M 100644 inline 46-33-tp_facts/stderr
-data 1870
-tp_facts: nm failed on 33.o: llvm-nm: error: 33.o: No such file or directory
-llvm-nm: error: 33.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got Unknown
+data 1822
+tp_facts: nm failed on 33.o: llvm-nm: error: 33.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got Unknown
 
 llvm-nm: error: 33.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got Unknown
 
@@ -7943,9 +7525,8 @@ data 2
 1
 
 M 100644 inline 46-6-cscan/stderr
-data 3741
-cscan: nm failed on 6.o: llvm-nm: error: 6.o: No such file or directory
-llvm-nm: error: 6.o: section [index 1] has a sh_offset (0xffffffff) + sh_size (0x265) that is greater than the file size (0x2e90)
+data 3694
+cscan: nm failed on 6.o: llvm-nm: error: 6.o: section [index 1] has a sh_offset (0xffffffff) + sh_size (0x265) that is greater than the file size (0x2e90)
 
 llvm-nm: error: 6.o: section [index 1] has a sh_offset (0xffffffff) + sh_size (0x265) that is greater than the file size (0x2e90)
 
@@ -8013,9 +7594,8 @@ data 2
 1
 
 M 100644 inline 46-6-tp_facts/stderr
-data 3744
-tp_facts: nm failed on 6.o: llvm-nm: error: 6.o: No such file or directory
-llvm-nm: error: 6.o: section [index 1] has a sh_offset (0xffffffff) + sh_size (0x265) that is greater than the file size (0x2e90)
+data 3697
+tp_facts: nm failed on 6.o: llvm-nm: error: 6.o: section [index 1] has a sh_offset (0xffffffff) + sh_size (0x265) that is greater than the file size (0x2e90)
 
 llvm-nm: error: 6.o: section [index 1] has a sh_offset (0xffffffff) + sh_size (0x265) that is greater than the file size (0x2e90)
 
@@ -8083,9 +7663,8 @@ data 2
 1
 
 M 100644 inline 46-7-tp_facts/stderr
-data 2540
-tp_facts: nm failed on 7.o: llvm-nm: error: 7.o: No such file or directory
-llvm-nm: error: 7.o: invalid sh_type for string table section [index 0]: expected SHT_STRTAB, but got SHT_NULL
+data 2493
+tp_facts: nm failed on 7.o: llvm-nm: error: 7.o: invalid sh_type for string table section [index 0]: expected SHT_STRTAB, but got SHT_NULL
 
 llvm-nm: error: 7.o: invalid sh_type for string table section [index 0]: expected SHT_STRTAB, but got SHT_NULL
 
@@ -8141,9 +7720,8 @@ data 2
 1
 
 M 100644 inline 47-3-cscan/stderr
-data 210
-cscan: nm failed on 3.o: llvm-nm: error: 3.o: No such file or directory
-llvm-nm: error: 3.o: section [index 6] has a sh_offset (0xffffffff000000b8) + sh_size (0x30) that is greater than the file size (0x2f0)
+data 163
+cscan: nm failed on 3.o: llvm-nm: error: 3.o: section [index 6] has a sh_offset (0xffffffff000000b8) + sh_size (0x30) that is greater than the file size (0x2f0)
 
 
 
@@ -8157,9 +7735,8 @@ data 2
 1
 
 M 100644 inline 47-3-tp_facts/stderr
-data 213
-tp_facts: nm failed on 3.o: llvm-nm: error: 3.o: No such file or directory
-llvm-nm: error: 3.o: section [index 6] has a sh_offset (0xffffffff000000b8) + sh_size (0x30) that is greater than the file size (0x2f0)
+data 166
+tp_facts: nm failed on 3.o: llvm-nm: error: 3.o: section [index 6] has a sh_offset (0xffffffff000000b8) + sh_size (0x30) that is greater than the file size (0x2f0)
 
 
 
@@ -8173,9 +7750,8 @@ data 2
 1
 
 M 100644 inline 47-6-cscan/stderr
-data 723
-cscan: nm failed on 6.o: llvm-nm: error: 6.o: No such file or directory
-llvm-nm: error: 6.o: section [index 1] has a sh_offset (0x882) + sh_size (0xffffffff) that is greater than the file size (0xff8)
+data 676
+cscan: nm failed on 6.o: llvm-nm: error: 6.o: section [index 1] has a sh_offset (0x882) + sh_size (0xffffffff) that is greater than the file size (0xff8)
 
 llvm-nm: error: 6.o: section [index 1] has a sh_offset (0x882) + sh_size (0xffffffff) that is greater than the file size (0xff8)
 
@@ -8197,9 +7773,8 @@ data 2
 1
 
 M 100644 inline 47-6-tp_facts/stderr
-data 726
-tp_facts: nm failed on 6.o: llvm-nm: error: 6.o: No such file or directory
-llvm-nm: error: 6.o: section [index 1] has a sh_offset (0x882) + sh_size (0xffffffff) that is greater than the file size (0xff8)
+data 679
+tp_facts: nm failed on 6.o: llvm-nm: error: 6.o: section [index 1] has a sh_offset (0x882) + sh_size (0xffffffff) that is greater than the file size (0xff8)
 
 llvm-nm: error: 6.o: section [index 1] has a sh_offset (0x882) + sh_size (0xffffffff) that is greater than the file size (0xff8)
 
@@ -8221,9 +7796,8 @@ data 2
 1
 
 M 100644 inline 48-12-tp_facts/stderr
-data 1982
-tp_facts: nm failed on 12.o: llvm-nm: error: 12.o: No such file or directory
-llvm-nm: error: 12.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got Unknown
+data 1934
+tp_facts: nm failed on 12.o: llvm-nm: error: 12.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got Unknown
 
 llvm-nm: error: 12.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got Unknown
 
@@ -8269,9 +7843,8 @@ data 2
 1
 
 M 100644 inline 48-13-tp_facts/stderr
-data 870
-tp_facts: nm failed on 13.o: llvm-nm: error: 13.o: No such file or directory
-llvm-nm: error: 13.o: SHT_STRTAB string table section [index 1] is non-null terminated
+data 822
+tp_facts: nm failed on 13.o: llvm-nm: error: 13.o: SHT_STRTAB string table section [index 1] is non-null terminated
 
 llvm-nm: error: 13.o: SHT_STRTAB string table section [index 1] is non-null terminated
 
@@ -8301,9 +7874,8 @@ data 2
 1
 
 M 100644 inline 50-18-tp_facts/stderr
-data 878
-tp_facts: nm failed on 18.o: llvm-nm: error: 18.o: No such file or directory
-llvm-nm: error: 18.o: invalid section index: 255
+data 830
+tp_facts: nm failed on 18.o: llvm-nm: error: 18.o: invalid section index: 255
 
 llvm-nm: error: 18.o: invalid section index: 255
 
@@ -8347,9 +7919,8 @@ data 2
 1
 
 M 100644 inline 50-3-tp_facts/stderr
-data 742
-tp_facts: nm failed on 3.o: llvm-nm: error: 3.o: No such file or directory
-llvm-nm: error: 3.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got Unknown
+data 695
+tp_facts: nm failed on 3.o: llvm-nm: error: 3.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got Unknown
 
 llvm-nm: error: 3.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got Unknown
 
@@ -8373,9 +7944,8 @@ data 2
 1
 
 M 100644 inline 52-17-tp_facts/stderr
-data 762
-tp_facts: nm failed on 17.o: llvm-nm: error: 17.o: No such file or directory
-llvm-nm: error: 17.o: invalid section index: 4294967295
+data 714
+tp_facts: nm failed on 17.o: llvm-nm: error: 17.o: invalid section index: 4294967295
 
 llvm-nm: error: 17.o: invalid section index: 4294967295
 
@@ -8411,9 +7981,8 @@ data 2
 1
 
 M 100644 inline 54-8-tp_facts/stderr
-data 3324
-tp_facts: nm failed on 8.o: llvm-nm: error: 8.o: No such file or directory
-llvm-nm: error: 8.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got SHT_NULL
+data 3277
+tp_facts: nm failed on 8.o: llvm-nm: error: 8.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got SHT_NULL
 
 llvm-nm: error: 8.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got SHT_NULL
 
@@ -8483,9 +8052,8 @@ data 2
 1
 
 M 100644 inline 57-30-tp_facts/stderr
-data 165
-tp_facts: nm failed on 30.o: llvm-nm: error: 30.o: No such file or directory
-llvm-nm: error: 30.o: st_name (0x7f) is past the end of the string table of size 0x5b
+data 117
+tp_facts: nm failed on 30.o: llvm-nm: error: 30.o: st_name (0x7f) is past the end of the string table of size 0x5b
 
 
 
@@ -8499,9 +8067,8 @@ data 2
 1
 
 M 100644 inline 58-8-tp_facts/stderr
-data 115
-tp_facts: nm failed on 8.o: llvm-nm: error: 8.o: No such file or directory
-llvm-nm: error: 8.o: Invalid ELF data
+data 68
+tp_facts: nm failed on 8.o: llvm-nm: error: 8.o: Invalid ELF data
 
 
 
@@ -8515,9 +8082,8 @@ data 2
 1
 
 M 100644 inline 59-2-tp_facts/stderr
-data 424
-tp_facts: nm failed on 2.o: llvm-nm: error: 2.o: No such file or directory
-llvm-nm: error: 2.o: SHT_STRTAB string table section [index 1] is non-null terminated
+data 377
+tp_facts: nm failed on 2.o: llvm-nm: error: 2.o: SHT_STRTAB string table section [index 1] is non-null terminated
 
 llvm-nm: error: 2.o: SHT_STRTAB string table section [index 1] is non-null terminated
 
@@ -8537,9 +8103,8 @@ data 2
 1
 
 M 100644 inline 60-2-cscan/stderr
-data 1113
-cscan: nm failed on 2.o: llvm-nm: error: 2.o: No such file or directory
-llvm-nm: error: 2.o: section [index 1] has a sh_offset (0x200000408) + sh_size (0xb7) that is greater than the file size (0x780)
+data 1066
+cscan: nm failed on 2.o: llvm-nm: error: 2.o: section [index 1] has a sh_offset (0x200000408) + sh_size (0xb7) that is greater than the file size (0x780)
 
 llvm-nm: error: 2.o: section [index 1] has a sh_offset (0x200000408) + sh_size (0xb7) that is greater than the file size (0x780)
 
@@ -8567,9 +8132,8 @@ data 2
 1
 
 M 100644 inline 60-2-tp_facts/stderr
-data 1116
-tp_facts: nm failed on 2.o: llvm-nm: error: 2.o: No such file or directory
-llvm-nm: error: 2.o: section [index 1] has a sh_offset (0x200000408) + sh_size (0xb7) that is greater than the file size (0x780)
+data 1069
+tp_facts: nm failed on 2.o: llvm-nm: error: 2.o: section [index 1] has a sh_offset (0x200000408) + sh_size (0xb7) that is greater than the file size (0x780)
 
 llvm-nm: error: 2.o: section [index 1] has a sh_offset (0x200000408) + sh_size (0xb7) that is greater than the file size (0x780)
 
@@ -8597,9 +8161,8 @@ data 2
 1
 
 M 100644 inline 60-34-tp_facts/stderr
-data 166
-tp_facts: nm failed on 34.o: llvm-nm: error: 34.o: No such file or directory
-llvm-nm: error: 34.o: invalid buffer: the size (49) is smaller than an ELF header (64)
+data 118
+tp_facts: nm failed on 34.o: llvm-nm: error: 34.o: invalid buffer: the size (49) is smaller than an ELF header (64)
 
 
 
@@ -8613,9 +8176,8 @@ data 2
 1
 
 M 100644 inline 62-14-tp_facts/stderr
-data 2514
-tp_facts: nm failed on 14.o: llvm-nm: error: 14.o: No such file or directory
-llvm-nm: error: 14.o: invalid sh_type for string table section [index 32]: expected SHT_STRTAB, but got SHT_SYMTAB
+data 2466
+tp_facts: nm failed on 14.o: llvm-nm: error: 14.o: invalid sh_type for string table section [index 32]: expected SHT_STRTAB, but got SHT_SYMTAB
 
 llvm-nm: error: 14.o: invalid sh_type for string table section [index 32]: expected SHT_STRTAB, but got SHT_SYMTAB
 
@@ -8669,9 +8231,8 @@ data 2
 1
 
 M 100644 inline 64-6-tp_facts/stderr
-data 580
-tp_facts: nm failed on 6.o: llvm-nm: error: 6.o: No such file or directory
-llvm-nm: error: 6.o: invalid section index: 2147483647
+data 533
+tp_facts: nm failed on 6.o: llvm-nm: error: 6.o: invalid section index: 2147483647
 
 llvm-nm: error: 6.o: invalid section index: 2147483647
 
@@ -8701,9 +8262,8 @@ data 2
 1
 
 M 100644 inline 66-11-tp_facts/stderr
-data 1086
-tp_facts: nm failed on 11.o: llvm-nm: error: 11.o: No such file or directory
-llvm-nm: error: 11.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got Unknown
+data 1038
+tp_facts: nm failed on 11.o: llvm-nm: error: 11.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got Unknown
 
 llvm-nm: error: 11.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got Unknown
 
@@ -8733,9 +8293,8 @@ data 2
 1
 
 M 100644 inline 66-23-tp_facts/stderr
-data 193
-tp_facts: nm failed on 23.o: llvm-nm: error: 23.o: No such file or directory
-llvm-nm: error: 23.o: invalid sh_type for string table section [index 8]: expected SHT_STRTAB, but got SHT_SYMTAB
+data 145
+tp_facts: nm failed on 23.o: llvm-nm: error: 23.o: invalid sh_type for string table section [index 8]: expected SHT_STRTAB, but got SHT_SYMTAB
 
 
 
@@ -8749,9 +8308,8 @@ data 2
 1
 
 M 100644 inline 67-12-tp_facts/stderr
-data 234
-tp_facts: nm failed on 12.o: llvm-nm: error: 12.o: No such file or directory
-llvm-nm: error: 12.o: invalid section index: 65536
+data 186
+tp_facts: nm failed on 12.o: llvm-nm: error: 12.o: invalid section index: 65536
 
 llvm-nm: error: 12.o: invalid section index: 65536
 
@@ -8764,29 +8322,13 @@ data 68
 d case/buck-out/v2/gen/root/0123456789abcdef/p/__facts__
 d work/tmp
 
-M 100644 inline 67-29-tp_facts/exit
-data 2
-1
-
-M 100644 inline 67-29-tp_facts/stderr
-data 95
-tp_facts: nm failed on 29.o: llvm-nm: error: 29.o: No such file or directory
-29.o: no symbols
-
-
-M 100644 inline 67-29-tp_facts/unseen
-data 68
-d case/buck-out/v2/gen/root/0123456789abcdef/p/__facts__
-d work/tmp
-
 M 100644 inline 7-31-tp_facts/exit
 data 2
 1
 
 M 100644 inline 7-31-tp_facts/stderr
-data 152
-tp_facts: nm failed on 31.o: llvm-nm: error: 31.o: No such file or directory
-llvm-nm: error: 31.o: SHT_STRTAB string table section [index 1] is empty
+data 104
+tp_facts: nm failed on 31.o: llvm-nm: error: 31.o: SHT_STRTAB string table section [index 1] is empty
 
 
 
@@ -8800,9 +8342,8 @@ data 2
 1
 
 M 100644 inline 7-8-tp_facts/stderr
-data 187
-tp_facts: nm failed on 8.o: llvm-nm: error: 8.o: No such file or directory
-llvm-nm: error: 8.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got Unknown
+data 140
+tp_facts: nm failed on 8.o: llvm-nm: error: 8.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got Unknown
 
 
 
@@ -8816,9 +8357,8 @@ data 2
 1
 
 M 100644 inline 70-5-tp_facts/stderr
-data 163
-tp_facts: nm failed on 5.o: llvm-nm: error: 5.o: No such file or directory
-llvm-nm: error: 5.o: SHT_STRTAB string table section [index 1] is non-null terminated
+data 116
+tp_facts: nm failed on 5.o: llvm-nm: error: 5.o: SHT_STRTAB string table section [index 1] is non-null terminated
 
 
 
@@ -8832,9 +8372,8 @@ data 2
 1
 
 M 100644 inline 74-5-cscan/stderr
-data 1004
-cscan: nm failed on 5.o: llvm-nm: error: 5.o: No such file or directory
-llvm-nm: error: 5.o: section [index 1] has a sh_offset (0xe79) + sh_size (0x80000000fc) that is greater than the file size (0x1278)
+data 957
+cscan: nm failed on 5.o: llvm-nm: error: 5.o: section [index 1] has a sh_offset (0xe79) + sh_size (0x80000000fc) that is greater than the file size (0x1278)
 
 llvm-nm: error: 5.o: section [index 1] has a sh_offset (0xe79) + sh_size (0x80000000fc) that is greater than the file size (0x1278)
 
@@ -8860,9 +8399,8 @@ data 2
 1
 
 M 100644 inline 74-5-tp_facts/stderr
-data 1007
-tp_facts: nm failed on 5.o: llvm-nm: error: 5.o: No such file or directory
-llvm-nm: error: 5.o: section [index 1] has a sh_offset (0xe79) + sh_size (0x80000000fc) that is greater than the file size (0x1278)
+data 960
+tp_facts: nm failed on 5.o: llvm-nm: error: 5.o: section [index 1] has a sh_offset (0xe79) + sh_size (0x80000000fc) that is greater than the file size (0x1278)
 
 llvm-nm: error: 5.o: section [index 1] has a sh_offset (0xe79) + sh_size (0x80000000fc) that is greater than the file size (0x1278)
 
@@ -8888,9 +8426,8 @@ data 2
 1
 
 M 100644 inline 75-10-tp_facts/stderr
-data 518
-tp_facts: nm failed on 10.o: llvm-nm: error: 10.o: No such file or directory
-llvm-nm: error: 10.o: SHT_STRTAB string table section [index 1] is non-null terminated
+data 470
+tp_facts: nm failed on 10.o: llvm-nm: error: 10.o: SHT_STRTAB string table section [index 1] is non-null terminated
 
 llvm-nm: error: 10.o: SHT_STRTAB string table section [index 1] is non-null terminated
 
@@ -8912,9 +8449,8 @@ data 2
 1
 
 M 100644 inline 75-32-tp_facts/stderr
-data 2002
-tp_facts: nm failed on 32.o: llvm-nm: error: 32.o: No such file or directory
-llvm-nm: error: 32.o: invalid section index: 65536
+data 1954
+tp_facts: nm failed on 32.o: llvm-nm: error: 32.o: invalid section index: 65536
 
 llvm-nm: error: 32.o: invalid section index: 65536
 
@@ -9000,9 +8536,8 @@ data 2
 1
 
 M 100644 inline 76-13-tp_facts/stderr
-data 1838
-tp_facts: nm failed on 13.o: llvm-nm: error: 13.o: No such file or directory
-llvm-nm: error: 13.o: SHT_STRTAB string table section [index 1] is non-null terminated
+data 1790
+tp_facts: nm failed on 13.o: llvm-nm: error: 13.o: SHT_STRTAB string table section [index 1] is non-null terminated
 
 llvm-nm: error: 13.o: SHT_STRTAB string table section [index 1] is non-null terminated
 
@@ -9054,9 +8589,8 @@ data 2
 1
 
 M 100644 inline 76-19-cscan/stderr
-data 3177
-cscan: nm failed on 19.o: llvm-nm: error: 19.o: No such file or directory
-llvm-nm: error: 19.o: section [index 1] has a sh_offset (0x1dfc) + sh_size (0x7fffffff0000021a) that is greater than the file size (0x2798)
+data 3129
+cscan: nm failed on 19.o: llvm-nm: error: 19.o: section [index 1] has a sh_offset (0x1dfc) + sh_size (0x7fffffff0000021a) that is greater than the file size (0x2798)
 
 llvm-nm: error: 19.o: section [index 1] has a sh_offset (0x1dfc) + sh_size (0x7fffffff0000021a) that is greater than the file size (0x2798)
 
@@ -9112,9 +8646,8 @@ data 2
 1
 
 M 100644 inline 76-19-tp_facts/stderr
-data 3180
-tp_facts: nm failed on 19.o: llvm-nm: error: 19.o: No such file or directory
-llvm-nm: error: 19.o: section [index 1] has a sh_offset (0x1dfc) + sh_size (0x7fffffff0000021a) that is greater than the file size (0x2798)
+data 3132
+tp_facts: nm failed on 19.o: llvm-nm: error: 19.o: section [index 1] has a sh_offset (0x1dfc) + sh_size (0x7fffffff0000021a) that is greater than the file size (0x2798)
 
 llvm-nm: error: 19.o: section [index 1] has a sh_offset (0x1dfc) + sh_size (0x7fffffff0000021a) that is greater than the file size (0x2798)
 
@@ -9170,9 +8703,8 @@ data 2
 1
 
 M 100644 inline 76-31-tp_facts/stderr
-data 958
-tp_facts: nm failed on 31.o: llvm-nm: error: 31.o: No such file or directory
-llvm-nm: error: 31.o: SHT_STRTAB string table section [index 1] is non-null terminated
+data 910
+tp_facts: nm failed on 31.o: llvm-nm: error: 31.o: SHT_STRTAB string table section [index 1] is non-null terminated
 
 llvm-nm: error: 31.o: SHT_STRTAB string table section [index 1] is non-null terminated
 
@@ -9204,9 +8736,8 @@ data 2
 1
 
 M 100644 inline 78-13-cscan/stderr
-data 6138
-cscan: nm failed on 13.o: llvm-nm: error: 13.o: No such file or directory
-llvm-nm: error: 13.o: section [index 1] has a sh_offset (0x1757) + sh_size (0xffffffff0000030a) that is greater than the file size (0x1d68)
+data 6090
+cscan: nm failed on 13.o: llvm-nm: error: 13.o: section [index 1] has a sh_offset (0x1757) + sh_size (0xffffffff0000030a) that is greater than the file size (0x1d68)
 
 llvm-nm: error: 13.o: section [index 1] has a sh_offset (0x1757) + sh_size (0xffffffff0000030a) that is greater than the file size (0x1d68)
 
@@ -9304,9 +8835,8 @@ data 2
 1
 
 M 100644 inline 78-13-tp_facts/stderr
-data 6141
-tp_facts: nm failed on 13.o: llvm-nm: error: 13.o: No such file or directory
-llvm-nm: error: 13.o: section [index 1] has a sh_offset (0x1757) + sh_size (0xffffffff0000030a) that is greater than the file size (0x1d68)
+data 6093
+tp_facts: nm failed on 13.o: llvm-nm: error: 13.o: section [index 1] has a sh_offset (0x1757) + sh_size (0xffffffff0000030a) that is greater than the file size (0x1d68)
 
 llvm-nm: error: 13.o: section [index 1] has a sh_offset (0x1757) + sh_size (0xffffffff0000030a) that is greater than the file size (0x1d68)
 
@@ -9404,9 +8934,8 @@ data 2
 1
 
 M 100644 inline 79-7-tp_facts/stderr
-data 5434
-tp_facts: nm failed on 7.o: llvm-nm: error: 7.o: No such file or directory
-llvm-nm: error: 7.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got SHT_NOBITS
+data 5387
+tp_facts: nm failed on 7.o: llvm-nm: error: 7.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got SHT_NOBITS
 
 llvm-nm: error: 7.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got SHT_NOBITS
 
@@ -9507,40 +9036,13 @@ data 68
 d case/buck-out/v2/gen/root/0123456789abcdef/p/__facts__
 d work/tmp
 
-M 100644 inline 82-28-cscan/exit
-data 2
-1
-
-M 100644 inline 82-28-cscan/stderr
-data 86
-cscan: 'utf-8' codec can't decode byte 0xc3 in position 14: invalid continuation byte
-
-M 100644 inline 82-28-cscan/unseen
-data 68
-d case/buck-out/v2/gen/root/0123456789abcdef/p/__facts__
-d work/tmp
-
-M 100644 inline 82-28-tp_facts/exit
-data 2
-1
-
-M 100644 inline 82-28-tp_facts/stderr
-data 99
-UnicodeDecodeError: 'utf-8' codec can't decode byte 0xc3 in position 14: invalid continuation byte
-
-M 100644 inline 82-28-tp_facts/unseen
-data 68
-d case/buck-out/v2/gen/root/0123456789abcdef/p/__facts__
-d work/tmp
-
 M 100644 inline 85-1-tp_facts/exit
 data 2
 1
 
 M 100644 inline 85-1-tp_facts/stderr
-data 636
-tp_facts: nm failed on 1.o: llvm-nm: error: 1.o: No such file or directory
-llvm-nm: error: 1.o: invalid section index: 4294967295
+data 589
+tp_facts: nm failed on 1.o: llvm-nm: error: 1.o: invalid section index: 4294967295
 
 llvm-nm: error: 1.o: invalid section index: 4294967295
 
@@ -9572,9 +9074,8 @@ data 2
 1
 
 M 100644 inline 85-3-tp_facts/stderr
-data 280
-tp_facts: nm failed on 3.o: llvm-nm: error: 3.o: No such file or directory
-llvm-nm: error: 3.o: invalid section index: 65535
+data 233
+tp_facts: nm failed on 3.o: llvm-nm: error: 3.o: invalid section index: 65535
 
 llvm-nm: error: 3.o: invalid section index: 65535
 
@@ -9594,9 +9095,8 @@ data 2
 1
 
 M 100644 inline 85-8-cscan/stderr
-data 5253
-cscan: nm failed on 8.o: llvm-nm: error: 8.o: No such file or directory
-llvm-nm: error: 8.o: section [index 1] has a sh_offset (0x222d) + sh_size (0xffffffff00000332) that is greater than the file size (0x28a0)
+data 5206
+cscan: nm failed on 8.o: llvm-nm: error: 8.o: section [index 1] has a sh_offset (0x222d) + sh_size (0xffffffff00000332) that is greater than the file size (0x28a0)
 
 llvm-nm: error: 8.o: section [index 1] has a sh_offset (0x222d) + sh_size (0xffffffff00000332) that is greater than the file size (0x28a0)
 
@@ -9682,9 +9182,8 @@ data 2
 1
 
 M 100644 inline 85-8-tp_facts/stderr
-data 5256
-tp_facts: nm failed on 8.o: llvm-nm: error: 8.o: No such file or directory
-llvm-nm: error: 8.o: section [index 1] has a sh_offset (0x222d) + sh_size (0xffffffff00000332) that is greater than the file size (0x28a0)
+data 5209
+tp_facts: nm failed on 8.o: llvm-nm: error: 8.o: section [index 1] has a sh_offset (0x222d) + sh_size (0xffffffff00000332) that is greater than the file size (0x28a0)
 
 llvm-nm: error: 8.o: section [index 1] has a sh_offset (0x222d) + sh_size (0xffffffff00000332) that is greater than the file size (0x28a0)
 
@@ -9770,9 +9269,8 @@ data 2
 1
 
 M 100644 inline 87-4-tp_facts/stderr
-data 2425
-tp_facts: nm failed on 4.o: llvm-nm: error: 4.o: No such file or directory
-llvm-nm: error: 4.o: SHT_STRTAB string table section [index 1] is non-null terminated
+data 2378
+tp_facts: nm failed on 4.o: llvm-nm: error: 4.o: SHT_STRTAB string table section [index 1] is non-null terminated
 
 llvm-nm: error: 4.o: SHT_STRTAB string table section [index 1] is non-null terminated
 
@@ -9838,9 +9336,8 @@ data 2
 1
 
 M 100644 inline 88-1-tp_facts/stderr
-data 598
-tp_facts: nm failed on 1.o: llvm-nm: error: 1.o: No such file or directory
-llvm-nm: error: 1.o: SHT_STRTAB string table section [index 1] is non-null terminated
+data 551
+tp_facts: nm failed on 1.o: llvm-nm: error: 1.o: SHT_STRTAB string table section [index 1] is non-null terminated
 
 llvm-nm: error: 1.o: SHT_STRTAB string table section [index 1] is non-null terminated
 
@@ -9864,9 +9361,8 @@ data 2
 1
 
 M 100644 inline 89-22-tp_facts/stderr
-data 526
-tp_facts: nm failed on 22.o: llvm-nm: error: 22.o: No such file or directory
-llvm-nm: error: 22.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got Unknown
+data 478
+tp_facts: nm failed on 22.o: llvm-nm: error: 22.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got Unknown
 
 llvm-nm: error: 22.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got Unknown
 
@@ -9886,9 +9382,8 @@ data 2
 1
 
 M 100644 inline 89-34-tp_facts/stderr
-data 2953
-tp_facts: nm failed on 34.o: llvm-nm: error: 34.o: No such file or directory
-llvm-nm: error: 34.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got SHT_NOBITS
+data 2905
+tp_facts: nm failed on 34.o: llvm-nm: error: 34.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got SHT_NOBITS
 
 llvm-nm: error: 34.o: invalid sh_type for string table section [index 1]: expected SHT_STRTAB, but got SHT_NOBITS
 
@@ -9950,9 +9445,8 @@ data 2
 1
 
 M 100644 inline 9-9-cscan/stderr
-data 478
-cscan: nm failed on 9.o: llvm-nm: error: 9.o: No such file or directory
-llvm-nm: error: 9.o: section [index 1] has a sh_offset (0x208) + sh_size (0x1000000000068) that is greater than the file size (0x4b0)
+data 431
+cscan: nm failed on 9.o: llvm-nm: error: 9.o: section [index 1] has a sh_offset (0x208) + sh_size (0x1000000000068) that is greater than the file size (0x4b0)
 
 llvm-nm: error: 9.o: section [index 1] has a sh_offset (0x208) + sh_size (0x1000000000068) that is greater than the file size (0x4b0)
 
@@ -9970,9 +9464,8 @@ data 2
 1
 
 M 100644 inline 9-9-tp_facts/stderr
-data 481
-tp_facts: nm failed on 9.o: llvm-nm: error: 9.o: No such file or directory
-llvm-nm: error: 9.o: section [index 1] has a sh_offset (0x208) + sh_size (0x1000000000068) that is greater than the file size (0x4b0)
+data 434
+tp_facts: nm failed on 9.o: llvm-nm: error: 9.o: section [index 1] has a sh_offset (0x208) + sh_size (0x1000000000068) that is greater than the file size (0x4b0)
 
 llvm-nm: error: 9.o: section [index 1] has a sh_offset (0x208) + sh_size (0x1000000000068) that is greater than the file size (0x4b0)
 
@@ -9990,9 +9483,8 @@ data 2
 1
 
 M 100644 inline 91-22-tp_facts/stderr
-data 658
-tp_facts: nm failed on 22.o: llvm-nm: error: 22.o: No such file or directory
-llvm-nm: error: 22.o: invalid sh_type for string table section [index 24]: expected SHT_STRTAB, but got SHT_SYMTAB
+data 610
+tp_facts: nm failed on 22.o: llvm-nm: error: 22.o: invalid sh_type for string table section [index 24]: expected SHT_STRTAB, but got SHT_SYMTAB
 
 llvm-nm: error: 22.o: invalid sh_type for string table section [index 24]: expected SHT_STRTAB, but got SHT_SYMTAB
 
@@ -10014,9 +9506,8 @@ data 2
 1
 
 M 100644 inline 91-9-cscan/stderr
-data 621
-cscan: nm failed on 9.o: llvm-nm: error: 9.o: No such file or directory
-llvm-nm: error: 9.o: section [index 1] has a sh_offset (0xffffffff00000261) + sh_size (0x88) that is greater than the file size (0x570)
+data 574
+cscan: nm failed on 9.o: llvm-nm: error: 9.o: section [index 1] has a sh_offset (0xffffffff00000261) + sh_size (0x88) that is greater than the file size (0x570)
 
 llvm-nm: error: 9.o: section [index 1] has a sh_offset (0xffffffff00000261) + sh_size (0x88) that is greater than the file size (0x570)
 
@@ -10036,9 +9527,8 @@ data 2
 1
 
 M 100644 inline 91-9-tp_facts/stderr
-data 624
-tp_facts: nm failed on 9.o: llvm-nm: error: 9.o: No such file or directory
-llvm-nm: error: 9.o: section [index 1] has a sh_offset (0xffffffff00000261) + sh_size (0x88) that is greater than the file size (0x570)
+data 577
+tp_facts: nm failed on 9.o: llvm-nm: error: 9.o: section [index 1] has a sh_offset (0xffffffff00000261) + sh_size (0x88) that is greater than the file size (0x570)
 
 llvm-nm: error: 9.o: section [index 1] has a sh_offset (0xffffffff00000261) + sh_size (0x88) that is greater than the file size (0x570)
 
@@ -10058,9 +9548,8 @@ data 2
 1
 
 M 100644 inline 92-10-tp_facts/stderr
-data 477
-tp_facts: nm failed on 10.o: llvm-nm: error: 10.o: No such file or directory
-llvm-nm: error: 10.o: invalid section index: 2147483647
+data 429
+tp_facts: nm failed on 10.o: llvm-nm: error: 10.o: invalid section index: 2147483647
 
 llvm-nm: error: 10.o: invalid section index: 2147483647
 
@@ -10086,9 +9575,8 @@ data 2
 1
 
 M 100644 inline 92-6-tp_facts/stderr
-data 1932
-tp_facts: nm failed on 6.o: llvm-nm: error: 6.o: No such file or directory
-llvm-nm: error: 6.o: invalid sh_type for string table section [index 2]: expected SHT_STRTAB, but got SHT_PROGBITS
+data 1885
+tp_facts: nm failed on 6.o: llvm-nm: error: 6.o: invalid sh_type for string table section [index 2]: expected SHT_STRTAB, but got SHT_PROGBITS
 
 llvm-nm: error: 6.o: invalid sh_type for string table section [index 2]: expected SHT_STRTAB, but got SHT_PROGBITS
 
@@ -10127,14 +9615,26 @@ data 68
 d case/buck-out/v2/gen/root/0123456789abcdef/p/__facts__
 d work/tmp
 
+M 100644 inline 95-14-tp_facts/exit
+data 2
+1
+
+M 100644 inline 95-14-tp_facts/stderr
+data 76
+tp_facts: unreadable nm line '\x01\x11\x1b\x12\x06@\x18z\x19\x03%:' in 14.o
+
+M 100644 inline 95-14-tp_facts/unseen
+data 68
+d case/buck-out/v2/gen/root/0123456789abcdef/p/__facts__
+d work/tmp
+
 M 100644 inline 95-26-tp_facts/exit
 data 2
 1
 
 M 100644 inline 95-26-tp_facts/stderr
-data 3556
-tp_facts: nm failed on 26.o: llvm-nm: error: 26.o: No such file or directory
-llvm-nm: error: 26.o: SHT_STRTAB string table section [index 1] is empty
+data 3508
+tp_facts: nm failed on 26.o: llvm-nm: error: 26.o: SHT_STRTAB string table section [index 1] is empty
 
 llvm-nm: error: 26.o: SHT_STRTAB string table section [index 1] is empty
 
@@ -10240,9 +9740,8 @@ data 2
 1
 
 M 100644 inline 96-17-cscan/stderr
-data 343
-cscan: nm failed on 17.o: llvm-nm: error: 17.o: No such file or directory
-llvm-nm: error: 17.o: section [index 1] has a sh_offset (0xffff00000178) + sh_size (0x5e) that is greater than the file size (0x418)
+data 295
+cscan: nm failed on 17.o: llvm-nm: error: 17.o: section [index 1] has a sh_offset (0xffff00000178) + sh_size (0x5e) that is greater than the file size (0x418)
 
 llvm-nm: error: 17.o: section [index 1] has a sh_offset (0xffff00000178) + sh_size (0x5e) that is greater than the file size (0x418)
 
@@ -10258,9 +9757,8 @@ data 2
 1
 
 M 100644 inline 96-17-tp_facts/stderr
-data 346
-tp_facts: nm failed on 17.o: llvm-nm: error: 17.o: No such file or directory
-llvm-nm: error: 17.o: section [index 1] has a sh_offset (0xffff00000178) + sh_size (0x5e) that is greater than the file size (0x418)
+data 298
+tp_facts: nm failed on 17.o: llvm-nm: error: 17.o: section [index 1] has a sh_offset (0xffff00000178) + sh_size (0x5e) that is greater than the file size (0x418)
 
 llvm-nm: error: 17.o: section [index 1] has a sh_offset (0xffff00000178) + sh_size (0x5e) that is greater than the file size (0x418)
 
@@ -10276,9 +9774,8 @@ data 2
 1
 
 M 100644 inline 96-7-cscan/stderr
-data 1324
-cscan: nm failed on 7.o: llvm-nm: error: 7.o: No such file or directory
-llvm-nm: error: 7.o: section [index 1] has a sh_offset (0xffff00000679) + sh_size (0x7fffffff) that is greater than the file size (0xa18)
+data 1277
+cscan: nm failed on 7.o: llvm-nm: error: 7.o: section [index 1] has a sh_offset (0xffff00000679) + sh_size (0x7fffffff) that is greater than the file size (0xa18)
 
 llvm-nm: error: 7.o: section [index 1] has a sh_offset (0xffff00000679) + sh_size (0x7fffffff) that is greater than the file size (0xa18)
 
@@ -10308,9 +9805,8 @@ data 2
 1
 
 M 100644 inline 96-7-tp_facts/stderr
-data 1327
-tp_facts: nm failed on 7.o: llvm-nm: error: 7.o: No such file or directory
-llvm-nm: error: 7.o: section [index 1] has a sh_offset (0xffff00000679) + sh_size (0x7fffffff) that is greater than the file size (0xa18)
+data 1280
+tp_facts: nm failed on 7.o: llvm-nm: error: 7.o: section [index 1] has a sh_offset (0xffff00000679) + sh_size (0x7fffffff) that is greater than the file size (0xa18)
 
 llvm-nm: error: 7.o: section [index 1] has a sh_offset (0xffff00000679) + sh_size (0x7fffffff) that is greater than the file size (0xa18)
 
@@ -10331,32 +9827,6 @@ llvm-nm: error: 7.o: section [index 1] has a sh_offset (0xffff00000679) + sh_siz
 
 
 M 100644 inline 96-7-tp_facts/unseen
-data 68
-d case/buck-out/v2/gen/root/0123456789abcdef/p/__facts__
-d work/tmp
-
-M 100644 inline 97-36-cscan/exit
-data 2
-1
-
-M 100644 inline 97-36-cscan/stderr
-data 79
-cscan: 'utf-8' codec can't decode byte 0xa9 in position 17: invalid start byte
-
-M 100644 inline 97-36-cscan/unseen
-data 68
-d case/buck-out/v2/gen/root/0123456789abcdef/p/__facts__
-d work/tmp
-
-M 100644 inline 97-36-tp_facts/exit
-data 2
-1
-
-M 100644 inline 97-36-tp_facts/stderr
-data 92
-UnicodeDecodeError: 'utf-8' codec can't decode byte 0xa9 in position 17: invalid start byte
-
-M 100644 inline 97-36-tp_facts/unseen
 data 68
 d case/buck-out/v2/gen/root/0123456789abcdef/p/__facts__
 d work/tmp

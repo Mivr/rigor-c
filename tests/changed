@@ -106,9 +106,9 @@ sub open_cases { # ([directory before, directory after, name]...) of the streams
   my ($box, @streams) = @_;
   my @cases;
   for my $stream (@streams) {
-    my $name = basename($stream, '.cases');
-    run("$here/replay", 'open', $stream, "$box/$name");
-    push @cases, map { ["$box/$name/before/$_", "$box/$name/after/$_", "$name-$_"] } map { basename($_) } sort glob "$box/$name/before/*";
+    my ($name, $open) = (basename($stream, '.cases'), "$box/" . basename(dirname($stream)) . '-' . basename($stream, '.cases')); # one name in two collections
+    run("$here/replay", 'open', $stream, $open);
+    push @cases, map { ["$open/before/$_", "$open/after/$_", "$name-$_"] } map { basename($_) } sort glob "$open/before/*";
   }
   return @cases;
 }

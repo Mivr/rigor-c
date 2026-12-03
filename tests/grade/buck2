@@ -3,7 +3,7 @@
 # TWIST, beside it in the gate tree, names the faults to play. A twist for the daemon of the witness tree starts with `witness-`. The files of a module
 # for a lane are REPORT-<its name> and PERF-<its name>, beside it too.
 # Its event logs have what a real log of a grade has beside the faults: an instant event, an action without a command, a fetched output, and a judge
-# whose action belongs to the BXL script and so to no platform.
+# whose action belongs to the BXL script and so to no platform. Every command wants the inputs that the rules read.
 # shellcheck disable=SC2016 # the programs of jq in single quotes have their own $
 set -euo pipefail
 here=${0%/*} && tree=${here%/*/*}
@@ -297,6 +297,14 @@ plan=$(jq -cRs --arg stage "$stage" '
     elif wanted - keys != [] then error("the plan has no \(wanted - keys | join(", "))")
     elif .inputs != ($ARGS.positional | map(split("/")[-1]) | sort) then error("the plan names other inputs") else . end
   ' --args -- "${listed[@]}" < "$inputs/plan.bzl") || exit 1
+required=(BUCK plan.bzl policy.toml rigor) # the inputs that the rules read in every grade
+[[ $stage = lane_* ]] || required+=(TASK.toml approvals.resolved.json gitfacts.tar product-paths.json product.tar product.toml)
+for name in "${required[@]}"; do
+  if [ ! -f "$inputs/$name" ]; then
+    echo "no input $name, which the rules read" >&2
+    exit 1
+  fi
+done
 if [ "$(jq -cS .archives <<< "$plan")" != "$(archives_of)" ]; then
   echo "the plan's archives are not the files" >&2
   exit 1

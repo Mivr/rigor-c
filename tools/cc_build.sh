@@ -22,6 +22,7 @@ compile() {
   prefix="$1"
   shift
   export cc flags sealed here out prefix
+  # shellcheck disable=SC2016 # the script of sh has its own variables
   printf '%s\n' "$@" | xargs -P "${JOBS:-6}" -I '{}' sh -c \
     '"$cc" $flags $sealed -I"$here/src" -I"$here/scan" -I"$here/command" -I"$here/grade" -I"$here/generate" -I"$here/mutate" -c "$1" -o "$out/obj/$prefix$(basename "$1" .c).o"' sh '{}' ||
     { echo "cc_build.sh: compilation failed" >&2; exit 1; }

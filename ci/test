@@ -76,6 +76,11 @@ start; echo 'false' | { workflow "$(step)
 start; echo 'false' | { workflow "$(step)
         continue-on-error: true"; }; pull; check 'an allowed failure' 2 no 'cannot be read'
 start; echo 'x: [' > "$box/origin/.github/workflows/w.yml"; pull; check 'a workflow that does not parse' 2 no 'cannot be read'
+start; echo 'true' | { workflow "$(step)"; }; printf -- '---\nname: second\n' >> "$box/origin/.github/workflows/w.yml"; pull
+check 'a second document' 2 no 'cannot be read'
+start; echo 'test "${{ matrix.n }}" = 010' | { workflow "$(step)" '    strategy: {matrix: {include: [{n: 010}]}}'; }; pull
+check 'a number that yq read as 8' 2 no 'cannot be read'
+start; echo 'test "$(printf %s é | od -An -tx1 | tr -d " ")" = c3a9' | { workflow "$(step)"; }; pull; check 'a step in UTF-8' 0 yes 'merged #7'
 start; origin rm -q -r .github; pull; check 'no workflow' 2 no 'cannot be read'
 start; echo other > "$box/origin/file"; pull; origin checkout -q main; echo third > "$box/origin/file"; origin commit -qam third
 check 'a conflict with main' 2 no 'conflicts with main'
@@ -88,5 +93,14 @@ start; echo 'sleep 12' | { workflow "$(step)"; }; pull
 check 'main moves during the run' 2 no 'main moved'
 wait
 check 'no number' 2 no 'usage' abc
+image=rigor-c-ci:$(cat "$here/Dockerfile" "$here/plan.jq" "$here/step-runner" | sha256sum | cut -c1-16)
+number=$((number + 1))
+if ! listing=$(docker run --rm --network none "$image" sh -c 'ls /bin /sbin /usr/bin /usr/sbin /usr/local/bin && dpkg-query -W -f "\${Package}\n"') ||
+  ! grep -qx bash <<< "$listing" || grep -iE '^(lib)?py(thon|py)|^yq$' <<< "$listing"; then
+  echo "not ok $number - the image has no program or package of Python"
+  failures=$((failures + 1))
+else
+  echo "ok $number - the image has no program or package of Python"
+fi
 echo "1..$number"
 [ "$failures" = 0 ] || { echo "$failures failed"; exit 1; }

@@ -1,10 +1,4 @@
 # What tools/no_python accepts: a FILE (or a directory, ending with /), the TEXT (an extended regular expression) and the REASON, with tabs between them.
-driver/broken_tools.py	.*	a test of the grade driver
-driver/commands.py	.*	the same
-driver/faults.py	.*	the same
-driver/stand_in.py	.*	the same
-driver/README.md	python3 (-I )?-B driver/[a-z_]+\.py	how those are run
-ci/Dockerfile	python3	the image of CI has Python for them
 # The files whose job is to name Python, and nothing else.
 gate/delete_python.sh	.*	removes Python from the gate, so it names it
 gate/test_delete	.*	its test, which plants Python

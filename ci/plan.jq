@@ -7,6 +7,7 @@ only(["name", "on", "true", "permissions", "concurrency", "jobs"]; "workflow")
 | if ((.on // .["true"]) | has("pull_request")) then . else error("the workflow does not run for pull requests") end
 | .name as $workflow
 | [.jobs | to_entries[] | .key as $job | .value
+   | if $job | test("^[A-Za-z_][A-Za-z0-9_-]*$") then . else error("job \($job): not a name GitHub takes") end
    | only(["runs-on", "timeout-minutes", "strategy", "steps"]; "job \($job)")
    | if .["runs-on"] == "ubuntu-24.04" then . else error("job \($job): runs on \(.["runs-on"])") end
    | (.strategy // {} | only(["fail-fast", "matrix"]; "strategy") | .matrix // {include: [{}]} | only(["include"]; "matrix") | .include) as $matrix

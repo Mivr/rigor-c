@@ -1,12 +1,30 @@
 #!/bin/bash
 # In the container. step-runner plan: the jobs of every workflow. step-runner run: the steps of the job on stdin, like GitHub (bash -e).
 set -euo pipefail
+# json_of WORKFLOW: its one document as JSON in UTF-8, the keys sorted. yq (YAML 1.1) read some scalars as numbers, nulls or other keys
+# (010, 1.50, .inf, Null, !!float 1, <<, an empty key): a workflow with one of them is refused rather than read in another way.
+json_of() {
+  perl -MYAML::XS=LoadFile -MJSON::PP -e '
+    $YAML::XS::Boolean = "JSON::PP";
+    open my $file, "<", $ARGV[0] or die "$ARGV[0]: $!\n";
+    !grep { /!!/ } <$file> or die "$ARGV[0]: a tag of YAML\n";
+    my @documents = LoadFile($ARGV[0]);
+    @documents == 1 or die "$ARGV[0]: not one document\n";
+    sub typed { my $text = shift; return $text !~ /^(0|-?[1-9][0-9]*)$/ && ($text =~ /^[-+]?[0-9._]*[0-9][0-9._]*([eE][-+]?[0-9]+)?$/
+      || $text =~ /^0[xXoObB]|^[-+]?\.(inf|Inf|INF|nan|NaN|NAN)$|^(Null|NULL|True|TRUE|False|FALSE)$/) }
+    sub look { my $value = shift;
+      if (ref $value eq "HASH") { for (keys %$value) { $_ ne "" && $_ ne "<<" && !typed($_) or die "$ARGV[0]: the key \"$_\"\n"; look($value->{$_}) } }
+      elsif (ref $value eq "ARRAY") { look($_) for @$value }
+      elsif (defined $value && !ref $value && typed($value)) { die "$ARGV[0]: the scalar \"$value\"\n" } }
+    look($documents[0]);
+    print JSON::PP->new->utf8->canonical->encode($documents[0]);' "$1"
+}
 case "$1" in
   plan)
     shopt -s nullglob
     workflows=(.github/workflows/*)
     [ "${#workflows[@]}" -gt 0 ] || { echo "no workflow" >&2; exit 2; }
-    for workflow in "${workflows[@]}"; do yq . "$workflow" | jq -c -f /ci/plan.jq; done | jq -cs 'add'
+    for workflow in "${workflows[@]}"; do json_of "$workflow" | jq -c -f /ci/plan.jq; done | jq -cs 'add'
     ;;
   run)
     job=$(cat)

@@ -10,7 +10,8 @@
 
 A command case keeps its world in `case`: the inputs, keys, and repositories as `.git-saved`, which its `run` moves into place first. The `run`
 reads `steps` (a copy of `tests/command/steps`), starts each program with `r N`, which writes `work/N.exit`, `N.out` and `N.err`, and ends with
-`end`. The stand-ins of `ssh-keygen` and `git` in its `bin/` are copies of those in `tests/command`, and `calls.log` is what they were asked.
+`end`. The stand-ins of `ssh-keygen` and `git` in its `bin/` are copies of those in `tests/command`, and `calls.log` is what they were asked. A changed
+stand-in is copied into every case (`open`, copy, `close`); `real_signer` is red for a case with an older copy of `ssh-keygen`.
 
 A case is a directory:
 

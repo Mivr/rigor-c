@@ -5,6 +5,7 @@
 #include "unicode_table.h"
 #include "vectors.h"
 
+#include <stdlib.h>
 #include <string.h>
 
 enum unicode_mode { MODE_NFC, MODE_NFKC, MODE_CASEFOLD, MODE_LOWER, MODE_DECIMAL, MODE_COMBINING, MODE_FIRST_PREDICATE };
@@ -49,6 +50,8 @@ static const struct predicate predicates[] = {
     {"sigma_after_letter", ends_sigma_after_letter},
     {"sigma_itself", ends_sigma_itself},
 };
+
+enum { SOILED_SIZE = 1 << 16, SOILED_BYTE = 0xA5 };
 
 enum { PREDICATE_COUNT = sizeof predicates / sizeof predicates[0], MODE_UNKNOWN = MODE_FIRST_PREDICATE + PREDICATE_COUNT };
 
@@ -127,8 +130,29 @@ static struct code_points transform(struct arena *arena, unsigned mode, struct c
     return mode == MODE_NFC || mode == MODE_NFKC ? unicode_normalize(arena, input, mode == MODE_NFKC) : replaced(arena, mode, input);
 }
 
+static struct json_value *normalized(struct arena *arena, unsigned mode, struct code_points input)
+{
+    struct arena soiled;
+    arena_open(&soiled);
+    unsigned char *spoil = arena_allocate(&soiled, SOILED_SIZE);
+    memset(spoil, SOILED_BYTE, SOILED_SIZE);
+    arena_resize(&soiled, spoil, SOILED_SIZE, 0);
+    struct code_points exact = {malloc(input.count * sizeof *input.items), input.count};
+    if (exact.items == NULL) {
+        abort();
+    }
+    memcpy(exact.items, input.items, input.count * sizeof *input.items);
+    struct json_value *result = integers(arena, unicode_normalize(&soiled, exact, mode == MODE_NFKC));
+    free(exact.items);
+    arena_close(&soiled);
+    return result;
+}
+
 static struct json_value *string_result(struct arena *arena, unsigned mode, struct code_points input)
 {
+    if (mode == MODE_NFC || mode == MODE_NFKC) {
+        return normalized(arena, mode, input);
+    }
     if (mode < MODE_FIRST_PREDICATE) {
         return integers(arena, transform(arena, mode, input));
     }

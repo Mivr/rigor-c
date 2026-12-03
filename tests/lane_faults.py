@@ -10,6 +10,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -113,7 +114,8 @@ def repeated_once(make):
 def interrupted(stage, number):
     def case(make):
         world = make("daemon wait-" + stage)
-        process = subprocess.Popen(world.lane(), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, text=True, start_new_session=True)
+        process = subprocess.Popen(world.lane(), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, text=True, start_new_session=True,
+                                   preexec_fn=lambda: signal.signal(number, signal.SIG_DFL))
         await_stage(world)
         os.kill(process.pid, number)
         expect(end(process), 2, "Interrupted")

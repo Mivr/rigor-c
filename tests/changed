@@ -92,7 +92,7 @@ sub wrong { # what is always wrong in what a run left
   push @found, 'a report of a sanitizer' if $said =~ /Sanitizer|runtime error:/;
   push @found, 'refused without a message' if $code && $said !~ /\n\z/ && !-s "$after/stdout";
   push @found, 'the scratch directory is not empty' if my @left = files_below("$after/work");
-  push @found, map { substr $_, 2 } grep { /^! / } split /\n/, slurp("$after/unseen");
+  push @found, $said =~ /^tests\/replay: (.*)$/mg;
   for my $path (grep { /\.json\z/ } files_below("$after/case")) {
     my $name = substr $path, length "$after/";
     my $text = slurp($path);

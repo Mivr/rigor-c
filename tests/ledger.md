@@ -1,6 +1,6 @@
 # The Python of rigor-c, and what becomes of it
 
-Point 3 of "Deleting it" in `docs/parity.md`. `main` at 24dd6c20 had 82 Python files with 19,586 lines. After #57 and the judges' replay it has 74 with 18,595, and after the scanners and generators 78 with 19,492: the replay of three programs went, and five recorders came, which go with the Python gate.
+Point 3 of "Deleting it" in `docs/parity.md`. `main` at 24dd6c20 had 82 Python files with 19,586 lines. After #57 and the judges' replay it has 74 with 18,595, and after the commands and the scanners and generators 78 with 19,779: the replays of `command_cases.py`, `tool_cases.py`, `scan/replay.py` and `scan/probe.py` went, and five recorders came, which go with the Python gate.
 Every program that ran in CI or by hand then is in one of the tables below, and `done` says that its new form is here.
 
 - **R, a recorder.** It makes cases and has the Python gate say what is right. It stays while that gate exists and is deleted with it. Its recorded cases stay.
@@ -11,14 +11,14 @@ Every program that ran in CI or by hand then is in one of the tables below, and 
 
 | Where | What | Time, with other work on the machine |
 |---|---|---|
-| CI, both jobs | `tools/test.sh`: 9 test programs in C, the shell and perl programs below, 7 Python programs, and `oracle/trace_test` in a release build | 186 s of `test.sh` with 3 jobs (190 s before the scanners and generators) |
+| CI, both jobs | `tools/test.sh`: 9 test programs in C, the shell and perl programs below, 6 Python programs, and `oracle/trace_test` in a release build | TIME_TEST |
 | | the test programs in C | 1.7 s |
 | | `tests/replay` 3,607 judge cases (was `differential.py run`) | 5 s with 3 jobs (was 7.5 s with one) |
 | | `oracle/run` 65 golden cases, twice, beside the 67 tests of the replay (was `oracle/run.py`) | beside the replay (was 0.4 s, without red tests) |
 | | `tests/judge_looks` 17,526 failed looks (was `judge_looks.py`) | 8 s with 6 jobs, 10 s with 4 (was 10 s with 4) |
-| | `tests/replay` 3,420 runs of the generators, the mutation tool and the scanners (was `tool_cases.py`, `scan/replay.py` and `scan/probe.py`) | in the same `prove` as the judges: 29 to 34 s with 3 jobs for all 7,027 cases |
-| | `tests/changed` 300 changed inputs of those, without Python | beside the commands: 14 s alone with 3 jobs |
-| | `command_cases.py` 2,468 runs of the commands; `differences.py` 10 cases | 22 s |
+| | `tests/replay` 3,420 runs of the generators, the mutation tool and the scanners (was `tool_cases.py`, `scan/replay.py` and `scan/probe.py`) | in the same `prove` as the judges and the commands: TIME_PROVE |
+| | `tests/changed` 300 changed inputs of those, without Python | beside the Python programs: 14 s alone with 3 jobs |
+| | `tests/cases/command` 2,429 command cases in the judges' replay (was `command_cases.py`, 2,468 runs), and `tests/command/real_signer` 219 of them with the real ssh-keygen beside it; `differences.py` 10 cases | 20 s with 3 jobs, and 22 s with 2 jobs beside it: the replays with them take 30 s with 3 jobs, as long as the replays and `command_cases.py` did (was 22 s) |
 | | `grade_faults.py` 82 and `grade_runs.py` 30 grades with a stand-in for Buck2 | 38.5 s |
 | CI, both jobs | `tools/style` (was `tools/style_check.py`) | 16 s with 3 jobs (was 1 s) |
 | The farm, by hand | `//tests/...` and `//oracle:report`: the same programs as Buck2 actions | |
@@ -87,14 +87,14 @@ New recorders, which go with the Python gate: `case_form.py` writes the old reco
 mutation tool from the farm's store, `case_edges.py` and `case_random.py` choose random inputs and large cases by the edges of the C programs (with
 `tests/trace/edges.c`), and `python_bin.py` lets `tests/replay` ask the Python gate.
 
-## Commands (`tests/command_cases`)
+## Commands (`tests/cases/command`)
 
 | File | Lines | What it protects | | What becomes of it |
 |---|---|---|---|---|
-| `command_cases.py`, `command_world.py` | 554 | exit code, stdout, stderr, files and their modes, every call of git and ssh-keygen, with a stand-in and with the real ssh-keygen | N, R | the replay, a stand-in for `ssh-keygen` in shell, and a step that signs again with the real one. The recordings hold only what is expected today, so the inputs are recorded too |
-| `command_approvals.py`, `_baselines`, `_bundles`, `_checks`, `_frozen`, `_gitfacts`, `_judged`, `_mutants`, `_ratchet`, `_verdict`, `_verify` | 2,960 | the worlds and command lines | R | |
-| `command/probe.py` | 82 | the Python side of `tests/command/probe.c` | R | |
-| `command_fuzz.py`, `command_random*.py` | 759 | random worlds, compared with Python | R | recorded once |
+| `command_cases.py`, `command_world.py` | 554 | exit code, stdout, stderr, files and their modes, every call of git and ssh-keygen, with a stand-in and with the real ssh-keygen | N, R | done: `run` is `tests/replay` with `tests/cases/command`, whose cases hold the inputs too. `tests/command/steps` runs the programs, `ssh-keygen`, `git-calls` and `git-answers` there are the stand-ins in shell, and `tests/command/real_signer` signs again with the real ssh-keygen. `record` stays |
+| `command_approvals.py`, `_baselines`, `_bundles`, `_checks`, `_frozen`, `_gitfacts`, `_judged`, `_mutants`, `_ratchet`, `_verdict`, `_verify` | 2,960 | the worlds and command lines | R | recorded |
+| `command/probe.py` | 82 | the Python side of `tests/command/probe.c` | R | recorded |
+| `command_fuzz.py`, `command_random*.py` | 759 | random worlds, compared with Python | R | recorded once: `RANDOM` in `command_cases.py` |
 | `differences.py` | 67 | the rules that only the C has | N | cases of the replay, with an expectation that no Python wrote |
 
 ## Grade driver (`tests/grade*`, `driver/`)

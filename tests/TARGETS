@@ -1,5 +1,5 @@
 load("//rules:c.bzl", "rigor_c_binary", "rigor_c_library")
-load("//rules:check.bzl", "check", "python_check", "script_check")
+load("//rules:check.bzl", "check", "script_check")
 
 rigor_c_library(
     name = "vectors",
@@ -29,6 +29,8 @@ TOOLS = {name: "//{}:{}".format(package, name) for package, names in {"generate"
 
 SCANNERS = {"rigor-scan": "//scan:rigor-scan", "scan-probe": "//tests/scan:scan-probe"}
 
+COMMANDS = {"command-probe": "//tests/command:command-probe", "rigor": "//src:rigor"}
+
 [
     script_check(
         name = "cases_" + cases.removeprefix("cases/").removesuffix(".cases").replace("/", "_").replace("-", "_"),
@@ -37,9 +39,17 @@ SCANNERS = {"rigor-scan": "//scan:rigor-scan", "scan-probe": "//tests/scan:scan-
         args = [cases],
         data = ["cases/counts"] + glob(["cases/*/*.cases"]),
     )
-    for collection, programs in {"judge": {"rigor": "//src:rigor"}, "scan": SCANNERS, "tool": TOOLS}.items()
+    for collection, programs in {"command": COMMANDS, "judge": {"rigor": "//src:rigor"}, "scan": SCANNERS, "tool": TOOLS}.items()
     for cases in glob(["cases/{}/*.cases".format(collection)])
 ]
+
+script_check(
+    name = "command_real_signer",
+    script = "command/real_signer",
+    programs = COMMANDS,
+    args = glob(["cases/command/*.cases"]),
+    data = ["replay", "command/ssh-keygen"],
+)
 
 script_check(
     name = "changed",
@@ -48,13 +58,3 @@ script_check(
     args = glob(["cases/tool/*.cases", "cases/scan/*.cases"]),
     data = ["replay", "cases/counts"],
 )
-
-[
-    python_check(
-        name = "command_" + group,
-        script = "command_cases.py",
-        args = ["run", "--rigor", "$(location //src:rigor)", "--probe", "$(location //tests/command:command-probe)", group],
-        data = ["command_judged.json", "command_world.py", "command_cases/{}.json".format(group)] + glob(["command_*.py", "differential_*.py"], exclude = ["command_world.py", "command_fuzz.py"]),
-    )
-    for group in ["approvals", "baselines", "ratchet", "verdict", "verify", "gitfacts", "frozen", "checks", "bundles", "mutants"]
-]

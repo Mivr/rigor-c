@@ -98,10 +98,19 @@ unseen() { # the file `unseen` of a case: what git does not keep. Empty director
     awk '{ path = $0; sub(/^[^ ]* /, "", path); file = "tree/" substr(path, 1, index(path, "/")) "unseen"
            print $1, substr(path, index(path, "/") + 1) >> file; close(file) }'
 }
+left_behind() { # the processes that still work in the cases or hold one of their files are stopped, and each such case says so on stderr
+  local found pid name
+  found=$(find /proc/[0-9]*/cwd /proc/[0-9]*/fd -maxdepth 1 -lname "$box/tree/*" -printf '%p %l\n' 2> /dev/null || true)
+  [ -n "$found" ] || return 0
+  while read -r pid name; do
+    pid=${pid#/proc/} pid=${pid%%/*} name=${name#"$box/tree/"}
+    kill -KILL "$pid" 2> /dev/null || true
+    echo "tests/replay: a process was left behind" >> "tree/${name%%/*}/stderr" || true
+  done <<< "$found"
+}
 # shellcheck disable=SC2016 # perl has its own variables
 runner='use strict; use warnings; use POSIX ();
 my ($bash, $bin, $box) = @ARGV;
-sub listing { opendir my $directory, $box or die; return grep { !/^\.\.?$/ } readdir $directory }
 while (my $name = <STDIN>) {
   chomp $name;
   my ($case, $seconds, $late) = ("$box/tree/$name", 2, 0);
@@ -109,7 +118,6 @@ while (my $name = <STDIN>) {
     open my $file, "<", "$case/cpu" or die;
     ($seconds) = (<$file> // "") =~ /^([0-9]{1,3}) \S/ or do { print "Bail out! tests/replay: the file cpu of $name has no number of seconds and a reason\n"; exit 2 };
   }
-  my %before = map { $_ => 1 } listing();
   my $pid = fork // die;
   if (!$pid) {
     POSIX::setsid();
@@ -124,20 +132,24 @@ while (my $name = <STDIN>) {
   waitpid $pid, 0;
   my $status = $?;
   alarm 0;
-  my @unseen = kill("KILL", -$pid) ? ("! processes that it left behind") : ();
-  push @unseen, "! killed after " . 15 * $seconds . " s on the clock" if $late;
-  push @unseen, map { "! outside: $_" } grep { !$before{$_} } listing();
+  my @said = kill("KILL", -$pid) ? ("a process was left behind") : ();
+  push @said, "killed after " . 15 * $seconds . " s on the clock" if $late;
   open my $exit, ">", "$case/exit" or do { print STDERR "$case/exit: $!\n"; exit 1 };
   print $exit (($status & 127) ? 128 + ($status & 127) : $status >> 8), "\n";
-  next if !@unseen;
-  open my $file, ">>", "$case/unseen" or die;
-  print $file map { "$_\n" } @unseen;
+  next if !@said;
+  open my $file, ">>", "$case/stderr" or die;
+  print $file map { "tests/replay: $_\n" } @said;
 }'
 run() { # the chosen cases. The names of this run are taken out of what they write.
-  local file farm
+  local file farm added beside
+  recorded=$(store rev-parse --verify after)
   place
+  beside=$(find . -mindepth 1 -maxdepth 1 -printf '%f\n' | sort)
   farm=$(sed -E 's#(/buck-out/v2/[^/]+/[^/]+/)[0-9a-f]{16}/#\1~/#' <<< "$box") # the scanners write the configuration of a path of Buck2 as `~`
   perl -e "$runner" "$BASH" "$BIN" "$box" < chosen || exit "$(($? == 2 ? 2 : 1))"
+  left_behind
+  added=$(find . -mindepth 1 -maxdepth 1 -printf '%f\n' | sort | comm -13 <(echo "$beside") -)
+  [ -z "$added" ] || stop "a case wrote beside the cases: ${added//$'\n'/ }"
   find tree -mindepth 2 -maxdepth 2 \( -name stdout -o -name stderr \) -empty -delete
   unseen
   store ls-files -z -o -m > changed
@@ -150,7 +162,7 @@ run() { # the chosen cases. The names of this run are taken out of what they wri
 compare() { # TAP for the chosen cases, with the command and the difference of a case that is not as recorded
   local name number=0 failed=0
   declare -A differs
-  store diff-index --cached --name-only --no-renames after > changed
+  store diff-index --cached --name-only --no-renames "$recorded" > changed
   while IFS= read -r name; do name=${name#\"}; differs[${name%%/*}]=yes; done < changed
   while IFS= read -r name; do
     number=$((number + 1))
@@ -161,13 +173,13 @@ compare() { # TAP for the chosen cases, with the command and the difference of a
     {
       echo "$name"
       sed 's/^/$ /' "tree/$name/run"
-      store diff-index --cached -p --text --no-renames --no-ext-diff --no-textconv --no-color after -- "$name" | cut -c1-2000 | sed -n '1,60p'
+      store diff-index --cached -p --text --no-renames --no-ext-diff --no-textconv --no-color "$recorded" -- "$name" | cut -c1-2000 | sed -n '1,60p'
       echo "again: tests/replay ${words[0]} ${words[1]} $name"
     } | sed 's/^/# /' >&2
   done < chosen
   echo "1..$number"
   [ "$failed" = 0 ] || return 1
-  [ "$(store write-tree)" = "$(chosen_of after)" ] || stop "something is as recorded in no case: $(store ls-files | sed 's|^"||; s|/.*||' | sort -u | grep -vxFf chosen)"
+  [ "$(store write-tree)" = "$(chosen_of "$recorded")" ] || stop "something is as recorded in no case: $(store ls-files | sed 's|^"||; s|/.*||' | sort -u | grep -vxFf chosen)"
 }
 
 choose_from() { # choose_from CASE...
@@ -193,7 +205,7 @@ words=("$@")
 [ "$#" -ge 2 ] || [ "$action $#" = 'names 1' ] || usage
 first=$(realpath -m -- "$1") second=$(realpath -m -- "${2-.}")
 box=$(realpath "$(mktemp -d)")
-trap 'rm -rf -- "${box:?}"' EXIT
+trap 'rm -rf -- "${box:?}" 2> /dev/null || { chmod -R u+rwx -- "$box"; rm -rf -- "$box"; }' EXIT
 [[ "$box" =~ ^[A-Za-z0-9/._-]+$ ]] || stop "the scratch directory has an odd name: $box"
 export -n TMPDIR
 cd "$box"

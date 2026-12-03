@@ -11,7 +11,7 @@
 #   modes LOG DIR SUFFIX                   the same for :NAME_factsSUFFIX and its [calls], the two files of each target that has [calls]
 #   take FROM DIR FILE...                  copy these files of the directory FROM, which must all be there
 #   pin FILE                               print the image of the workers that the `[rbe]` section of a .buckconfig pins
-#   made TREE PLATFORM TARGET...           print the file that the grading tree TREE has for each TARGET, which is in the action cache after the grade
+#   made TREE PLATFORM TARGET...           print the file of each TARGET in the grading tree TREE. Every action must be one of that grade, from the cache
 #   ran TREE                               {identity: [executor, digest]} of each mutant_run action of the grading tree TREE
 # A null is less than any number and has the length 0, so a FILTER says `number`, `list`, `text` or `need("key")` where a missing key could look right.
 # shellcheck disable=SC2016 # the filters in single quotes have their own $
@@ -131,25 +131,44 @@ pin() {
   [[ "$image" =~ ^=(sha256:[0-9a-f]{64})$ ]] || die "$1 does not pin one image"
   echo "${BASH_REMATCH[1]}"
 }
-ran() {
-  local log logs
-  cd "$1"
-  logs=$(find buck-out/v2/log -name '*_build_*_events.pb.zst' -o -name '*_bxl_*_events.pb.zst' | sort)
-  [ -n "$logs" ] || die "$1 has no log of a build"
+acted() { # acted [OPTION OF what-ran]... [LOG]: {identity: [executor, digest]} of the actions in LOG, or of the last command
+  local actions
+  actions=$(bash gate/tools/buck2 log what-ran --format json "$@")
+  jq -n -c "$defs"'reduce inputs as $action ({}; .[$action.identity | text] = ($action.reproducer | [(.executor | text), (.details.digest | text)]))' <<< "$actions"
+}
+graded() { # graded [OPTION OF what-ran]...: the same for the grade whose tree is the working directory. Buck2 reads a log without its end as if nothing
+  # were missing. So the driver's own logs must have an end, and what they say must be in Buck2's logs, which also have a command that was started again
+  local name log logs actions=()
+  for name in first later; do
+    log=../commands/$name.json-lines
+    tail -n 1 "$log" | jq -s -e 'length == 1 and .[0].Result.result.bxl_response.errors == []' > /dev/null || die "$PWD/$log has no end"
+    log=$(acted "$@" "$log")
+    actions+=("$log")
+  done
+  logs=$(find buck-out/v2/log -name '*_bxl_*_events.pb.zst' | sort)
   for log in $logs; do
-    bash gate/tools/buck2 log what-ran --filter-category mutant_run --format json "$log"
-  done | jq -n "$defs"'reduce inputs as $action ({}; .[$action.identity] = ($action.reproducer | [(.executor | text), (.details.digest | text)]))'
+    log=$(acted "$@" "$log")
+    actions+=("$log")
+  done
+  jq -s -c '(.[2:] | add) as $all | if (.[:2] | add | to_entries | all(.value == $all[.key])) then $all // {} else error("a log of the grade is not whole") end' <<< "${actions[*]}"
+}
+ran() {
+  cd "$1"
+  graded --filter-category mutant_run
 }
 made() {
-  local tree=$1 platform=$2 said file files
+  local tree=$1 platform=$2 said file files known now
   [ "$#" -gt 2 ] || die 'made what?'
   shift 2
   cd "$tree"
+  known=$(graded)
   if ! said=$(bash gate/tools/buck2 build --target-platforms "toolchains//:$platform" --show-simple-output "$@" 2>&1); then
     bash gate/tools/buck2 kill > /dev/null 2>&1 || true
     die "$tree cannot build $*: $(tail -n 20 <<< "$said")"
   fi
   bash gate/tools/buck2 kill > /dev/null 2>&1
+  now=$(acted)
+  jq -s -e '.[0] as $known | .[1] | . != {} and (to_entries | all(.value == ["Cache", $known[.key][1]]))' <<< "$known $now" > /dev/null || die "$tree: $* are not from the actions of its grade"
   mapfile -t files < <(grep -E '^buck-out/[^ ]+$' <<< "$said")
   [ "${#files[@]}" = "$#" ] || die "$# targets of $tree made ${#files[@]} files: ${files[*]}"
   for file in "${files[@]}"; do

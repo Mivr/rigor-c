@@ -136,10 +136,10 @@ the in-process engine. What each script needs of the C driver:
 | Script | Needs |
 |---|---|
 | `android.sh` (4 places), `sim.sh` | `gate/rigor` with `facts`, `buckfiles`, `mutants`, `sim` and `oracle`, and their exit codes |
-| `mutants_cache.sh` | the event logs of the `bxl` commands in `WORK/tree/buck-out/v2/log`, and `gate/tools/buck2` beside them, for `buck2 log what-ran` |
-| `mutants_lane.sh` | the same; `rigor lane-mutants` with its table, `mutant actions: N executed` and `WORK/mutants-reports/` (#50). A grade keeps no reports, so the test builds the one target again in the grade's tree, from the cache |
+| `mutants_cache.sh` | the event logs `WORK/commands/first.json-lines` and `later.json-lines`, Buck2's own ones in `WORK/tree/buck-out/v2/log`, and `gate/tools/buck2` for `buck2 log what-ran`. A log that is gone, empty or has no end is an error |
+| `mutants_lane.sh` | the same; `rigor lane-mutants` with its table, `mutant actions: N executed` and `WORK/mutants-reports/` (#50). A grade keeps no reports, so the test builds the one target again in the grade's tree. Every action must be one of that grade by its digest, and come from the cache |
 | `grade.sh`, all steps | the results, the verdict, `executed_actions` and `cached_actions` of each gate, no daemon left, and the work directory's `tree` |
-| `grade.sh`, "old tests fail on a stubbed function" | nothing of its own: a grade keeps no `test-results/`, so the test builds the three `_results` targets again in the grade's tree |
+| `grade.sh`, "old tests fail on a stubbed function" | nothing of its own: a grade keeps no `test-results/`, so the test builds the three `_results` targets again in the grade's tree, in the same way |
 | `grade.sh`, "toolchain mismatch" | `gate/rigor grade --uncached` ends with exit 2 and no verdict, and names the manifest and the first path. `gate/programs/rigor`, which any command builds, gives the FAIL verdict |
 
 ### Inline programs that imported the gate's library

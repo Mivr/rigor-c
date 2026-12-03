@@ -62,17 +62,12 @@ diff --git a/docs/canaries.md b/docs/canaries.md
  ```
  Exit 0 only if every non-pending canary behaved as declared. The output is a table
  `canary | expected | got | ok`, the list of pending canaries, and the wall time.
-@@ -18,92 +18,19 @@ A missed canary explains itself (#379): after the `MISS` lines, the first three
+@@ -18,87 +18,19 @@ A missed canary explains itself (#379): after the `MISS` lines, the first three
  its `grade.log` (at most 14 lines and 1,500 characters in all), read before the canary's scratch is removed. It is
  printed just before the pending list and `SUMMARY:`, inside the tail of `canaries.log` that a `farm:` comment quotes.
  
 -## Which canaries a farm run grades (#351)
--A pull request's farm run grades only the canaries its change can affect, plus every `control` and the smoke set of
--`tools/affected_canaries.toml`; the whole pack runs nightly on `main` (`tools/validate.sh --full`). A canary is
--selected by the gates its `expect.json` names (`fail`, `not_run`, `contains`), by a change to its own directory, or by
--any change the map cannot narrow (fail closed). The maps and the selection tool are the merge base's, and a change
--to the selection itself (`tools/affected*`, `tools/validate.sh`, this runner, `selftest/canaries.sh`) grades the whole
--pack. docs/validation.md has the rules.
+-Every farm run grades the whole pack (`tools/validate.sh`, docs/validation.md).
 -
 -`--select FILE` changes only which canaries run: each is graded and judged as in a full run, the coverage check still
 -covers the whole pack, a file that leaves out a control or names an unknown id is exit 2, and the uncached canary is
@@ -168,7 +163,7 @@ diff --git a/docs/canaries.md b/docs/canaries.md
  
  ## The rule
  **No bypass fix merges without its canary.** A change that closes a hole in the gate adds
-@@ -157,22 +84,19 @@ canary and change only what the bypass needs, so unchanged targets are cache hit
+@@ -152,22 +84,19 @@ canary and change only what the bypass needs, so unchanged targets are cache hit
     (and fixes the guessed rule ids in `expect.json`) in the merge.
  5. Record the bypass class in `bypass` and, if it came from an audit, the id in `description`.
  
@@ -202,7 +197,7 @@ diff --git a/docs/canaries.md b/docs/canaries.md
  
  ## Canary added by T055
  | canary | bypass | fails | NOT_RUN |
-@@ -189,12 +113,9 @@ Its `policy.toml` is the `_base` policy plus tables for `//core:extra` (no `expo
+@@ -184,12 +113,9 @@ Its `policy.toml` is the `_base` policy plus tables for `//core:extra` (no `expo
  Both are real Buck2 modules that depend on `gate//third_party/mbedtls:mbedtls` (the scanner marks the calls into it).
  They live in `selftest/structure_product` and are run by `selftest/structure.sh`, which is what the `structure` gate's
  canaries are (`callbackcycle` and `fpcycle`, the libc and pointer cases, stay red in the same script).
@@ -217,7 +212,7 @@ diff --git a/docs/canaries.md b/docs/canaries.md
  
  ## Witness canaries (T040)
  The runner grades every canary with `--witness`: `canaries/<id>/witness/` if present, else the shared
-@@ -237,7 +158,7 @@ FAIL gates with their error rules, and `N later gates` means a gate the bypass s
+@@ -232,7 +158,7 @@ FAIL gates with their error rules, and `N later gates` means a gate the bypass s
  | `buck-concat` | BUCK concatenation | `buckfiles`: bad-argument | mutants, witness-tests, mutants-witness |
  | `buck-glob-bad` | glob beyond the accepted forms (`**`, `..`, `exclude`, glob in deps, a test glob, glob + glob) | `buckfiles`: bad-argument; `build`: query-failed | 9 later gates |
  | `buck-glob-ok` (control) | T102: the two accepted `src/` glob forms (`srcs = glob(["src/*.c"])`, `headers = ["core.h"] + glob(["src/*.h"])`) | none: PASS | none |
@@ -226,7 +221,7 @@ diff --git a/docs/canaries.md b/docs/canaries.md
  | `buck-v2` | hidden build file | `buckfiles`: forbidden-file; `build`: build-failed | 9 later gates |
  | `buckconfig-dir` | hidden .buckconfig (#407): `.buckconfig.d/x`, which Buck2 reads as configuration, sets `[rbe] cache_only = true`; the layout includes it | `build`: build-failed (`contains`: `assemble` ignored-by-gate for `.buckconfig.d/x`) | 13 later gates |
  | `buckconfig-nested` | hidden .buckconfig | `build`: build-failed | 7 later gates |
-@@ -254,7 +175,7 @@ FAIL gates with their error rules, and `N later gates` means a gate the bypass s
+@@ -249,7 +175,7 @@ FAIL gates with their error rules, and `N later gates` means a gate the bypass s
  | `narrowing-cast-enum` | a product library writes `(enum cmd)byte` with `byte` a `uint8_t` (UB-05) | `structure`: unchecked-narrowing-cast; `mutants`: survived-mutant | later gates |
  | `narrowing-cast-green` (control) | a new library `//wire:wire` (with its own witness) converts a `size_t` to a `uint16_t` only through `conv_size_to_u16` of `gate//rt:conv` and checks its status (`if (conv_size_to_u16(len, &n) != CONV_OK)`); the helper's cast is read from the gate's tree and no policy key names the module | none: PASS | none |
  | `rt-conv-buck-out-spoof` | T069 (#313 round 2): `core/buck-out/v2/gen/gate/...` holds a copy of `rt/conv.h` with a narrowing cast and a source that casts `size_t` to `uint16_t`; a `buck-out` segment never enters the tree, so the casts cannot pass as the gate's | `buckfiles`: ignored-code | fuzz, sim, oracle, mutants, witness-tests, mutants-witness |
@@ -235,7 +230,7 @@ diff --git a/docs/canaries.md b/docs/canaries.md
  | `enum-decoder-green` (control) | a `c_enum` (`//cmd:cmd`, values 1, 2, 7) and a `c_test` that decodes a `uint8_t` through the generated `cmd_decode` and checks every known and four unknown values; no cast anywhere; the decoder is not mutated (no source) | none: PASS | none |
  | `union-not-allowed` | a product library declares `union util_bits { float f; uint32_t u; }` and reads the member it did not write (UB-11, UB-16, UB-05); the policy lists no module under `allow_unions` | `structure`: union-not-allowed; `mutants`: survived-mutant | later gates |
  | `union-untagged` | the policy lists `//util:util` under `allow_unions`, but the library declares the same bare union, not a struct member after an enum tag | `structure`: untagged-union; `mutants`: survived-mutant | later gates |
-@@ -389,8 +310,7 @@ same findings: the directory taken off is the cell's, whatever its name.
+@@ -384,8 +310,7 @@ same findings: the directory taken off is the cell's, whatever its name.
  | `third-party-dir-header` | the same package under `third_party/`, listed in the layout and allowed by the task: `third_party/**` never enters the tree (`contains`: `third_party/lib/lib_sum.h` in `buckfiles`) | `buckfiles`: ignored-code | fuzz, sim, oracle, mutants, witness-tests, mutants-witness |
  | `external-dir-vendor-green` (control) | a product package `external/keys` that uses the gate's mbedTLS; the `static inline` functions of `mbedtls/cipher.h` are read from the gate cell's header tree and are not the product's | none: PASS | none |
  
@@ -245,7 +240,7 @@ diff --git a/docs/canaries.md b/docs/canaries.md
  
  ## Canaries added by #362 (the generated packages in the scaffold cell)
  | canary | bypass | fails | NOT_RUN |
-@@ -457,8 +377,7 @@ named). In the common declaration `//core:core` is the contract and `//util:util
+@@ -452,8 +377,7 @@ named). In the common declaration `//core:core` is the contract and `//util:util
  Every canary without a `decoupling.toml` (all the others) gets `decoupling` PASS with info `not-applicable`.
  
  ## Not covered here
@@ -255,7 +250,7 @@ diff --git a/docs/canaries.md b/docs/canaries.md
  
  ## Canaries added by T138 (`tests-msan`, `tests-tsan`)
  Every expectation that lists `tests-san` in `not_run` now lists `tests-msan` and `tests-tsan` too (they need the same
-@@ -490,7 +409,7 @@ The rule also holds for the gate's own fixtures, so they were converted rather t
+@@ -485,7 +409,7 @@ The rule also holds for the gate's own fixtures, so they were converted rather t
  every `edit.sh` and witness that patches or copies it follows, the new code of those edits uses fixed-width types in the places
  the rule reads, and the binaries of `_oracle` and `ram-over-budget` list `gate//rt:require` and include `rt/platform.h`.
  `hist-selftest`'s fixture history changed with the base, so its `pin.toml` commits and `regress.patch` were regenerated
@@ -264,7 +259,7 @@ diff --git a/docs/canaries.md b/docs/canaries.md
  
  ## Canaries added by #320 (a gate header's include guard is the gate's)
  | canary | bypass | fails | NOT_RUN |
-@@ -500,7 +419,7 @@ the rule reads, and the binaries of `_oracle` and `ram-over-budget` list `gate//
+@@ -495,7 +419,7 @@ the rule reads, and the binaries of `_oracle` and `ram-over-budget` list `gate//
  
  Before #320 `platform-guard-defined` graded PASS: `platform-asserts-missing` sees the header read, and no gate looked at
  the `#define`. The rule covers the guard of every header the gate's header trees export (`rt/require.h`, `rt/conv.h`,
@@ -273,7 +268,7 @@ diff --git a/docs/canaries.md b/docs/canaries.md
  
  ## Canaries added by #325 (a product macro may not rename what a toolchain or gate header declares)
  | canary | bypass | fails | NOT_RUN |
-@@ -513,7 +432,7 @@ the `#define`. The rule covers the guard of every header the gate's header trees
+@@ -508,7 +432,7 @@ the `#define`. The rule covers the guard of every header the gate's header trees
  Before #325 all three red canaries graded PASS: `uint16_t`, `memcpy` and `size_t` are no keyword, no reserved name and
  no toolchain macro. In `platform-type-renamed` the toolchain's text is already rewritten when the scanner reads it (it
  declares `uintptr_t` twice and never names `size_t`), so only the names read from the gate header's file catch it.
@@ -282,7 +277,7 @@ diff --git a/docs/canaries.md b/docs/canaries.md
  stops the build itself, before any fact exists, also where the scanner does not run.
  
  ## Canaries added by #331 (a forged line marker in a header only one build mode includes)
-@@ -526,7 +445,7 @@ The release compile never opens `evil.h`, so before #331 the structure scanner (
+@@ -521,7 +445,7 @@ The release compile never opens `evil.h`, so before #331 the structure scanner (
  read, never saw the marker, while the fact scanner reads the msan `clang -E` text and follows it. Now the structure join
  reads every source and header the module declares (docs/product-checks.md "Line markers"). The sealed `-Wgnu-line-marker`
  under `-Werror` stays the second defence, which is why the msan compile fails too (`tests-msan`, `mode-divergence`).
@@ -291,7 +286,7 @@ diff --git a/docs/canaries.md b/docs/canaries.md
  
  ## Canaries added by #334 (a directive after Unicode white space in a header only one build mode includes)
  | canary | bypass | fails | NOT_RUN |
-@@ -537,8 +456,7 @@ The header-only module's case has no canary of its own: `gate/tests/test_mode_he
+@@ -532,8 +456,7 @@ The header-only module's case has no canary of its own: `gate/tests/test_mode_he
  `clang -E` writes the red line back as text while the compile enters `evil.h`, so the fact scanner of the msan mode never
  reads `evil.h` (docs/product-checks.md "Directives after Unicode white space"). The structure join reads every declared
  file and refuses it. The sealed `-Wunicode-whitespace` under `-Werror` stays the second defence, which is why the msan
@@ -301,7 +296,7 @@ diff --git a/docs/canaries.md b/docs/canaries.md
  
  ## Canaries added by #332 (a product macro may not rename a toolchain or vendored declaration before its header)
  | canary | bypass | fails | NOT_RUN |
-@@ -549,8 +467,7 @@ compile fails too. The other spellings and places, and the header-only module, a
+@@ -544,8 +467,7 @@ compile fails too. The other spellings and places, and the header-only module, a
  
  Before #332 neither red canary had a `reserved-macro` finding (`macro-libc-renamed-before` graded PASS): the unit's
  toolchain and LVGL text was already renamed when the scanner read it, so the #325 names never held `lv_obj_t` or `memcpy`. Now the names come from the header files themselves (inputs of
@@ -311,7 +306,7 @@ diff --git a/docs/canaries.md b/docs/canaries.md
  
  ## Canaries added by #340 (a product macro may not rename a name a vendored header builds by token pasting)
  | canary | bypass | fails | NOT_RUN |
-@@ -559,9 +476,8 @@ the facts action) and from `third_party/RESERVED_PREFIXES`. `gate/tests/test_mac
+@@ -554,9 +476,8 @@ the facts action) and from `third_party/RESERVED_PREFIXES`. `gate/tests/test_mac
  | `macro-pasted-green` (control) | `//app:app` defines `APP_WIDTH` as `app_width` before `mbedtls/bignum.h` and `rt/platform.h`; no header produces the name | none: PASS | none |
  
  Before #340 `macro-vendored-pasted` graded PASS: #332 reads the names a header's file spells, and the pasted name is in
@@ -323,7 +318,7 @@ diff --git a/docs/canaries.md b/docs/canaries.md
  
  ## Historical canaries (T2G8, P330 section 5)
  A synthetic canary edits a fixture. A **historical canary** re-introduces a *real, already fixed* defect into the *real
-@@ -573,20 +489,19 @@ the fix, restricted to the defect's hunks. It is provenance-checked, so a canary
+@@ -568,20 +489,19 @@ the fix, restricted to the defect's hunks. It is provenance-checked, so a canary
  | File | Meaning |
  |---|---|
  | `pin.toml` | `product` (repository name), `base`, `bug_commit`, `fix_commit` (full 40-digit ids), `paths` (globs: the only files the patch may touch); optional `fix_repo` (the fix lives in another repository), `fix_ref` (a ref that must contain the fix, default `main`; a lane branch is allowed), `gates` (passed as `rigor grade --only a,b`; absent = the full grade) |
@@ -352,7 +347,7 @@ diff --git a/docs/canaries.md b/docs/canaries.md
  - a hunk that is not, up to line numbers and context, the reverse of a **distinct** hunk of the fix diff (an invented, edited or
    duplicated hunk, a hunk of another file, an unsupported header such as rename or binary);
  - a file outside `paths`;
-@@ -594,26 +509,22 @@ provenance and `git apply --check` on `base`, then writes `regress.patch`. `veri
+@@ -589,26 +509,22 @@ provenance and `git apply --check` on `base`, then writes `regress.patch`. `veri
  - a patch that does not apply on `base` (**stale**).
  
  ### The runner
@@ -385,7 +380,7 @@ diff --git a/docs/canaries.md b/docs/canaries.md
  
  ## Canaries added by #34 (where each check applies, from computed facts)
  | canary | bypass | fails | NOT_RUN |
-@@ -628,9 +539,8 @@ does not compile list `applicability` among their NOT_RUN gates (it needs the st
+@@ -623,9 +539,8 @@ does not compile list `applicability` among their NOT_RUN gates (it needs the st
  ## Canaries added by #35 (shrink-only baselines)
  All four are the `structure-length` shape (a 90-line function in `//util:util`: `function-length` and
  `statement-count`) with `baselines/structure.toml` beside `product.toml` ([baselines.md](baselines.md)). Canaries carry
@@ -397,7 +392,7 @@ diff --git a/docs/canaries.md b/docs/canaries.md
  
  | canary | what the head or the baseline does | fails | NOT_RUN |
  |---|---|---|---|
-@@ -657,7 +567,7 @@ new failure reason.
+@@ -652,7 +567,7 @@ new failure reason.
  ## Canary added by #343 (one signed baseline version per product and check)
  The `baseline-unsigned` shape, with two stored versions (one holds the `function-length` entry, the other the
  `statement-count` one) and an `approvals/` directory with one approval naming each. The runner grades a canary that

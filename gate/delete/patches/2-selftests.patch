@@ -207,7 +207,7 @@ diff --git a/selftest/tool.sh b/selftest/tool.sh
  # shellcheck disable=SC2016 # the filters in single quotes have their own $
  set -euo pipefail
 @@ -132,12 +132,12 @@ pin() {
-   echo "$image"
+   echo "${BASH_REMATCH[1]}"
  }
  ran() {
 -  local log logs
@@ -218,7 +218,7 @@ diff --git a/selftest/tool.sh b/selftest/tool.sh
    for log in $logs; do
 -    bash gate/tools/buck2 log what-ran --filter-category mutant_run --format json "$log"
 +    bash gate/tools/buck2 log what-ran --filter-category "$category" --format json "$log"
-   done | jq -n 'reduce inputs as $action ({}; .[$action.identity] = [$action.reproducer.executor, $action.reproducer.details.digest])'
+   done | jq -n "$defs"'reduce inputs as $action ({}; .[$action.identity] = ($action.reproducer | [(.executor | text), (.details.digest | text)]))'
  }
  made() {
 diff --git a/selftest/toolchain.sh b/selftest/toolchain.sh

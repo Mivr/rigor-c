@@ -111,7 +111,7 @@ The lines are those of 64b6e93. `gate/patches/4-selftests.patch` changes the scr
 | `selftest/grade_engine.sh:256` | `tools/engine_compare.py --jobs 6 --only ...` | left: it goes with the in-process engine |
 
 ### The edit scripts of the canaries
-Done: `gate/patches/3-canaries.patch`. 29 scripts called `python3` to change the product or to make a secret's text, and one named it in a comment. The 26 that
+Done: `gate/patches/3-canaries.patch`. 29 scripts called Python to change the product or to make a secret's text, and one named it in a comment. The 26 that
 changed the product now show the change as a patch, for `canaries/_edit/change` (`gate/files/canaries/_edit/change`). It is `git apply`, and stops when the old lines
 and those around them are not in their file exactly once. The old scripts replaced the first text or every one, and some did not look whether there was one.
 The three `secret-*` scripts use `sha256sum`, `basenc` and `base64`. The products are the same, byte for byte and with the modes, for all 227 canaries and tripwires
@@ -130,7 +130,7 @@ that make their product themselves. `canary/test` has the cases in which `change
 
 ### `rigor` itself
 `fuzz.sh`, `mutate.sh`, `product_checks.sh`, `profiles.sh`, `require.sh`, `structure.sh` and `third_party.sh` run `gate/rigor` and needed no change. These had
-`python3 -I -B` in front of it, and `gate/patches/5-selftests-driver.patch` takes it away. `tools/mutants` is a file of its own (#50). `selftest/grade_engine.sh:29` goes with
+the Python interpreter (with `-I -B`) in front of it, and `gate/patches/5-selftests-driver.patch` takes it away. `tools/mutants` is a file of its own (#50). `selftest/grade_engine.sh:29` goes with
 the in-process engine. What each script needs of the C driver:
 
 | Script | Needs |
@@ -160,7 +160,7 @@ the in-process engine. What each script needs of the C driver:
 | `selftest/sim.sh:387` | `selftest/sim/oracle/gen_traces.py`, which writes the committed bundle again | `gen_traces.sh` beside it, which writes the same bytes. `gen_traces.py` stays for a unit test and goes with it |
 
 ### Inline programs that read JSON and compared
-About 110 `python3 -c` and here-documents loaded a result, checked a few fields and exited 1. They and the four `tool.py` and `check.py`, which the scripts wrote for themselves, are now calls of one
+About 110 one-line Python programs and here-documents loaded a result, checked a few fields and exited 1. They and the four `tool.py` and `check.py`, which the scripts wrote for themselves, are now calls of one
 `selftest/tool.sh` with `jq` (`gate/files/selftest/tool.sh`). What it does on a missing, empty or torn file, a null and a failing `jq` is tested by `gate/tool_test`, without a farm.
 
 `android.sh`, `ctest.sh`, `embed.sh`, `grade.sh`, `mutants_cache.sh`, `mutants_lane.sh`, `mutate.sh`, `perf.sh`, `product_checks.sh`, `profiles.sh`, `require.sh`, `sanmodes.sh`, `sim.sh`,

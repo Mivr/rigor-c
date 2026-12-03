@@ -9,6 +9,8 @@
 enum { BLOCK = 512, NAME_FIELD = 100, NUMBER_FIELD = 8, SIZE_FIELD = 12, OCTAL_BITS = 3, FIRST_NAME = 0, MODE = 100, OWNER = 108, GROUP = 116 };
 enum { SIZE = 124, TIME = 136, CHECKSUM = 148, KIND = 156, MAGIC = 257, MAGIC_LENGTH = 8, FILE_MODE = 0644, DIRECTORY_MODE = 0755, CHECKSUM_DIGITS = 7 };
 
+static const unsigned long long largest_size = 077777777777ULL;
+
 static void put_octal(char *field, size_t width, unsigned long long number)
 {
     field[width - 1] = '\0';
@@ -62,9 +64,23 @@ void archive_start(struct archive *archive, struct arena *arena)
     buffer_start(&archive->bytes, arena);
 }
 
-void archive_add_file(struct archive *archive, struct text path, struct text data)
+bool archive_fits(size_t size)
 {
+    return (unsigned long long)size <= largest_size;
+}
+
+static bool refuse_large(struct arena *arena, struct text path, struct failure *failure)
+{
+    return failure_raise(failure, "InternalError", buffer_wrapped(arena, "a file of 8 GiB or more does not fit a tar header: ", path, ""));
+}
+
+bool archive_add_file(struct archive *archive, struct text path, struct text data, struct failure *failure)
+{
+    if (!archive_fits(data.length)) {
+        return refuse_large(archive->bytes.arena, path, failure);
+    }
     add_entry(&archive->bytes, path, '0', data);
+    return true;
 }
 
 void archive_add_directory(struct archive *archive, struct text path)
@@ -111,11 +127,10 @@ static bool add_path(struct archive *archive, const char *root, struct text path
     if (directory_exists(place)) {
         return add_below(archive, root, path, failure);
     }
-    if (!file_read(arena, place, &data, failure)) {
-        return false;
+    if (file_exceeds(place, (size_t)largest_size)) {
+        return refuse_large(arena, path, failure);
     }
-    archive_add_file(archive, path, data);
-    return true;
+    return file_read(arena, place, &data, failure) && archive_add_file(archive, path, data, failure);
 }
 
 bool archive_add_tree(struct archive *archive, const char *directory, struct failure *failure)

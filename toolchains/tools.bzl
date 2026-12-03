@@ -4,6 +4,8 @@ Every path the tools use is a projected sub-path of a fetched tree, so an action
 are exactly the files named here and nothing else from the (multi-GB) release.
 """
 
+load("@prelude//python_bootstrap:python_bootstrap.bzl", "PythonBootstrapToolchainInfo")
+
 _TRIPLE = "x86_64-unknown-linux-gnu"
 
 def _tree(dep: Dependency) -> Artifact:
@@ -94,4 +96,14 @@ clang_ld = rule(
         "runtimes": attrs.list(attrs.string()),
         "sysroot": attrs.dep(),
     },
+)
+
+def _no_interpreter_impl(_ctx: AnalysisContext) -> list[Provider]:
+    """The prelude's C++ rules name a bootstrap toolchain; its interpreter is `false`, so nothing can run a script through it."""
+    return [DefaultInfo(), PythonBootstrapToolchainInfo(interpreter = "false")]
+
+no_interpreter = rule(
+    impl = _no_interpreter_impl,
+    attrs = {},
+    is_toolchain_rule = True,
 )

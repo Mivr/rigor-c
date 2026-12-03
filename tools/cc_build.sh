@@ -96,6 +96,6 @@ for test_source in "$here"/tests/*_test.c; do
   [ -e "$test_source" ] || continue
   name="$(basename "$test_source" .c)"
   # shellcheck disable=SC2086
-  "$cc" $flags $sealed $link -I"$here/src" -I"$here/scan" -I"$here/tests" -o "$out/$name" "$test_source" $helpers $scan_library_objects $library_objects -lm
+  "$cc" $flags $sealed $link -I"$here/src" -I"$here/scan" -I"$here/grade" -I"$here/tests" -o "$out/$name" "$test_source" $helpers "$out/obj/grade-archive.o" $scan_library_objects $library_objects -lm
 done
 echo "$out/rigor"

@@ -1,9 +1,8 @@
 load("@prelude//toolchains:genrule.bzl", "system_genrule_toolchain")
-load("@prelude//toolchains:python.bzl", "system_python_bootstrap_toolchain")
 load("@prelude//tests:test_toolchain.bzl", "noop_test_toolchain")
 load(":fetch.bzl", "fetched_tree")
 load(":platforms.bzl", "exec_platform", "target_platform")
-load(":tools.bzl", "clang_cc", "clang_ld", "llvm_bin")
+load(":tools.bzl", "clang_cc", "clang_ld", "llvm_bin", "no_interpreter")
 
 WORKER_IMAGE = read_root_config("rbe", "worker_image_digest", "")
 
@@ -211,6 +210,6 @@ cxx_toolchain(
 
 system_genrule_toolchain(name = "genrule", visibility = ["PUBLIC"])
 
-system_python_bootstrap_toolchain(name = "python_bootstrap", visibility = ["PUBLIC"])
+no_interpreter(name = "python_bootstrap", visibility = ["PUBLIC"])
 
 noop_test_toolchain(name = "test", visibility = ["PUBLIC"])

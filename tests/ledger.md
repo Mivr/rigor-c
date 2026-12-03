@@ -1,8 +1,8 @@
 # The Python of rigor-c, and what becomes of it
 
-Point 3 of "Deleting it" in `docs/parity.md`. `main` at 24dd6c20 had 82 Python files with 19,586 lines. Now 3 are left, with 1,514 lines: the three files of the judges'
-recorder that `tests/grade_runs.py` imported (`differential_oracle.py`, `differential_fuzz.py`, `differential_facts.py`), which go next. Everything else is done: `docs/parity.md` says what became of it. `tools/no_python` fails when Python comes back,
-apart from the lines of `tools/no_python.txt`, and each of those goes with its file.
+Point 3 of "Deleting it" in `docs/parity.md`. `main` at 24dd6c20 had 82 Python files with 19,586 lines. None is left: `docs/parity.md` says what
+became of it. `tools/no_python` fails when Python comes back. Its only exceptions (`tools/no_python.txt`) are the files whose job is to name Python:
+the check itself, its exceptions and its test, and the script that deletes Python from the gate, its test and the gate's own rules against Python.
 
 - **N, has a new form.** The old program is deleted in the PR that brings the new one.
 - **R, a recorder.** It made cases and had the Python gate say what is right. Its recorded cases stay.
@@ -11,7 +11,7 @@ apart from the lines of `tools/no_python.txt`, and each of those goes with its f
 
 | Where | What | Time, with other work on the machine |
 |---|---|---|
-| CI, both jobs | `tools/test.sh`: 9 test programs in C, the shell and perl programs of `tests/`, no Python, and `oracle/trace_test` in a release build | 169 and 190 s with 3 jobs (#64) |
+| CI, both jobs | `tools/test.sh`: 10 test programs in C, the shell and perl programs of `tests/`, no Python, and `oracle/trace_test` in a release build | 169 and 190 s with 3 jobs (#64) |
 | | `tests/grade_faults` 118, `tests/grade_runs` 34, `tests/grade_choices` 26, `tests/lane_faults` 45 and `tests/grade_looks` 6 cases with the stand-in `tests/grade/buck2` (were the same `.py`, 205 cases), `grade_looks` in a release build | 82 s with 3 jobs, 31 s of it the two cases that wait for a process that stays (was 100 s with 4 threads) |
 | CI, `scripts` | `tools/no_python` and its red tests | 1 s |
 | The farm, by hand | `driver/faults` 70 cases, `driver/broken_tools` 9 grades and `driver/commands` with 2,715 actions and 2,004 files of arguments of 12 canaries (`driver/README.md`; were `driver/*.py`) | 177 s, 53 s and 51 s |

@@ -408,15 +408,15 @@ check 'a pack is not compared with itself' 2 'are one pack' "$compare" "$scratch
 
 # two gates whose own files differ: only the accepted fields may, and only in the way the files say
 commit_gate() { git -C "$1" add -A; git -C "$1" commit -q -m "$2"; }
-python_gate=$scratch/python_gate c_gate=$scratch/c_gate accepted=$scratch/accepted
-cp -r "$GATE" "$python_gate"
-mkdir "$python_gate/toolchains"
-printf '[rbe]\n  worker_image_digest = sha256:%064d\n\n[buck2_re_client]\ntls = false\n\n[http]\n  timeout = 1\n\n[parser]\n' 7 > "$python_gate/.buckconfig"
-echo 'llvm' > "$python_gate/toolchains/BUCK"
+old_gate=$scratch/old_gate c_gate=$scratch/c_gate accepted=$scratch/accepted
+cp -r "$GATE" "$old_gate"
+mkdir "$old_gate/toolchains"
+printf '[rbe]\n  worker_image_digest = sha256:%064d\n\n[buck2_re_client]\ntls = false\n\n[http]\n  timeout = 1\n\n[parser]\n' 7 > "$old_gate/.buckconfig"
+echo 'llvm' > "$old_gate/toolchains/BUCK"
 trees=(llvm sysroot ndk android_build_tools android_platform jdk)
-for tree in "${trees[@]}"; do echo "old $tree" > "$python_gate/toolchains/$tree.manifest"; done
-commit_gate "$python_gate" python
-cp -r "$python_gate" "$c_gate"
+for tree in "${trees[@]}"; do echo "old $tree" > "$old_gate/toolchains/$tree.manifest"; done
+commit_gate "$old_gate" old
+cp -r "$old_gate" "$c_gate"
 mkdir "$c_gate/rules"
 echo 'grade' > "$c_gate/rules/grade.bxl"
 echo 'other llvm' > "$c_gate/toolchains/BUCK"
@@ -444,7 +444,7 @@ dress() { # dress PACK GATE: what a grade says about the gate's files. bad-head 
     mv "$canary/v" "$canary/verdict.json"
   done
 }
-for gate in python c; do
+for gate in old c; do
   directory=$scratch/${gate}_gate
   GATE=$directory keep "$scratch/${gate}_pack"
   dress "$scratch/${gate}_pack" "$directory"
@@ -456,10 +456,10 @@ manifests=("${trees[@]/#/results/toolchain.json.findings[toolchain-verified].man
 manifests=("${manifests[@]/%/.manifest]}")
 accept_lines() { printf '%s\n' "$@" > "$accepted"; }
 accept_all() { accept_lines "$core why" "$toolchain why" "$in_verdict why" "$in_result why" "$digest why" "${manifests[@]/%/ why}" 'unassembled 1 why'; }
-between() { "$compare" --accepted "$accepted" "$python_gate" "$c_gate" product "$scratch/python_pack" "${1:-$scratch/c_pack}"; }
+between() { "$compare" --accepted "$accepted" "$old_gate" "$c_gate" product "$scratch/old_pack" "${1:-$scratch/c_pack}"; }
 accept_all
 check 'two gates with other files are equal apart from the accepted fields' 0 '; 1 grades without an assembled tree' between
-check 'two gates with other files, and nothing is accepted' 1 'the packs differ' "$compare" "$scratch/python_pack" "$scratch/c_pack"
+check 'two gates with other files, and nothing is accepted' 1 'the packs differ' "$compare" "$scratch/old_pack" "$scratch/c_pack"
 for place in "$core" "$toolchain" "$in_verdict" "$in_result" "$digest" "${manifests[@]}"; do
   accept_all
   grep -v -F "$place" "$accepted" > "$accepted.less"
@@ -469,12 +469,12 @@ done
 accept_all
 both() { # both NAME TEXT SCRIPT: SCRIPT, run in a copy of either pack, is red although the field is accepted
   local side copy
-  for side in python c; do
+  for side in old c; do
     copy=$scratch/both.$number
     cp -r "$scratch/${side}_pack" "$copy"
     (cd "$copy" && bash -e -c "$3")
     if [ "$side" = c ]; then check "$1, in the second pack" 5 "$2" between "$copy"
-    else check "$1, in the first pack" 5 "$2" "$compare" --accepted "$accepted" "$python_gate" "$c_gate" product "$copy" "$scratch/c_pack"; fi
+    else check "$1, in the first pack" 5 "$2" "$compare" --accepted "$accepted" "$old_gate" "$c_gate" product "$copy" "$scratch/c_pack"; fi
   done
 }
 change() { echo "jq -cSa '$2' $1 > changed; mv changed $1"; }
@@ -517,9 +517,9 @@ check 'something more about a manifest' 1 'the packs differ' other "$(change $ve
 check 'the list of manifests in another finding' 1 'the packs differ' other "$(change $verified '.findings[0].severity = "error"')"
 check 'a toolchain that only one side verified' 1 'the packs differ' other "cp control/grade/results/toolchain.json $verified"
 check 'another digest of a grade that verified nothing' 1 'the packs differ' other "$(change $verdict '(.core.gates[] | select(.id == "toolchain")).findings_sha256 = "1"')"
-same_gate() { "$compare" --accepted "$accepted" "$python_gate" "$python_gate" product "$scratch/python_pack" "$scratch/c_pack"; }
+same_gate() { "$compare" --accepted "$accepted" "$old_gate" "$old_gate" product "$scratch/old_pack" "$scratch/c_pack"; }
 check 'an accepted field that does not differ' 1 'is accepted as different, and the two gates give the same' same_gate
-other_cell() { "$compare" --accepted "$accepted" "$python_gate" "$c_gate" cn_x "$scratch/python_pack" "$scratch/c_pack"; }
+other_cell() { "$compare" --accepted "$accepted" "$old_gate" "$c_gate" cn_x "$scratch/old_pack" "$scratch/c_pack"; }
 check 'the .buckconfig of another product cell' 5 "and the gate's own files give" other_cell
 every=$(printf '%s why;' "$core" "$toolchain" "$in_verdict" "$in_result" "$digest" "${manifests[@]}")
 while IFS='|' read -r name code text lines; do
@@ -536,10 +536,10 @@ an accepted field that is there twice|2|is there twice|$core why;$core why
 a count without a number|2|unassembled wants a number|unassembled some why
 a file that accepts nothing|2|accepts nothing|unassembled 1 why
 END
-check 'a file of accepted fields that is not there' 1 'No such file' "$compare" --accepted "$scratch/absent" "$python_gate" "$c_gate" product "$scratch/python_pack" "$scratch/c_pack"
+check 'a file of accepted fields that is not there' 1 'No such file' "$compare" --accepted "$scratch/absent" "$old_gate" "$c_gate" product "$scratch/old_pack" "$scratch/c_pack"
 accept_all
 check 'accepted fields of two engines' 2 '--accepted is for two gates' "$here/twice" --accepted "$accepted" inprocess graph
-check 'accepted fields that no verdict has' 5 'no results/assemble.json, and assemble is not NOT_RUN' "$here/twice" --accepted "$accepted" "$python_gate" "$c_gate"
+check 'accepted fields that no verdict has' 5 'no results/assemble.json, and assemble is not NOT_RUN' "$here/twice" --accepted "$accepted" "$old_gate" "$c_gate"
 of_commit=$("$here/gate_hashes" "$c_gate")
 sed -i s/old/new/ "$c_gate/toolchains/llvm.manifest"
 echo more >> "$c_gate/toolchains/BUCK"

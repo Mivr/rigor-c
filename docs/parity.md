@@ -15,7 +15,7 @@ All of these hold, on one commit, with the output of each run kept:
    golden cases and the recorded edge cases.
 3. **Same verdicts.** The whole canary pack, the tripwires and every selftest that `tools/validate.sh` runs pass with the
    C gate. `canary/compare` finds the pack's results equal to the Python gate's.
-4. **No Python needed.** Point 3 is run with no `python3` on the farm workers or the host. A missed call then fails
+4. **No Python needed.** Point 3 is run with no Python interpreter on the farm workers or the host. A missed call then fails
    loudly. The farm's pinned worker image is shared with other projects and keeps its Python (owner, 2026-12-03). So no
    action may name Python (`selftest/files.sh`), and the gate's actions are also run in that image with every Python
    replaced by a program that fails.
@@ -139,7 +139,7 @@ not ported.
 `gate/delete_python.sh TREE OUT` makes one commit on top of the tree of `gate/make_tree.sh`. What goes follows from rules, and the script refuses a result that has a Python file, a call of Python, or a text that
 names something that went. `gate/test_delete` tests it.
 
-**It goes:** every `*.py` and every program of a Python interpreter; every script, rule and workflow that calls `python3`; a directory that has only Python, its `BUCK` file and its data, with all of it; a `NAME.toml` beside its
+**It goes:** every `*.py` and every program of a Python interpreter; every script, rule and workflow that calls Python; a directory that has only Python, its `BUCK` file and its data, with all of it; a `NAME.toml` beside its
 `NAME.py`; and the five files of `gate/delete/more`, each with its reason.
 
 **It stays, although it looks like Python:**
@@ -147,7 +147,7 @@ names something that went. `gate/test_delete` tests it.
 | What | Why |
 |---|---|
 | `selftest/mutate/attributes.c` and `.ast.json`, the only fixture of the unit tests that stays, at a new place | the input of `selftest/mutate.sh` |
-| names like `cscan.py` in messages and in generated files of `native/`, and C helpers with `python` in their names | recorded outputs compare the messages byte for byte. They can change when the outputs no longer have to be those of the Python |
+| names like `cscan.py` in messages and in generated files of `native/`, and C helpers named after Python | recorded outputs compare the messages byte for byte. They can change when the outputs no longer have to be those of the Python |
 | the target `python_bootstrap` of `toolchains/BUCK`, with `false` as its interpreter | the C++ rules of Buck2's prelude depend on that name. No action runs it |
 | the first line of `products/business-apps/decoupling-baseline.toml` | the file belongs to the product and changes with its list |
 | `plan/`, `docs/design/`, `docs/problem-classes/` | records |

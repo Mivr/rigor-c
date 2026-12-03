@@ -150,8 +150,9 @@ wrapper's check and the start of a program. The same holds for who runs processe
 grade that counts uses a gate that was cloned freshly, over a connection or with `git clone --no-local`, because then git hashes every object (a clone of a local path links
 them), and a user that no product's code runs as.
 
-A product file of 8 GiB or more does not fit a tar header, and the driver refuses it with exit 2. But git's blobs are read whole into memory
-first, by the history and by the assembly, so such a file can end the driver for want of memory instead: then there is no verdict, and no PASS.
+A file of 8 GiB or more does not fit a tar header, and the driver refuses it with exit 2 (`tests/archive_test`). But git's blobs (in the history
+and the assembly) and the files of a bundle beside `product.toml` are read whole into memory first, so such a file can end the driver for want of
+memory instead: then there is no verdict, and no PASS.
 
 A wrapper that gets SIGKILL leaves its build: the directory `rigor-programs.*` in TMPDIR, `gate/programs.*` and perhaps a Buck2 daemon. No later command uses them. They can be deleted.
 

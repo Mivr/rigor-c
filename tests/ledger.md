@@ -1,9 +1,8 @@
 # The Python of rigor-c, and what becomes of it
 
-Point 3 of "Deleting it" in `docs/parity.md`. `main` at 24dd6c20 had 82 Python files with 19,586 lines. Now 7 are left, with 2,375 lines: the tests of the
-grade driver on the farm below, and the three files of the judges' recorder that `tests/grade_runs.py` imported (`differential_oracle.py`, `differential_fuzz.py`,
-`differential_facts.py`), which go next. Everything else is done: `docs/parity.md` says what became of it. `tools/no_python` fails when Python comes back,
-apart from the lines of `tools/no_python.txt`, and each of those goes with its file.
+Point 3 of "Deleting it" in `docs/parity.md`. `main` at 24dd6c20 had 82 Python files with 19,586 lines. None is left: `docs/parity.md` says what
+became of it. `tools/no_python` fails when Python comes back. Its only exceptions (`tools/no_python.txt`) are the files whose job is to name Python:
+the check itself, its exceptions and its test, and the script that deletes Python from the gate, its test and the gate's own rules against Python.
 
 - **N, has a new form.** The old program is deleted in the PR that brings the new one.
 - **R, a recorder.** It made cases and had the Python gate say what is right. Its recorded cases stay.

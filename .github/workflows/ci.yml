@@ -45,6 +45,8 @@ jobs:
           git checkout -q FETCH_HEAD
       - name: Shellcheck
         run: grep -rlE --exclude='*.cases' '^#!/bin/(ba)?sh' canary driver gate oracle tests tools | xargs shellcheck
+      - name: No Python comes back
+        run: tools/no_python && tools/no_python_test
       - name: The recorded Unicode vectors against perl's
         run: tests/unicode_check tests/unicode_vectors.txt
       - name: The red tests of the canary pack

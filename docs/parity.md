@@ -73,10 +73,34 @@ shared: a load of 16 to 30 on 32 cores. Every grade of a series had the same ver
    toolchain.
 2. One PR deletes every Python file of the gate, its unit tests included. The commit before it is tagged. `gate/delete_python.sh` makes
    its commit out of the tree of `gate/make_tree.sh`. "The deletion" below says what goes and what stays.
-3. The test harness here (`tests/*.py`, `tools/*.py`, `driver/*.py`) is Python too. The recorders go with the
-   gate they record from. What replays the cases becomes C or shell (`tests/ledger.md`).
+3. The test harness here was Python too: 82 files with 19,586 lines at 24dd6c20. What replays the cases is now shell, perl's `prove` and C, and
+   the recorders went with the Python (below, "The tests here without Python"). The tests of the grade driver are the last (`tests/ledger.md`).
 4. Products pin a gate commit, so they keep working and move when they bump the pin.
 5. Only after the deletion do the behaviours copied from Python on purpose get fixed: c-rigor-gate #421, #422, #424 and #426.
+
+## The tests here without Python
+What was right came from the Python gate at `64b6e93`. It was recorded once, and the programs that recorded it went: they ran that gate, and nobody
+records from it again. A new or changed case is written by a person, with a `note` when it expects something else than Python would
+(`tests/cases/README.md`). Each program went in the pull request that replaced it, and the recorders, 65 files with 15,585 lines, all in the last one;
+the commit before it has them.
+
+| What | Python | What it is now | Replaced in |
+|---|---|---|---|
+| The style check | `tools/style_check.py` | `tools/style`, `tools/style.awk`, with `rigor-scan` measuring the functions, and `tools/style_test` | #57 |
+| The Unicode tables, the floors of entropy, the names of Python | `tools/unicode_*.py`, `tools/py_names.py`, `tools/entropy_floors.py` | the tables stay as data. `tests/unicode_vectors.txt` has the answer for every code point and `tests/unicode_check` finds the same in perl's Unicode 15.0.0; `tests/entropy_vectors.txt` has the values on both sides of each floor | #59 |
+| The readers' vectors | `tests/*_vectors.py`, `pyparse_dump.py` | the recorded `tests/*_vectors.txt`, read by `tests/*_test.c`, with their sums in `tests/vectors.sums` | #59 |
+| The golden cases | `oracle/run.py`, `oracle/pack_compare.py` | `oracle/run` with `oracle/counts`; `canary/compare` | #59 |
+| The judges' edge cases | `tests/differential*.py` | `tests/cases/judge/` (3,607 cases), replayed by `tests/replay` | #59 |
+| A failed look of a judge | `tests/judge_looks.py` | `tests/judge_looks` with `tests/trace/sweep.c` | #59 |
+| The generators and the mutation tool | `tests/tool_*.py` | `tests/cases/tool/` (2,285 cases), with `tests/cases/stand_in` for the compiler, the linker and the linked tests | #64 |
+| The fact scanners | `tests/scan/*.py`, `tests/case_*.py`, `tests/python_bin.py` | `tests/cases/scan/` (1,147 cases), and `tests/scan/probe.c` for single functions | #64 |
+| Random inputs against Python | `tool_fuzz*.py`, `scan/fuzz*.py`, `command_fuzz.py`, `command_random*.py` | the inputs that reached an edge or a message no other case reached, recorded; `tests/changed` for inputs nobody recorded | #62, #64 |
+| The commands | `tests/command_*.py`, `tests/command/probe.py` | `tests/cases/command/` (2,429 cases), `tests/command/steps`, the stand-ins of `git` and `ssh-keygen` in shell, `tests/command/real_signer` | #62 |
+| What only rigor-c refuses | `tests/differences.py` | `tests/cases/command/differences.cases`, with a `note` on each case that Python would pass | this one |
+
+`tools/no_python` runs in CI: no file of Python, no program of another interpreter than the shell and perl, and no call of Python by any name, with the
+gate's rules (`gate/delete/files/selftest/files.sh`). Unlike the gate it takes perl, which `tests/replay`, `tests/changed` and `tests/unicode_check` use, and
+it reads names of Python in text only where they call it: here every document and many messages name the Python gate.
 
 ## Ledger
 Lines are code lines at the frozen commit, unit tests excluded. "Own directory" is where the C goes.

@@ -11,13 +11,13 @@ Every program that ran in CI or by hand then is in one of the tables below, and 
 
 | Where | What | Time, with other work on the machine |
 |---|---|---|
-| CI, both jobs | `tools/test.sh`: 9 test programs in C, the shell and perl programs below, 6 Python programs, and `oracle/trace_test` in a release build | TIME_TEST |
+| CI, both jobs | `tools/test.sh`: 9 test programs in C, the shell and perl programs below, 6 Python programs, and `oracle/trace_test` in a release build | 169 and 190 s of `test.sh` with 3 jobs, 182 and 217 s before the scanners and generators (run in turn, with other work on the machine) |
 | | the test programs in C | 1.7 s |
 | | `tests/replay` 3,607 judge cases (was `differential.py run`) | 5 s with 3 jobs (was 7.5 s with one) |
-| | `oracle/run` 65 golden cases, twice, beside the 67 tests of the replay (was `oracle/run.py`) | beside the replay (was 0.4 s, without red tests) |
+| | `oracle/run` 65 golden cases, twice, beside the 95 tests of the replay (was `oracle/run.py`) | beside the replay (was 0.4 s, without red tests) |
 | | `tests/judge_looks` 17,526 failed looks (was `judge_looks.py`) | 8 s with 6 jobs, 10 s with 4 (was 10 s with 4) |
-| | `tests/replay` 3,420 runs of the generators, the mutation tool and the scanners (was `tool_cases.py`, `scan/replay.py` and `scan/probe.py`) | in the same `prove` as the judges and the commands: TIME_PROVE |
-| | `tests/changed` 300 changed inputs of those, without Python | beside the Python programs: 14 s alone with 3 jobs |
+| | `tests/replay` 3,420 runs of the generators, the mutation tool and the scanners (was `tool_cases.py`, `scan/replay.py` and `scan/probe.py`) | 36 s with 2 jobs, beside the Python programs below |
+| | `tests/changed` 300 changed inputs of those, without Python | after them, 14 s alone with 3 jobs |
 | | `tests/cases/command` 2,429 command cases in the judges' replay (was `command_cases.py`, 2,468 runs), and `tests/command/real_signer` 219 of them with the real ssh-keygen beside it; `differences.py` 10 cases | 20 s with 3 jobs, and 22 s with 2 jobs beside it: the replays with them take 30 s with 3 jobs, as long as the replays and `command_cases.py` did (was 22 s) |
 | | `grade_faults.py` 82 and `grade_runs.py` 30 grades with a stand-in for Buck2 | 38.5 s |
 | CI, both jobs | `tools/style` (was `tools/style_check.py`) | 16 s with 3 jobs (was 1 s) |

@@ -36,14 +36,17 @@ excepted() {
     END { for (i = 1; i <= n; i++) if (used[i]) print file[i] "\t" text[i] >> "/dev/fd/3" }' selftest/files.txt - 3>> "$out/used"
 }
 
-begin "no file is Python, calls it or names it"
+# what calls or names Python or another interpreter, in lower case
+words='python|\.py([^a-z0-9_]|$)|(^|[^a-z0-9_])(pypy[0-9.]*|uvx|conda|pytest|py_(binary|library|test)|(pip[0-9.]*|pipx|uv) +(add|download|install|lock|pip|run|sync|tool|venv|wheel))([^a-z0-9_]|$)'
+words="$words|(^|[^a-z0-9_])(perl|ruby|node|lua|php)[0-9.]* +(-[a-z]|[^ ]+\\.(pl|rb|[cm]?js|lua|php)([^a-z0-9_]|\$))"
+begin "no file is Python, calls it or names it, and none needs another interpreter"
 tracked .
-grep -E '\.py[a-z]?$|(^|/)requirements[^/]*\.txt$|(^|/)pyproject\.toml$' "$out/tracked" >&2 && fail "Python files"
-git grep -nIiE 'python|\.py\b' -- . "${records[@]}" ':!selftest/files.sh' ':!selftest/files.txt' > "$out/python"
+grep -iE '(^|/)[^/]*python[^/]*$|\.(py[a-z]?|ipynb|whl)$|(^|/)(requirements[^/]*\.txt|pyproject\.toml|pipfile[^/]*|(uv|poetry)\.lock|tox\.ini)$' "$out/tracked" >&2 && fail "Python files"
+git grep -nIiE "$words" -- . "${records[@]}" ':!selftest/files.sh' ':!selftest/files.txt' > "$out/python"
 [ "$?" -le 1 ] || die "git grep"
-excepted 'python|\.py([^a-z0-9_]|$)' < "$out/python" > "$out/left"
+excepted "$words" < "$out/python" > "$out/left"
 none
-git ls-files -s | awk '$1 == "100755" { print substr($0, index($0, "\t") + 1) }' > "$out/programs"
+{ git ls-files -s | awk '$1 == "100755" { print substr($0, index($0, "\t") + 1) }'; git grep -nI '^#!' -- . | sed -n 's/:1:#!.*//p'; } | sort -u > "$out/programs"
 [ -s "$out/programs" ] || die "no file is a program"
 while IFS= read -r file; do
   IFS= read -r line < "$file"
@@ -51,20 +54,32 @@ while IFS= read -r file; do
 done < "$out/programs"
 
 begin "every file that a text names is there"
-tracked '*.md' rules toolchains tools gate .github ctest rt sim policy native third_party 'selftest/*.sh' selftest/canary selftest/sim/data "${records[@]}"
-names='(canaries|ctest|docs|examples|gate|native|plan|policy|products|rt|rules|selftest|sim|third_party|toolchains|tools|tripwires|\.github)/[A-Za-z0-9_./-]*[A-Za-z0-9_]\.(sh|bzl|bxl|c|h|md|toml|json|jq|txt|yml|patch)'
-xargs -d '\n' grep -noP "(?<![A-Za-z0-9_./-])$names\\b" -- < "$out/tracked" > "$out/named" || die "no text names a file"
-while IFS=: read -r file line name; do
-  name="${name#gate//}"
-  [ -e "$name" ] || echo "$file:$line:$name"
-done < "$out/named" | excepted . > "$out/left"
+tracked '*.md' rules toolchains tools gate .github ctest rt sim policy native third_party 'selftest/*.sh' selftest/canary selftest/sim/data '.buckconfig*' "${records[@]}"
+ours='(canaries|ctest|docs|examples|gate|native|plan|policy|products|rt|rules|selftest|sim|third_party|toolchains|tools|tripwires|\.github)/[A-Za-z0-9_./-]*[A-Za-z0-9_]\.(sh|bzl|bxl|c|h|md|toml|json|jq|txt|yml|patch)\b'
+whole='(gate|native|selftest|tools)/[A-Za-z0-9_./-]*[A-Za-z0-9_](?![A-Za-z0-9_*])' # these also without an extension: a program or a directory
+xargs -d '\n' grep -noP "(?<![A-Za-z0-9_./-])(gate//)?($whole|$ours)" -- < "$out/tracked" > "$out/named" || die "no text names a file"
+tracked canaries tripwires examples # their products have directories of the same names, but not these files
+xargs -d '\n' grep -noP '(?<![A-Za-z0-9_./-])((native|rules|selftest|toolchains)/[A-Za-z0-9_./-]*[A-Za-z0-9_]|docs/[a-z-]+\.md\b)' -- < "$out/tracked" >> "$out/named" || die "no canary names a file"
+git ls-files | awk -F / '{ path = $1; print path; for (i = 2; i <= NF; i++) print path = path "/" $i }' | sort -u > "$out/there" # with the directories
+awk 'NR == FNR { there[$0]; next } { name = $0; sub(/^[^:]*:[^:]*:(gate\/\/)?/, "", name); inside = name; sub(/^gate\//, "", inside) } # a product has the gate in gate/
+  !(name in there) && !(inside in there)' "$out/there" "$out/named" | excepted . > "$out/left"
 none
 
-begin "every link of a document leads to a file"
+begin "every link of a document leads to a file, and every section that a text names is there"
 tracked '*.md' "${records[@]}"
 while IFS= read -r file; do
-  grep -oE '\]\([^)# ]+' "$file" | cut -c3- | grep -vE '^[a-z]+:' | while IFS= read -r link; do [ -e "$(dirname "$file")/$link" ] || echo "$file: $link"; done
+  grep -oE '\]\([^) ]+' "$file" | cut -c3- | grep -vE '^[a-z]+:' | while IFS='#' read -r link section; do
+    link="${link:+$(dirname "$file")/$link}"
+    [ -e "${link:-$file}" ] || { echo "$file: $link"; continue; }
+    [ -z "$section" ] || sed -n 's/^##* //p' "${link:-$file}" | tr '[:upper:] ' '[:lower:]-' | tr -cd 'a-z0-9_\n-' | grep -xF -- "$section" > /dev/null || echo "$file: $link#$section"
+  done
 done < "$out/tracked" > "$out/left"
+tracked . "${records[@]}" ':!selftest/files.sh'
+xargs -d '\n' grep -noP '[a-z-]+\.md[])`]*(\([^)]*\))?,? \(?"[^"]+"' -- < "$out/tracked" > "$out/sections" || die "no text names a section"
+while IFS=: read -r file line text; do
+  name="docs/${text%%.md*}.md" title="${text#*\"}"
+  [ ! -f "$name" ] || grep -E '^(#|- |\*|\|)' "$name" | grep -qiF -- "${title%\"}" || echo "$file:$line:$text"
+done < "$out/sections" >> "$out/left"
 none
 
 begin "every exception is needed"

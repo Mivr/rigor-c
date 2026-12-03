@@ -7,9 +7,16 @@ third_party/lvgl/files.bzl	src/stdlib/micropython/lv_mem_core_micropython\.c	the
 products/business-apps/decoupling-baseline.toml	gate/tools/decoupling\.py	the first line of a list that a product owns; it changes with the list
 sim/	docs/(lockers/)?(hardware-safety|ui-rules)\.md	a document of the product's repository
 policy/sim_constants.toml	docs/(lockers/)?hardware-safety\.md	the same
-selftest/	selftest/scratch_[a-z_]*/.*	a file that the selftest writes and removes
+selftest/	selftest/scratch(_[a-z0-9_]*)?(/.*)?	a directory that the selftest writes and removes
+docs/g	gate/programs	gate/rigor makes it; git does not know it
+gate/rigor	gate/programs	the same
+docs/oracle.md	tools/vm-trace	a program of another repository
+selftest/sim/data/SOURCE	tools/conformance(/fixtures)?	the same
+docs/third-party.md	gate//third_party/curl	a library that the gate does not have, as an example
+selftest/third_party.sh	gate//third_party/curl	the same
 AGENTS.md	\*\*no Python\*\*	the rule itself
 docs/validation.md	there is no Python file, no script with a Python interpreter and no call of Python	the rule itself
 docs/third-party.md	stdlib/\{clib,micropython	the names of directories in the LVGL release
 docs/canaries.md	(gate/x|gate/rt/require|third_party/lib/lib_sum)\.[ch]	paths of a product that imitates the gate's
 docs/decoupling.md	products/shop/decoupling\.toml	the product of the example
+docs/products.md	gate/\.git	the directory of the submodule in a product

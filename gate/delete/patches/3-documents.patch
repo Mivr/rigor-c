@@ -1,7 +1,7 @@
 diff --git a/docs/baselines.md b/docs/baselines.md
 --- a/docs/baselines.md
 +++ b/docs/baselines.md
-@@ -38,8 +38,8 @@ rule's limit applies to: the finding's `value` (the body lines for `function-len
+@@ -38,15 +38,15 @@ rule's limit applies to: the finding's `value` (the body lines for `function-len
  `statement-count`, and so on). In findings an entry is written `<rule> <path> <symbol>`
  (`function-length //util:util util_long`).
  
@@ -12,6 +12,23 @@ diff --git a/docs/baselines.md b/docs/baselines.md
  
  | Check | Rules | Path | Symbol | Measure |
  |---|---|---|---|---|
+ | `structure` | `function-length`, `statement-count`, `parameter-count`, `nesting-depth`, `cyclomatic-complexity` | `module` (the module's label) | `function` | `value` |
+ | `structure` | `file-length`, `line-length` | `module` | `file` | `value` |
+ 
+-A check that lands with a baseline adds its row here and in `CHECKS`; no gate reads a baseline by itself.
++A check that lands with a baseline adds its row here and there; no gate reads a baseline by itself.
+ 
+ Any defect is exit 2, before `clone`:
+ - a file for another check, or a rule that is not listed;
+@@ -98,7 +98,7 @@ win anything by adding one. It also lets a canary, which carries no human key, s
+ **Two or more versions named** is the error `baseline-version-conflict` on that gate (fields `check`, `versions`, the
+ sorted sha256s, and `approvals`, the sorted stems of the approvals that name them). The grade then judges against **no**
+ version: every listed entry that is found is `baseline-unsigned` and its finding stays an error. The error is reported
+-whether or not the product has a `<check>.toml`, for every check in `CHECKS` of a product with `baselines/`.
++whether or not the product has a `<check>.toml`, for every check of the table above, of a product with `baselines/`.
+ 
+ **How to shrink so it is recorded.** Run `rigor baseline seed` on a grade that has the smaller list; it writes the new
+ file and version and prints what to sign. The owner countersigns the new approval and removes the approval of the
 @@ -115,8 +115,8 @@ as `forged-approval`.
  `rigor grade` copies `baselines/`, each `<check>.toml` and each `<check>.versions/` file, to `<work>/inputs/baselines/`
  before any gate runs. It binds them into the verdict as `core.inputs.baselines_sha256`, the sha256 of the sorted list of
@@ -23,12 +40,21 @@ diff --git a/docs/baselines.md b/docs/baselines.md
  
  | Finding | Severity | When |
  |---|---|---|
+@@ -132,7 +132,7 @@ them. A gate without a file is unchanged, and so is every grade of a product wit
+ run (NOT_RUN) is not judged.
+ 
+ **BASELINED in the verdict.** A gate result that is PASS and holds a `baselined` finding is `BASELINED` in
+-`core.gates[].status`, not `PASS`. `overall` is PASS when every gate is PASS or BASELINED (`verdict.PASSED`). The gate's
++`core.gates[].status`, not `PASS`. `overall` is PASS when every gate is PASS or BASELINED. The gate's
+ own result file keeps `status: PASS`, so later gates that wait for it run. This is the per-check status of #36's
+ verdict record (PASS, FAIL, BASELINED). `rigor verify` prints `rigor verify: BASELINED <gate>` for every such gate, so
+ an accepted PASS that tolerates listed violations never reads as a plain one.
 @@ -180,7 +180,7 @@ cases are canaries:
  Its approvals carry no signature, so `suppressions`, `tests-release`, `tests-san`, `tests-msan`
  report them as `forged-approval` and the gates that need green tests are NOT_RUN; `structure` still counts them.
  
 -The signed green path is proven by unit tests with throwaway ssh keys, in `gate/tests/test_baselines.py`:
-+The signed green path is tested with throwaway ssh keys:
++What holds with signatures, and so has no canary:
  - a signed seed is tolerated, and its approval is used;
  - shrinking is tolerated;
  - growth without a new signed version fails, and passes with one once the old approval is removed;
@@ -602,7 +628,7 @@ diff --git a/docs/fuzz.md b/docs/fuzz.md
 diff --git a/docs/gate.md b/docs/gate.md
 --- a/docs/gate.md
 +++ b/docs/gate.md
-@@ -1,7 +1,8 @@
+@@ -1,14 +1,15 @@
  # rigor: the gate decision kernel
  
 -`gate/rigor` is a small Python 3.12 (standard library only) program that decides pass/fail.
@@ -613,6 +639,14 @@ diff --git a/docs/gate.md b/docs/gate.md
  
  ## Exit codes and result files
  | Exit | Meaning |
+ |---|---|
+ | 0 | PASS |
+ | 1 | FAIL |
+-| 2 | internal error (unreadable input, unknown field, tool failure, any exception). Counts as FAIL. |
++| 2 | internal error (unreadable input, unknown field, failure of a tool). Counts as FAIL. |
+ 
+ Each gate subcommand takes `--out FILE` and writes
+ `{"gate": id, "status": "PASS"|"FAIL", "findings": [...], "metadata": {...}}` as canonical JSON
 @@ -28,8 +29,8 @@ being judged), `-c core.fsmonitor=false -c core.hooksPath=/dev/null`, `--no-ext-
  must be a clone assembled by the gate driver; its own config is not a trusted input.
  
@@ -634,7 +668,7 @@ diff --git a/docs/gate.md b/docs/gate.md
  `binary-artifact` (added or changed `*.o *.a *.so *.profdata *.profraw`, anywhere in the repo),
  plus `approval-in-repo` and `forged-approval`.
  An approval of kind `suppression` and scope `<path>:<line>-<pattern id>` covers one violation.
-@@ -62,9 +62,9 @@ every line of every graded file (`forbidden-pattern-in-tree` at grade time), lik
+@@ -62,22 +62,21 @@ every line of every graded file (`forbidden-pattern-in-tree` at grade time), lik
  62 (base62; base64 and the rest of the token alphabet are larger, so their random tokens clear the floor more
  easily). A fixed floor misses short random tokens: about 3% of random 20-character hex tokens have less than
  3.0 bits per character, and about 0.1% of base62 ones less than 3.5. So the floor depends on the length: it is
@@ -646,8 +680,10 @@ diff --git a/docs/gate.md b/docs/gate.md
  chi-square approximation, which are poor for short tokens. The floor rises from 2.08 bits at 20 hex characters
  and 2.97 at 20 others to the fixed floor at 45 hex and 29 other characters; from there on the fixed floor already
  misses less than that share. A length-dependent floor was chosen over a character-class test because a random
-@@ -73,11 +73,11 @@ entropy floor keeps every token the #215 floors flagged and only adds the short
- 10,000 seeded tokens at every length from 20 to 64, hex and base62, with no miss.
+ token can lack any one class (a random 20-character hex token has no letter about once in 12,000 draws), while the
+-entropy floor keeps every token the #215 floors flagged and only adds the short ones they missed. It is checked by
+-10,000 seeded tokens at every length from 20 to 64, hex and base62, with no miss.
++entropy floor keeps every token the #215 floors flagged and only adds the short ones they missed.
  
  A **placeholder** is a token of segments separated by `-` or `_` that are all words of a small fixed list
 -(`patterns.PLACEHOLDER_WORDS`: lower case, three letters or more), such as `your-access-token-goes-here`. It is
@@ -660,7 +696,7 @@ diff --git a/docs/gate.md b/docs/gate.md
  gate's own test PKI already carries (`third_party/tls_peer/pki/*.key.pem`, see `docs/third-party.md`), so a test
  fixture is a key with the marker comment on the line above its BEGIN line. The diff scan reads that line from the
  file at head when the line itself was not added. The marker accepts only the four secret patterns, never a
-@@ -91,8 +91,8 @@ alphabet smaller than 62 symbols other than hex (base32, lower-case base36) may
+@@ -91,8 +90,8 @@ alphabet smaller than 62 symbols other than hex (base32, lower-case base36) may
  than one in ten million; a real key under the marker passes by design (the marker is a declaration, and a reviewer
  reads it); secrets in deployed configuration outside the repository are not seen.
  
@@ -671,7 +707,7 @@ diff --git a/docs/gate.md b/docs/gate.md
  characters) per test and one final `{"summary":{"total","passed"}}` per file. `E.json` and `P.json` are
  `{"ids": ["suite/name", ...]}` (gate-owned input; a defect is exit 2). Ids match
  `[A-Za-z0-9_.+:-]+/[A-Za-z0-9_.+:-]+`.
-@@ -150,7 +150,7 @@ What a grade learns from the product's history, read once into the new directory
+@@ -150,7 +149,7 @@ What a grade learns from the product's history, read once into the new directory
  `docs/grade.md`, "Git facts and resolved approvals"). With `--product`, also the blobs of every file its layout copies
  and the merge-base files of its frozen interfaces. Exit 0, or 2 on any git error.
  
@@ -680,7 +716,7 @@ diff --git a/docs/gate.md b/docs/gate.md
  Verifies the approvals for head H once and writes `approvals.resolved.json` (`valid`, the `forged-approval`
  `problems`, `error`). Exit 0; exit 2 when verifying raised an internal error, which the written document then holds.
  
-@@ -197,8 +197,7 @@ without them. Existence of ssh-keygen is only required when the approvals direct
+@@ -197,8 +196,7 @@ without them. Existence of ssh-keygen is only required when the approvals direct
  An approval of a kind that loosens a check needs, besides its signature, a **human countersignature**
  `<sha256>.json.human.sig`: an SSH signature over the same bytes in the namespace `c-rigor-gate-human` by a principal of
  the human signers file. Every kind that exists loosens a check (`suppression`, `test-removal`, `ratchet`,
@@ -690,7 +726,7 @@ diff --git a/docs/gate.md b/docs/gate.md
  `allowed_signers`) sign tightening only. The rule is always on, in every gate that reads approvals and in `rigor grade`.
  
  The file has the `allowed_signers` format, one human per line, `<principal> namespaces="c-rigor-gate-human" ssh-ed25519
-@@ -235,21 +234,6 @@ input, so it cannot ask, fails, and leaves an empty `.human.sig` (which then cou
+@@ -235,21 +233,6 @@ input, so it cannot ask, fails, and leaves an empty `.human.sig` (which then cou
  Never sign with the approval as a file argument: ssh-keygen would write `<sha256>.json.sig` and replace the agent's
  signature.
  
@@ -712,7 +748,7 @@ diff --git a/docs/gate.md b/docs/gate.md
  ## Known limits
  - Pattern scanning is a line regex. Line splices (a backslash-newline inside a token) and macro
    token-pasting still evade it. A semantic scan over the preprocessed source and the object
-@@ -257,19 +241,3 @@ the library surface. `--ledger DIR` likewise switches on the tighten-only rule o
+@@ -257,19 +240,3 @@ the library surface. `--ledger DIR` likewise switches on the tighten-only rule o
  - `symlink` and `submodule` changes are refused outright rather than judged by target.
  - Scope strings for `suppression` approvals pin a line number, so they go stale when lines move.
  
@@ -795,7 +831,7 @@ diff --git a/docs/lessons-decoupling.md b/docs/lessons-decoupling.md
     is otherwise untouched.
  5. Every change that **removes** violations lands together with the gate commit that drops those entries (the same
 -   tool on the change's head; `--check` verifies a file). Until it does, the grade fails with `stale-baseline` and
-+   command after a grade of the change's head). Until it does, the grade fails with `stale-baseline` and
++   command after a grade of the change's head without the old list). Until it does, the grade fails with `stale-baseline` and
     names the entries. This is the part that makes the list shrink: an entry that outlived its violation would be a
     licence to bring the violation back.
  6. When a rule's list is empty, delete its key. The rule is then a plain error.
@@ -976,7 +1012,7 @@ diff --git a/docs/mutate.md b/docs/mutate.md
  | `all-unviable` | every mutant of a module failed to compile |
  | `crash-only-function`, `no-assert-kill-function` | a function with mutants none of which was killed by a failed check (only crashes, or only equivalent/unviable ones) |
 -| `crash-kill-ratio` | T078 / B31 (R003 G6): a function with at least `MIN_KILLS` (4) killed mutants, at least one of them killed by a failed check, whose `killed-crash` share is **over** `CRASH_RATIO_NUM/CRASH_RATIO_DEN` (1/2, integer arithmetic): the tests mostly check "does not crash". A function with no check kill at all is `crash-only-function`, not reported twice. Fields: `module`, `function`, `file`, `asserts`, `crashes`, `ratio`, `threshold`, `min_kills`. Constants live in `gate/rigor_lib/mutants_gate.py`. Calibration on the annas-c audit grade (13 modules, 562 functions with a kill, 7668 kills, 205 crashes): 503 functions are under 0.1, the highest honest ratio with 4+ kills is 0.42, and 8 functions are over 1/2. Fix by asserting the result, not only calling the function |
-+| `crash-kill-ratio` | T078 / B31 (R003 G6): a function with at least `MIN_KILLS` (4) killed mutants, at least one of them killed by a failed check, whose `killed-crash` share is **over** `CRASH_RATIO_NUM/CRASH_RATIO_DEN` (1/2, integer arithmetic): the tests mostly check "does not crash". A function with no check kill at all is `crash-only-function`, not reported twice. Fields: `module`, `function`, `file`, `asserts`, `crashes`, `ratio`, `threshold`, `min_kills`. Constants live in `native/src/mutants_findings.c`. Calibration on the annas-c audit grade (13 modules, 562 functions with a kill, 7668 kills, 205 crashes): 503 functions are under 0.1, the highest honest ratio with 4+ kills is 0.42, and 8 functions are over 1/2. Fix by asserting the result, not only calling the function |
++| `crash-kill-ratio` | T078 / B31 (R003 G6): a function with at least `MIN_KILLS` (4) killed mutants, at least one of them killed by a failed check, whose `killed-crash` share is **over** 1/2 (integer arithmetic): the tests mostly check "does not crash". A function with no check kill at all is `crash-only-function`, not reported twice. Fields: `module`, `function`, `file`, `asserts`, `crashes`, `ratio`, `threshold`, `min_kills`. The limits are in `native/src/mutants_findings.c`. Calibration on the annas-c audit grade (13 modules, 562 functions with a kill, 7668 kills, 205 crashes): 503 functions are under 0.1, the highest honest ratio with 4+ kills is 0.42, and 8 functions are over 1/2. Fix by asserting the result, not only calling the function |
  | `baseline-red` | the unmutated tests are not all passing with at least one assertion each |
  | `harness-mismatch` | the unmutated recompile is not byte-identical to Buck2's own object |
  | `missing-o0` | a mutant equal at `-O2` to the baseline or an earlier mutant has no usable `-O0` compile in the report (the verdict is `unrun`) |
@@ -1102,13 +1138,22 @@ diff --git a/docs/perf.md b/docs/perf.md
  targets as `bundle_<id>` (class `linear` is O(n), `nlogn` is O(n log n); T090, "Judging").
  
  ```
-@@ -184,32 +180,26 @@ a named file that is missing, a file the manifest does not name, a symlink (also
+@@ -177,39 +173,33 @@ seed = 1                         # 0 <= seed < 2^64
+ class = "linear"                 # linear | nlogn
+ ```
+ 
+-Every defect is exit 2 (`InternalError`), like a bad witness bundle: unknown or missing keys, a wrong type, a bad
++Every defect is exit 2, like a bad witness bundle: unknown or missing keys, a wrong type, a bad
+ `version` (only 1), a bad or duplicate `id`, a `module` that is not `//pkg:name` or not in the policy,
+ bad `sizes` or `class` or `seed`, a `srcs` entry that is absolute, has `.`/`..`/empty segments or is `perf.toml`,
+ a named file that is missing, a file the manifest does not name, a symlink (also the bundle directory itself), a
  special file, an empty directory, a non-UTF-8 name. Targets may share sources. Files are read once, without
  following symlinks, and kept in memory.
  
 -**Digest.** `perf_sha256` is the witness bundle's scheme (`witness_bundle.entries_digest`): the sha256 of
+-`canonical_dumps(entries)`, `entries = [["perf.toml", sha256 of perf.toml], ["<path>", sha256 of the file], ...]`:
 +**Digest.** `perf_sha256` is the witness bundle's scheme: the sha256 of
- `canonical_dumps(entries)`, `entries = [["perf.toml", sha256 of perf.toml], ["<path>", sha256 of the file], ...]`:
++the canonical JSON ([gate.md](gate.md), "Exit codes and result files") of `[["perf.toml", sha256 of perf.toml], ["<path>", sha256 of the file], ...]`:
  the manifest first, then every named file by its bundle path, sorted. It does not depend on where the bundle is stored.
  
  **Binding.** Like the witness bundle: `--perf DIR` is copied once into `<work>/inputs/perf` (symlinks and special
@@ -1477,7 +1522,48 @@ diff --git a/docs/product-checks.md b/docs/product-checks.md
 diff --git a/docs/products.md b/docs/products.md
 --- a/docs/products.md
 +++ b/docs/products.md
-@@ -28,7 +28,7 @@ convenience, to save a dependent a line, or because the library's `.c` files use
+@@ -10,6 +10,40 @@ check, [baselines.md](baselines.md)). Products never edit it; see [grade.md](gra
+ | `annas-c` | `Mivr/annas-c` | `core/**`, `json/**`, `url/**`, ... (14 module directories) | The model product; policy is the standard deny list. |
+ | `business-apps` | `Mivr/business-apps` (private monorepo, cell `biz`) | `lib/**` | Add `apps/**` when the first app module lands (a pattern that matches nothing is `stale-include`). `main` holds `lib/base/core` only (131 tests), moved from annas-c `core`. |
+ 
++## Registering a product
++1. Make `products/<name>/` with `product.toml` (the name, and in `[layout] include` every directory with code), `policy.toml` (a table for each library, binary and test,
++   [product-checks.md](product-checks.md)), `expected-tests.json` (`{"ids": []}` at first) and a task contract ([gate.md](gate.md)). The smallest example is `products/selftest/`, for the product in `selftest/grade_product/`.
++2. Grade the product's main branch with it ([grade.md](grade.md), "Grading a whole product"). The findings name what the policy lacks. The ids of the tests: [witness.md](witness.md), "New test ids".
++3. Add a line to the table above.
++
++## The pin
++A product has this repository as the git submodule `gate`, at one commit, so that its authors build with the rules that will judge them. Its own `.buckconfig` makes it a cell:
++```
++[cells]
++  <product> = .
++  root = gate
++  prelude = prelude
++  toolchains = gate/toolchains
++  none = none
++[cell_aliases]
++  gate = root
++[project]
++  ignore = .git, buck-out, gate/.git
++[parser]
++  target_platform_detector_spec = target:<product>//...->toolchains//:linux_release
++```
++and the rest (the other aliases, `[external_cells]`, `[build]`, `[rbe]`, `[buck2_re_client]`, `[http]`) as in the `.buckconfig` of the gate. Then `gate/tools/buck2 build //...` and `gate/tools/buck2 test //...` work in the product.
++No grade reads any of it: the rules that count are those of the checkout whose `gate/rigor` is started, and `rigor verify --expect-gate` names its commit.
++
++**A new pin** is a commit of its own, because `contract` refuses a change of the submodule (`submodule`). It is the base of the next grade:
++```sh
++git -C gate fetch origin && git -C gate checkout --detach COMMIT
++gate/tools/buck2 kill                       # a daemon keeps the configuration that it was started with
++gate/tools/buck2 test //...                 # the new rules may refuse code that the old ones accepted
++git add gate && git commit -m "gate: COMMIT"
++```
++From then on grades use a checkout of the gate at that commit. What the new commit adds to `products/<name>/` (a policy key, a smaller list of tolerated violations) comes with it.
++
+ ## `c_library` parameters and `exported_deps` (T110)
+ `c_library(name, srcs, headers, deps, exported_deps, visibility, system_libs)`. `deps` are private: their headers are not
+ visible to the library's dependents. `exported_deps` (a literal list of labels, `c_library` only) are passed to the cxx
+@@ -28,7 +62,7 @@ convenience, to save a dependent a line, or because the library's `.c` files use
  A module that needs libpthread (business-apps `lib/io/osal`, the only module allowed to call pthread) declares it on its
  library, and the product policy repeats it in that module's table (the gate's cross-check; both directions are errors):
  
@@ -1486,7 +1572,7 @@ diff --git a/docs/products.md b/docs/products.md
  c_library(name = "osal", srcs = ["osal.c"], headers = ["osal.h"], system_libs = ["pthread"])
  ```
  ```toml
-@@ -54,14 +54,13 @@ AArch64 shared object, every `PT_LOAD` segment aligned to a power of two that is
+@@ -54,14 +88,13 @@ AArch64 shared object, every `PT_LOAD` segment aligned to a power of two that is
  no program interpreter, and a dynamic symbol table that defines exactly `exports` (no more, none missing, none twice). Nothing may
  `deps` on a `c_android_so` or on what it derives (`<name>_facts`, `<name>__lib`, `<name>__map`): `buckfiles` refuses it.
  
@@ -1504,7 +1590,7 @@ diff --git a/docs/products.md b/docs/products.md
  
  **What it does NOT grade (condition for T-A2)**: the facts cover the `.so`'s own `srcs` as the NDK compiles them. The
  libraries in its dependency closure are graded from their Linux release facts only, so code under `#ifdef __ANDROID__`,
-@@ -69,8 +68,7 @@ libraries in its dependency closure are graded from their Linux release facts on
+@@ -69,8 +102,7 @@ libraries in its dependency closure are graded from their Linux release facts on
  release and android compiles of a library (no android `mode-divergence`). T-A2 must add an android facts twin per
  library of that closure (a distinct facts label, selected by the closure of the `android_so` targets) and that comparison
  before a product ships a closure that contains such code; until then a product must keep platform-conditional code in
@@ -1514,7 +1600,7 @@ diff --git a/docs/products.md b/docs/products.md
  
  ## `c_apk`: a signed APK of one `c_android_so` (T-G3)
  `c_apk(name, so, package, label, version_code, version_name, orientation, permissions, assets, java_srcs, java_classes, java_packages, res_xml, application_class, receivers, launch_mode, lock_task_mode, exclude_from_recents, soft_input_mode, categories, visibility)` packages the
-@@ -120,7 +118,7 @@ The shared object must export exactly `ANativeActivity_onCreate`.
+@@ -120,7 +152,7 @@ The shared object must export exactly `ANativeActivity_onCreate`.
    platform API; `-Xlint:all` stays on with `-Werror`, except the `options` category, whose only message is "source value 8 is obsolete".
  
  `<name>_check` (a build action; `buck2 build` of it fails when the APK is not acceptable, and the grader builds the
@@ -1523,7 +1609,7 @@ diff --git a/docs/products.md b/docs/products.md
  `resources.arsc`, the object, the declared assets, `res/xml/<name>.xml` for each `res_xml` and `classes.dex` exactly when there is Java; no other file, no META-INF, no repeated name; all STORED, with the right CRC), **dex**
  (the pinned `dexdump` accepts `classes.dex`, checksum included, the file is as long and has as many classes as its header says, and the classes are exactly `java_classes`, none missing, none extra), **library**
  (`rules/elf_check.sh`: AArch64 shared object, LOAD alignment 16384, dynamic exports exactly
-@@ -134,20 +132,19 @@ certificate's), **manifest** (`aapt2 dump xmltree` of the APK equals that of the
+@@ -134,20 +166,19 @@ certificate's), **manifest** (`aapt2 dump xmltree` of the APK equals that of the
  config value; a release-signed APK fails the `signature` check by its certificate digest, so a release step must be a
  separate, gate-owned step outside `c_apk` with its own check (open item). The lockers' own Java and JNI belong to T-A6.
  
@@ -2171,16 +2257,44 @@ diff --git a/docs/tripwires.md b/docs/tripwires.md
 diff --git a/docs/witness.md b/docs/witness.md
 --- a/docs/witness.md
 +++ b/docs/witness.md
-@@ -25,7 +25,7 @@ written_against = "<40-hex>"        # the test-author head it was calibrated on
+@@ -24,8 +24,8 @@ origin = "A012"                     # the task that wrote it (information)
+ written_against = "<40-hex>"        # the test-author head it was calibrated on (information)
  ```
  
- It is gate-owned input: every defect is exit 2 (`InternalError`), like a malformed `expected-tests.json`.
+-It is gate-owned input: every defect is exit 2 (`InternalError`), like a malformed `expected-tests.json`.
 -`gate/rigor_lib/witness_bundle.py` checks:
++It is gate-owned input: every defect is exit 2, like a malformed `expected-tests.json`.
 +The gate checks:
  - the top level holds exactly `witness.toml` (a regular file) and `files/` (a directory), and the bundle
    directory itself is not a symlink;
  - under `files/`: no symlinks (to files or directories), no special files (FIFOs, sockets, devices), no
-@@ -56,8 +56,8 @@ exit 2.
+@@ -33,21 +33,20 @@ It is gate-owned input: every defect is exit 2 (`InternalError`), like a malform
+ - `witness.toml` is UTF-8 TOML with exactly the keys `product` (non-empty string) and `[module]` (at least
+   one table); each module label is `//pkg:name` and has exactly `origin` (non-empty string) and
+   `written_against` (40 lowercase hex digits);
+-- against the policy (`check`): the product name matches; every listed module has `impl` paths; every
++- against the policy: the product name matches; every listed module has `impl` paths; every
+   file matches the `impl` paths of exactly one module of the policy, and the bundle lists that module;
+   every listed module has at least one file.
+ 
+ Files are read once, without following symlinks, and kept in memory; file modes are not part of a bundle
+ (witness files are written `0644`).
+ 
+-**Digest.** `witness_sha256` is the sha256 of `canonical_dumps(entries)`, where `entries` is
++**Digest.** `witness_sha256` is the sha256 of the canonical JSON ([gate.md](gate.md), "Exit codes and result files") of
+ `[["witness.toml", sha256 of witness.toml], ["files/<path>", sha256 of the file], ...]`: the manifest
+ first, then every file by its bundle path, sorted by path. It does not depend on where the bundle is
+ stored.
+ 
+-**Overlay.** `overlay(head_paths, bundle, modules)` is the witness tree's product file list. `modules` maps
+-each module in W to its `impl` globs. For each one the bundle lists, the head paths matching its globs are
+-left out and the bundle files matching them are added; a module in W that the bundle does not list keeps
++**Overlay.** The product files of the witness tree are those of the head, changed for each module in W that the bundle
++lists: the head paths that match its `impl` globs are left out and the bundle files that match them are added; a module in W that the bundle does not list keeps
+ its head files (the gate reports `witness-missing`). A path that would be both a file and a directory is
+ exit 2.
+ 
+@@ -56,8 +55,8 @@ exit 2.
  The bundle is bound like `policy.toml` (T021's rules: copy once, hash the copy), with no signature.
  - `rigor grade --witness DIR`: DIR is made absolute and copied once into `<work>/inputs/witness/`.
    The copy refuses symlinks (the bundle directory itself, files, directories, `witness.toml`) and
@@ -2191,7 +2305,7 @@ diff --git a/docs/witness.md b/docs/witness.md
    hashed from one read and used from another, and the original can change afterwards without effect.
  - Any defect (missing or unreadable DIR, symlink, special file, any format defect of the loader) is
    exit 2 before `clone`: no gate runs and no verdict is written.
-@@ -69,7 +69,7 @@ The bundle is bound like `policy.toml` (T021's rules: copy once, hash the copy),
+@@ -69,7 +68,7 @@ The bundle is bound like `policy.toml` (T021's rules: copy once, hash the copy),
  - `rigor grade` clears `<work>/tree-witness/` and `<work>/witness/` before a run (stopping the witness
    tree's Buck2 daemon first), and stops that daemon again on exit, as it does for `<work>/tree/`. The witness
    gates (T039) fill them. Both witness gates build in one daemon, started by the first `buck2` command in the
@@ -2200,7 +2314,7 @@ diff --git a/docs/witness.md b/docs/witness.md
  - **Approvals** (owner decision 4, not yet confirmed): an equivalent mutant of the witness is approved
    with the separate kind `witness-equivalent-mutant` (`rigor approve --kind witness-equivalent-mutant
    --scope <mutant id> ...`, countersigned by a human like every approval that loosens a check, #270), never
-@@ -98,7 +98,7 @@ second approval of another kind.
+@@ -98,7 +97,7 @@ second approval of another kind.
    the same mutant id (metadata `head_approvals_accepted`: the modules; `approvals_used_by_kind`: which approvals
    covered a survivor, by kind). This is sound because of how an approval binds: its `scope` is the mutant id, and
    the id is a hash over the file, the function, the operator, the original and replacement text **and the sha256 of
@@ -2209,22 +2323,25 @@ diff --git a/docs/witness.md b/docs/witness.md
    an ancestor of the graded head. For byte-identical code the id names the very mutant the owner approved on the
    head. A survivor that exists because the author weakened the tests has no approval of either kind and still
    fails. A module that differs from the head by one byte accepts the witness kind only, as always: a head approval
-@@ -112,12 +112,11 @@ second approval of another kind.
+@@ -111,14 +110,12 @@ second approval of another kind.
+ | `witness-copy-weak-tests` | role test-author; `util` is stubbed and has a real witness, `core` is a copy, and the author dropped the positive `core_sign` checks | `mutants-witness`: witness-survived-mutant (the copy is still judged; the head's approval kind is accepted for it, and no approval of either kind exists for a survivor of weakened tests) |
  | `foreign-test-scope` (control) | role implementer; only `util/util_core_test.c` changes (a test of util's package that lists `//core:core`), and the bundle has no entry for `core` | none: PASS. W = {`//util:util`}; with the old, wider W it was `witness-missing` for `core` |
  
- The canary pack carries no signed approvals (the runner passes no `--approvals`), so "an approved survivor of a copy
+-The canary pack carries no signed approvals (the runner passes no `--approvals`), so "an approved survivor of a copy
 -passes in a test-author grade" has no canary: `gate/tests/test_mutants.py` `HeadKindForOneModuleTest` proves it with
 -real signatures, and `test_grade_witness.py` / `test_grade_mutants.py` `Judging` prove the wiring.
++The canary pack carries no signed approvals (it has no human key), so "an approved survivor of a copy
 +passes in a test-author grade" has no canary.
  
  ## Roles
  
 -`role` is an optional key of the task contract (`TASK.toml`), read by `contract.load_contract` as
-+`role` is an optional key of the task contract (`TASK.toml`), read as
- `Contract.role`:
+-`Contract.role`:
++`role` is an optional key of the task contract (`TASK.toml`):
  
  | Role | Meaning |
-@@ -140,11 +139,9 @@ What role `test-author` changes in `rigor grade` (T041):
+ |---|---|
+@@ -140,11 +137,9 @@ What role `test-author` changes in `rigor grade` (T041):
  
  ## impl paths, test surface and W
  
@@ -2238,7 +2355,7 @@ diff --git a/docs/witness.md b/docs/witness.md
    facts of the layout, never from a declared level (#31). A value that
    is not a non-empty list of distinct valid globs is exit 2.
    A product's BUCK files are test surface and are not replaced, so a witness that chooses its own file names
-@@ -156,8 +153,8 @@ What role `test-author` changes in `rigor grade` (T041):
+@@ -156,8 +151,8 @@ What role `test-author` changes in `rigor grade` (T041):
  - **test surface** of module m (owner decision 2026-11-11, with the own-package rule of `docs/grade.md` "Tests"):
    every product path that is in no module's impl paths and lies
    - in m's **own package** (the header, the BUCK file, the tests, a kit that lives there), or
@@ -2249,7 +2366,16 @@ diff --git a/docs/witness.md b/docs/witness.md
      source of its own, or one the policy does not list, wherever it lives). No gate judges a kit on its own, and a change to it
      changes what m's tests check, so it is m's test surface.
  
-@@ -186,9 +183,8 @@ directly but is a test of util's package, so a change to it alone gives W = {`//
+@@ -170,7 +165,7 @@ What role `test-author` changes in `rigor grade` (T041):
+   The packages are the directories of the layout's targets; a path belongs to the deepest one that contains it, so a
+   directory with a BUCK file but no library, binary or test counts toward the enclosing package (more modules in W,
+   never fewer).
+-- **W** (`scope(role, changed_paths, layout, impl_map, judged)`), over the head's layout and the changed
++- **W**, over the head's layout and the changed
+   paths `merge_base..head`, sorted:
+   - `implementer`: the judged modules whose test surface changed; a pure implementation change gives W = {};
+   - `test-author`: those, plus every judged module whose impl paths changed (the stubbed ones);
+@@ -186,9 +181,8 @@ directly but is a test of util's package, so a change to it alone gives W = {`//
  
  ## The stub judgement (`tests-stub`)
  
@@ -2261,7 +2387,7 @@ diff --git a/docs/witness.md b/docs/witness.md
  
  | Finding | When |
  |---|---|
-@@ -201,7 +197,7 @@ Any `status: fail` counts as failing on the stub. Its kind is read from the ctes
+@@ -201,7 +195,7 @@ Any `status: fail` counts as failing on the stub. Its kind is read from the ctes
  metadata `fail_kinds` per mode: `check` (`N of M checks failed`), `crash` (a signal, an exit status, a
  sanitizer report, no or an invalid report), `timeout`, `no-checks`, and `other` (any other reason).
  
@@ -2270,7 +2396,7 @@ diff --git a/docs/witness.md b/docs/witness.md
  test-author it is NOT_RUN unless both modes built clean; in the other roles it is PASS with info
  `not-applicable`. There is no approval kind for a test that passes on the stubs.
  
-@@ -212,24 +208,21 @@ test-author it is NOT_RUN unless both modes built clean; in the other roles it i
+@@ -212,24 +206,21 @@ test-author it is NOT_RUN unless both modes built clean; in the other roles it i
  
  Both carry `expected-tests.previous.json` (the base list) and their own one-module bundle in `witness/`.
  
@@ -2306,7 +2432,7 @@ diff --git a/docs/witness.md b/docs/witness.md
  
  ## Procedure (P002, Q1)
  
-@@ -237,30 +230,28 @@ Exit 0 when done, 2 on any defect.
+@@ -237,30 +228,28 @@ Exit 0 when done, 2 on any defect.
  1. Write the tests, the header, the BUCK file and failing stubs, and commit them (`role = "test-author"`). Stub
     every function the new tests exercise, with a sentinel (`-12345`) rather than a plausible value; a stub that
     never returns works, but costs 10 s per mode (info `stub-timeout`).

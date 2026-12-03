@@ -43,5 +43,5 @@ File names that Buck2 cannot hold (a backslash, an emoji) reach a judge inside a
 ## Adding a judge
 1. Write the judgement as a function of its files in `native/src/<gate>_judge.c`, and add it with its roles to `native/src/gates.c`. Every input is a role, and what the planner learns goes into a plan file.
 2. Declare the action in the script: `rules/grade_first.bzl` or `rules/grade_later.bzl`. Put the gate into `gate/order.txt` and into the driver's list of turns (`native/grade/turns.c`).
-3. Add a canary for every rule, red for that rule only, and a green control ([canaries.md](canaries.md)).
+3. Add a canary for every rule, red for that rule only, and a green control ([canaries.md](canaries.md)), and a tripwire for the gate or a line that says why it can have none ([tripwires.md](tripwires.md)). `selftest/files.sh` asks for it.
 4. Grade the whole pack before and after with `--keep`. Nothing else may change.

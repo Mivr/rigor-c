@@ -1,5 +1,6 @@
 #!/bin/bash
 # tools/style_test OUT_DIR: what tools/style refuses, one change at a time to a small tree that it passes. OUT_DIR as for tools/style. Prints TAP.
+# shellcheck disable=SC2016 # the scripts of the stand-ins are text with their own variables
 set -euo pipefail
 shopt -s inherit_errexit
 here=$(dirname "$(realpath "$0")")

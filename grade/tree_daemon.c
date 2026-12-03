@@ -4,9 +4,11 @@
 
 #include "directory.h"
 #include "file_io.h"
+#include "look.h"
 #include "realpath.h"
 
 #include <ctype.h>
+#include <errno.h>
 #include <string.h>
 #include <time.h>
 #include <unistd.h>
@@ -53,6 +55,9 @@ static bool is_inside(struct arena *arena, struct text process, struct text root
     buffer_add_string(&link, "/cwd");
     char *where = arena_allocate(arena, LINK_CAPACITY);
     ssize_t length = readlink(buffer_text(&link).bytes, where, LINK_CAPACITY);
+    if (length < 0 && errno != EACCES && errno != ESRCH) {
+        look_note(buffer_text(&link).bytes, errno);
+    }
     struct text directory = {where, length < 0 ? 0 : (size_t)length};
     return text_starts_with(directory, root) && (directory.length == root.length || directory.bytes[root.length] == '/');
 }

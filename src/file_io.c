@@ -3,6 +3,7 @@
 #include "file_io.h"
 
 #include "buffer.h"
+#include "look.h"
 #include "native_text.h"
 #include "pyrepr.h"
 
@@ -261,13 +262,13 @@ bool file_remove_if_present(struct arena *arena, const char *path, struct failur
 bool file_is_regular(const char *path)
 {
     struct stat status;
-    return stat(path, &status) == 0 && S_ISREG(status.st_mode);
+    return look_behind(path, &status) && S_ISREG(status.st_mode);
 }
 
 bool file_exceeds(const char *path, size_t limit)
 {
     struct stat status;
-    return stat(path, &status) == 0 && status.st_size > 0 && (size_t)status.st_size > limit;
+    return look_behind(path, &status) && status.st_size > 0 && (size_t)status.st_size > limit;
 }
 
 bool file_current_directory(struct arena *arena, struct text *directory, struct failure *failure)

@@ -10,13 +10,13 @@
 sim() { printf '\n[sim]\nrequired = true\ntarget = "//simw:sim"\nprofiles = %s\n[sim.soak_days]\nmerge = 0\nnightly = %d\n' "$1" "$2"; } # sim PROFILES DAYS
 cost=$'\n[module."//core:core".perf.add]\nclass = "O(n)"\nsizes = [200, 800]\nseed = 1\n[module."//core:core".perf.add.srcs]\n"add.c" = "int x;"\n'
 # NAME|TWIST|WHAT ELSE|the plans of `later` and `witness`, in jq. WHAT ELSE has `link`, `lib`, `head` or `other` (the witness has the head's file or
-# another one), `soak`, `profiles`, `cost`, and words for the grade after `--`
+# another one), `soak`, `profiles`, `cost`, `stops` (the grade ends with exit 2 after its plans, and only then), and words for the grade after `--`
 table='no witness|||{later: [$all, nothing]}
 a program did not build|fails:build||{later: [[$perf] + $witnesses, scope({head: false})]}
 a test fails in one mode|fails:tests-san||{later: [[$perf] + $witnesses, scope({head: false})]}
 an odd build file|fails:buckfiles||{later: [[$perf], scope({head: false})]}
 a link in the product||link|{}
-a target that does not load|broken-target fails:build||{later: [[$perf], scope({head: false})]}
+a target that does not load|broken-target fails:build|stops|{later: [[$perf], scope({head: false})]}
 no table of the pure modules|not-judged:applicability||{later: [["sim", "oracle", $perf, "mutants"] + $witnesses, nothing]}
 no table, and the simulation needs it|not-judged:applicability|profiles|{later: [["oracle", $perf, "mutants"] + $witnesses, nothing]}
 a soak of the simulation||soak|{later: [$all, nothing + {soak: "//simw:sim"}]}
@@ -25,7 +25,7 @@ a cost to measure||cost|{later: [$all, nothing]}
 a cost to measure, and a test fails|fails:tests-release|cost|{later: [$witnesses, scope({head: false})]}
 only one gate||-- --only sim|{later: [["sim"], nothing]}
 only the mutants of the witness||-- --only mutants-witness|{later: [["mutants"], nothing]}
-the witness is the head|mutants-summary|head|{later: [$all, equal]}
+the witness is the head|mutants-summary|head stops|{later: [$all, equal]}
 the witness is the head, and its mutants say nothing of the module||head|{later: [$all, equal], witness: [["mutants-witness"], equal + {layout: true}]}
 the witness is the head, and its mutants were not judged|not-judged:mutants|head|{later: [$all, equal], witness: [["mutants-witness"], equal + {head: false, layout: true}]}
 the witness is the head, and only one mode built clean|mutants-summary one-mode-built|head|{later: [$built, scope({judged: [$core], same: [$core]})],
@@ -83,6 +83,7 @@ graded() { # graded TWIST WHAT_ELSE: the grade of the case
     words+=(--witness "$w/given/witness")
   fi
   grade "${words[@]}"
+  [[ "$code:$else" = 2:*" stops "* || ( "$code" != 2 && $else != *" stops "* ) ]] || fail "exit $code: the grade ended otherwise, so its plans may test nothing"
 }
 
 plan_of() { if [ -f "$1" ]; then cat "$1"; else echo null; fi; } # plan_of FILE: the plan that the driver wrote there, or null

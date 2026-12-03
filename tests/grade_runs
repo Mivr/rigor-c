@@ -182,10 +182,11 @@ case_closed() { # the next file that is opened gets the number of a descriptor t
 }
 
 case_odd_callers() {
-  local before twist
+  local before twist given end text
   for before in --ignore-signal=CHLD --ignore-signal=PIPE "--block-signal=$(seq -s , 1 31)" umask=0 umask=077; do
-    for twist in :PASS fails:symbols:FAIL exit-later:3:STOP; do
-      world "${twist%:*}"
+    for twist in '|PASS|' 'fails:symbols|FAIL|' 'exit-later:3|STOP|`later` ended with exit 3'; do
+      IFS='|' read -r given end text <<< "$twist"
+      world "$given"
       grade_call
       code=0
       if [[ $before = umask=* ]]; then
@@ -193,7 +194,7 @@ case_odd_callers() {
       else
         said=$(env "$before" "${call[@]}" 2>&1 < /dev/null) || code=$?
       fi
-      expect "${twist##*:}"
+      expect "$end" "$text"
     done
   done
 }

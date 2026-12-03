@@ -6,6 +6,7 @@
 . "$(dirname "$0")/grade/world"
 
 table='a process that stays|daemon-stays|LATE|still running in
+a process that stays below the tree|daemon-stays-below|LATE|still running in
 nothing wrong||PASS|
 a program failed|program-failed|PASS|
 nothing of the caller'"'"'s environment|sealed|PASS|
@@ -22,7 +23,7 @@ a result of another gate|wrong-gate:symbols|STOP|disagrees with itself
 a status that is not that of the findings|wrong-status:symbols|STOP|disagrees with itself
 a PASS with an error among its findings|hidden-error:symbols|STOP|disagrees with itself
 a result with an unknown member|extra-member:symbols|STOP|has not the members of a result
-a result that is not JSON|broken-result:symbols|STOP|
+a result that is not JSON|broken-result:symbols|STOP|Expecting property name enclosed in double quotes
 a judgement without an exit code|no-exit:symbols|STOP|No such file
 a judgement without files|no-result-file:symbols|STOP|No such file
 a judgement with an exit code and no result|only-exit:symbols|STOP|has no result
@@ -33,6 +34,8 @@ metadata of the judge and of the driver, deeper|met-deeper:structure|STOP|both h
 metadata that is not an object|odd-driver|STOP|odd metadata for structure
 the first command fails|exit-first:3|STOP|`first` ended with exit 3: the farm is away
 the second command fails|exit-later:3|STOP|`later` ended with exit 3: the farm is away
+the first command fails after its answer|answered-exit-first:3|STOP|`first` ended with exit 3: the farm is away
+the second command fails after its answer|answered-exit-later:3|STOP|`later` ended with exit 3: the farm is away
 an answer to another plan|stale-plan|STOP|read another plan
 an answer that is not an object|odd-answer|STOP|did not answer with a JSON object
 a layout that is not one|odd-layout|STOP|odd layout
@@ -43,7 +46,7 @@ no layout of a product that loads|no-layout|STOP|buck2 uquery failed: no layout
 an answer that does not say what is broken|no-broken|STOP|what of the product does not load
 no event log|no-log|STOP|No such file
 no event log of the second try|log-of-first-try|STOP|No such file
-a cut event log|cut-log|STOP|first.json-lines, line 8: cut short
+a cut event log|cut-log|STOP|first.json-lines, line 15: cut short
 an event log without its end|no-result|STOP|it is not whole
 an event log that goes on after its end|after-result|STOP|something after the result
 an event log without its start|no-header|STOP|no header
@@ -60,6 +63,7 @@ an action that ended well and left an output out|no-output|STOP|lost the farm
 an output that cannot be fetched|not-fetched|STOP|lost the farm: cannot fetch buck-out/x
 a product file changed|product-changed|LATE|wrote into the product'"'"'s directory
 a product file written again with its bytes|product-rewritten|LATE|wrote into the product'"'"'s directory
+a product file written again in its place, with its bytes|product-rewritten-in-place|LATE|wrote into the product'"'"'s directory
 a file added to the product|product-grew|LATE|wrote into the product'"'"'s directory
 a directory added to the product|product-directory|LATE|wrote into the product'"'"'s directory
 a directory of the product is a link now|product-moved|LATE|wrote into the product'"'"'s directory
@@ -152,7 +156,7 @@ case_earlier_verdict() {
   put verdict.json old
   put verdict.json.sig old
   grade --head ffffffffffffffffffffffffffffffffffffffff
-  expect STOP
+  expect STOP 'git rev-parse --verify failed'
   [ ! -e "$w/verdict.json.sig" ] || fail "the signature of an earlier verdict stayed"
 }
 
@@ -280,14 +284,14 @@ case_signed() {
 case_not_signed() {
   world product-changed
   grade --sign-key "$(key)"
-  expect LATE
+  expect LATE "wrote into the product's directory"
   [ ! -e "$w/verdict.json.sig" ] || fail "a grade that stopped signed"
 }
 
 case_no_key() {
   world ''
   grade --sign-key "$w/none"
-  expect 2:none
+  expect 2:none 'signing failed: '
 }
 
 case_only_some() {
@@ -390,7 +394,7 @@ case_other_programs() {
 case_stops_there() { # no gate after one that stopped the grade has a result
   world internal:symbols
   grade
-  expect STOP
+  expect STOP 'grading stopped by an internal error: no'
   [ "$(find "$w/work/results" -mindepth 1 -printf '%f\n' | sed 's/\..*//' | sort -u)" = "$(printf '%s\n' "${order[@]:0:8}" | sort)" ] || fail "other results: $(ls "$w/work/results")"
 }
 
@@ -513,9 +517,30 @@ case_odd_witness() {
   expect STOP 'cannot read a directory with a backslash in its name: core/x\y/a.c'
 }
 
+sealed() { # the stand-in refuses what the caller of a grade has in its environment, also a name that bash does not take, and the grade passes
+  local given=(env -i "PATH=$PATH" "HOME=${root:?}/home" "TMPDIR=$root/tmp")
+  world sealed
+  "${given[@]}" bash "$w/gate/tools/buck2" kill || fail "the stand-in refuses the environment that the driver gives it"
+  code=0 && "${given[@]}" 'odd name=1' RIGOR_STRANGE=1 bash "$w/gate/tools/buck2" kill > "$w/said" 2>&1 || code=$?
+  heard
+  { [ "$code" = 1 ] && [ "$said" = $'got odd name RIGOR_STRANGE\n' ]; } || fail "the stand-in takes what the caller has, so this tests nothing"
+  RIGOR_STRANGE=1 grade
+  expect PASS
+}
+
+program_failed() { # an action whose program failed is the product's failure and not the farm's: the log has one, and the grade passes
+  world program-failed
+  grade
+  expect PASS
+  jq -e '.Event.data.SpanEnd.data.ActionExecution | select(.failed == true and (.commands[-1].status | has("Failure")))' \
+    "$w/work/commands/first.json-lines" > /dev/null || fail "the event log has no action whose program failed, so this tests nothing"
+}
+
 run_case() {
   if awk -F '|' -v name="$1" '$1 == name { found = 1 } END { exit !found }' <<< "$toolchain_table"; then toolchain_case "$1"; return; fi
   if awk -F '|' -v name="$1" '$1 == name { found = 1 } END { exit !found }' <<< "$witness_table"; then witness_case "$1"; return; fi
+  if [ "$1" = "nothing of the caller's environment" ]; then sealed; return; fi
+  if [ "$1" = "a program failed" ]; then program_failed; return; fi
   twisted_case "$1"
 }
 all_cases() { listed; cut -d '|' -f 1 <<< "$toolchain_table"; cut -d '|' -f 1 <<< "$witness_table"; }

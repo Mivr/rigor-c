@@ -78,7 +78,7 @@ grade() { # grade [--head COMMIT] WORD...: a grade; its exit code in $code, what
 overall() { if [ -f "$w/verdict.json" ]; then jq -r .core.overall "$w/verdict.json"; else echo none; fi; }
 tries() { if [ -e "$w/work/tree/tries-$1" ]; then wc -c < "$w/work/tree/tries-$1"; else echo 0; fi; }
 key() { [ -e "$w/key" ] || ssh-keygen -q -t ed25519 -N '' -C t -f "$w/key"; echo "$w/key"; }
-fail() { echo "$1" >&2; printf '%s\n' "${said-}" | tail -c 900 >&2; return 1; } # fail WHY: the case is red
+fail() { echo "$1" >&2; printf '%s\n' "${said-}" | tail -c 900 >&2; exit 1; } # fail WHY: the case is red, also where `set -e` does not count
 
 expect() { # expect PASS|FAIL|STOP|LATE|CODE:OVERALL [TEXT]: how the last grade ended, and TEXT among what it said
   local want=$1 got
@@ -114,7 +114,13 @@ start() { # start WORD...: the command of $call behind WORD... (env, prlimit, ..
   setsid "$@" "${call[@]}" > "$w/said" 2>&1 < /dev/null &
   pid=$!
 }
-finish() { code=0 && wait "$pid" || code=$?; heard; } # the end of the command of $pid, as `grade` has it
+finish() { # the end of the command of $pid, as `grade` has it. One that is still there after 100 s is killed: a grade that waits for the test forever
+  local until=$((SECONDS + 100))
+  while kill -0 "$pid" 2> /dev/null && [ "$SECONDS" -lt "$until" ]; do sleep 0.05; done
+  if kill -0 "$pid" 2> /dev/null; then kill -KILL "$pid"; fi
+  code=0 && wait "$pid" || code=$?
+  heard
+}
 no_process_left() { [ -z "$(left)" ] || fail "a process is left: $(left)"; }
 await_stage() { # until the stand-in for Buck2 waits for the test
   local until=$((SECONDS + 60))
@@ -124,14 +130,22 @@ await_stage() { # until the stand-in for Buck2 waits for the test
   done
 }
 
-run_cases() { # run_cases NAME...: each case in a root of its own, side by side, as TAP
-  local box status=0
+run_cases() { # run_cases NAME...: each case in a root of its own, side by side, as TAP. A list that is empty, names a case twice, or has a name
+  # that is empty or that TAP would read as a directive (`#`) bails out, and a case that wrote no line of its own is not ok
+  local box status=0 number line
+  if [ "$#" = 0 ] || [ -n "$(printf '%s\n' "$@" | sort | uniq -d)" ] || printf '%s\n' "$@" | grep -qx -e '' -e '.*#.*'; then
+    echo "Bail out! the cases are not a list of distinct names without #: $*"
+    return 1
+  fi
   box=$(mktemp -d)
   printf '%s\n' "$@" > "$box/names"
   seq "$#" | xargs -P "${JOBS:-4}" -I '{}' "$BASH" "$0" "$out" one "$box" '{}' || true
   echo "1..$#"
-  for number in $(seq "$#"); do cat "$box/$number.tap" 2> /dev/null || echo "not ok $number - $(sed -n "${number}p" "$box/names")"; done
-  ! grep -q '^not ok' "$box"/*.tap || status=1
+  for number in $(seq "$#"); do
+    line=$(head -n 1 "$box/$number.tap" 2> /dev/null) || true
+    [ "$line" = "ok $number - $(sed -n "${number}p" "$box/names")" ] || status=1
+    cat "$box/$number.tap" 2> /dev/null || echo "not ok $number - $(sed -n "${number}p" "$box/names")"
+  done
   rm -rf -- "${box:?}"
   return "$status"
 }
@@ -170,7 +184,7 @@ test_main() { # test_main OUT_DIR [list | case ROOT NAME | one BOX NUMBER]: all 
     case)
       root=$3
       if declare -F "case_${4// /_}" > /dev/null; then "case_${4// /_}"; else run_case "$4"; fi ;;
-    '') local names; mapfile -t names < <(all_cases); run_cases "${names[@]}" ;;
+    '') local listing names; listing=$(all_cases); mapfile -t names <<< "$listing"; run_cases "${names[@]}" ;;
   esac
 }
 

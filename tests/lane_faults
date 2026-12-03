@@ -180,7 +180,10 @@ case_two_modules() { # the table is in the order of the labels, and a report cou
     case $reports in
       'core core') lane_expect 2 ;;
       'core none') lane_expect 1 'modules built 1 of 2' "'mutants-build-failed', 'severity': 'error'" ;;
-      *) lane_expect 0 'verdict of //lib:lib, //core:core: PASS' && { [[ $said =~ $both ]] || fail "not in the order of the labels"; } ;;
+      *)
+        lane_expect 0 'verdict of //lib:lib, //core:core: PASS'
+        [[ $said =~ $both ]] || fail "not in the order of the labels"
+        ;;
     esac
   done
 }

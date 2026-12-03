@@ -18,7 +18,7 @@ Every program that ran in CI or by hand then is in one of the tables below, and 
 | | `tests/judge_looks` 17,526 failed looks (was `judge_looks.py`) | 8 s with 6 jobs, 10 s with 4 (was 10 s with 4) |
 | | `tool_cases.py` 1,959 runs of the generators and the mutation tool | 11.8 s |
 | | `tests/cases/command` 2,429 command cases in the judges' replay (was `command_cases.py`, 2,468 runs), and `tests/command/real_signer` 219 of them with the real ssh-keygen beside it; `differences.py` 10 cases | 20 s with 3 jobs, and 22 s with 2 jobs beside it: the replays with them take 30 s with 3 jobs, as long as the replays and `command_cases.py` did (was 22 s) |
-| | `tests/grade_faults` 113, `tests/grade_runs` 33, `tests/grade_choices` 26, `tests/lane_faults` 45 and `tests/grade_looks` 6 cases with the stand-in `tests/grade/buck2` (were the same `.py`, 205 cases) | 82 s with 3 jobs, 31 s of it the two cases that wait for a process that stays (was 100 s with 4 threads) |
+| | `tests/grade_faults` 117, `tests/grade_runs` 33, `tests/grade_choices` 26, `tests/lane_faults` 45 and `tests/grade_looks` 6 cases with the stand-in `tests/grade/buck2` (were the same `.py`, 205 cases) | 82 s with 3 jobs, 31 s of it the two cases that wait for a process that stays (was 100 s with 4 threads) |
 | | `scan/replay.py` 625 runs, `scan/probe.py` 3,142 answers of the scanners | 20.7 s |
 | CI, both jobs | `tools/style` (was `tools/style_check.py`) | 16 s with 3 jobs (was 1 s) |
 | The farm, by hand | `//tests/...` and `//oracle:report`: the same programs as Buck2 actions | |

@@ -17,10 +17,48 @@ All of these hold, on one commit, with the output of each run kept:
    C gate. `canary/compare` finds the pack's results equal to the Python gate's.
 4. **No Python needed.** Point 3 is run with no `python3` on the farm workers or the host. A missed call then fails
    loudly. The farm runs each action in a pinned worker image, so this needs a worker image without Python.
-5. **At least as fast.** No grade is slower than under the Python graph engine: 4.5 to 4.9 s for a warm grade, 405 s for
-   the pack.
+5. **At least as fast.** No grade is slower than under the Python graph engine. The Python measured 4.5 to 4.9 s for a
+   warm grade and 405 s for the pack with `--jobs 10` (`docs/grade.md` at `64b6e93`). State: **holds for warm grades and
+   the pack, not for `--uncached`**, which waits for a decision (below).
 
 A difference from Python that is accepted on purpose is written down in the README, and no canary may depend on it.
+
+### Speed, measured 2026-12-03
+Python is a clean clone of `64b6e93` with `--engine graph`, C the tree that `gate/make_tree.sh` and
+`gate/delete_python.sh` build from `6d5d2a7e`. Both ran in turn (Python, C, C, Python, ...), with the same pinned Buck2,
+the same farm, and for single grades the same product repository: one build of each canary, graded again and again. A
+warm series started after one unrecorded grade on each side, the packs after one whole pack on each side. Wall is from
+the start to the end of `gate/rigor`, CPU is that of the command's cgroup with its Buck2 daemons. The machine was
+shared: a load of 16 to 30 on 32 cores. Every grade of a series had the same verdict and gate statuses on both sides.
+
+| Grade | Pairs | Python, median (range) | C, median (range) | C minus Python, each pair |
+|---|---|---|---|---|
+| `control`, warm | 10 | 4.32 s (3.87 to 4.61) | 3.40 s (3.13 to 3.63) | -0.68 to -1.39 s, faster in 10 of 10 |
+| `o2-folded-mutant` (mutants, a witness tree of its own), warm | 5 | 7.32 s (7.26 to 7.46) | 5.90 s (5.66 to 6.03) | -1.29 to -1.74 s, faster in 5 of 5 |
+| `android-so-denied-symbol`, warm | 5 | 5.11 s (4.84 to 5.15) | 3.78 s (3.59 to 3.81) | -1.09 to -1.56 s, faster in 5 of 5 |
+| `witness-green` (the witness is the head), warm | 5 | 5.11 s (4.98 to 5.29) | 3.79 s (3.44 to 3.85) | -1.16 to -1.79 s, faster in 5 of 5 |
+| `control --uncached` | 3 | 65.7 s (64.8 to 69.1) | 132.5 s (125.0 to 135.9) | +60 to +67 s, slower in 3 of 3 |
+| The pack, `--jobs 2` | 2, and a warm-up each | 814 and 928 s (warm-up 825) | 681 and 687 s (warm-up 691) | -133 and -241 s |
+
+- **Warm.** C runs two `buck2` commands and a `kill` (1.2 s `first`, 1.0 s `later`, a third for a witness tree of its
+  own), the Python a query, four builds and a `kill`. The C uses about two thirds of the Python's CPU. The noise within
+  a side is 0.1 to 0.3 s, so the difference is larger than the noise in every pair.
+- **The pack** ran with 2 jobs on both sides, because this machine allows no more than 3. The Python pack of 928 s lost
+  one canary to a farm outage (blob uploads timed out, exit 2), at a load of 30; without it the packs differ by 133 s.
+  Peak memory without the page cache was 0.74 to 0.78 GB on both sides. Per canary (medians of two packs) the C was
+  faster in 214 of 222 and slower by more than a second in 6: the uncached canary (`weak-test`, 73 and 128 s), and the
+  five that ran beside it in the other job while it compiled the programs, by 1.5 to 12 s each.
+- **`--uncached` is slower** because the wrapper compiles the gate's programs without the cache before the grade starts
+  (decision 2 of `docs/driver.md`): 486 C files, 6 archives and 8 links on the farm, 55 to 58 s, plus 4 s to verify the
+  toolchain in its own daemon. The farm ran about 9 of these actions a second: each compile took 0.4 s to run and 0.9 s
+  to set up its inputs on the worker, the toolchain included. The grade itself takes about as long as the Python's
+  (`first` 56 to 63 s against 53 to 57 s for the Python's first two builds, with 496 and 491 actions run). Decision 2
+  guards against a forged entry of the action cache for the programs, so it is not taken out to gain speed. The owner
+  decides.
+- **The Buck2 client.** A client command that took 11 to 20 s was seen on a day with thousands of idle kernel threads,
+  which the client reads in `/proc`. On these days the machine had 1,800 to 3,100 processes, and a command spent 0.1 s
+  or less before its first event. With a PID namespace and a `/proc` of its own a warm control took the C 3.29 s
+  against 3.21 s without, and the Python 3.82 s against 4.24 s: the Python runs twice as many client commands.
 
 ## Deleting it
 1. The C sources move into c-rigor-gate, and its Buck2 rules call the C binaries, built from source by the pinned

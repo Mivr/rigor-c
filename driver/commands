@@ -1,33 +1,20 @@
 #!/bin/bash
-# driver/commands check|record GRADE...: every action of the product's targets in the tree of a kept grade has the words it had with the Python tools.
-# `record` asks Buck2 for the actions (`aquery`, in every mode) with the gate in the tree taken back to the Python rules (gate/patches/2-c-tools.patch,
-# reversed) and writes them to driver/commands.expected. That was done once, at the frozen commit; the file is the Python side from then on. `check`
-# asks with the gate that the driver put in the tree and compares. A Python script has the name of its C tool, and `--cscan`, which the C does not read,
-# is left out. The actions of the mutants are planned while they run, so they are not among them. GRADE is the work directory of a kept grade
-# (`canary/pack --keep`); the pinned Buck2 is /usr/local/bin/buck2. Exit 0: the same words.
+# driver/commands GRADE...: every action of the product's targets in the tree of a kept grade (`canary/pack --keep`) has the words it had with the frozen
+# gate's tools. driver/commands.expected holds those words, for the canaries that its first line names: they were taken once, with Buck2's `aquery` in
+# every mode, from the same grades with the gate's rules taken back (gate/patches/2-c-tools.patch, reversed), and each script of the frozen gate was
+# given the name of its C tool (`rigor-scan` before a scanner). `--cscan`, which the C tools do not read, is left out. This asks Buck2 for the actions of each GRADE with the gate that the driver put in its tree
+# and compares. The actions of the mutants are planned while they run, so they are not among them. The pinned Buck2 is /usr/local/bin/buck2.
+# Exit 0: the same words, and no action that runs an interpreter with a script.
 # shellcheck disable=SC2016 # the programs of jq in single quotes have their own $
 set -uo pipefail
 here=$(dirname "$(realpath "$0")")
-mode=$1 expected=$here/commands.expected
-shift
+expected=$here/commands.expected
 platforms=(linux_release linux_san linux_msan linux_tsan linux_fuzz android_release)
-words='def words: sub("^\\[/usr/bin/env, python3, -I, -B, \\S*/(?<name>[a-z0-9_]+)\\.py, "; "[\(if .name | IN("cscan", "facts_inert", "facts_modes",
-    "structure_scan", "tp_facts") then "rigor-scan, " else "" end)\({gen: "mutate_gen", tool: "mutate_tool"}[.name] // .name), ")
-  | sub("^\\[\\S*/grade/tools/__\\S+__/(?<tool>[a-z0-9_-]+), "; "[\(.tool), ") | gsub("--cscan, [^,\\]]+, "; "");'
 
 buck() { # buck GRADE WORD...: the pinned Buck2 in the tree of GRADE, with the environment of the driver
   local grade=$1
   shift
   (cd "$grade/tree/product" && exec env -i HOME="$grade/home" PATH=/usr/bin:/bin LANG=C.UTF-8 TMPDIR="$grade/tmp" bash "$grade/tree/gate/tools/buck2" "$@")
-}
-
-python_gate() { # python_gate GRADE: the gate in the tree of GRADE with the rules that call Python. The driver's gate waits beside it
-  local box
-  box=$(mktemp -d)
-  git clone -q --shared "$GATE_TREE" "$box/gate" && git -C "$box/gate" apply -R "$here/../gate/patches/2-c-tools.patch" || return
-  mv "$1/tree/gate" "$1/c-gate" && mkdir "$1/tree/gate"
-  tar -C "$box/gate" --exclude=./.git --exclude=./.buckconfig --exclude=./.buckroot -cf - . | tar -C "$1/tree/gate" -xf -
-  rm -rf -- "$box"
 }
 
 actions() { # actions GRADE: "CANARY<TAB>PLATFORM<TAB>OWNER<TAB>CATEGORY<TAB>IDENTIFIER<TAB>WORDS" of each action of the product's targets and its perf package
@@ -38,7 +25,8 @@ actions() { # actions GRADE: "CANARY<TAB>PLATFORM<TAB>OWNER<TAB>CATEGORY<TAB>IDE
     labels=$(buck "$grade" cquery --target-platforms "toolchains//:$platform" "set(${packages[*]})" | sed "s/ (.*//; s/.*/'&'/" | tr '\n' ' ') &&
       buck "$grade" aquery --target-platforms "toolchains//:$platform" --output-format json --output-all-attributes "deps(set($labels))" |
       jq -r --arg platform "$platform" --arg canary "$canary" 'to_entries[] | select(.value.cmd != null) | (.key | split(", id:")[0]) as $owner
-        | select($owner | contains("gate//native") | not) | [$canary, $platform, $owner, .value.category, (.value.identifier // ""), .value.cmd] | @tsv' && continue
+        | select($owner | contains("gate//native") | not) | [$canary, $platform, $owner, .value.category, (.value.identifier // ""),
+          (.value.cmd | sub("^\\[\\S*/grade/tools/__\\S+__/(?<tool>[a-z0-9_-]+), "; "[\(.tool), ") | gsub("--cscan, [^,\\]]+, "; ""))] | @tsv' && continue
     found=1
     break
   done
@@ -46,42 +34,16 @@ actions() { # actions GRADE: "CANARY<TAB>PLATFORM<TAB>OWNER<TAB>CATEGORY<TAB>IDE
   return "$found"
 }
 
-normal() { jq -Rr "$words"'split("\t") | .[5] |= words | join("\t")' | LC_ALL=C sort; } # the words of each line, as the C tools have them
-
-record() {
-  local grade called found
-  : "${GATE_TREE:?GATE_TREE is what gate/make_tree.sh made}"
-  for grade; do
-    grade=$(realpath -e "$grade") && python_gate "$grade" || return
-    actions "$grade" > "$grade/python-actions"
-    found=$?
-    rm -rf "$grade/tree/gate" && mv "$grade/c-gate" "$grade/tree/gate"
-    [ "$found" = 0 ] || { echo "no actions of $grade" >&2; return 1; }
-  done
-  called=$(for grade; do cut -f 6 "$grade/python-actions"; done | grep -c python3)
-  { echo "# $called of $(cat "${@/%//python-actions}" | wc -l) actions called Python, with the rules of $(git -C "$GATE_TREE" rev-parse HEAD^), the frozen gate: $(basename -a "${@%/grade}" | tr '\n' ' ')"
-    for grade; do normal < "$grade/python-actions"; done | LC_ALL=C sort -u; } > "$expected"
-}
-
-check() {
-  local grade box left names
-  box=$(mktemp -d)
-  for grade; do actions "$(realpath -e "$grade")" || { echo "no actions of $grade" >&2; rm -rf -- "$box"; return 1; }; done > "$box/ours"
-  left=$(cut -f 6 "$box/ours" | grep -c python3)
-  normal < "$box/ours" | LC_ALL=C sort -u > "$box/normal"
-  names=$(for grade; do basename "$(dirname "$(realpath -e "$grade")")"; done)
-  grep -v '^#' "$expected" | awk -F '\t' -v names="$names" 'BEGIN { split(names, list, "\n"); for (i in list) wanted[list[i]] = 1 } wanted[$1]' > "$box/python"
-  diff "$box/python" "$box/normal" > "$box/diff"
-  echo "$(wc -l < "$box/normal") actions, $left of them call Python, $(grep -c '^[<>]' "$box/diff") lines differ from the Python's"
-  head -n 10 "$box/diff" | cut -c 1-300
-  [ "$left" = 0 ] && [ ! -s "$box/diff" ] && [ "$(sed -n '1s/^# \([0-9]*\) .*/\1/p' "$expected")" -gt 0 ]
-  local good=$?
-  rm -rf -- "$box"
-  return "$good"
-}
-
-case $mode in
-  check) check "$@" ;;
-  record) record "$@" ;;
-  *) echo "usage: driver/commands check|record GRADE..." >&2; exit 2 ;;
-esac
+box=$(mktemp -d)
+trap 'rm -rf -- "$box"' EXIT
+for grade; do
+  if ! actions "$(realpath -e "$grade")" >> "$box/ours"; then echo "no actions of $grade" >&2 && exit 1; fi
+done
+LC_ALL=C sort -u -o "$box/ours" "$box/ours"
+names=$(for grade; do basename "$(dirname "$(realpath -e "$grade")")"; done)
+grep -v '^#' "$expected" | awk -F '\t' -v names="$names" 'BEGIN { split(names, list, "\n"); for (i in list) wanted[list[i]] = 1 } wanted[$1]' > "$box/frozen"
+scripts=$(cut -f 6 "$box/ours" | grep -cE '^\[/usr/bin/env, |\.(py|pl|rb|js), ')
+diff "$box/frozen" "$box/ours" > "$box/diff"
+echo "$(wc -l < "$box/ours") actions, $scripts of them run a script through an interpreter, $(grep -c '^[<>]' "$box/diff") lines differ from the frozen gate's"
+head -n 10 "$box/diff" | cut -c 1-300
+[ "$scripts" = 0 ] && [ -s "$box/frozen" ] && [ ! -s "$box/diff" ]

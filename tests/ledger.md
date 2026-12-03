@@ -15,7 +15,7 @@ apart from the lines of `tools/no_python.txt`, and each of those goes with its f
 | CI, both jobs | `tools/test.sh`: 9 test programs in C, the shell and perl programs of `tests/`, the 5 Python programs below, and `oracle/trace_test` in a release build | 169 and 190 s with 3 jobs (#64) |
 | | `grade_faults.py` 82 and `grade_runs.py` 30 grades with a stand-in for Buck2, `grade_choices.py`, `lane_faults.py`, and `grade_looks.py` in a release build | 38.5 s for the first two |
 | CI, `scripts` | `tools/no_python` and its red tests | 1 s |
-| The farm, by hand | `driver/faults` 70 cases, `driver/broken_tools` 9 grades and `driver/commands check` with 2,715 actions of 12 canaries (`driver/README.md`; were `driver/*.py`) | 151 s, 45 s and 34 s |
+| The farm, by hand | `driver/faults` 70 cases, `driver/broken_tools` 9 grades and `driver/commands` with 2,715 actions of 12 canaries (`driver/README.md`; were `driver/*.py`) | 151 s, 45 s and 34 s |
 
 ## Grade driver (`tests/grade*`, `driver/`)
 
@@ -28,4 +28,4 @@ These have no recordings: their world is made up, and what they expect is writte
 | `judge_looks.py` | 119 | a look of a judge that fails does not count as "nothing there" | N | done: `tests/judge_looks`, with `tests/trace/sweep.c` for the 18,277 runs. Shell alone took twice as long |
 | `grade_choices.py`, `grade_looks.py`, `lane_faults.py` | 568 | what the caller may choose, failed looks at files, the lane | N | the same |
 | `driver/faults.py`, `driver/broken_tools.py` | 372 | faults on the real farm, by hand | N | done: `driver/faults` and `driver/broken_tools`, shell. `faults` starts from a grade that the C driver kept, not from one of the Python gate, and has every case of `faults.py` and the cut input archives |
-| `driver/stand_in.py`, `driver/commands.py` | 484 | the BXL script alone, and the words of the actions, against the Python gate | R | `commands.py` is done: `driver/commands check` compares with `driver/commands.expected`, the words that `driver/commands record` took once with the frozen rules. `stand_in.py` is gone: it imported the Python gate's `rigor_lib` to plan what the C driver now decides, and `canary/twice` and `tests/replay` compare the two gates |
+| `driver/stand_in.py`, `driver/commands.py` | 484 | the BXL script alone, and the words of the actions, against the Python gate | R | `commands.py` is done: `driver/commands` compares with `driver/commands.expected`, the words taken once with the frozen rules (the script that took them is in the pull request that added it). `stand_in.py` is gone: it imported the Python gate's `rigor_lib` to plan what the C driver now decides, and `canary/twice` and `tests/replay` compare the two gates |

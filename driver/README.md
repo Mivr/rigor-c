@@ -7,14 +7,14 @@ The design is `docs/driver.md`. This directory holds the BXL script: all 23 judg
 export GATE=/path/to/c-rigor-gate/at/64b6e93 GATE_TREE=/new/directory    # and the pinned Buck2 at /usr/local/bin/buck2
 gate/make_tree.sh "$GATE" "$GATE_TREE"
 GATE=$GATE_TREE canary/pack --only control --keep             # leaves RUN/control/grade, a grade that passed
-driver/commands check GRADE...                                # every action has the words it had with the Python tools
+driver/commands GRADE...                                      # every action has the words it had with the frozen gate's tools
 FARM=host:port driver/faults CONTROL_GRADE [CASE...]          # break one thing at a time: no answer may be accepted
 driver/broken_tools "$GATE_TREE" [CASE...]                    # `rigor grade` with a tool that fails for one file or target: no grade may pass
 ```
 
 Each prints TAP or a line of counts, and exits 0 when nothing is wrong. `commands` and `faults` write into the kept trees, so a tree must not be
-used by two runs at once. `driver/commands.expected` holds the words of the Python side: `driver/commands record` wrote it once, with the
-frozen gate's rules (`gate/patches/2-c-tools.patch` taken back), from the grades that its first line names.
+used by two runs at once. `driver/commands.expected` holds the words of the frozen gate's side, taken once from the grades that its first
+line names, with the gate's rules taken back (`gate/patches/2-c-tools.patch`, reversed).
 
 The plan (`project//grade/inputs:plan.bzl`) names every file of `grade/inputs` in `inputs`, `plan.bzl` too. Most of them are optional for their
 judge, which passes without them, so the script fails when the directory holds other files.

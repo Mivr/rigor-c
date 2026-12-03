@@ -48,7 +48,7 @@ bool toml_unsupported(struct toml_reader *reader, const char *what)
     struct buffer out;
     buffer_start(&out, reader->arena);
     buffer_add_string(&out, what);
-    buffer_add_string(&out, " are not supported by rigor-c yet");
+    buffer_add_string(&out, " are not supported");
     add_coordinates(&out, reader->source, reader->offset);
     return failure_raise(reader->failure, "NotImplementedError", buffer_text(&out));
 }

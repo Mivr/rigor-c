@@ -14,8 +14,7 @@ static int refuse_unimplemented(const struct judge_request *request)
     if (unlink(request->out) != 0 && errno != ENOENT) {
         fprintf(stderr, "rigor: could not remove %s: %s\n", request->out, strerror(errno));
     }
-    fprintf(stderr, "rigor: the gate %s is not implemented in rigor-c yet; judge it with the Python gate\n",
-            request->gate);
+    fprintf(stderr, "rigor: the gate %s has no judge\n", request->gate);
     return EXIT_NOT_IMPLEMENTED;
 }
 

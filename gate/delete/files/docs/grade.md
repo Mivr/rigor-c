@@ -1,0 +1,331 @@
+# `rigor grade`: the grading pipeline
+
+```
+gate/rigor grade --product-repo R --base B --head H --task TASK.toml --product products/<p>/product.toml \
+                 [--approvals DIR] [--witness DIR] [--perf DIR] [--oracle DIR] [--sim-salt FILE] [--sign-key KEY] \
+                 [--tier merge|nightly] [--uncached] [--only GATE,...] [--product-cell NAME] [--allow-dirty-gate] \
+                 --work DIR --out verdict.json
+```
+Exit 0 is an overall PASS, 1 a FAIL, 2 an internal error (the verdict, if one is written, is a FAIL). `R` must be a local directory.
+`--work` is locked while the grade runs: a second grade in it is refused. What an earlier grade left there (and the earlier
+`verdict.json` and `.sig`) is removed first, so a grade never reads another grade's files and a crash never leaves an old PASS.
+
+## The programs
+`gate/rigor` is a shell script that starts the C program `rigor`. It builds the target `gate//native:programs` (`rigor` and the tools that the
+rules call) with the pinned Buck2, from the commit of its own checkout, in a clone of its own under `TMPDIR`. The result stays in `gate/programs`, with
+the commit and the sha256 of each program beside it, and is used again only while the checkout is clean, at that commit, and every program
+has its recorded sha256. A command holds a lock on the programs until it ends. With uncommitted changes in the checkout (a warning says so: the programs
+are those of the commit) and with `--uncached`, the command gets a build of its own, which goes when the command ends. A wrapper that was killed with
+SIGKILL leaves `rigor-programs.*` in `TMPDIR` and `gate/programs.*`. No later command uses them, and they can be deleted.
+
+`--uncached` compiles the programs without the cache too, and refuses them when one came from it. The toolchain trees still come from it, so they are compared with their manifests first, uncached, on a
+worker (`docs/toolchain.md`). A tree that differs ends the command with exit 2 and names the manifest and the first path: without a toolchain to trust there
+is no program that could write a verdict.
+
+Only Linux tools are needed on the host: a POSIX userland, `bash`, `git`, `jq` (the selftests), `ssh-keygen`.
+
+## How a grade runs
+The driver (`native/grade/`) is one C program. It calls git, and at most three Buck2 commands, which are the entries of one BXL script, `rules/grade.bxl`:
+
+1. The driver copies the inputs, clones the product, reads the git facts, verifies the approvals and assembles the grading tree (below).
+2. `first` queries the product, builds the evidence of every gate up to the sanitizer modes, and judges it: 16 gates.
+3. The driver reads the judgements, applies the baselines, decides which of the remaining gates run, and writes the generated packages for them.
+4. `later` builds the evidence of `fuzz`, `sim`, `oracle`, `perf` and `mutants`, and judges it. The witness gates are judged here too when
+   nothing has to be built for them.
+5. `witness` runs only when the witness needs a tree of its own: the daemon of the head's tree is stopped, the witness tree is assembled, and one command in its
+   own daemon builds and judges it.
+6. The driver writes the results and the verdict, stops the daemons, checks the trees, and signs.
+
+**A judge is an action.** `rigor judge GATE` reads a manifest that names its input files and writes one result ([judges.md](judges.md)). In a grade it
+runs on a worker, over declared inputs, so the action cache answers for a judge whose inputs are the same. A FAIL is a successful action with a failing
+result, and is cached like a PASS. A judge that stops, or whose exit code, result and findings disagree, ends the grade with exit 2.
+
+**The plan and the answer.** The driver puts the plan, the judge and the gate-owned files in `<tree>/grade/inputs`. The plan names every file there; the script
+fails when the directory holds another one or lacks one. The script answers with one JSON document that carries the plan's id. The driver reads it only when the command
+ended with exit 0, the id is that of the plan it just wrote, and Buck2's event log is whole and shows no action that failed for a reason other than its own program.
+
+**When the farm fails.** A failure of the farm is never a finding about the product. `first` is not repeated. `later` and `witness` are repeated once. After that the grade is exit 2.
+A worker that kills a program (out of memory) reports an exit code, so that counts as the program's failure.
+
+**Signals.** SIGHUP, SIGINT, SIGQUIT and SIGTERM stop the running command and the daemons, then the grade ends with exit 2. After a SIGKILL the next grade in the
+same work directory stops the daemon that was left.
+
+### The work directory
+`results/<gate>.json` (what the verdict is made of), `applicability.json`, `approvals.resolved.json`, `gitfacts/`, `inputs/` (the copies of the inputs), `src/` (the clone), `tree/` and
+`tree-witness/` (the grading trees), `commands/` (the answer, the messages and the event log of each Buck2 command), `judges/` (the plans that the driver made for a judge).
+The facts and reports that the judges read are build outputs in the tree's `buck-out`.
+
+## The gates
+`gate/order.txt` is the order of the gates in the verdict. A gate that did not run has no result: it is NOT_RUN, and that fails the verdict. A gate that fails by findings does not
+stop the others, except where the table says so. An internal error in a gate is its `internal-error` FAIL; the later gates do not run, and the exit code is 2.
+
+"After a clean build" in the table means: `assemble`, `buckfiles`, `build`, `tests-release` and `tests-san` passed, otherwise NOT_RUN. Every gate that compiles also needs `toolchain`.
+
+| Gate | What it does |
+|---|---|
+| `clone` | clones R (`--no-local --no-hardlinks`, without replace objects, grafts, hooks, fsmonitor or any configuration of the host), resolves B and H in the clone, and checks H out. Then it reads, once, everything that a later gate learns from git: "Git facts and resolved approvals" below. Later gates never read R. |
+| `contract` | the diff against the task contract, `TASK.toml` ([gate.md](gate.md)) |
+| `suppressions` | suppression patterns in the added lines (`forbidden-pattern`) and in every file that is graded at H (`forbidden-pattern-in-tree`), so one that was committed before B is found too. An approval covers both. |
+| `assemble` | builds `<work>/tree` (below). Findings: `bad-path`, `unsupported-entry` (a symlink or gitlink that the layout would copy); info `ignored-by-gate` and `product-manifest` (the sha256 of the copied product files, so the verdict commits to them). Without a tree nothing that builds runs. |
+| `toolchain` | is the toolchain the one that `toolchains/*.manifest` pins? `--uncached` verifies it once, before anything compiles: PASS with info `toolchain-verified`, or FAIL with `toolchain-mismatch`. A cached grade passes with info `toolchain-not-verified`. |
+| `buckfiles` | the `BUCK` files of the product may only call the gate's macros with literal arguments ([product-checks.md](product-checks.md)), and every code file is in the layout ("Layout coverage" below) |
+| `semantic-suppressions`, `symbols` | the facts of every module in release, against `products/<p>/policy.toml`. `symbols` also owns the `threads` declaration of every `c_test`: `threads-undeclared` (the test, or a library it links, references `pthread_create` or `thrd_create` without `threads = True`) and `threads-vacuous` (the reverse). Without the facts both are NOT_RUN, and `build` says why. |
+| `layering` | the architecture contract `architecture.toml` ([layering.md](layering.md)). Without one: PASS with info `no-architecture`. |
+| `decoupling` | the decoupling rules under their baseline ([decoupling.md](decoupling.md)). Without `decoupling.toml`: PASS with info `not-applicable`. |
+| `build` | every test of the product builds in release and san. Findings: `build-failed` (target, mode), `missing-output`, `query-failed`, `no-results-targets`. |
+| `structure` | recursion and size limits from clang's AST ([structure.md](structure.md)) |
+| `mode-divergence` | the release facts of each module against its san, msan and tsan twins ([product-checks.md](product-checks.md), "Modes") |
+| `applicability` | which checks apply to which module, from computed facts ([profiles.md](profiles.md)). `fuzz`, `sim` and the mutation gates read its table. |
+| `tests-release`, `tests-san` | every id of `expected-tests.json` passed, with an assertion, in that mode; none is missing, double or removed. In role `test-author` only presence is judged: the head is the stub commit. |
+| `tests-msan`, `tests-tsan` | the same for the results of those modes. `tests-msan` expects every id except those of a test that links a sysroot library beyond libc and pthread (info `msan-not-applicable`). `tests-tsan` expects the ids of the tests with `threads = True`; without one it passes with info `no-threaded-tests`. A sanitizer runtime that dies at start-up is the one error `sanitizer-startup`: the worker must allow `personality(ADDR_NO_RANDOMIZE)`. |
+| `tests-stub` | role `test-author` only: "The stub check" below |
+| `fuzz`, `sim`, `oracle` | after a clean build: the sections below |
+| `perf` | after a clean build: the cost counts of the perf targets against their complexity classes ([perf.md](perf.md)) |
+| `mutants` | after a clean build: mutation testing of every library of the product, below. Not applicable in role `test-author`. |
+| `witness-tests`, `mutants-witness` | the witness gates, below |
+
+Every result passes through the baselines of its gate, if the product has any ([baselines.md](baselines.md)): a listed error that a human signed for and that did not grow becomes the info
+`baselined`, and the gate is BASELINED instead of PASS. Then the verdict is made from the results, in the order of `gate/order.txt`.
+
+`--only GATE,...` runs the named gates and what they need. A verdict of such a grade is never a PASS.
+
+## The grading tree
+`<work>/tree/` is built from nothing and contains only:
+- `gate/`: the gate at the commit that `rigor` runs from, read as git blobs. Its own `.buckconfig` and `.buckroot` are not copied, because it is a cell here and not the root.
+- `<product cell>/`: the product files, read as git blobs of the clone at H (so no attribute, filter or symlink plays a part), when `product.toml` `[layout] include` matches them, none of `exclude`
+  does, and they are not always excluded (`.buckconfig*`, `.buckroot`, `*.bzl`, `tools/**`, `third_party/**`, `toolchains/**`, `prelude/**`, `gate/**`, `.git*`, `**/buck-out/**`).
+- `grade/`: the inputs of the plan, the tools of the rules (`grade/tools`, the programs that the gate built), and the generated packages.
+- a generated `.buckconfig`: the cells, the bundled prelude, `[buck2_re_client]`, `[http]` and the worker image of the gate's own `.buckconfig`, the platform `toolchains//:linux_release`, the key `[rigor]`
+  of the gate, and the file watcher `fs_hash_crawler` (the default one can miss a file in a directory that is made between two commands).
+
+Buck2 is the gate's pinned wrapper, `tree/gate/tools/buck2`, which checks the binary's sha256. The product's `tools/` is never consulted. The metadata of `assemble` has the
+`manifest`: path and sha256 of every file of the tree.
+
+After the grade every file of the product's directory must have the bytes, the inode and the ctime that `assemble` gave it, and nothing else may be there. Otherwise the
+grade is exit 2 and there is no verdict. So `buckfiles` judges exactly the bytes that the build reads.
+
+### The product cell
+The product is the cell in the directory of its name, `<work>/tree/<cell>/`, beside the root cell `project`, which holds only generated files. The gate names it: `product`, or any name with
+`--product-cell NAME` (a lower-case identifier that is none of the tree's other cells or directories). The product never names it, and no result depends on the name: the results write
+a label of the product's cell without a cell (`//core:core`), or as `root//core:core` where Buck2 prints one. Only `buckconfig_sha256` changes with it. `selftest/grade.sh` grades five canaries under
+three names and requires the same results. Why a cell name carries trust: [trust.md](trust.md), "Cell names".
+
+Paths in results are relative to the product. Buck2 hands the compiler `product/core/core.c`; every reader takes the leading `<cell>/` off through one helper, which matches it exactly
+and refuses anything else. The compiler's `-fmacro-prefix-map` does the same for `__FILE__`.
+
+### The generated packages
+The gate writes up to three packages into `<work>/tree/grade/<cell>/`, never into the product's directory: `gate-perf`, `gate-oracle` and `gate-mutants` (`native/grade/packages.c`,
+`rules/grade_packages.bzl`). The product may not have a top-level directory of one of these names when the gate writes it (exit 2), since the results name the targets `//gate-mutants:...`.
+
+The generated `.buckconfig` names the directory in the root key `rigor.grade_root`. From it the macros know that a product target without a `visibility` is visible to the
+generated packages of its own grade, and that one with a `visibility` is visible to those that its own patterns name. A library that is not `visibility = ["PUBLIC"]` therefore fails to build its mutants
+(`mutants-build-failed`). A product cannot name a generated target: `buckfiles` refuses every label with a cell.
+
+### Daemons
+A tree has one Buck2 daemon for the whole grade, and a grade never has two at once: the head's is stopped before the witness tree starts its own. `rigor grade` stops
+both at the end, and waits until every process that has its working directory in a tree is gone. One that stays ends the grade with exit 2 and without a verdict.
+
+## Git facts and resolved approvals
+`clone` is the one place where a grade reads the product's history. `rigor gitfacts` and `rigor approvals resolve` are the same steps as commands.
+- `<work>/gitfacts/`: `gitfacts.json` (base, head and merge base, every path that changed since the merge base with its modes, blob ids and added lines, the listing of the head, and what `decoupling` needs of the
+  merge base) and `blobs/<id>` (every file that the layout copies at H and the head side of every changed path). Byte strings are latin-1 text in the JSON, one code point per byte.
+- `<work>/approvals.resolved.json`: the approvals directory, verified once (name, signature, human countersignature, no symlink, strict document, `repo_sha` an ancestor of H). An error while verifying is written
+  down and raised again by every gate that reads it.
+
+Both are written read-only and are not signed. What that means for who may write in `--work`: [trust.md](trust.md), "Resolved approvals and git facts".
+
+## Layout coverage
+`[layout].include` is an allow-list, so a new product directory could go ungraded in silence. `buckfiles` therefore reads every entry of the product head (the git tree) and fails closed. *Code* is a file
+named `BUCK*`, `TARGETS*` or `PACKAGE*`; a file with a C or header extension (`.c .h .inc .def`, and the C++, assembler and linker-script spellings, in any letter case); and any file that a copied `BUCK` names in a string
+literal, whatever its name and place.
+
+| Rule (all errors) | When |
+|---|---|
+| `ungraded-path` | code outside `layout.include`, or a submodule that is not the gate's own `gate` |
+| `excluded-code` | a `layout.exclude` glob covers code. `exclude` is for other files only (documents, plans, fixtures). |
+| `ignored-code` | code inside a path that is always excluded. A product's own `third_party/` would never be built, so it is refused and not ignored. |
+| `stale-include` | an include glob that matches no file at the head |
+| `case-collision` | two paths that differ only in letter case or Unicode normalisation |
+
+Symlinks are judged by name, like files. A product's libraries come from `gate//third_party` ([third-party.md](third-party.md)).
+
+## Fuzz in the pipeline
+The `fuzz` gate runs every `c_fuzz` target of the product, in the platform `toolchains//:linux_fuzz`. The rule, the judge and its findings: [fuzz.md](fuzz.md). A target that does not build is `fuzz-build-failed`.
+- **What must be fuzzed:** every module whose row of the applicability table holds `fuzz`, and every module that the policy marks (`fuzz = true`, or `parser` in its `profile`), needs a `c_fuzz` target that lists it in `deps`
+  (`fuzz-missing`). `fuzz_runs` is its budget: 200000 by default, at most 2000000. A `runs` in the `BUCK` file below it is `fuzz-short`.
+- **Regression inputs:** an input that once crashed is committed into the target's `corpus`, and its sha256 into the gate-owned `products/<p>/fuzz-regressions.json` (`{"<target label>": ["<sha256>", ...]}`), which the verdict binds.
+- The corpus files are product files: the layout must include them.
+- The run is deterministic (a fixed seed and a number of runs, never a time), so the action cache answers a repeat grade.
+- A product without a `c_fuzz` target and without a module that must be fuzzed passes with info `no-fuzz-targets`. Role `test-author`: not applicable.
+
+## Simulation in the pipeline
+The `sim` gate runs every `c_sim` target of the product in san, and the hashes of seeds 0 to 9 in release, which must be equal. The kit, the judge and its findings: [sim.md](sim.md). A target that does not build is `sim-build-failed`.
+- **Salt:** `--sim-salt FILE` (lower-case hex, at most 64 bytes) is the grader's hidden salt of the seeds. Without it the product's `sim-salt.public`, beside `policy.toml`, is used, and without that none. Only its sha256 enters the verdict.
+- **Seeds and soak** come from the policy's `[sim.seeds]` and `[sim.soak_days]` for the tier. A target with fewer seeds is `sim-seeds-short`.
+- A product without a `c_sim` target and without `[sim] required = true` passes with info `no-sim-targets`. Role `test-author`: not applicable.
+
+## The oracle gate in the pipeline
+The `oracle` gate replays hidden traces through the product's replayer and compares the output byte by byte ([oracle.md](oracle.md)). `--oracle DIR` is the bundle with the traces. It is copied into `<work>/inputs/oracle` and checked before `clone`; a defect is
+exit 2. The gate writes the package `gate-oracle`: the traces, and one action that runs the policy's `replayer` (a `c_binary`) over each of them, in san. A replayer that does not build, or fails on a trace, is
+`oracle-replay-failed`; its own output is never kept, since it may quote the trace. Without `--oracle` and without `required = true` the gate passes with info `no-oracle`. Role `test-author`: not applicable.
+
+## The perf bundle (`--perf DIR`)
+A hidden bundle of cost workloads ([perf.md](perf.md), "The perf bundle"). It is copied into `<work>/inputs/perf` and checked before `clone` (format, product name, every target's module in the policy; a defect is exit 2). Its digest is
+`core.inputs.perf_sha256`. `rigor verify --expect-perf-sha SHA` accepts only that bundle, and `none` only a grade without one.
+
+## Mutation testing in the pipeline (`mutants`)
+What is mutated, and against which tests, is decided by the gate alone. The operators, the verdicts and the rules per function: [mutate.md](mutate.md).
+- **What:** every `c_library` of the product that has sources, with zero survivors allowed. A binary, a header-only library and a generated one (`c_catalog`, `c_embed`, `c_enum`) have nothing to mutate. Every `c_library` and `c_binary` needs a table in the policy
+  (`module-not-in-policy`).
+- **Nothing mutated is a failure:** `no-mutated-modules` for the product, `no-mutants` for a module whose sources give none, `module-without-tests` for a module that no test of its own package lists, `mutants-build-failed` for one without a report.
+- **Tests: the module's own package only.** These are the `c_test`s of the module's package that list it directly in `deps`. A test of another package never runs against the module's mutants and cannot kill one. Otherwise one composition test makes each module's mutants depend
+  on nearly every other module, and a one-line edit runs them all again. The tests of a package that `decoupling.toml` declares an integration or simulation package are never a module's own. `mutants-witness` and `tools/mutants` select in the same way.
+- **Stop at the first kill.** The tests of a mutant run in a fixed order, and stop at the first that fails a check. The rest are recorded as skipped, never as passed. A crash does not stop them, so no verdict depends on the order.
+- **Reuse.** Every run of a mutant is an action. Its key has the module's sources, its tests and what they link, the operators, the toolchain and the gate's rules, and no path, time or nonce. A repeat grade runs none. The verdict is read from the action's output and stored nowhere else.
+  `selftest/mutants_cache.sh` proves it.
+- **Perf kills:** a module with perf targets in the policy is also judged by its cost ([mutate.md](mutate.md), "Perf kills").
+- **Unviable ratio:** more than 25 % of a module's mutants that do not compile is `unviable-ratio`. Code that is written so that its mutants fail to compile would otherwise escape.
+- **Link dependencies.** A mutant links every library that the tests link in a normal build, through every cell, without the module itself, whose mutated objects replace it. A label that is no library is `unresolved-link-dep`, and the module is not mutated.
+
+## The witness gates (`witness-tests`, `mutants-witness`)
+They judge the product's tests against an implementation that the gate holds, the witness (`--witness DIR`). Its format, the roles, the procedure and which modules are judged (W): [witness.md](witness.md).
+- A bundle for another product, or with a file outside the policy's `impl` globs, is exit 2 before any build. Every mutated module needs `impl` in the policy (`impl-missing`). A module of W without an entry in the bundle is `witness-missing`.
+- **`witness-tests`** needs `assemble` and `buckfiles`, not the head's tests. `<work>/tree-witness` is assembled like the head's tree, with the bundle's files in place of the head files that the `impl` globs match. Every expected test is judged on it in release and san:
+  `witness-test-not-pass`, `no-assertions`, `missing-test`, `unexpected-failing-test`, `witness-build-failed` (the compiler's output is not kept).
+- **`mutants-witness`** needs `witness-tests`. It mutates the witness modules of W, with the same tests and rules as `mutants`. A survivor is `witness-survived-mutant`, and its approval kind is `witness-equivalent-mutant`.
+- **Not applicable** (PASS, info `witness-scope`) when W is empty.
+- **The witness is the head, file by file:** `witness-tests` judges the head's results (info `witness-equals-head`), and `mutants-witness` takes over the head's findings, unless the head's result used an approval, whose kind is the implementer's.
+- **A module whose witness is the head's code** and that `mutants` judged in this grade is left out of `mutants-witness` (info `witness-module-equals-head`). In role `test-author` the head's `mutants` does not run, so nothing is left out.
+- A result never quotes the source of a witness.
+
+## The stub check (`tests-stub`)
+The head of a test author is the stub commit, so every new test must fail on it. The role is `role` in `TASK.toml`. The gate reads the head's results in release and san and builds nothing.
+- The new ids are those of `expected-tests.json` that `expected-tests.previous.json` lacks (both beside `product.toml`). In role `test-author` the previous list is required: without it the grade is exit 2 before any build.
+- Findings: `test-passes-on-stub` (id, mode), `missing-test`, `no-new-tests`; info `stub-timeout`. Any kind of failure counts. A pass in one mode is enough for the finding. No approval exists for it: the stub is the test author's to change (return a
+  sentinel such as `-12345`).
+- NOT_RUN unless both modes built clean. In the other roles: PASS with info `not-applicable`.
+
+Details: [witness.md](witness.md), "The stub judgement".
+
+## Grade tiers: `--tier merge|nightly`
+`nightly` is the default and the whole grade. `merge` is the grade that a merge bot can afford. The tier is in the hashed part of the verdict, so a PASS of one tier cannot be taken for one of the other; `rigor verify --require-tier TIER` refuses it.
+
+| Gate | `nightly` | `merge` |
+|---|---|---|
+| `sim`: seeds | `[sim.seeds] nightly` of the policy (2000) | `[sim.seeds] merge` (200) |
+| `sim`: soak | `[sim.soak_days] nightly` days (400), or more when a capacity row needs them (`soak-too-short`) | none: `[sim.soak_days] merge` is 0 |
+| every other gate | the same | the same |
+
+## `--uncached`: grades that decide a merge
+Results are outputs of the farm, and a cached grade trusts the shared action cache: whoever can write it could plant a forged result. `--uncached` passes `--no-remote-cache` to every build, so nothing is read from the cache and every action
+runs on a worker, the judges too. An action that came from the cache all the same ends the grade with exit 2. The verdict records the option. **A grade that decides a merge uses `--uncached`** until the grader has an action cache that nobody else can write.
+
+The toolchain trees are the exception, because unpacking them takes minutes. They may come from the cache, and every byte of them is compared, uncached and on a worker, with `toolchains/*.manifest` ([toolchain.md](toolchain.md)): once for each daemon that
+builds, before its first build. The `toolchain` gate is that check for the head's daemon.
+- A tree that differs is the FAIL `toolchain-mismatch` with `manifest`, `first_difference`, `step` (`fetch`, `verify`, `what-ran`, `verify-served-from-cache`), `exit_code` and `verifier_exit_code`. The gates that compile are then NOT_RUN. The exit code is 1.
+  It is a failure of the grader and not of the product, and the verdict says so.
+- `gate/rigor` makes the same check before it compiles the programs, and there a difference is exit 2 without a verdict ("The programs" above).
+- No product can make this gate fail, so no canary covers it. The last step of `selftest/grade.sh` does, with a scratch gate whose `llvm.manifest` has one wrong sha256.
+
+## The sealed environment
+`rigor grade` gives Buck2, git and `ssh-keygen` an environment of its own: `HOME=<work>/home` (made empty), `TMPDIR=<work>/tmp`, `PATH=/usr/local/bin:/usr/bin:/bin`, `LANG=C.UTF-8`. No `BUCK*`, `XDG_*`, `LD_*`, `SSH_*`, `GIT_*` or proxy variable is
+inherited, apart from `BUCK2_BIN`, whose file the wrapper checks. Buck2 would otherwise read `$HOME/.buckconfig.local` and `$HOME/.buckconfig.d/*` on top of the project's configuration. `/etc/buckconfig*` is outside the gate's control.
+`selftest/grade.sh` plants hostile configuration and requires the same `core_sha256`.
+
+## The verdict and the inputs it binds
+`core` holds the gates (id, status, number and hash of the findings), `overall`, `uncached`, `unused_approvals` and `inputs`. `overall` is PASS when every gate is PASS or BASELINED. What varies (paths, seconds, action counts, messages) is in `metadata`. Two grades of the same inputs
+have the same `core_sha256`, whether the build was cold or cached, and any other input changes it.
+
+`core.inputs` (lower-case hex or booleans; `null` only where noted):
+
+| Key | Is |
+|---|---|
+| `gate_sha`, `gate_clean` | the commit of the gate; `false` if tracked files differed (`--allow-dirty-gate`) |
+| `head`, `base`, `merge_base` | the commits as `clone` resolved them |
+| `product` | `name` in `product.toml` |
+| `task_sha256`, `product_toml_sha256`, `policy_sha256`, `expected_tests_sha256` | sha256 of `TASK.toml`, `product.toml`, `policy.toml`, `expected-tests.json` |
+| `expected_tests_previous_sha256`, `fuzz_regressions_sha256`, `ram_budget_sha256` | the same for the optional files of these names beside `product.toml`; `null` without the file |
+| `approvals_sha256` | digest of the approvals (name, kind and content hash of every entry); `null` without `--approvals` |
+| `allowed_signers_sha256`, `order_sha256` | `gate/allowed_signers` and `gate/order.txt`. `gate/human_signers` is bound by `gate_sha` and `gate_clean`. |
+| `buckconfig_sha256` | the generated `.buckconfig` |
+| `worker_image_sha256` | the worker image that the gate pins in its `.buckconfig`, sent as a property of every action ([trust.md](trust.md), "Worker image"). Without a pin no grade is a PASS. |
+| `toolchain_buck_sha256`, `llvm_sha256`, `sysroot_sha256`, `buck2_sha256` | `toolchains/BUCK`, the archive pins in it, and the pin of Buck2 |
+| `sim_spec_sha256`, `sim_regressions_sha256` | `sim.toml` and `sim-regressions.json` beside `policy.toml`; `null` without the file |
+| `sim_salt_id`, `sim_seed_digest` | sha256 of the salt, and a digest of what every seed of every `c_sim` did; `null` without a salt or a simulation |
+| `oracle_sha256`, `perf_sha256`, `witness_sha256` | digests of the bundles; `null` without the option |
+| `oracle_policy_sha256`, `oracle_normalise_sha256`, `oracle_excluded_sha256` | `oracle-policy.toml`, `oracle-normalise.toml`, `oracle-excluded.toml` beside `policy.toml`; `null` without the file |
+| `baselines_sha256` | digest of `baselines/` beside `product.toml` ([baselines.md](baselines.md)); `null` without it |
+| `uncached`, `tier` | the two options |
+
+Every one of these files is copied into `<work>/inputs/` before a gate runs, and the gates read the copies, so the hash is of the bytes that were used. A file that is there and cannot be copied is exit 2. A required input that is missing in a PASS is exit 2 too.
+
+**Unused approvals.** `core.unused_approvals` lists every valid approval that no gate used, as `unused-approval` (info, with `kind`, `stem`, `scope`, `reason`). The usual cause is an edit that changed a mutant's id. It does not affect `overall`. `reason` is `not_used`, or
+`gate_not_run` when a gate that could have used it did not run.
+
+**A dirty gate.** Tracked files of the gate checkout that differ from `HEAD` are exit 2, and so is an order or a list of signers that is not the one of the commit, whatever git says, and a gate that got another commit since the command started. With `--allow-dirty-gate` the grade runs, records `gate_clean = false`, and is never signed; `rigor verify` rejects it.
+
+**The signature.** With `--sign-key` and a clean gate, `verdict.json.sig` is an SSH signature over the exact bytes of the verdict, in the namespace `c-rigor-gate-verdict`. The key must not need a passphrase.
+
+## `rigor verify`: what a merge bot runs
+```
+gate/rigor verify --verdict verdict.json --allowed-signers SIGNERS \
+    --expect-head <head> --expect-gate <gate commit> --expect-policy-sha <sha256 of policy.toml> \
+    [--require-uncached] [--require-tier merge|nightly] [--signature verdict.json.sig] \
+    [--expect-witness-sha SHA] [--expect-oracle-sha SHA] [--expect-perf-sha SHA] [--expect-sim-salt-id SHA] [--expect-sim-spec-sha SHA] \
+    [--expect-baselines-sha <output of rigor baseline digest, or none>] [--expect-worker-image <worker_image_sha256>]
+```
+Exit 0 only for a PASS that can be trusted. Exit 1 prints every reason for the refusal (`REJECTED: ...`), exit 2 is an internal error. It checks the signature (`SIGNERS` must allow the verdict's namespace, which `gate/allowed_signers` does not), then `core_sha256`, computed again from
+`core`, `overall`, that every required input is there and well formed, `gate_clean`, and the expected values. The tier and every BASELINED gate are printed on each run. Trust a `core_sha256` only together with the expected values.
+
+## `c_catalog`: translations as a const C catalog
+```
+c_catalog(name = "catalog", pots = ["lockers.pot", "kit.pot"], po = {"bg": ["lockers.bg.po", "kit.bg.po"]},
+          langs = ["bg", "en"], source_lang = "en", symbol = "lk_catalog", runtime = "//lib/fmt/i18n:i18n",
+          deps = ["//lib/base/core:core", "//lib/fmt/fmt:fmt"], names = {"codes unavailable": "CODES_UNAVAILABLE_INLINE"},
+          visibility = ["PUBLIC"])
+```
+- `pots`: the `.pot` files of the package, in order. `po`: language to `.po` files, one per pot, in the same order, for every language of `langs` but `source_lang`, whose text is the msgid itself. `langs`: the codes; the index is the runtime's `lang`. `symbol`: the C identifier of the
+  generated `const i18n_catalog_t`. `runtime`: the i18n library, whose header is `<package>/<name>.h`. `deps`: the libraries that this header includes from, because a library's `deps` are not exported.
+- The macro makes a `c_library` with the header `<package>/<name>.h` (the symbol, an enum `<symbol>_msg_t` of the msgids with the constants `<SYMBOL>_<WORDS>`, and `<SYMBOL>__COUNT`) and one generated `.c`, which is never checked in. `rules/catalog.bzl` runs the program `po2c`; its output is a pure
+  function of the files. The layout must include the `.pot` and `.po` files.
+- **Build errors name the file, the line and the msgid.** Only `msgid`/`msgstr` and continuation lines, the escapes `\\ \" \n \t` and UTF-8 are accepted. An empty or missing `msgstr`, a msgid twice in a file, a `.po` msgid that its `.pot` lacks, and a template outside the grammar of `i18n.h`
+  (`{0}` to `{9}`, `{{`, `}}`) are errors. The placeholders of the source are exactly `0..n-1`, and a translation uses the same set: one that the source uses once is used once, one that it repeats at least once. A msgid in two pots is one id if all its translations are byte-identical,
+  otherwise an error.
+- **Names:** WORDS is the msgid with every run of other bytes than `[A-Za-z0-9]` turned into `_`, in upper case, cut to 48 characters, with `N` before a leading digit. Two msgids with one name fail the build. `names = {msgid: WORDS}` overrides the name of a msgid that collides, and is refused where it is not needed.
+- **The other gates:** the generated `.c` is compiled, scanned and symbol-checked like any source. It has no structure target and no mutants, and needs no test. Its policy table lists `exports = ["<symbol>"]`.
+
+## `c_embed`: a binary file as a const C byte array
+```
+c_embed(name = "font", src = "NotoSans-Regular.ttf", symbol = "ui_font_ttf", max_bytes = 524288, visibility = ["PUBLIC"])
+```
+- `src`: one checked-in file of the package. `symbol`: a C identifier of at most 63 characters. `max_bytes`: 1 to 16777216, by default 1048576. `nul`: see below.
+- The macro makes a `c_library` with the header `<package>/<name>.h`, which declares `extern const unsigned char ui_font_ttf[];` and `extern const size_t ui_font_ttf_len;`, and one generated `.c` that defines both as read-only data. The array holds exactly the bytes of the file.
+- `nul = True` appends one zero byte after the data, so that the array is a C string. The length still leaves it out.
+- `rules/embed.bzl` runs the program `bin2c`. An empty file, one over `max_bytes` and one that is not a regular file are build errors.
+- The other gates see it as a `c_catalog`. Its policy table lists both symbols.
+- An embedded asset needs its licence file next to it. The gate does not check that.
+- With LVGL: `lv_tiny_ttf_create_data(ui_font_ttf, ui_font_ttf_len, size)`.
+
+## `c_enum`: an enum and its decoder
+`c_enum(name, symbol, values)` generates `enum <symbol>` and `bool <symbol>_decode(uint32_t raw, enum <symbol> *out)`, one `switch` that rejects every value that no enumerator has (`rules/enum.bzl`, the program `enum2c`). It is the way an integer that was read from input becomes an enum, since `(enum x)raw` is
+`unchecked-narrowing-cast`. The other gates see it as a `c_embed`. The checked conversions of `gate//rt:conv`: [conv.md](conv.md).
+
+## What `selftest/grade.sh` checks
+The properties that need one product graded in several ways. What one product must fail is the business of the canaries ([canaries.md](canaries.md)).
+- **cold** (a new nonce, so every action runs), then at the same time: **warm** (nothing runs, all 23 judges come from the cache, the same `core_sha256`, the signature verifies under the verdict's namespace only), **hostile** environment (the same `core_sha256`), **uncached** (nothing comes from the cache, the judges
+  included), **internal error** (exit 2), both tiers, a pure implementation change, a strong witness, a witness that equals the head, an export that the policy does not list, the fuzz gate with its corpus and budget, and the role `test-author` in seven forms, among them a stub that passes in one mode only.
+- **toolchain mismatch**, the five canaries under three **cell names**, and `selftest/mutants_cache.sh` and `selftest/mutants_lane.sh`.
+- After all of it the gate checkout is unchanged and no daemon is left.
+
+## Grading a whole product
+An audit grades the whole product at one head with a task contract that allows everything (`products/annas-c/tasks/whole-repo.toml`, `allowed = ["**"]`). `contract` fails `submodule` for a changed gitlink, so the base must be the last commit that changed the `gate` pointer:
+```sh
+gate/rigor grade --product-repo CLONE --base "$(git -C CLONE log -1 --format=%H -- gate)" --head HEAD \
+    --task products/annas-c/tasks/whole-repo.toml --product products/annas-c/product.toml --work WORK --out verdict.json
+```
+Most gates read the whole tree at the head, whatever the base. The gates over the diff see only what changed since it.
+
+## Known limits
+- B and H must be in what `git clone` copies (branches and tags). Pass commit ids on a branch.
+- Configuration of Buck2 in `/etc` is not isolated.
+- The gate's own files are read from its checkout, and git does not hash them again. A grade that counts uses a gate that was cloned freshly ([trust.md](trust.md), "The programs of the gate").

@@ -1,0 +1,5 @@
+docs/lanes.md	describes only tools that go: the statistics of Buck2, tools/job and the backlog tool
+docs/rigor-py.md	describes the rules for Python targets
+docs/trajectory.md	describes the check of an agent's transcript, which has no counterpart in C
+gate/BUCK	hands files of the gate to the Python judges, and nothing else
+gate/signer_roles.toml	only the Python reads it, and only with an option that no gate gives

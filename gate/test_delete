@@ -1,0 +1,139 @@
+#!/bin/bash
+# gate/test_delete CHECKOUT: the tests of gate/delete_python.sh, and of the selftest of the gate that it adds, selftest/files.sh: each of its checks fails when what
+# it looks at is wrong. CHECKOUT is a repository of c-rigor-gate with the frozen commit. The commit of this repository is tested, below TMPDIR. Takes about four
+# minutes. Prints TAP.
+# shellcheck disable=SC2016 # the commands in single quotes have their own $
+set -euo pipefail
+shopt -s inherit_errexit
+checkout=$(realpath -- "${1:?usage: gate/test_delete CHECKOUT}")
+source=$(dirname "$(dirname "$(realpath "$0")")")
+scratch=$(realpath "$(mktemp -d)")
+trap 'rm -rf -- "${scratch:?}"' EXIT
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_AUTHOR_NAME=rigor-c GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
+export TMPDIR=$scratch/tmp
+number=0 failed=0
+mkdir "$scratch/out" "$TMPDIR"
+
+check() { # check NAME WANT GOT
+  number=$((number + 1))
+  # shellcheck disable=SC2053 # WANT is a pattern
+  if [[ "$3" = $2 ]]; then echo "ok $number - $1"; return; fi
+  failed=$((failed + 1))
+  printf 'not ok %s - %s\nexpected: %s\ngot: %s\n' "$number" "$1" "$2" "$3" | sed '2,$s/^/# /'
+}
+delete() { # delete REPOSITORY TREE: what delete_python.sh says, its exit code, and what it leaves beside OUT
+  local said code=0
+  said=$("$1/gate/delete_python.sh" "$2" "$scratch/out/gate" 2>&1) || code=$?
+  echo "$said, exit $code, left $(ls -A "$scratch/out")"
+  rm -rf -- "$scratch/out"
+  mkdir "$scratch/out"
+}
+changed() { # changed REPOSITORY COMMIT COMMAND: a clone with that commit changed by the command
+  rm -rf -- "$scratch/changed"
+  git clone -q --shared --no-checkout "$1" "$scratch/changed"
+  git -C "$scratch/changed" checkout -q --detach "$2"
+  (cd "$scratch/changed" && eval "$3" && git add -A && git commit -q --amend --no-edit)
+}
+tree() { # tree NAME WANT COMMAND: another tree of make_tree.sh
+  changed "$scratch/tree" "$(git -C "$scratch/tree" rev-parse HEAD)" "$3"
+  check "$1" "$2" "$(delete "$source" "$scratch/changed")"
+}
+ours() { # ours NAME WANT COMMAND: another commit of this repository
+  changed "$source" "$(git -C "$source" rev-parse HEAD)" "$3"
+  check "$1" "$2" "$(delete "$scratch/changed" "$scratch/tree")"
+}
+files() { # files NAME WANT COMMAND: what selftest/files.sh says of the gate after that change
+  local said code=0
+  git -C "$scratch/gate" reset -q --hard
+  git -C "$scratch/gate" clean -qdfx
+  (cd "$scratch/gate" && eval "$3" && git add -A)
+  said=$("$scratch/gate/selftest/files.sh" 2>&1) || code=$?
+  check "$1" "*$2*, exit 1" "$said, exit $code"
+}
+
+"$source/gate/make_tree.sh" "$checkout" "$scratch/tree" > /dev/null
+made='????????????????????????????????????????, exit 0, left gate'
+good=$(delete "$source" "$scratch/tree")
+check 'a gate without Python is made' "$made" "$good"
+check 'the same again, under another umask, time zone and language' "$good" "$(umask 077; LC_ALL=C.UTF-8 TZ=Asia/Tokyo GREP_OPTIONS=-v delete "$source" "$scratch/tree")"
+"$source/gate/delete_python.sh" "$scratch/tree" "$scratch/gate" > /dev/null
+check 'its check passes' '*ALL CHECKS PASSED*' "$("$scratch/gate/selftest/files.sh" 2>&1)"
+check 'the programs are still programs' '' "$(git -C "$scratch/gate" diff --summary HEAD~1 HEAD | grep 'mode change' || true)"
+
+# what is given
+check 'a tree that make_tree.sh did not write' '*is not a tree of make_tree.sh, exit 2, left ' "$(delete "$source" "$checkout")"
+echo >> "$scratch/tree/README.md"
+check 'a tree with changes' '*has changes, exit 2, left ' "$(delete "$source" "$scratch/tree")"
+git -C "$scratch/tree" checkout -q README.md
+check 'the place is taken' '*exists, exit 2, left gate' "$(mkdir "$scratch/out/gate"; delete "$source" "$scratch/tree")"
+
+# another tree
+tree 'Python that came later goes too' "$made" 'echo "print(1)" > tools/later.py; printf "#!/usr/bin/env python3\n" > tools/later; chmod +x tools/later; echo "#!/bin/sh
+exec python3 -c 1" > tools/later.sh; echo a = 1 > tools/later.toml'
+tree 'a script beside the Python names what goes' '*gate/tools/more.sh*the files do not fit together, exit 2, left ' 'echo "see gate/tools/no.sh" > gate/tools/more.sh'
+tree 'a program without an extension calls Python' '*tools/mutants*the files do not fit together, exit 2, left ' 'echo "exec python3 -c 1" >> tools/mutants'
+tree 'a document that is written anew is another one' '*docs/trust.md is not the one that gate/delete/files replaces, exit 2, left ' 'echo more >> docs/trust.md'
+tree 'a line that changes is another one' '*1-rules.patch does not apply, exit 2, left ' 'sed -i "s/rigor_resource/rigor_source/" third_party/BUCK'
+tree 'a line that changes is at another place' '*3-documents.patch applies at other lines, exit 2, left ' 'sed -i "1i more" docs/structure.md'
+tree 'a new file is already there' '*tools/decoupling_baseline.jq is already in the gate, exit 2, left ' 'echo . > tools/decoupling_baseline.jq'
+tree 'a fixture that stays is gone' '*, exit 128, left ' 'git rm -q gate/tests/fixtures/mutate/attributes.c'
+tree 'a text names a script that goes' '*docs/ctest.md*a text names a file that went, exit 2, left ' 'echo "see selftest/gate.sh" >> docs/ctest.md'
+tree 'a text names another file that goes' '*docs/ctest.md*a text names a file that went, exit 2, left ' 'echo "run tools/job" >> docs/ctest.md'
+tree 'a text names a directory that goes' '*docs/ctest.md*a text names a directory that went, exit 2, left ' 'echo "see gate/rigor_lib" >> docs/ctest.md'
+tree 'a text names a module that goes' '*docs/ctest.md*a text names a module that went, exit 2, left ' 'echo "see stub_judge.judge" >> docs/ctest.md'
+tree 'a canary names a function that goes' '*canaries/kills/edit.sh*a text names a function or a constant that went, exit 2, left ' 'echo "# cscan.bind_label" >> canaries/kills/edit.sh'
+tree 'a record may name all of it' "$made" 'echo "see gate/rigor_lib, stub_judge.judge and tools/job" >> plan/backlog.md'
+
+# this repository
+ours 'a file goes without a reason' '*docs/lanes.md has no reason, exit 2, left ' 'sed -i "s/^\(docs.lanes.md\).*/\1/" gate/delete/more'
+ours 'a file with a reason is not there' '*docs/lane.md is not there, exit 2, left ' 'sed -i "s/lanes.md/lane.md/" gate/delete/more'
+ours 'a file with a reason goes by a rule' '*tools/job goes by a rule, exit 2, left ' 'printf "tools/job\tPython\n" >> gate/delete/more'
+ours 'a file that is needed goes' '*ctest/ctest.h*a text names a file that went, exit 2, left ' 'printf "ctest/ctest.h\tnot needed\n" >> gate/delete/more'
+ours 'a file that a patch changes goes' '*docs/ctest.md*a file that goes is changed by a patch, exit 2, left ' 'printf "docs/ctest.md\tnot needed\n" >> gate/delete/more'
+changed "$source" "$(git -C "$source" rev-parse HEAD)" :
+echo >> "$scratch/changed/gate/delete/more"
+check 'a file with changes' '*gate/delete/more*not committed, exit 2, left ' "$(delete "$scratch/changed" "$scratch/tree")"
+
+# selftest/files.sh
+files 'a Python file' 'tools/a.py*Python files' 'echo 1 > tools/a.py'
+files 'a file of Python packages' 'requirements.txt*Python files' 'echo 1 > tools/requirements.txt'
+files 'a file with the name of an interpreter' 'tools/python3*Python files' 'printf "#!/bin/sh\n" > tools/python3'
+files 'a script that calls uv' 'selftest/fuzz.sh:*FAIL \[1\]: no file is Python' 'echo "uv run x" >> selftest/fuzz.sh'
+files 'a document that calls pip' 'docs/fuzz.md:*FAIL \[1\]: no file is Python' 'echo "Run pip install x." >> docs/fuzz.md'
+files 'a rule for Python' 'third_party/BUCK:*FAIL \[1\]: no file is Python' 'echo "py_binary(name = \"x\")" >> third_party/BUCK'
+files 'a script that calls perl' 'selftest/fuzz.sh:*FAIL \[1\]: no file is Python' 'echo "perl -e 1" >> selftest/fuzz.sh'
+files 'a file for another interpreter that is no program' 'tools/a is a program of #!/usr/bin/env -S uv run' 'printf "#!/usr/bin/env -S uv run\n" > tools/a'
+files 'a script that calls Python' 'selftest/fuzz.sh:*FAIL \[1\]: no file is Python' 'echo "/usr/bin/env python3 -c 1" >> selftest/fuzz.sh'
+files 'a rule that calls Python' 'rules/embed.bzl:*FAIL \[1\]: no file is Python' 'echo "CMD = [\"python\", \"-c\"]" >> rules/embed.bzl'
+files 'a canary that calls Python' 'canaries/kills/edit.sh:*FAIL \[1\]: no file is Python' 'echo "python3 -c 1" >> canaries/kills/edit.sh'
+files 'a program of another interpreter' 'tools/a is a program of #!/usr/bin/perl' 'echo "#!/usr/bin/perl" > tools/a; chmod +x tools/a'
+files 'an exception covers only its own words' 'toolchains/BUCK:*FAIL \[1\]: no file is Python' 'echo "# python3" >> toolchains/BUCK'
+files 'a document names a file that is not there' 'docs/fuzz.md:*rules/fuzzy.bzl*FAIL \[2\]' 'echo "see rules/fuzzy.bzl" >> docs/fuzz.md'
+files 'a script names a file that is not there' 'selftest/fuzz.sh:*selftest/fuzzy.sh*FAIL \[2\]' 'echo "# see selftest/fuzzy.sh" >> selftest/fuzz.sh'
+files 'a document names a program that is not there' 'docs/fuzz.md:*tools/job*FAIL \[2\]' 'echo "see tools/job" >> docs/fuzz.md'
+files 'a document names a directory that is not there' 'docs/fuzz.md:*gate/rigor_lib*FAIL \[2\]' 'echo "see gate/rigor_lib/" >> docs/fuzz.md'
+files 'a file that git does not have' 'docs/fuzz.md:*tools/mine*FAIL \[2\]' 'echo "see tools/mine" >> docs/fuzz.md; mkdir -p .git/info; echo /tools/mine >> .git/info/exclude; echo > tools/mine'
+files 'a canary names a file that is not there' 'canaries/kills/edit.sh:*docs/gone.md*FAIL \[2\]' 'echo "# see docs/gone.md" >> canaries/kills/edit.sh'
+files 'a script of the pack calls a file that is not there' '*selftest/canary/one: $here/gone*FAIL \[2\]' 'echo "\"\$here/gone\"" >> selftest/canary/one'
+files 'a link leads nowhere' 'docs/fuzz.md: docs/fuzzy.md*FAIL \[3\]' 'echo "see [this](fuzzy.md)" >> docs/fuzz.md'
+files 'a link leads to no section' 'docs/fuzz.md: docs/grade.md#gone*FAIL \[3\]' 'echo "see [this](grade.md#gone)" >> docs/fuzz.md'
+files 'a script names a section that is not there' 'rules/fuzz.bzl:*"No such"*FAIL \[3\]' 'echo "# docs/grade.md, \"No such\"" >> rules/fuzz.bzl'
+files 'an exception that nothing needs' '-tools/	a b*FAIL \[4\]' 'printf "tools/\ta b\tnothing\n" >> selftest/files.txt' 
+files 'an exception without a reason' 'FILE, TEXT and REASON*FAIL \[1\]' 'printf "tools/\ta b\n" >> selftest/files.txt'
+files 'a library that the scanner does not know' '-*other*FAIL \[5\]' 'echo gate//third_party/other:other >> third_party/ALLOWED_LABELS'
+files 'a system library that the C does not know' 'FAIL \[6\]' 'sed -i "/^_SYSTEM_LIBS = \[/s/\[/[\"z\", /" rules/c.bzl'
+files 'another budget' 'FAIL \[7\]' 'sed -i "s/^FUZZ_MAX_RUNS = .*/FUZZ_MAX_RUNS = 1/" rules/fuzz.bzl'
+files 'a rule reads the configuration of its own cell' '+read_config("a", "b")*FAIL \[8\]' 'echo "A = read_config(\"a\", \"b\")" >> rules/fuzz.bzl'
+files 'no image is pinned' 'FAIL \[9\]' 'sed -i /worker_image_digest/d .buckconfig'
+files 'a scanner without the second run' 'FAIL \[10\]: rules/facts.bzl has no cmd.add("--inert"' 'sed -i "s/cmd.add(\"--inert\"/cmd.more(\"--inert\"/" rules/facts.bzl'
+files 'another constant in the header' 'FAIL \[11\]' 'sed -i -E "0,/(WIRE_[A-Z_0-9]+ = )/s//\11/" sim/inv/wire_consts.h'
+files 'another recording' 'FAIL \[12\]' 'for file in selftest/sim/data/*.json; do echo >> "$file"; break; done'
+files 'a recording without its sum' 'FAIL \[12\]: a recording without its sum' 'echo "{}" > selftest/sim/data/more.json'
+files 'half a tripwire' 'has no task.toml*FAIL \[13\]' 'for file in tripwires/*/task.toml; do git rm -q "$file"; break; done'
+files 'a gate that no tripwire covers' 'nothing about more*FAIL \[13\]' 'echo more >> gate/order.txt'
+files 'a file beside the files of a witness' 'FAIL \[14\]' 'for file in canaries/*/witness/witness.toml; do echo > "$(dirname "$file")/more"; break; done'
+files 'a selftest that nothing runs' 'nothing runs selftest/more.sh*FAIL \[15\]' 'echo "#!/bin/sh" > selftest/more.sh'
+files 'a selftest that is not there' 'more is not there*FAIL \[15\]' 'sed -i "s/^other_lanes=(/&more /" tools/validate.sh'
+
+echo "1..$number"
+exit $((failed != 0))

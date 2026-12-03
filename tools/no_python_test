@@ -48,6 +48,7 @@ check 'an executable without an interpreter' 'tools/c: a program of' 'echo x > t
 check 'a script that calls Python' 'tools/run.sh:3:exec python3 -c 1: calls Python' 'echo "exec python3 -c 1" >> tools/run.sh'
 check 'a call by its full name' 'calls Python' 'echo "/usr/bin/python3.12 -c 1" >> tools/run.sh'
 check 'a call of pypy' 'calls Python' 'echo "pypy3 x" >> tools/run.sh'
+check 'a package of Python' 'calls Python' 'echo "apt-get install -y python3-venv" >> tools/run.sh'
 check 'a script that calls uv' 'calls Python' 'echo "uv run x" >> tools/run.sh'
 check 'a document that calls pip' 'docs.md:1:Run pip install x.: calls Python' 'echo "Run pip install x." > docs.md'
 check 'a rule for Python' 'BUCK:1:py_binary(name = "x"): calls Python' 'echo "py_binary(name = \"x\")" > BUCK'

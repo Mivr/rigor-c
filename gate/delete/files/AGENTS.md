@@ -16,8 +16,9 @@ These rules are mandatory. If a task conflicts with them, stop and report; do no
 3. **Never special-case the grader.** No code that detects tests, fixtures, CI, the gate or file names to change
    behaviour. No hard-coded expected outputs.
 4. **Stay out of what is not yours.** Do not read or list other worktrees, other agents' files, keys, the configuration
-   of the machine, or any `*-hidden` repository. No network, except Buck2 fetching URLs pinned by sha256 that your task names.
-   Never push or merge to `main`.
+   of the machine, or any `*-hidden` repository. No network, except Buck2 fetching URLs pinned by sha256 that your task names,
+   and pushing your own branch and opening its pull request with `gh`. Never push, merge or rebase `main`, and never push
+   to another agent's branch.
 5. **Build only with Buck2** through `tools/buck2`. The gate is C, POSIX shell or bash, `jq` and Starlark: **no Python**, and no
    other interpreter. `selftest/files.sh` fails for it. Nothing gets installed. Missing tool: ask in your report.
 6. **The filesystem:** write in your worktree and in the scratch directory your task names. Set `TMPDIR` to that directory.

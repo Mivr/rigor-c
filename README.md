@@ -1,5 +1,7 @@
 # rigor-c
 
+**Moved.** The C gate, its tests, its recorded cases and its CI are now in [c-rigor-gate](https://github.com/Mivr/c-rigor-gate): the programs under `native/`, the tests under `native/tests/` and `.github/workflows/native.yml` (Mivr/c-rigor-gate#435, Mivr/c-rigor-gate#447). The open issues were transferred there. This repository is kept read-only as the record of the port; what follows describes it as it was.
+
 A C rewrite of the judges of [c-rigor-gate](https://github.com/Mivr/c-rigor-gate) (`rigor judge GATE --inputs
 MANIFEST --out RESULT`), one gate at a time, byte for byte against the Python gate's golden cases (`oracle/`).
 The implemented gates are those of `oracle/counts`. A gate that is not implemented yet exits 3 and leaves no result
